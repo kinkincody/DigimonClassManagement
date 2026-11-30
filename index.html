@@ -1780,7 +1780,7 @@
     // ⚙️ 系統版本號管理與自動強制更新機制
     // 每當您修改或發布此 html 時，將 CURRENT_APP_VERSION 改大即可 (如 2.5.1, 2.6.0)
     // ==========================================
-    const CURRENT_APP_VERSION = "2.7.96";
+    const CURRENT_APP_VERSION = "2.7.97";
     let isForceUpdating = false;
     let forceUpdateTimer = null;
     let forceUpdateStamp = "";
@@ -10599,7 +10599,7 @@ function rejectFactionRequest(reqKey) {
     function clampOutgoingPlayNumbers(updates, expect) {
       if (!updates) return;
       Object.keys(updates).forEach(path => {
-        const cap = /^teachers\/[^/]+\/hp$/.test(path) ? 20000 : (/^students\/[^/]+\/hp$/.test(path) ? 4000 : 0);
+        const cap = /^teachers\/[^/]+\/hp$/.test(path) ? TEACHER_HP_LIMIT : (/^students\/[^/]+\/hp$/.test(path) ? 4000 : 0);
         if (!cap) return;
         const n = Number(updates[path]);
         if (!Number.isFinite(n) || n <= cap) return;
@@ -14010,9 +14010,10 @@ else if (mode === 'pvp') {
 
     const TEACHER_REGEN_MS = 10 * 60 * 1000;
     const TEACHER_COUNTER_HP = 1000;
+    const TEACHER_HP_LIMIT = 20000000;
 
     function teacherHealthCap(tc) {
-      return Math.max(1, Math.min(20000, Math.floor(Number(tc && tc.maxHp) || 2000)));
+      return Math.max(1, Math.min(TEACHER_HP_LIMIT, Math.floor(Number(tc && tc.maxHp) || 2000)));
     }
 
     function ensureTeacherRegenClock() {
