@@ -50,6 +50,10 @@
     .question-media-board { position: relative; width: min(100%, 960px); margin: 0 auto; transform-origin: top center; }
     .question-media-img, .question-media-pdf { display: block; width: 100%; height: auto; }
     .question-media-ink { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
+    #modalClassShare { position: fixed; inset: 0; z-index: 1400; background: #020617; padding: 12px; overflow: auto; }
+    #modalClassShare.hidden { display: none !important; }
+    #classShareChip { position: fixed; right: 16px; bottom: 16px; z-index: 1400; }
+    #modalClassShare .question-media-stage { max-height: calc(100dvh - 7.5rem); }
     .question-media.is-draw .question-media-ink { pointer-events: auto; touch-action: none; cursor: crosshair; }
     #modalQuizOverlay, #modalExamStudent { padding: 0; }
     #modalQuizOverlay > div, #modalExamStudent > div { width: 100%; max-width: none; height: 100dvh; max-height: 100dvh; border-radius: 0; overflow-y: auto; overflow-anchor: none; }
@@ -410,6 +414,20 @@
     <span class="font-pixel text-xs tracking-wider text-amber-300">SYSTEM LOCKED: READ-ONLY OBSERVATION MODE</span>
     <span class="text-xs text-rose-200 hidden sm:inline">(You can watch the home screen, but every function is closed until the teacher unlocks the class.)</span>
   </div>
+
+  <div id="modalClassShare" class="fixed inset-0 z-[1400] hidden bg-slate-950/92 p-3">
+    <div class="mx-auto flex h-full max-w-5xl flex-col">
+      <div class="mb-2 flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <div class="font-pixel text-xs text-amber-300">班級共享 / Class Share</div>
+          <div id="classShareTitle" class="truncate text-sm font-black text-white"></div>
+        </div>
+        <button type="button" onclick="minimizeStudentClassShare()" class="min-h-11 shrink-0 rounded-xl bg-slate-800 px-3 text-xs font-black text-white">縮小 / Minimize</button>
+      </div>
+      <div id="classShareStage" class="min-h-0 flex-1 overflow-auto"></div>
+    </div>
+  </div>
+  <button id="classShareChip" type="button" onclick="openStudentClassShare()" class="fixed bottom-4 right-4 z-[1400] hidden min-h-12 rounded-full bg-amber-400 px-4 text-xs font-black text-slate-950 shadow-xl">共享 / Share</button>
 
   <!-- ⚡ Live Class Quiz Overlay (學生搶答視窗) -->
   <div id="modalQuizOverlay" class="fixed inset-0 z-[1000] bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4 hidden">
@@ -932,6 +950,7 @@
               <div id="stBossHpBar" class="bg-gradient-to-r from-rose-500 to-amber-500 h-full rounded-full transition-all duration-300" style="width: 100%"></div>
             </div>
             <div class="text-[10px] text-emerald-400 font-mono font-bold mt-0.5" id="stBossHpText">HP: 2000 / 2000</div>
+            <div class="text-[10px] text-amber-100/80 mt-0.5">每 10 分鐘自動回滿。攻擊老師會受到 1000 HP 反擊。 / Regenerates every 10 minutes. Attacking the teacher counters you for 1000 HP.</div>
             <div id="stBossAttribute" class="text-[11px] leading-relaxed text-amber-100 mt-1"></div>
           </div>
         </div>
@@ -1761,7 +1780,7 @@
     // ⚙️ 系統版本號管理與自動強制更新機制
     // 每當您修改或發布此 html 時，將 CURRENT_APP_VERSION 改大即可 (如 2.5.1, 2.6.0)
     // ==========================================
-    const CURRENT_APP_VERSION = "2.7.94";
+    const CURRENT_APP_VERSION = "2.7.96";
     let isForceUpdating = false;
     let forceUpdateTimer = null;
     let forceUpdateStamp = "";
@@ -4829,6 +4848,8 @@ let studentHasSubmittedCurrentExam = false; // 標記當前學生是否已交卷
     let classQuizNodes = {};
     let quizAutoRuns = {};
     let quizAutoTimer = null;
+    let teacherRegenTimer = null;
+    let teacherRegenBusy = false;
     let quizAutoBusy = {};
     let quizAutoWake = {};
     let quizAdvanceNudges = {};
@@ -6455,7 +6476,8 @@ const PASSWORD_KDF_ITERS = 40000;
         maxHp: Number(t.maxHp) || 2000,
         hp: (t.hp !== undefined && t.hp !== null) ? Number(t.hp) : (Number(t.maxHp) || 2000),
         skillPower: Number(t.skillPower) || 220,
-        techPower: Number(t.techPower) || 120
+        techPower: Number(t.techPower) || 120,
+        hpRegenAt: Number(t.hpRegenAt) || 0
       };
     }
 
@@ -6536,6 +6558,7 @@ const PASSWORD_KDF_ITERS = 40000;
       const btnMsg = document.getElementById('btnTeacherTabMsg');
       const btnTest = document.getElementById('btnTeacherTabTest');
       const btnRaid = document.getElementById('btnTeacherTabRaid');
+      const btnShare = document.getElementById('btnTeacherTabShare');
       const viewMain = document.getElementById('teacherSubViewMain');
       const viewFaction = document.getElementById('teacherSubViewFaction');
       const viewQuiz = document.getElementById('teacherSubViewQuiz');
@@ -6543,12 +6566,13 @@ const PASSWORD_KDF_ITERS = 40000;
       const viewMsg = document.getElementById('teacherSubViewMessage');
       const viewTest = document.getElementById('teacherSubViewTest');
       const viewRaid = document.getElementById('teacherSubViewRaid');
+      const viewShare = document.getElementById('teacherSubViewShare');
 
       // 重置所有樣式
-      [btnMain, btnFaction, btnQuiz, btnExam, btnMsg, btnTest, btnRaid].forEach(b => {
+      [btnMain, btnFaction, btnQuiz, btnExam, btnMsg, btnTest, btnRaid, btnShare].forEach(b => {
         if (b) b.className = "w-full py-2.5 rounded-lg text-xs font-black transition text-slate-400 hover:text-white cursor-pointer active:scale-95 flex items-center justify-center gap-2 text-center";
       });
-      [viewMain, viewFaction, viewQuiz, viewExam, viewMsg, viewTest, viewRaid].forEach(v => {
+      [viewMain, viewFaction, viewQuiz, viewExam, viewMsg, viewTest, viewRaid, viewShare].forEach(v => {
         if (v) v.classList.add('hidden');
       });
 
@@ -6580,6 +6604,12 @@ const PASSWORD_KDF_ITERS = 40000;
         if (btnRaid) btnRaid.className = "w-full py-2.5 rounded-lg text-xs font-black transition bg-gradient-to-r from-rose-600 to-orange-600 text-white cursor-pointer active:scale-95 flex items-center justify-center gap-2 text-center";
         if (viewRaid) viewRaid.classList.remove('hidden');
         paintTeacherWorldRaid();
+      } else if (tabName === 'share') {
+        if (btnShare) btnShare.className = "w-full py-2.5 rounded-lg text-xs font-black transition bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 cursor-pointer active:scale-95 flex items-center justify-center gap-2 text-center";
+        if (viewShare) viewShare.classList.remove('hidden');
+        fillShareClassSelect();
+        refreshClassShareWatch();
+        syncTeacherShareBoard();
       }
     }
 
@@ -6711,6 +6741,7 @@ const PASSWORD_KDF_ITERS = 40000;
           applyPendingFactionWrites(cleanStudents);
           keepHeldStudentWrite(cleanStudents);
           appData.students = cleanStudents;
+          refreshClassShareWatch();
           absorbPasswordSnapshot('students', val);
           const liveTest = readTeacherTest();
           if (liveTest && liveTest.sandboxId && currentUser && currentUser.teacherTest && !appData.students[liveTest.sandboxId] && currentUser.data) {
@@ -6772,11 +6803,12 @@ const PASSWORD_KDF_ITERS = 40000;
             const norm = normalizeTeacher(val[k], k);
             if (norm) cleanTeachers[norm.id] = norm;
           });
-          if (Object.keys(cleanTeachers).length > 0) {
+            if (Object.keys(cleanTeachers).length > 0) {
             appData.teachers = cleanTeachers;
             saveLocalCache();
             absorbPasswordSnapshot('teachers', val);
             refreshCurrentView();
+            ensureTeacherRegenClock();
           }
         });
 
@@ -11161,7 +11193,7 @@ function toggleFactionBuffModal() {
 
 function getTeacherTemplate() {
   return `
-    <div class="grid grid-cols-2 lg:grid-cols-4 xl:grid-cols-7 gap-1.5 rounded-xl bg-slate-900 p-1.5 border border-cyan-500/40 shadow-lg">
+    <div class="grid grid-cols-2 lg:grid-cols-4 xl:grid-cols-8 gap-1.5 rounded-xl bg-slate-900 p-1.5 border border-cyan-500/40 shadow-lg">
       <button id="btnTeacherTabMain" onclick="switchTeacherSubTab('main')" class="w-full py-2.5 rounded-lg text-xs font-black transition bg-cyan-600 text-white cursor-pointer active:scale-95 flex items-center justify-center gap-2 text-center">
         <i class="fa-solid fa-chalkboard"></i> 課堂主控台 (Dashboard)
       </button>
@@ -11184,6 +11216,9 @@ function getTeacherTemplate() {
       </button>
       <button id="btnTeacherTabRaid" onclick="switchTeacherSubTab('raid')" class="w-full py-2.5 rounded-lg text-xs font-black transition text-slate-400 hover:text-white cursor-pointer active:scale-95 flex items-center justify-center gap-2 text-center">
         <i class="fa-solid fa-skull text-rose-300"></i> 世界首領 (World Raid)
+      </button>
+      <button id="btnTeacherTabShare" onclick="switchTeacherSubTab('share')" class="w-full py-2.5 rounded-lg text-xs font-black transition text-slate-400 hover:text-white cursor-pointer active:scale-95 flex items-center justify-center gap-2 text-center">
+        <i class="fa-solid fa-display text-amber-300"></i> 共享 (Share)
       </button>
     </div>
 
@@ -11831,6 +11866,26 @@ function getTeacherTemplate() {
         <div id="teacherWorldRaidRank"></div>
       </section>
     </div>
+    <div id="teacherSubViewShare" class="space-y-6 hidden">
+      <section class="rounded-2xl border border-amber-500/50 bg-slate-950/80 p-4 space-y-3">
+        <div class="text-sm font-black uppercase tracking-wider text-amber-200">班級共享 / Class Share</div>
+        <p class="text-[11px] text-slate-400 leading-relaxed">選擇一個班級，分享圖片或 PDF。這個班的學生會同時彈出同一份檔案。分享之後，用筆或螢光筆寫下的內容會即時出現在學生畫面上。請保持這個頁面開著，學生才收得到。停止共享後，學生畫面會關閉。<br>Choose one class and share a picture or PDF. Students in that class get the same file at the same time. After you share, pen and highlight marks appear on their screens as you write. Keep this page open so the marks can reach them. Stopping the share closes it on their screens.</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <label class="space-y-1 text-[11px] font-bold text-amber-100">班級 / Class
+            <select id="shareClassSelect" onchange="onShareClassChange()" class="w-full min-h-12 bg-slate-950 border border-amber-500/50 rounded-lg px-2 text-sm text-white"></select>
+          </label>
+          <label class="space-y-1 text-[11px] font-bold text-amber-100">圖片或 PDF / Picture or PDF
+            <input id="shareFileInput" type="file" accept="image/*,.pdf,application/pdf" onchange="teacherPickShareFile(event)" class="w-full min-h-12 bg-slate-950 border border-amber-500/50 rounded-lg px-2 text-sm text-white">
+          </label>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <button type="button" onclick="teacherPublishClassShare()" class="min-h-12 rounded-xl bg-amber-400 text-slate-950 text-xs font-black">分享到這個班 / Share to this class</button>
+          <button type="button" onclick="teacherStopClassShare()" class="min-h-12 rounded-xl bg-slate-800 border border-amber-400 text-amber-100 text-xs font-black">停止共享 / Stop sharing</button>
+        </div>
+        <p id="shareStatus" class="text-xs leading-relaxed text-amber-100">選擇班級和檔案後按分享。 / Choose a class and a file, then press share.</p>
+        <div id="teacherShareStage"></div>
+      </section>
+    </div>
     <div id="teacherSubViewFaction" class="space-y-6 hidden">
       <div class="bg-gradient-to-r from-slate-900 via-indigo-950/50 to-slate-900 border-2 border-indigo-500/50 rounded-2xl p-5 shadow-xl space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
@@ -12038,6 +12093,14 @@ function logout() {
     clearInterval(quizAutoTimer);
     quizAutoTimer = null;
   }
+  if (teacherRegenTimer) {
+    clearInterval(teacherRegenTimer);
+    teacherRegenTimer = null;
+  }
+  if (ensureTeacherRegenClock.worker) {
+    try { ensureTeacherRegenClock.worker.terminate(); } catch (err) {}
+    ensureTeacherRegenClock.worker = null;
+  }
   adminBookKeyCache = null;
   passwordBookKeys = null;
   ['students', 'teachers', 'superAdmins'].forEach(category => {
@@ -12048,6 +12111,14 @@ function logout() {
   worldRaidSpotlightId = '';
   worldRaidPaintKey = '';
   worldRaidSideKey = '';
+  const shareModal = document.getElementById('modalClassShare');
+  const shareChip = document.getElementById('classShareChip');
+  if (shareModal) {
+    shareModal.classList.add('hidden');
+    shareModal.dataset.stamp = '';
+    shareModal.dataset.minimized = '';
+  }
+  if (shareChip) shareChip.classList.add('hidden');
   paintWorldRaidOverlay();
   selectedTeacherChatClass = "";
   selectedTeacherChatStudent = "";
@@ -12159,6 +12230,7 @@ function logout() {
     populateStudentTeacherBossOptions();
     updateStudentUI();
     updateStudentFactionUI();
+    renderStudentClassShare();
   } else if (currentUser.role === 'teacher') {
     if (teacherControlsBusy()) {
       updateTeacherBossHeader();
@@ -13932,7 +14004,79 @@ else if (mode === 'pvp') {
       document.getElementById('tcBossName').textContent = `${digi.name} (Partner: ${tc.name})`;
       document.getElementById('tcBossStage').textContent = digi.stageName;
       setDigiImageTag(document.getElementById('tcBossImg'), tc.partnerDigiId);
-      document.getElementById('tcBossHp').textContent = `HP: ${tc.hp !== undefined ? tc.hp : tc.maxHp} / ${tc.maxHp} | Special: ${tc.skillPower || 220} DMG | Signature: ${tc.techPower || 120} DMG`;
+      document.getElementById('tcBossHp').textContent = `HP: ${tc.hp !== undefined ? tc.hp : tc.maxHp} / ${tc.maxHp} | Special: ${tc.skillPower || 220} DMG | Signature: ${tc.techPower || 120} DMG | 每 10 分鐘回滿`;
+      ensureTeacherRegenClock();
+    }
+
+    const TEACHER_REGEN_MS = 10 * 60 * 1000;
+    const TEACHER_COUNTER_HP = 1000;
+
+    function teacherHealthCap(tc) {
+      return Math.max(1, Math.min(20000, Math.floor(Number(tc && tc.maxHp) || 2000)));
+    }
+
+    function ensureTeacherRegenClock() {
+      if (!currentUser || currentUser.role !== 'teacher') return;
+      if (!teacherRegenTimer) {
+        tickTeacherHealthRegen();
+        teacherRegenTimer = setInterval(tickTeacherHealthRegen, 15000);
+      }
+      if (!ensureTeacherRegenClock.worker) {
+        try {
+          const blob = new Blob(['setInterval(function(){postMessage(1)},15000)'], { type: 'text/javascript' });
+          const worker = new Worker(URL.createObjectURL(blob));
+          worker.onmessage = () => tickTeacherHealthRegen();
+          ensureTeacherRegenClock.worker = worker;
+        } catch (err) {}
+      }
+    }
+
+    async function tickTeacherHealthRegen() {
+      if (!dbRootRef || !currentUser || currentUser.role !== 'teacher' || teacherRegenBusy) return;
+      const teacherId = String(currentUser.id || '');
+      if (!teacherId) return;
+      teacherRegenBusy = true;
+      try {
+        await ensurePlaySession();
+        const ref = dbRootRef.child('teachers/' + teacherId);
+        const beforeSnap = await ref.child('hp').once('value');
+        const beforeHp = Number(beforeSnap.val());
+        const now = syncedNow();
+        const result = await ref.transaction(tc => {
+          if (!tc || typeof tc !== 'object') return;
+          const cap = teacherHealthCap(tc);
+          const last = Number(tc.hpRegenAt) || 0;
+          tc.maxHp = cap;
+          if (!last) {
+            tc.hpRegenAt = now;
+            if (tc.hp == null) tc.hp = cap;
+            return tc;
+          }
+          if (now < last + TEACHER_REGEN_MS) return;
+          const steps = Math.max(1, Math.floor((now - last) / TEACHER_REGEN_MS));
+          tc.hp = cap;
+          tc.hpRegenAt = last + steps * TEACHER_REGEN_MS;
+          return tc;
+        });
+        if (!result || !result.committed || !result.snapshot) return;
+        const saved = result.snapshot.val() || {};
+        const local = appData.teachers && appData.teachers[teacherId];
+        if (local) {
+          local.hp = Number(saved.hp);
+          local.maxHp = Number(saved.maxHp) || local.maxHp;
+          local.hpRegenAt = Number(saved.hpRegenAt) || 0;
+        }
+        const healed = Number.isFinite(beforeHp) && Number(saved.hp) > beforeHp;
+        if (healed) {
+          playSound('heal');
+          addBattleLog('💚 [TEACHER REGEN] ' + ((local && local.name) || teacherId) + ' 的夥伴每 10 分鐘自動回滿 HP。 / Partner HP regenerated to full.', 'heal', selectedTeacherClass);
+          showToast('首領回復 / Regenerated', '夥伴 HP 已自動回滿。 / Partner HP regenerated to full.', 'heal');
+          updateTeacherBossHeader();
+        }
+      } catch (err) {
+      } finally {
+        teacherRegenBusy = false;
+      }
     }
 
     function teacherHealSelf() {
@@ -13981,6 +14125,7 @@ else if (mode === 'pvp') {
       if (typeof updateDungeonTeacherPanel === 'function') updateDungeonTeacherPanel();
 
       populateQuizLaneClasses();
+      fillShareClassSelect();
       const quizClassBadge = document.getElementById('teacherQuizTargetClassBadge');
       if (quizClassBadge) {
         quizClassBadge.textContent = `Class: ${quizLaneClass() === 'ALL' ? 'All Classes' : quizLaneClass()}`;
@@ -15789,7 +15934,8 @@ function publishEvoEdges() {
     function questionMediaKind(path) {
       const src = questionPictureSrc(path);
       if (!src) return '';
-      return /\.pdf(?:$|[?#])/i.test(src) ? 'pdf' : 'image';
+      if (/^data:application\/pdf/i.test(src) || /\.pdf(?:$|[?#])/i.test(src)) return 'pdf';
+      return 'image';
     }
 
     function questionTypeCell(row) {
@@ -15961,6 +16107,7 @@ function publishEvoEdges() {
         ctx.strokeStyle = tool === 'highlight' ? '#ffe628' : '#fb7185';
         ctx.lineWidth = tool === 'highlight' ? 24 : 3;
         root._draw = { ctx: ctx, ink: layers.ink, last: questionInkPoint(layers.ink, event) };
+        startShareStroke(root, tool, event);
         return;
       }
       const stage = root.querySelector('.question-media-stage');
@@ -15999,6 +16146,7 @@ function publishEvoEdges() {
         ctx.stroke();
         root._draw.last = point;
         compositeQuestionMediaInk(root);
+        extendShareStroke(root, event);
         return;
       }
       if (root._pan && stage) {
@@ -16014,6 +16162,7 @@ function publishEvoEdges() {
       questionMediaPoints(root).delete(pointerId);
       if (questionMediaPoints(root).size < 2) root._pinch = null;
       if (questionMediaPoints(root).size === 0) {
+        finishShareStroke(root);
         root._draw = null;
         root._pan = null;
         root.classList.remove('is-panning');
@@ -16090,6 +16239,10 @@ function publishEvoEdges() {
       layers.pen.getContext('2d').clearRect(0, 0, layers.pen.width, layers.pen.height);
       layers.mark.getContext('2d').clearRect(0, 0, layers.mark.width, layers.mark.height);
       compositeQuestionMediaInk(root);
+      if (root.dataset.shareBoard === 'teacher' && root.dataset.shareLive === '1' && root.dataset.shareClass && dbRootRef) {
+        dbRootRef.child('classShares/' + root.dataset.shareClass + '/ink').remove();
+        dbRootRef.child('classShares/' + root.dataset.shareClass + '/live').remove();
+      }
     }
 
     function fitQuestionInk(root, width, height) {
@@ -16116,38 +16269,522 @@ function publishEvoEdges() {
         if (root.dataset.mediaKind === 'pdf') renderQuestionPdf(root, 1);
         else {
           const img = root.querySelector('.question-media-img');
-          const fit = () => fitQuestionInk(root, img.naturalWidth || img.clientWidth || 640, img.naturalHeight || img.clientHeight || 360);
+          const fit = () => {
+            fitQuestionInk(root, img.naturalWidth || img.clientWidth || 640, img.naturalHeight || img.clientHeight || 360);
+            if (root.dataset.shareBoard === 'student') renderStudentClassShare();
+          };
           if (img && img.complete) fit();
           else if (img) img.addEventListener('load', fit, { once: true });
         }
       });
     }
 
+    function questionPdfSource(src) {
+      const text = String(src || '');
+      const comma = text.indexOf(',');
+      if (!/^data:/i.test(text) || comma < 0) return text;
+      try {
+        const binary = atob(text.slice(comma + 1));
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+        return { data: bytes };
+      } catch (err) {
+        return text;
+      }
+    }
+
     function renderQuestionPdf(root, pageNo) {
       const canvas = root.querySelector('.question-media-pdf');
       if (!canvas || !window.pdfjsLib) return;
       pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-      const loading = root._pdf || pdfjsLib.getDocument(root.dataset.mediaSrc).promise.then(pdf => { root._pdf = pdf; return pdf; });
+      const token = (Number(root._pdfToken) || 0) + 1;
+      root._pdfToken = token;
+      const loading = root._pdf || pdfjsLib.getDocument(questionPdfSource(root.dataset.mediaSrc)).promise.then(pdf => { root._pdf = pdf; return pdf; });
       root._pdf = loading;
       Promise.resolve(loading).then(pdf => {
+        if (root._pdfToken !== token) return null;
         const page = Math.min(pdf.numPages, Math.max(1, pageNo));
         root.dataset.page = String(page);
         root.dataset.pages = String(pdf.numPages);
         const label = root.querySelector('[data-media-page]');
         if (label) label.textContent = page + ' / ' + pdf.numPages;
         return pdf.getPage(page).then(pdfPage => {
+          if (root._pdfToken !== token) return null;
           const viewport = pdfPage.getViewport({ scale: 1.4 });
           canvas.width = viewport.width;
           canvas.height = viewport.height;
           fitQuestionInk(root, viewport.width, viewport.height);
           return pdfPage.render({ canvasContext: canvas.getContext('2d'), viewport: viewport }).promise;
         });
+      }).then(() => {
+        if (root._pdfToken !== token) return;
+        noteSharePdfPage(root);
+        if (root.dataset.shareBoard === 'student') renderStudentClassShare();
       }).catch(() => {
         const stage = root.querySelector('.question-media-stage');
         if (stage && !stage.querySelector('.question-media-fallback')) {
           stage.insertAdjacentHTML('beforeend', '<a class="question-media-fallback block p-3 text-sm font-bold text-amber-200" target="_blank" rel="noopener" href="' + escapeHtml(root.dataset.mediaSrc) + '">開啟 PDF / Open PDF</a>');
         }
       });
+    }
+
+    let shareDraft = null;
+    const classShareWatch = {};
+
+    function refreshClassShareWatch() {
+      if (!dbRootRef) return;
+      const classes = new Set(['ALL']);
+      Object.keys(appData.classes || {}).forEach(id => classes.add(id));
+      Object.values(appData.students || {}).forEach(student => {
+        parseStudentClasses(student.classId).forEach(id => classes.add(id));
+      });
+      if (selectedTeacherClass) classes.add(selectedTeacherClass);
+      const shareSel = document.getElementById('shareClassSelect');
+      if (shareSel && shareSel.value) classes.add(shareSel.value);
+      classes.forEach(id => watchClassShare(sanitizeClassKey(id)));
+    }
+
+    function watchClassShare(key) {
+      if (!dbRootRef || !key || classShareWatch[key]) return;
+      classShareWatch[key] = { meta: null, ink: {}, live: null };
+      ['meta', 'ink', 'live'].forEach(part => {
+        dbRootRef.child('classShares/' + key + '/' + part).on('value', snap => {
+          const bucket = classShareWatch[key];
+          if (!bucket) return;
+          if (part === 'ink') bucket.ink = snap.val() || {};
+          else bucket[part] = snap.val() || null;
+          onClassShareUpdate();
+        });
+      });
+    }
+
+    function onClassShareUpdate() {
+      if (currentUser && currentUser.role === 'student') renderStudentClassShare();
+      if (currentUser && currentUser.role === 'teacher') syncTeacherShareBoard();
+    }
+
+    function shareMediaHtml(src, kind, board) {
+      const pages = kind === 'pdf'
+        ? '<button type="button" data-media-act="prev">上一頁</button><span data-media-page>1</span><button type="button" data-media-act="next">下一頁</button>'
+        : '';
+      const draw = board === 'teacher'
+        ? '<button type="button" data-media-act="pen">筆 / Pen</button><button type="button" data-media-act="highlight">螢光 / Highlight</button><button type="button" data-media-act="clear">清除 / Clear</button>'
+        : '';
+      return '<div class="question-media" data-share-board="' + board + '" data-media-src="' + escapeHtml(src) + '" data-media-kind="' + kind + '">'
+        + '<div class="question-media-tools">'
+        + '<button type="button" data-media-act="out">縮小 / Zoom out</button>'
+        + '<button type="button" data-media-act="in">放大 / Zoom in</button>'
+        + '<button type="button" data-media-act="slide" class="is-on">滑動 / Slide</button>'
+        + draw
+        + pages
+        + '</div>'
+        + '<div class="question-media-stage"><div class="question-media-board">'
+        + (kind === 'image'
+          ? '<img class="question-media-img" alt="" src="' + escapeHtml(src) + '">'
+          : '<canvas class="question-media-pdf"></canvas>')
+        + '<canvas class="question-media-ink"></canvas>'
+        + '</div></div></div>';
+    }
+
+    function paintShareStatus(text) {
+      const el = document.getElementById('shareStatus');
+      if (el) el.textContent = text;
+    }
+
+    function fillShareClassSelect() {
+      const sel = document.getElementById('shareClassSelect');
+      if (!sel) return;
+      const all = new Set();
+      Object.keys(appData.classes || {}).forEach(id => all.add(id));
+      Object.values(appData.students || {}).forEach(student => {
+        parseStudentClasses(student.classId).forEach(id => all.add(id));
+      });
+      const sorted = Array.from(all).sort();
+      const current = sel.value;
+      sel.innerHTML = '<option value="">選擇班級 / Choose a class</option><option value="ALL">全部班級 / All classes</option>'
+        + sorted.map(id => '<option value="' + escapeHtml(id) + '">' + escapeHtml((appData.classes[id] && appData.classes[id].name) || id) + '</option>').join('');
+      const prefer = current || (selectedTeacherClass && selectedTeacherClass !== 'ALL' ? selectedTeacherClass : '');
+      if (prefer && (prefer === 'ALL' || sorted.indexOf(prefer) >= 0)) sel.value = prefer;
+    }
+
+    function onShareClassChange() {
+      shareDraft = null;
+      const stage = document.getElementById('teacherShareStage');
+      if (stage) stage.innerHTML = '';
+      refreshClassShareWatch();
+      syncTeacherShareBoard();
+    }
+
+    function readShareFile(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(reader.error || new Error('read'));
+        const pdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name || '');
+        reader.onload = () => {
+          const raw = String(reader.result || '');
+          if (pdf) {
+            resolve({ name: file.name || 'share.pdf', kind: 'pdf', src: raw });
+            return;
+          }
+          const img = new Image();
+          img.onload = () => {
+            const maxW = 1600;
+            const scale = img.width > maxW ? maxW / img.width : 1;
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.max(1, Math.round(img.width * scale));
+            canvas.height = Math.max(1, Math.round(img.height * scale));
+            canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+            let quality = 0.82;
+            let src = canvas.toDataURL('image/jpeg', quality);
+            while (src.length > 700000 && quality > 0.4) {
+              quality -= 0.12;
+              src = canvas.toDataURL('image/jpeg', quality);
+            }
+            resolve({ name: file.name || 'share.jpg', kind: 'image', src: src });
+          };
+          img.onerror = () => reject(new Error('image'));
+          img.src = raw;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function teacherPickShareFile(event) {
+      const input = event.target;
+      const file = input.files && input.files[0];
+      input.value = '';
+      if (!file || !currentUser || currentUser.role !== 'teacher') return;
+      let draft = null;
+      try { draft = await readShareFile(file); } catch (err) { draft = null; }
+      if (!draft || !draft.src) {
+        shareDraft = null;
+        alert('這個檔案讀不到。 / This file could not be read.');
+        return;
+      }
+      if (draft.kind === 'image' && draft.src.length > 750000) {
+        shareDraft = null;
+        alert('圖片太大，請換一張較小的圖。 / This picture is too large. Choose a smaller one.');
+        return;
+      }
+      shareDraft = draft;
+      const stage = document.getElementById('teacherShareStage');
+      if (stage) {
+        stage.innerHTML = shareMediaHtml(draft.src, draft.kind, 'teacher');
+        mountQuestionMedia(stage);
+      }
+      paintShareStatus('已選擇 ' + draft.name + '。按分享後，這個班的學生會看到。 / Selected. Press share and students in this class will see it.');
+    }
+
+    async function teacherPublishClassShare() {
+      if (!currentUser || currentUser.role !== 'teacher') return;
+      const sel = document.getElementById('shareClassSelect');
+      const cls = sel && sel.value;
+      if (!cls) return alert('請先選擇班級。 / Choose a class.');
+      if (!shareDraft || !shareDraft.src) return alert('請先選擇圖片或 PDF。 / Choose a picture or PDF.');
+      if (!dbRootRef) return alert('尚未連上資料庫。 / Not connected yet.');
+      const root = document.querySelector('#teacherShareStage .question-media');
+      if (!root) return alert('請先選擇圖片或 PDF。 / Choose a picture or PDF.');
+      const key = sanitizeClassKey(cls);
+      let kind = shareDraft.kind;
+      let src = shareDraft.src;
+      let raster = '0';
+      if (kind === 'pdf' && src.length > 750000) {
+        const canvas = root.querySelector('.question-media-pdf');
+        if (!canvas || !canvas.width) return alert('PDF 還在載入，請等畫面出現後再按分享。 / The PDF is still loading. Press share after the page appears.');
+        src = canvas.toDataURL('image/jpeg', 0.72);
+        if (!src || src.length < 32 || src.length > 900000) return alert('這一頁太大，無法分享。 / This page is too large to share.');
+        kind = 'image';
+        raster = '1';
+      }
+      if (src.length > 900000) return alert('檔案太大，無法分享。 / This file is too large to share.');
+      try { await ensurePlaySession(); } catch (err) {}
+      clearQuestionMediaInk(root);
+      const meta = {
+        active: true,
+        shareId: 'share' + Date.now().toString(36),
+        classTag: cls,
+        name: shareDraft.name || 'Share',
+        kind: kind,
+        src: src,
+        page: Number(root.dataset.page) || 1,
+        updatedAt: syncedNow()
+      };
+      root.dataset.shareId = meta.shareId;
+      root.dataset.shareClass = key;
+      root.dataset.shareRaster = raster;
+      root.dataset.shareSentPage = String(meta.page);
+      root.dataset.shareLive = '1';
+      watchClassShare(key);
+      try {
+        await dbRootRef.child('classShares/' + key).set({ meta: meta, ink: null, live: null });
+      } catch (err) {
+        root.dataset.shareLive = '0';
+        alert('分享失敗。 / Share failed. ' + (err && err.message ? err.message : ''));
+        return;
+      }
+      paintShareStatus('正在共享給 ' + (cls === 'ALL' ? '全部班級' : cls) + '。學生會看到這份檔案，以及你之後寫下的筆跡。請保持這個頁面開著。 / Sharing with ' + (cls === 'ALL' ? 'all classes' : cls) + '. Students see this file and the marks you write after this. Keep this page open.');
+      showToast('已共享 / Shared', cls === 'ALL' ? '全部班級 / All classes' : cls, 'info');
+    }
+
+    async function teacherStopClassShare() {
+      if (!currentUser || currentUser.role !== 'teacher') return;
+      const sel = document.getElementById('shareClassSelect');
+      const cls = sel && sel.value;
+      if (!cls || !dbRootRef) return alert('請先選擇要停止的班級。 / Choose the class to stop.');
+      const key = sanitizeClassKey(cls);
+      const root = document.querySelector('#teacherShareStage .question-media');
+      if (root) root.dataset.shareLive = '0';
+      try { await ensurePlaySession(); } catch (err) {}
+      try {
+        await dbRootRef.child('classShares/' + key).remove();
+      } catch (err) {
+        alert('停止失敗。 / Stop failed. ' + (err && err.message ? err.message : ''));
+        return;
+      }
+      paintShareStatus('已停止共享。學生畫面會關閉。 / Sharing stopped. The student screen closes.');
+    }
+
+    function syncTeacherShareBoard() {
+      const sel = document.getElementById('shareClassSelect');
+      const stage = document.getElementById('teacherShareStage');
+      if (!sel || !stage || !currentUser || currentUser.role !== 'teacher') return;
+      const root = stage.querySelector('.question-media');
+      if (root && root.dataset.shareLive !== '1' && shareDraft) return;
+      const key = sel.value ? sanitizeClassKey(sel.value) : '';
+      const bucket = key && classShareWatch[key];
+      const meta = bucket && bucket.meta;
+      if (meta && meta.active !== false && meta.src) {
+        if (!root || root.dataset.shareId !== String(meta.shareId || '')) {
+          const kind = meta.kind === 'pdf' ? 'pdf' : 'image';
+          stage.innerHTML = shareMediaHtml(meta.src, kind, 'teacher');
+          const next = stage.querySelector('.question-media');
+          next.dataset.shareId = String(meta.shareId || '');
+          next.dataset.shareClass = key;
+          next.dataset.shareLive = '1';
+          next.dataset.shareRaster = '0';
+          next.dataset.shareSentPage = String(meta.page || 1);
+          mountQuestionMedia(stage);
+          if (kind === 'pdf' && Number(meta.page) > 1) renderQuestionPdf(next, Number(meta.page));
+        }
+        const label = meta.classTag || sel.value;
+        paintShareStatus('正在共享給 ' + (label === 'ALL' ? '全部班級' : label) + '。你寫下的筆跡會出現在這個班的學生畫面上。請保持這個頁面開著。 / Sharing with ' + (label === 'ALL' ? 'all classes' : label) + '. Marks you write appear on that class. Keep this page open.');
+        return;
+      }
+      if (root && root.dataset.shareLive === '1' && !shareDraft) {
+        root.dataset.shareLive = '0';
+        paintShareStatus('這個班目前沒有共享。 / This class is not sharing.');
+      }
+    }
+
+    function shareNormPoint(canvas, event) {
+      const point = questionInkPoint(canvas, event);
+      const width = canvas.width || 1;
+      const height = canvas.height || 1;
+      return {
+        x: Math.round((point.x / width) * 10000) / 10000,
+        y: Math.round((point.y / height) * 10000) / 10000
+      };
+    }
+
+    function startShareStroke(root, tool, event) {
+      if (!root || root.dataset.shareBoard !== 'teacher' || root.dataset.shareLive !== '1') return;
+      const ink = root.querySelector('.question-media-ink');
+      if (!ink || !ink.width) return;
+      root._shareStroke = {
+        id: 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+        tool: tool,
+        page: Number(root.dataset.page) || 1,
+        pts: [shareNormPoint(ink, event)]
+      };
+    }
+
+    function extendShareStroke(root, event) {
+      const stroke = root && root._shareStroke;
+      if (!stroke || !root._draw) return;
+      const point = shareNormPoint(root._draw.ink, event);
+      const last = stroke.pts[stroke.pts.length - 1];
+      if (!last || last.x !== point.x || last.y !== point.y) stroke.pts.push(point);
+      if (stroke.pts.length > 800) stroke.pts.splice(0, stroke.pts.length - 800);
+      if (root._shareTimer) return;
+      root._shareTimer = setTimeout(() => {
+        root._shareTimer = null;
+        pushShareLive(root);
+      }, 90);
+    }
+
+    function pushShareLive(root) {
+      const stroke = root && root._shareStroke;
+      const key = root && root.dataset.shareClass;
+      if (!stroke || !key || !dbRootRef || root.dataset.shareLive !== '1') return;
+      dbRootRef.child('classShares/' + key + '/live').set({
+        id: stroke.id,
+        tool: stroke.tool,
+        page: stroke.page,
+        pts: stroke.pts.map(point => point.x + ',' + point.y).join('|')
+      });
+    }
+
+    function finishShareStroke(root) {
+      const stroke = root && root._shareStroke;
+      if (root) root._shareStroke = null;
+      if (root && root._shareTimer) {
+        clearTimeout(root._shareTimer);
+        root._shareTimer = null;
+      }
+      if (!stroke || !stroke.pts.length || !root || root.dataset.shareLive !== '1') return;
+      const key = root.dataset.shareClass;
+      if (!key || !dbRootRef) return;
+      const saved = {
+        tool: stroke.tool,
+        page: stroke.page,
+        pts: stroke.pts.map(point => point.x + ',' + point.y).join('|')
+      };
+      dbRootRef.child('classShares/' + key + '/ink/' + stroke.id).set(saved).catch(() => {});
+      dbRootRef.child('classShares/' + key + '/live').remove();
+    }
+
+    function noteSharePdfPage(root) {
+      if (!root || root.dataset.shareBoard !== 'teacher' || root.dataset.shareLive !== '1') return;
+      const key = root.dataset.shareClass;
+      if (!key || !dbRootRef) return;
+      const page = Number(root.dataset.page) || 1;
+      if (root.dataset.shareRaster === '1') {
+        const canvas = root.querySelector('.question-media-pdf');
+        if (!canvas || !canvas.width) return;
+        const src = canvas.toDataURL('image/jpeg', 0.72);
+        if (!src || src.length > 900000) return;
+        dbRootRef.child('classShares/' + key + '/meta').update({ page: page, kind: 'image', src: src, updatedAt: syncedNow() });
+        return;
+      }
+      if (root.dataset.shareSentPage === String(page)) return;
+      root.dataset.shareSentPage = String(page);
+      dbRootRef.child('classShares/' + key + '/meta').update({ page: page, updatedAt: syncedNow() });
+    }
+
+    function activeStudentShare() {
+      if (!currentUser || currentUser.role !== 'student') return null;
+      let best = null;
+      Object.keys(classShareWatch).forEach(key => {
+        const bucket = classShareWatch[key];
+        const meta = bucket && bucket.meta;
+        if (!meta || meta.active === false || !meta.src) return;
+        if (!studentIsInClass(currentUser.data, meta.classTag || 'ALL')) return;
+        if (!best || Number(meta.updatedAt) >= Number(best.meta.updatedAt)) {
+          best = { key: key, meta: meta, ink: bucket.ink || {}, live: bucket.live || null };
+        }
+      });
+      return best;
+    }
+
+    function shareInkStamp(share) {
+      const ink = share.ink || {};
+      const ids = Object.keys(ink).sort();
+      const live = share.live && share.live.pts ? String(share.live.pts).length + ':' + String(share.live.pts).slice(-32) : '';
+      return ids.join(',') + '|' + ids.map(id => (ink[id] && ink[id].pts ? String(ink[id].pts).length : 0)).join(',') + '|' + live;
+    }
+
+    function replayShareStroke(ctx, canvas, stroke) {
+      const pts = String(stroke && stroke.pts || '').split('|').map(pair => {
+        const bits = pair.split(',');
+        return { x: Number(bits[0]) * canvas.width, y: Number(bits[1]) * canvas.height };
+      }).filter(point => Number.isFinite(point.x) && Number.isFinite(point.y));
+      if (!pts.length) return;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = stroke.tool === 'highlight' ? '#ffe628' : '#fb7185';
+      ctx.lineWidth = stroke.tool === 'highlight' ? 24 : 3;
+      ctx.beginPath();
+      ctx.moveTo(pts[0].x, pts[0].y);
+      if (pts.length === 1) ctx.lineTo(pts[0].x + 0.8, pts[0].y + 0.8);
+      else pts.slice(1).forEach(point => ctx.lineTo(point.x, point.y));
+      ctx.stroke();
+    }
+
+    function paintShareInk(root, share, page, gen) {
+      if (gen == null) {
+        gen = (root._sharePaintGen || 0) + 1;
+        root._sharePaintGen = gen;
+      }
+      if (root._sharePaintGen !== gen) return;
+      const ink = root.querySelector('.question-media-ink');
+      if (!ink || !ink.width) {
+        root._sharePaintWait = (root._sharePaintWait || 0) + 1;
+        if (root._sharePaintWait < 30) requestAnimationFrame(() => paintShareInk(root, share, page, gen));
+        return;
+      }
+      root._sharePaintWait = 0;
+      const layers = questionMediaLayers(root);
+      if (!layers) return;
+      layers.pen.getContext('2d').clearRect(0, 0, layers.pen.width, layers.pen.height);
+      layers.mark.getContext('2d').clearRect(0, 0, layers.mark.width, layers.mark.height);
+      const strokes = Object.values(share.ink || {}).filter(stroke => (Number(stroke && stroke.page) || 1) === page);
+      if (share.live && (Number(share.live.page) || 1) === page) strokes.push(share.live);
+      strokes.forEach(stroke => {
+        const target = stroke.tool === 'highlight' ? layers.mark : layers.pen;
+        replayShareStroke(target.getContext('2d'), layers.ink, stroke);
+      });
+      compositeQuestionMediaInk(root);
+    }
+
+    function renderStudentClassShare() {
+      const modal = document.getElementById('modalClassShare');
+      const chip = document.getElementById('classShareChip');
+      if (!modal) return;
+      const share = activeStudentShare();
+      if (!share) {
+        modal.classList.add('hidden');
+        modal.dataset.stamp = '';
+        modal.dataset.minimized = '';
+        if (chip) chip.classList.add('hidden');
+        return;
+      }
+      const kind = share.meta.kind === 'pdf' ? 'pdf' : 'image';
+      const stamp = [share.meta.shareId, kind, share.meta.src].join('|');
+      const inkStamp = shareInkStamp(share);
+      const stage = document.getElementById('classShareStage');
+      if (modal.dataset.stamp !== stamp) {
+        modal.dataset.stamp = stamp;
+        modal.dataset.minimized = '';
+        const title = document.getElementById('classShareTitle');
+        if (title) title.textContent = (share.meta.classTag && share.meta.classTag !== 'ALL' ? share.meta.classTag + ' · ' : '') + (share.meta.name || 'Share');
+        if (stage) {
+          stage.innerHTML = shareMediaHtml(share.meta.src, kind, 'student');
+          mountQuestionMedia(stage);
+        }
+      }
+      const root = stage && stage.querySelector('.question-media');
+      const page = Number(share.meta.page) || 1;
+      if (root && root.dataset.mediaKind === 'pdf' && String(Number(root.dataset.page) || '') !== String(page) && root.dataset.shareWant !== String(page)) {
+        root.dataset.shareWant = String(page);
+        renderQuestionPdf(root, page);
+      }
+      if (modal.dataset.minimized === '1' && modal.dataset.inkStamp && modal.dataset.inkStamp !== inkStamp) {
+        modal.dataset.minimized = '';
+      }
+      modal.dataset.inkStamp = inkStamp;
+      if (modal.dataset.minimized === '1') {
+        modal.classList.add('hidden');
+        if (chip) chip.classList.remove('hidden');
+        return;
+      }
+      if (chip) chip.classList.add('hidden');
+      modal.classList.remove('hidden');
+      if (root && root.dataset.mediaKind !== 'pdf') paintShareInk(root, share, page);
+      if (root && root.dataset.mediaKind === 'pdf' && Number(root.dataset.page) === page) paintShareInk(root, share, page);
+    }
+
+    function minimizeStudentClassShare() {
+      const modal = document.getElementById('modalClassShare');
+      if (!modal) return;
+      modal.dataset.minimized = '1';
+      renderStudentClassShare();
+    }
+
+    function openStudentClassShare() {
+      const modal = document.getElementById('modalClassShare');
+      if (!modal) return;
+      modal.dataset.minimized = '';
+      renderStudentClassShare();
     }
 
     function questionSheetRows(sheet) {
@@ -20940,26 +21577,75 @@ function startStudentExamTimer() {
       const serverBossHp = await readServerNumber(`teachers/${tc.id}/hp`);
       const curHp = serverBossHp == null ? (tc.hp !== undefined ? Number(tc.hp) : (tc.maxHp || 2000)) : serverBossHp;
       const nextHp = Math.max(0, Math.floor(Number(curHp) || 0) - dmg);
+      const serverSelfHp = await readServerNumber(`students/${base.key}/hp`);
+      const selfCap = fullHpOfStudent(st);
+      const selfCur = serverSelfHp == null ? (st.hp != null ? Number(st.hp) : selfCap) : serverSelfHp;
+      const counterHp = Math.max(0, Math.floor(Number(selfCur) || 0) - TEACHER_COUNTER_HP);
 
-      // 扣除攻擊次數並獎勵命中 EXP。紀錄只在次數和首領 HP 都寫入之後才留下。
+      // 扣除攻擊次數並獎勵命中 EXP。老師的反擊和首領 HP 跟這次攻擊一起寫入。
       const newQuota = base.quota - 1;
       const bossUpdates = {};
       bossUpdates[`students/${base.key}/attackQuota`] = newQuota;
       bossUpdates[`students/${base.key}/exp`] = base.exp + bossExp;
       bossUpdates[`students/${base.key}/statPool`] = Math.floor(Number(st.statPool) || 0) + bossExp;
+      bossUpdates[`students/${base.key}/hp`] = counterHp;
       bossUpdates[`teachers/${tc.id}/hp`] = nextHp;
+      if (counterHp <= 0) {
+        bossUpdates[`students/${base.key}/isFainted`] = true;
+        bossUpdates[`students/${base.key}/reviveQuizPending`] = null;
+        bossUpdates[`students/${base.key}/reviveQuizClosed`] = null;
+        bossUpdates[`students/${base.key}/killedByName`] = `${tc.name} (${tcDigi.name})`;
+        bossUpdates[`students/${base.key}/killedById`] = tc.id;
+      }
       const saved = await commitPlayUpdate(bossUpdates, {
         [`students/${studentSaveKey(st)}/attackQuota`]: newQuota,
+        [`students/${base.key}/hp`]: counterHp,
         [`teachers/${tc.id}/hp`]: nextHp
       });
       if (!saved) { attackNotSaved(); return; }
       st.attackQuota = newQuota;
       st.exp = base.exp + bossExp;
       st.statPool = Math.floor(Number(st.statPool) || 0) + bossExp;
-      tc.hp = bossUpdates[`teachers/${tc.id}/hp`];
-      playSound('attack');
-      addBattleLog(`⚔️💥 [BOSS STRIKE / 首領戰] ${st.name} hit Teacher ${tc.name}'s [${tcDigi.name}] for ${dmg} DMG${bossHit.note ? ' · ' + bossHit.note : ''}! (+${bossExp} EXP)`, "battle", st.classId);
-      showToast("Hit Boss / 命中首領", `Dealt ${dmg} DMG to ${tcDigi.name}! (+${bossExp} EXP) / 對首領造成 ${dmg} 點傷害！(+${bossExp} EXP)`, "damage");
+      st.hp = counterHp;
+      st.isFainted = counterHp <= 0;
+      tc.hp = nextHp;
+      let revived = false;
+      const reviveCharges = autoReviveItemCount(st);
+      if (counterHp <= 0 && reviveCharges > 0) {
+        const full = fullHpOfStudent(st);
+        const reviveUpdates = {};
+        reviveUpdates[`students/${base.key}/hp`] = full;
+        reviveUpdates[`students/${base.key}/isFainted`] = false;
+        reviveUpdates[`students/${base.key}/killedByName`] = null;
+        reviveUpdates[`students/${base.key}/killedById`] = null;
+        reviveUpdates[`students/${base.key}/inventory/item_auto_revive`] = Math.max(0, reviveCharges - 1);
+        revived = await commitPlayUpdate(reviveUpdates, { [`students/${base.key}/hp`]: full });
+        if (revived) {
+          if (!st.inventory) st.inventory = {};
+          st.inventory.item_auto_revive = Math.max(0, reviveCharges - 1);
+          st.hp = full;
+          st.isFainted = false;
+          st.killedByName = null;
+          st.killedById = null;
+          logAutoRevive(st, bossClass, reviveCharges - 1);
+        }
+      }
+      if (counterHp <= 0 && !revived) {
+        st.reviveQuizClosed = null;
+        st.reviveQuizPending = null;
+        st.killedByName = `${tc.name} (${tcDigi.name})`;
+        st.killedById = tc.id;
+        playSound('faint');
+      } else {
+        playSound('attack');
+      }
+      addBattleLog(`⚔️💥 [BOSS STRIKE / 首領戰] ${st.name} hit Teacher ${tc.name}'s [${tcDigi.name}] for ${dmg} DMG${bossHit.note ? ' · ' + bossHit.note : ''}! Teacher countered for ${TEACHER_COUNTER_HP} HP. (+${bossExp} EXP)`, "battle", st.classId);
+      const counterText = revived
+        ? `老師反擊 ${TEACHER_COUNTER_HP} HP，自動復活核心已使用。 / The teacher countered for ${TEACHER_COUNTER_HP} HP and your revive core restored you.`
+        : (counterHp <= 0
+          ? `老師反擊 ${TEACHER_COUNTER_HP} HP，你已倒下。 / The teacher countered for ${TEACHER_COUNTER_HP} HP and you fainted.`
+          : `老師反擊 ${TEACHER_COUNTER_HP} HP，你剩餘 ${st.hp} HP。 / The teacher countered for ${TEACHER_COUNTER_HP} HP. You have ${st.hp} HP left.`);
+      showToast("Hit Boss / 命中首領", `對首領造成 ${dmg} 點傷害！(+${bossExp} EXP) ${counterText}`, "damage");
       updateStudentUI();
     }
 
