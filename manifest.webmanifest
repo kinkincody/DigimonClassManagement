@@ -1,0 +1,13 @@
+{
+  "id": "./",
+  "name": "DigimonClass",
+  "short_name": "DigimonClass",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#020617",
+  "theme_color": "#020617",
+  "icons": [
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" }
+  ]
+}

@@ -7,6 +7,7 @@
   <meta name="theme-color" content="#ffffff">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAYAAABS3GwHAAACUUlEQVR42u3ToRGAUAxEwS9xSHrAYGmBoukLBz0wDDPJrXgNXLJj2o5bSm0YQQBIAEgASABIAEgASOEA5mWVygaAAABAAAAgAAAQAAAIAAAEAAACAAABAIAAAEAAACAAABAAAAgAIwoACQAJAAkACQAJAAkACQAJAAkACQAJAAkACQAJAAkACQAJAAkACQAJAAkACQAJAAkACQAJAAkACQAJAAkACQAJAAkACQAJAAkACYD37efVJgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACgZwAA8AmAqlABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIDfH6tKAAAQBSD1hgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAABAAAAgAIwoACQAJAAkACQAJAAkACQAJAAkACQAJAAkACQAJAAkACQAJAAkACQAJAAkACQAJAAkACQAJAAkACQAJAAkACQAJAAkACQAJAAkACQABAIAAAEAAACAAABAAAAgAAAQAAAIAAAEAgACQogJAAEgASABIAEgASABIzXsA2J24YjfILmYAAAAASUVORK5CYII=">
   <link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAYAAABS3GwHAAACUUlEQVR42u3ToRGAUAxEwS9xSHrAYGmBoukLBz0wDDPJrXgNXLJj2o5bSm0YQQBIAEgASABIAEgASOEA5mWVygaAAABAAAAgAAAQAAAIAAAEAAACAAABAIAAAEAAACAAABAAAAgAIwoACQAJAAkACQAJAAkACQAJAAkACQAJAAkACQAJAAkACQAJAAkACQAJAAkACQAJAAkACQAJAAkACQAJAAkACQAJAAkACQAJAAkACYD37efVJgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACgZwAA8AmAqlABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIDfH6tKAAAQBSD1hgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAABAAAAgAIwoACQAJAAkACQAJAAkACQAJAAkACQAJAAkACQAJAAkACQAJAAkACQAJAAkACQAJAAkACQAJAAkACQAJAAkACQAJAAkACQAJAAkACQABAIAAAEAAACAAABAAAAgAAAQAAAIAAAEAgACQogJAAEgASABIAEgASABIzXsA2J24YjfILmYAAAAASUVORK5CYII=">
   <meta charset="UTF-8">
@@ -433,6 +434,15 @@
     </div>
   </div>
   <button id="classShareChip" type="button" onclick="openStudentClassShare()" class="fixed bottom-4 right-4 z-[1400] hidden min-h-12 rounded-full bg-amber-400 px-4 text-xs font-black text-slate-950 shadow-xl">共享 / Share</button>
+
+  <div id="homeScreenNotifyBar" class="fixed inset-x-3 top-3 z-[1200] hidden rounded-2xl border border-amber-400 bg-slate-950 p-3 text-slate-100 shadow-2xl">
+    <div class="text-xs font-black text-amber-200">主畫面通知 / Home-screen alerts</div>
+    <p class="mt-1 text-[11px] leading-relaxed text-slate-300">允許之後，老師發新公告時，手機會跳出系統通知，即使你正在看別的畫面。請在已加到主畫面的 App 裡按允許。 / After you allow this, a new class announcement shows a phone notification even when you are looking at another screen. Tap allow inside the app you saved to the home screen.</p>
+    <div class="mt-2 flex gap-2">
+      <button type="button" onclick="enableHomeScreenNotifications()" class="min-h-11 flex-1 rounded-xl bg-amber-400 text-xs font-black text-slate-950">允許通知 / Allow</button>
+      <button type="button" onclick="dismissHomeScreenNotifyBar()" class="min-h-11 rounded-xl bg-slate-800 px-3 text-xs font-bold text-slate-200">稍後 / Later</button>
+    </div>
+  </div>
 
   <div id="modalAnnouncementPicture" class="hidden" role="dialog" aria-modal="true" aria-label="Announcement picture">
     <div class="flex items-center justify-between gap-2 border-b border-slate-800 px-3 py-2">
@@ -1800,7 +1810,7 @@
     // ⚙️ 系統版本號管理與自動強制更新機制
     // 每當您修改或發布此 html 時，將 CURRENT_APP_VERSION 改大即可 (如 2.5.1, 2.6.0)
     // ==========================================
-    const CURRENT_APP_VERSION = "2.7.98";
+    const CURRENT_APP_VERSION = "2.7.99";
     let isForceUpdating = false;
     let forceUpdateTimer = null;
     let forceUpdateStamp = "";
@@ -2108,6 +2118,7 @@
   classMessageAccess: {},
   classGroups: {},
   groupChatManagers: {},
+  announcementNotifiers: {},
   messages: {},
   messageReads: {},
   worldRaids: {},
@@ -4115,6 +4126,170 @@ let studentHasSubmittedCurrentExam = false; // 標記當前學生是否已交卷
           <span class="font-mono text-[10px] text-slate-500">${escapeHtml(t.username || t.id)}</span>
         </label>`;
       }).join('');
+    }
+
+    function teacherCanSendAnnouncementAlert(teacherId) {
+      const id = String(teacherId || '');
+      if (!id) return false;
+      const map = appData.announcementNotifiers || {};
+      if (map[id]) return true;
+      const found = Object.keys(map).find(k => String(k).toLowerCase() === id.toLowerCase());
+      return !!(found && map[found]);
+    }
+
+    function writeAnnouncementNotifier(teacherId, allowed) {
+      if (!currentUser || currentUser.role !== 'superadmin') return;
+      const id = String(teacherId || '').trim();
+      if (!id) return;
+      if (!appData.announcementNotifiers) appData.announcementNotifiers = {};
+      if (allowed) appData.announcementNotifiers[id] = true;
+      else delete appData.announcementNotifiers[id];
+      saveLocalCache();
+      renderAnnouncementNotifierPanel();
+      if (dbRootRef) {
+        dbRootRef.child('systemSettings/announcementNotifiers/' + id).set(allowed ? true : null).catch(err => {
+          alert('儲存公告通知權限失敗: ' + (err && err.message ? err.message : err));
+        });
+      }
+    }
+
+    function toggleAnnouncementNotifier(encTeacher, allowed) {
+      writeAnnouncementNotifier(decodeURIComponent(encTeacher), !!allowed);
+    }
+
+    function renderAnnouncementNotifierPanel() {
+      const box = document.getElementById('superAdminAnnouncementNotifiers');
+      if (!box || !currentUser || currentUser.role !== 'superadmin') return;
+      const teachers = Object.values(appData.teachers || {});
+      if (!teachers.length) {
+        box.innerHTML = '<div class="text-slate-500 italic text-xs py-2">尚未有老師帳號。</div>';
+        return;
+      }
+      box.innerHTML = teachers.map(t => {
+        const on = teacherCanSendAnnouncementAlert(t.id);
+        const enc = encodeURIComponent(t.id);
+        return `<label class="flex items-center gap-2 min-h-12 px-3 py-2 rounded-lg border ${on ? 'border-amber-500/70 bg-amber-950/40 text-amber-200' : 'border-slate-800 bg-slate-950 text-slate-400'} cursor-pointer select-none">
+          <input type="checkbox" ${on ? 'checked' : ''} onchange="toggleAnnouncementNotifier('${enc}', this.checked)" class="accent-amber-500 cursor-pointer">
+          <span class="font-bold">${escapeHtml(t.name)}</span>
+          <span class="font-mono text-[10px] text-slate-500">${escapeHtml(t.username || t.id)}</span>
+        </label>`;
+      }).join('');
+    }
+
+    function isHomeScreenApp() {
+      return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    }
+
+    function registerDigimonWorker() {
+      if (!('serviceWorker' in navigator)) return Promise.resolve(null);
+      return navigator.serviceWorker.register('./sw.js').catch(() => null);
+    }
+
+    function paintHomeScreenNotifyBar() {
+      const bar = document.getElementById('homeScreenNotifyBar');
+      if (!bar) return;
+      const supported = typeof Notification !== 'undefined';
+      const granted = supported && Notification.permission === 'granted';
+      const dismissed = sessionStorage.getItem('DIGIMON_NOTIFY_LATER') === '1';
+      const show = supported && !granted && Notification.permission !== 'denied' && !dismissed && !!currentUser;
+      bar.classList.toggle('hidden', !show);
+    }
+
+    function dismissHomeScreenNotifyBar() {
+      try { sessionStorage.setItem('DIGIMON_NOTIFY_LATER', '1'); } catch (err) {}
+      paintHomeScreenNotifyBar();
+    }
+
+    async function enableHomeScreenNotifications() {
+      if (typeof Notification === 'undefined') {
+        alert('這部裝置不能顯示系統通知。 / This device cannot show system notifications.');
+        return;
+      }
+      const result = await Notification.requestPermission();
+      await registerDigimonWorker();
+      paintHomeScreenNotifyBar();
+      if (result !== 'granted') {
+        alert('未允許通知，手機就不會跳出。請在已加到主畫面的 App 裡允許。 / Notifications stay off until you allow them in the home-screen app.');
+        return;
+      }
+      showToast('通知已開啟 / Alerts on', '之後新公告會用系統通知跳出，即使你正在看別的畫面。 / A new announcement shows a phone notification even when you are looking at another screen.', 'info');
+    }
+
+    function announcementAlertCopy(item) {
+      const teacherName = String(item && item.teacherName || 'Teacher');
+      const classLabel = String(item && item.classLabel || item.classTag || 'ALL');
+      const extra = String(item && item.text || '').trim();
+      const lead = teacherName + ' 在【' + classLabel + '】發了新公告，請打開 App 查看。 / ' + teacherName + ' posted a new announcement in ' + classLabel + '. Please open the app and check it.';
+      return extra ? lead + ' ' + extra : lead;
+    }
+
+    function paintAnnouncementNotifyButton() {
+      const button = document.getElementById('btnNotifyAnnouncement');
+      const hint = document.getElementById('announcementNotifyHint');
+      const allowed = !!(currentUser && currentUser.role === 'teacher' && teacherCanSendAnnouncementAlert(currentUser.id));
+      if (button) button.classList.toggle('hidden', !allowed);
+      if (hint) hint.classList.toggle('hidden', !allowed);
+    }
+
+    function rememberAnnouncementAlert(id) {
+      let seen = [];
+      try { seen = JSON.parse(localStorage.getItem('DIGIMON_PUSH_SEEN') || '[]'); } catch (err) { seen = []; }
+      if (!Array.isArray(seen)) seen = [];
+      if (seen.indexOf(id) !== -1) return false;
+      seen.push(id);
+      try { localStorage.setItem('DIGIMON_PUSH_SEEN', JSON.stringify(seen.slice(-20))); } catch (err) {}
+      return true;
+    }
+
+    async function deliverAnnouncementAlert(id, item) {
+      if (!id || !item || !item.at) return;
+      if (syncedNow() - Number(item.at) > 2 * 60 * 1000) return;
+      if (currentUser && item.by && String(item.by) === String(currentUser.id)) return;
+      if (!rememberAnnouncementAlert(id)) return;
+      const title = 'DigimonClass 新公告';
+      const body = announcementAlertCopy(item);
+      if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+        try {
+          const reg = await registerDigimonWorker();
+          if (reg && reg.showNotification) {
+            await reg.showNotification(title, { body: body, tag: id, renotify: true, icon: './icon-192.png', data: { url: './index.html' } });
+          } else if (navigator.serviceWorker) {
+            const ready = await navigator.serviceWorker.ready;
+            if (ready.active) ready.active.postMessage({ type: 'announcement-notify', title: title, body: body, tag: id });
+            else await ready.showNotification(title, { body: body, tag: id, renotify: true, icon: './icon-192.png', data: { url: './index.html' } });
+          }
+        } catch (err) {}
+      }
+      if (typeof showToast === 'function') showToast(title, body, 'info');
+    }
+
+    function sendAnnouncementHomeAlert(classTag, text) {
+      if (!currentUser || !dbRootRef) return;
+      const allowed = currentUser.role === 'superadmin' || (currentUser.role === 'teacher' && teacherCanSendAnnouncementAlert(currentUser.id));
+      if (!allowed) return;
+      const target = classTag || selectedTeacherClass || 'ALL';
+      if (text == null) {
+        const latest = getTargetClassAnnouncements(target)[0];
+        text = latest && latest.text || '';
+      }
+      const now = syncedNow();
+      if (sendAnnouncementHomeAlert.lastAt && now - sendAnnouncementHomeAlert.lastAt < 15000 && sendAnnouncementHomeAlert.lastClass === target) return;
+      sendAnnouncementHomeAlert.lastAt = now;
+      sendAnnouncementHomeAlert.lastClass = target;
+      const tc = (appData.teachers && appData.teachers[currentUser.id]) || currentUser.data || {};
+      const payload = {
+        by: currentUser.id,
+        teacherName: String(tc.name || currentUser.id),
+        classTag: target,
+        classLabel: target === 'ALL' ? '全部班級 / All classes' : target,
+        text: String(text || '').slice(0, 80),
+        at: now
+      };
+      dbRootRef.child('systemSettings/announcementPushes').push().set(payload).then(() => {
+        showToast('已通知主畫面 / Home screen notified', payload.classLabel + ' 的新公告會跳出通知。 / Users who allowed alerts will be told to check this class.', 'info');
+      }).catch(err => {
+        alert('通知失敗 / Could not send the notification: ' + (err && err.message ? err.message : err));
+      });
     }
 
     function classGroupBucket(className) {
@@ -6518,6 +6693,7 @@ const PASSWORD_KDF_ITERS = 40000;
             if (parsed.classMessageAccess && typeof parsed.classMessageAccess === 'object') appData.classMessageAccess = parsed.classMessageAccess;
             if (parsed.classGroups && typeof parsed.classGroups === 'object') appData.classGroups = parsed.classGroups;
             if (parsed.groupChatManagers && typeof parsed.groupChatManagers === 'object') appData.groupChatManagers = parsed.groupChatManagers;
+            if (parsed.announcementNotifiers && typeof parsed.announcementNotifiers === 'object') appData.announcementNotifiers = parsed.announcementNotifiers;
             if (parsed.messages && typeof parsed.messages === 'object') appData.messages = parsed.messages;
             if (parsed.systemSettings && typeof parsed.systemSettings === 'object') appData.systemSettings = parsed.systemSettings;
             if (!Object.keys(appData.classMessageAccess || {}).length && appData.systemSettings && appData.systemSettings.classMessageAccess) {
@@ -6870,6 +7046,18 @@ const PASSWORD_KDF_ITERS = 40000;
           else refreshClassChatUI();
         });
 
+        dbRootRef.child('systemSettings/announcementNotifiers').on('value', (snap) => {
+          appData.announcementNotifiers = snap.val() || {};
+          saveLocalCache();
+          if (currentUser && currentUser.role === 'superadmin') renderAnnouncementNotifierPanel();
+          paintAnnouncementNotifyButton();
+        });
+
+        dbRootRef.child('systemSettings/announcementPushes').limitToLast(8).on('child_added', (snap) => {
+          const item = snap.val() || {};
+          deliverAnnouncementAlert(snap.key, item);
+        });
+
         
 
         dbRootRef.child('battleLogs').limitToLast(50).on('value', (snap) => {
@@ -7084,6 +7272,8 @@ const PASSWORD_KDF_ITERS = 40000;
         console.error("App startup failure:", e);
       }
       ensureTerritoryDailyTimer();
+      registerDigimonWorker();
+      paintHomeScreenNotifyBar();
       const deathReviveBtn = document.getElementById('btnDeathReviveQuiz');
       if (deathReviveBtn && !deathReviveBtn.dataset.bound) {
         deathReviveBtn.dataset.bound = '1';
@@ -10439,6 +10629,9 @@ function rejectFactionRequest(reqKey) {
       newRef.set(newAnnouncement).then(() => {
         playSound('shield');
         showToast("Announcement Posted", `Pinned announcement to [${targetClass === 'ALL' ? 'All Classes' : targetClass}]!`, "info");
+        if (currentUser && (currentUser.role === 'superadmin' || teacherCanSendAnnouncementAlert(currentUser.id))) {
+          sendAnnouncementHomeAlert(targetClass, text);
+        }
       }).catch(err => {
         if (appData.announcements[tagKey]) delete appData.announcements[tagKey][annId];
         if (image) {
@@ -10640,6 +10833,8 @@ function rejectFactionRequest(reqKey) {
       }
 
       if (announcementPictureView.src && !announcementPictureIsPosted(announcementPictureView.src)) closeAnnouncementPicture();
+      paintAnnouncementNotifyButton();
+      paintHomeScreenNotifyBar();
     }
 
     const announcementPictureView = {
@@ -11768,6 +11963,7 @@ function getTeacherTemplate() {
           </div>
           <div class="flex items-center gap-2">
             <span class="text-xs text-amber-300 font-mono font-bold" id="teacherAnnouncementTargetTag">Target: All Classes</span>
+            <button id="btnNotifyAnnouncement" type="button" onclick="sendAnnouncementHomeAlert()" class="hidden px-2.5 py-1 rounded bg-amber-400 text-slate-950 text-xs font-black cursor-pointer active:scale-95">通知主畫面 / Notify</button>
             <button onclick="clearCurrentClassAnnouncements()" class="px-2.5 py-1 rounded bg-rose-950 border border-rose-600 text-rose-300 text-xs font-bold hover:bg-rose-900 transition flex items-center gap-1 cursor-pointer active:scale-95">
               <i class="fa-solid fa-trash-can"></i> Clear All
             </button>
@@ -11789,6 +11985,7 @@ function getTeacherTemplate() {
           <button type="button" onclick="clearAnnouncementPicture()" class="min-h-11 shrink-0 rounded-lg border border-rose-700 px-3 text-xs font-bold text-rose-300">移除 / Remove</button>
         </div>
         <p class="text-[11px] text-slate-400">圖片會暫時存在 Firebase。刪除這則公告時，圖片會一併從伺服器移除。 / The picture stays on Firebase until you delete this announcement. Deleting the announcement deletes the picture too.</p>
+        <p id="announcementNotifyHint" class="hidden text-[11px] text-amber-200">你已獲授權。發布公告時，會通知所有已允許通知、並把 App 放在主畫面的用戶，告訴他們是哪一班的新公告。 / You are allowed to alert every home-screen user who turned notifications on. Posting tells them which class has a new announcement.</p>
         <div class="mt-3">
           <div id="teacherAnnouncementList" class="space-y-1.5"></div>
         </div>
@@ -12334,6 +12531,13 @@ function getSuperAdminTemplate() {
       </div>
       <div id="superAdminGroupChatManagers" class="flex flex-wrap gap-2"></div>
     </div>
+    <div class="bg-slate-900 border border-amber-500/40 rounded-xl p-5 shadow-lg">
+      <div class="border-b border-slate-800 pb-4 mb-4">
+        <h2 class="text-base font-bold text-amber-300"><i class="fa-solid fa-bell mr-2"></i>Announcement Alerts 公告通知</h2>
+        <p class="text-xs text-slate-400 mt-1">勾選的老師可以把新公告通知所有已把 App 加到主畫面、並允許通知的用戶。通知會寫明是哪一班，請他們打開 App 查看。沒有勾選的老師仍可發布公告，但不能發送這個通知。<br>Checked teachers can alert everyone who saved the app to the home screen and allowed notifications. The alert names the class and asks them to open the app. Other teachers can still post announcements.</p>
+      </div>
+      <div id="superAdminAnnouncementNotifiers" class="flex flex-wrap gap-2"></div>
+    </div>
     <div class="bg-slate-900 border border-cyan-500/30 rounded-xl p-5 shadow-lg">
       <div class="flex flex-wrap justify-between items-center border-b border-slate-800 pb-4 mb-4 gap-3">
         <h2 class="text-base font-bold text-cyan-300"><i class="fa-solid fa-users-gear mr-2"></i>Global Students Directory</h2>
@@ -12354,6 +12558,7 @@ function getSuperAdminTemplate() {
     async function enterDashboard() {
   if (!currentUser) return;
   persistOverCapShields();
+  paintHomeScreenNotifyBar();
 
   // 🛡️ 防禦核心：嚴密阻擋學生在 F12 Console 隨意捏造 currentUser.role 進入介面
   if (currentUser.role === 'superadmin') {
@@ -12504,6 +12709,7 @@ function logout() {
   }
   if (shareChip) shareChip.classList.add('hidden');
   closeAnnouncementPicture();
+  paintHomeScreenNotifyBar();
   paintWorldRaidOverlay();
   selectedTeacherChatClass = "";
   selectedTeacherChatStudent = "";
@@ -18886,6 +19092,7 @@ function teacherToggleClassSpy(studentId, event) {
         stBox.innerHTML = '<div class="col-span-full py-10 text-center text-slate-500 italic text-xs">No student accounts found.</div>';
         renderClassMessageAccessPanel();
         renderGroupChatManagerPanel();
+        renderAnnouncementNotifierPanel();
         updatePasswordChangeControls();
         return;
       }
@@ -18932,6 +19139,7 @@ function teacherToggleClassSpy(studentId, event) {
       });
       renderClassMessageAccessPanel();
       renderGroupChatManagerPanel();
+      renderAnnouncementNotifierPanel();
       updatePasswordChangeControls();
     }
 
@@ -18947,6 +19155,9 @@ function teacherToggleClassSpy(studentId, event) {
       });
       if (appData.groupChatManagers && appData.groupChatManagers[id]) {
         updates[`systemSettings/groupChatManagers/${id}`] = null;
+      }
+      if (appData.announcementNotifiers && appData.announcementNotifiers[id]) {
+        updates[`systemSettings/announcementNotifiers/${id}`] = null;
       }
       executeAtomicMultiPathUpdate(updates);
     }
