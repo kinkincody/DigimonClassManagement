@@ -53,6 +53,11 @@
     #modalClassShare { position: fixed; inset: 0; z-index: 1400; background: #020617; padding: 12px; overflow: auto; }
     #modalClassShare.hidden { display: none !important; }
     #classShareChip { position: fixed; right: 16px; bottom: 16px; z-index: 1400; }
+    #modalAnnouncementPicture { position: fixed; inset: 0; z-index: 1500; background: #020617; display: flex; flex-direction: column; touch-action: none; }
+    #modalAnnouncementPicture.hidden { display: none !important; }
+    #annPicStage { position: relative; flex: 1; min-height: 0; overflow: hidden; touch-action: none; }
+    #annPicImg { position: absolute; left: 0; top: 0; max-width: none; transform-origin: 0 0; user-select: none; -webkit-user-drag: none; }
+    .announcement-picture { display: block; width: 100%; max-height: 16rem; object-fit: contain; background: #020617; border-radius: 0.75rem; }
     #modalClassShare .question-media-stage { max-height: calc(100dvh - 7.5rem); }
     .question-media.is-draw .question-media-ink { pointer-events: auto; touch-action: none; cursor: crosshair; }
     #modalQuizOverlay, #modalExamStudent { padding: 0; }
@@ -428,6 +433,21 @@
     </div>
   </div>
   <button id="classShareChip" type="button" onclick="openStudentClassShare()" class="fixed bottom-4 right-4 z-[1400] hidden min-h-12 rounded-full bg-amber-400 px-4 text-xs font-black text-slate-950 shadow-xl">共享 / Share</button>
+
+  <div id="modalAnnouncementPicture" class="hidden" role="dialog" aria-modal="true" aria-label="Announcement picture">
+    <div class="flex items-center justify-between gap-2 border-b border-slate-800 px-3 py-2">
+      <div class="min-w-0 text-xs font-black text-amber-200">公告圖片 / Announcement picture</div>
+      <div class="flex shrink-0 items-center gap-1">
+        <button type="button" onclick="zoomAnnouncementPictureBy(1/1.25)" class="min-h-11 min-w-11 rounded-xl bg-slate-800 text-sm font-black text-white">－</button>
+        <button type="button" onclick="zoomAnnouncementPictureBy(1.25)" class="min-h-11 min-w-11 rounded-xl bg-slate-800 text-sm font-black text-white">＋</button>
+        <button type="button" onclick="fitAnnouncementPicture()" class="min-h-11 rounded-xl bg-slate-800 px-3 text-xs font-black text-white">還原 / Fit</button>
+        <button type="button" onclick="closeAnnouncementPicture()" class="min-h-11 rounded-xl bg-amber-400 px-3 text-xs font-black text-slate-950">關閉 / Close</button>
+      </div>
+    </div>
+    <div id="annPicStage">
+      <img id="annPicImg" alt="Announcement picture" draggable="false">
+    </div>
+  </div>
 
   <!-- ⚡ Live Class Quiz Overlay (學生搶答視窗) -->
   <div id="modalQuizOverlay" class="fixed inset-0 z-[1000] bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4 hidden">
@@ -1780,7 +1800,7 @@
     // ⚙️ 系統版本號管理與自動強制更新機制
     // 每當您修改或發布此 html 時，將 CURRENT_APP_VERSION 改大即可 (如 2.5.1, 2.6.0)
     // ==========================================
-    const CURRENT_APP_VERSION = "2.7.97";
+    const CURRENT_APP_VERSION = "2.7.98";
     let isForceUpdating = false;
     let forceUpdateTimer = null;
     let forceUpdateStamp = "";
@@ -6518,6 +6538,7 @@ const PASSWORD_KDF_ITERS = 40000;
       stripAccountMap(appData.superAdmins);
       const payload = Object.assign({}, appData);
       delete payload.messages;
+      if (payload.announcements) payload.announcements = announcementsWithoutPictures(payload.announcements);
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
       } catch (e) {
@@ -10270,11 +10291,111 @@ function rejectFactionRequest(reqKey) {
       return dbRootRef.child(`systemSettings/announcements/${tagKey}`);
     }
 
+    let announcementDraftImage = '';
+
+    function announcementsWithoutPictures(source) {
+      const out = {};
+      Object.keys(source || {}).forEach(tag => {
+        const bucket = source[tag];
+        if (!bucket || typeof bucket !== 'object') return;
+        out[tag] = {};
+        Object.keys(bucket).forEach(id => {
+          const item = Object.assign({}, bucket[id]);
+          delete item.image;
+          out[tag][id] = item;
+        });
+      });
+      return out;
+    }
+
+    function announcementImageSrc(ann) {
+      const src = String(ann && ann.image || '');
+      if (!/^data:image\/(?:jpeg|jpg|png|webp);base64,[a-z0-9+/=\s]+$/i.test(src)) return '';
+      if (src.length > 800000) return '';
+      return src;
+    }
+
+    function readAnnouncementPicture(file) {
+      return new Promise((resolve, reject) => {
+        if (!file || !/^image\//.test(file.type || '')) {
+          reject(new Error('type'));
+          return;
+        }
+        if (file.size > 12 * 1024 * 1024) {
+          reject(new Error('size'));
+          return;
+        }
+        const reader = new FileReader();
+        reader.onerror = () => reject(reader.error || new Error('read'));
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const maxW = 1400;
+            const scale = img.width > maxW ? maxW / img.width : 1;
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.max(1, Math.round(img.width * scale));
+            canvas.height = Math.max(1, Math.round(img.height * scale));
+            canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+            let quality = 0.82;
+            let src = canvas.toDataURL('image/jpeg', quality);
+            while (src.length > 620000 && quality > 0.4) {
+              quality -= 0.1;
+              src = canvas.toDataURL('image/jpeg', quality);
+            }
+            if (!announcementImageSrc({ image: src })) {
+              reject(new Error('large'));
+              return;
+            }
+            resolve(src);
+          };
+          img.onerror = () => reject(new Error('image'));
+          img.src = String(reader.result || '');
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function paintAnnouncementPreview() {
+      const box = document.getElementById('teacherAnnouncementPreview');
+      const img = document.getElementById('teacherAnnouncementPreviewImg');
+      if (!box || !img) return;
+      if (!announcementDraftImage) {
+        box.classList.add('hidden');
+        img.removeAttribute('src');
+        return;
+      }
+      img.src = announcementDraftImage;
+      box.classList.remove('hidden');
+    }
+
+    function clearAnnouncementPicture() {
+      announcementDraftImage = '';
+      paintAnnouncementPreview();
+    }
+
+    async function pickAnnouncementPicture(event) {
+      const input = event.target;
+      const file = input.files && input.files[0];
+      input.value = '';
+      if (!file || !currentUser || currentUser.role !== 'teacher') return;
+      try {
+        announcementDraftImage = await readAnnouncementPicture(file);
+        paintAnnouncementPreview();
+      } catch (err) {
+        announcementDraftImage = '';
+        paintAnnouncementPreview();
+        const reason = err && err.message;
+        if (reason === 'size' || reason === 'large') alert('圖片太大，請換一張較小的圖。 / This picture is too large. Choose a smaller one.');
+        else alert('這張圖片讀不到。 / This picture could not be read.');
+      }
+    }
+
     function publishTeacherAnnouncement() {
       if (!currentUser || currentUser.role !== 'teacher') return;
       const inputEl = document.getElementById('teacherAnnouncementInput');
       const text = (inputEl.value || '').trim();
-      if (!text) return alert("Please enter announcement content!");
+      const image = announcementImageSrc({ image: announcementDraftImage });
+      if (!text && !image) return alert("Please enter announcement content or choose a picture! / 請輸入公告或選擇圖片。");
 
       const targetClass = selectedTeacherClass || 'ALL';
       const tagKey = sanitizeClassKey(targetClass);
@@ -10292,6 +10413,7 @@ function rejectFactionRequest(reqKey) {
         timestamp: syncedNow(),
         time: serverClockText(false)
       };
+      if (image) newAnnouncement.image = image;
 
       if (!appData.announcements) appData.announcements = {};
       if (!appData.announcements[tagKey]) appData.announcements[tagKey] = {};
@@ -10301,6 +10423,7 @@ function rejectFactionRequest(reqKey) {
         appData.announcements[tagKey][localId] = newAnnouncement;
         saveLocalCache();
         inputEl.value = '';
+        clearAnnouncementPicture();
         renderAnnouncementsUI();
         return;
       }
@@ -10310,6 +10433,7 @@ function rejectFactionRequest(reqKey) {
       appData.announcements[tagKey][annId] = newAnnouncement;
       saveLocalCache();
       inputEl.value = '';
+      clearAnnouncementPicture();
       renderAnnouncementsUI();
 
       newRef.set(newAnnouncement).then(() => {
@@ -10317,6 +10441,11 @@ function rejectFactionRequest(reqKey) {
         showToast("Announcement Posted", `Pinned announcement to [${targetClass === 'ALL' ? 'All Classes' : targetClass}]!`, "info");
       }).catch(err => {
         if (appData.announcements[tagKey]) delete appData.announcements[tagKey][annId];
+        if (image) {
+          announcementDraftImage = image;
+          paintAnnouncementPreview();
+        }
+        inputEl.value = text;
         saveLocalCache();
         renderAnnouncementsUI();
         alert("Failed to publish announcement: " + (err && err.message ? err.message : err));
@@ -10335,7 +10464,8 @@ function rejectFactionRequest(reqKey) {
       }
       if (!dbRootRef) return;
       dbRootRef.child(`systemSettings/announcements/${tagKey}/${annId}`).remove().then(() => {
-        showToast("Announcement Removed", "Pinned notice deleted.", "info");
+        const hadPicture = !!(previous && previous.image);
+        showToast("Announcement Removed", hadPicture ? "公告和圖片已從伺服器刪除。 / The notice and its picture were deleted from the server." : "Pinned notice deleted.", "info");
       }).catch(err => {
         if (previous) {
           if (!appData.announcements[tagKey]) appData.announcements[tagKey] = {};
@@ -10367,7 +10497,8 @@ function rejectFactionRequest(reqKey) {
       if (!dbRootRef) return;
       announcementListRef(tagKey).remove().then(() => {
         playSound('attack');
-        showToast("Announcements Cleared", `All notices for [${targetClass}] have been cleared!`, "damage");
+        const hadPicture = !!(previous && Object.keys(previous).some(id => previous[id] && previous[id].image));
+        showToast("Announcements Cleared", hadPicture ? `已清除 [${targetClass}] 的公告，圖片也從伺服器刪除。 / Notices for [${targetClass}] and their pictures were deleted.` : `All notices for [${targetClass}] have been cleared!`, "damage");
       }).catch(err => {
         if (previous) {
           if (!appData.announcements) appData.announcements = {};
@@ -10377,6 +10508,24 @@ function rejectFactionRequest(reqKey) {
         }
         alert("Failed to clear announcements: " + (err && err.message ? err.message : err));
       });
+    }
+
+    function appendAnnouncementPicture(parent, src) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'mt-2 block w-full overflow-hidden rounded-xl border border-amber-500/40 bg-slate-950 p-1 text-left cursor-pointer';
+      const img = document.createElement('img');
+      img.src = src;
+      img.alt = 'Announcement picture';
+      img.className = 'announcement-picture';
+      img.draggable = false;
+      const hint = document.createElement('div');
+      hint.className = 'px-1 py-1 text-[10px] font-bold text-amber-200';
+      hint.textContent = '點一下放大，雙指開合 / Tap to enlarge, pinch to zoom';
+      button.appendChild(img);
+      button.appendChild(hint);
+      button.addEventListener('click', () => openAnnouncementPicture(src));
+      parent.appendChild(button);
     }
 
     function renderAnnouncementsUI() {
@@ -10398,31 +10547,49 @@ function rejectFactionRequest(reqKey) {
 
         combinedAnnouncements.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
         const pinnedTop3 = combinedAnnouncements.slice(0, 3);
+        stContainer.replaceChildren();
 
         if (pinnedTop3.length === 0) {
-          stContainer.innerHTML = '<div class="text-xs text-slate-400 italic">No class announcements right now.</div>';
+          const empty = document.createElement('div');
+          empty.className = 'text-xs text-slate-400 italic';
+          empty.textContent = 'No class announcements right now. / 目前無班級公告。';
+          stContainer.appendChild(empty);
         } else {
-          let html = '';
           pinnedTop3.forEach(ann => {
-            html += `
-              <div class="bg-slate-950/90 border border-amber-500/40 rounded-xl p-3 flex items-start justify-between gap-3 shadow-md">
-                <div class="flex items-start gap-2.5">
-                  <div class="w-7 h-7 rounded-lg bg-amber-500/20 border border-amber-400/60 flex items-center justify-center text-amber-300 text-xs shrink-0 mt-0.5">
-                    <i class="fa-solid fa-thumbtack"></i>
-                  </div>
-                  <div>
-                    <div class="flex items-center gap-2">
-                      <span class="text-xs font-bold text-amber-300">${ann.teacherName || 'Teacher'}</span>
-                      <span class="text-[10px] text-slate-500 font-mono">[${ann.time || ''}]</span>
-                      <span class="text-[9px] px-1.5 py-0.2 rounded bg-amber-950/80 text-amber-400 border border-amber-600/50 font-bold">${ann.classTag || 'Notice'}</span>
-                    </div>
-                    <p class="text-xs text-slate-100 font-medium mt-1 leading-relaxed whitespace-pre-wrap">${ann.text}</p>
-                  </div>
-                </div>
-              </div>
-            `;
+            const card = document.createElement('div');
+            card.className = 'bg-slate-950/90 border border-amber-500/40 rounded-xl p-3 shadow-md';
+            const row = document.createElement('div');
+            row.className = 'flex items-start gap-2.5';
+            const pin = document.createElement('div');
+            pin.className = 'w-7 h-7 rounded-lg bg-amber-500/20 border border-amber-400/60 flex items-center justify-center text-amber-300 text-xs shrink-0 mt-0.5';
+            pin.innerHTML = '<i class="fa-solid fa-thumbtack"></i>';
+            const body = document.createElement('div');
+            body.className = 'min-w-0 flex-1';
+            const meta = document.createElement('div');
+            meta.className = 'flex items-center gap-2 flex-wrap';
+            const name = document.createElement('span');
+            name.className = 'text-xs font-bold text-amber-300';
+            name.textContent = ann.teacherName || 'Teacher';
+            const time = document.createElement('span');
+            time.className = 'text-[10px] text-slate-500 font-mono';
+            time.textContent = '[' + (ann.time || '') + ']';
+            const tag = document.createElement('span');
+            tag.className = 'text-[9px] px-1.5 py-0.2 rounded bg-amber-950/80 text-amber-400 border border-amber-600/50 font-bold';
+            tag.textContent = ann.classTag || 'Notice';
+            meta.append(name, time, tag);
+            body.appendChild(meta);
+            if (ann.text) {
+              const copy = document.createElement('p');
+              copy.className = 'text-xs text-slate-100 font-medium mt-1 leading-relaxed whitespace-pre-wrap';
+              copy.textContent = ann.text;
+              body.appendChild(copy);
+            }
+            const src = announcementImageSrc(ann);
+            if (src) appendAnnouncementPicture(body, src);
+            row.append(pin, body);
+            card.appendChild(row);
+            stContainer.appendChild(card);
           });
-          stContainer.innerHTML = html;
         }
       }
 
@@ -10438,30 +10605,237 @@ function rejectFactionRequest(reqKey) {
 
         const classAnnouncements = getTargetClassAnnouncements(targetClass).slice(0, 3);
         if (tcCountEl) tcCountEl.textContent = classAnnouncements.length;
+        tcContainer.replaceChildren();
 
         if (classAnnouncements.length === 0) {
-          tcContainer.innerHTML = `<div class="text-slate-500 text-xs italic">No active announcements for [${targetClass}].</div>`;
+          const empty = document.createElement('div');
+          empty.className = 'text-slate-500 text-xs italic';
+          empty.textContent = 'No active announcements for [' + targetClass + '].';
+          tcContainer.appendChild(empty);
         } else {
-          let html = '';
           classAnnouncements.forEach(ann => {
-            html += `
-              <div class="bg-slate-950 border border-amber-500/30 rounded-xl p-2.5 flex items-center justify-between gap-3">
-                <div class="flex items-start gap-2.5 min-w-0">
-                  <i class="fa-solid fa-thumbtack text-amber-400 text-xs mt-1 shrink-0"></i>
-                  <div class="truncate">
-                    <div class="text-xs text-slate-200 font-bold truncate">${ann.text}</div>
-                    <div class="text-[10px] text-slate-400 font-mono mt-0.5">By ${ann.teacherName || 'Teacher'} · ${ann.time || ''}</div>
-                  </div>
-                </div>
-                <button onclick="deleteSingleAnnouncement('${ann.id}', '${targetClass}')" class="p-1.5 rounded bg-slate-900 hover:bg-rose-950 border border-rose-700/50 text-rose-400 text-xs transition cursor-pointer active:scale-95 shrink-0" title="Delete Announcement">
-                  <i class="fa-solid fa-xmark"></i>
-                </button>
-              </div>
-            `;
+            const card = document.createElement('div');
+            card.className = 'bg-slate-950 border border-amber-500/30 rounded-xl p-2.5 flex items-start justify-between gap-3';
+            const body = document.createElement('div');
+            body.className = 'min-w-0 flex-1';
+            const title = document.createElement('div');
+            title.className = 'text-xs text-slate-200 font-bold break-words';
+            title.textContent = ann.text || '（圖片） / Picture';
+            const meta = document.createElement('div');
+            meta.className = 'text-[10px] text-slate-400 font-mono mt-0.5';
+            meta.textContent = 'By ' + (ann.teacherName || 'Teacher') + ' · ' + (ann.time || '');
+            body.append(title, meta);
+            const src = announcementImageSrc(ann);
+            if (src) appendAnnouncementPicture(body, src);
+            const remove = document.createElement('button');
+            remove.type = 'button';
+            remove.className = 'p-1.5 rounded bg-slate-900 hover:bg-rose-950 border border-rose-700/50 text-rose-400 text-xs transition cursor-pointer active:scale-95 shrink-0';
+            remove.title = 'Delete Announcement';
+            remove.innerHTML = '<i class="fa-solid fa-xmark"></i>';
+            remove.addEventListener('click', () => deleteSingleAnnouncement(ann.id, targetClass));
+            card.append(body, remove);
+            tcContainer.appendChild(card);
           });
-          tcContainer.innerHTML = html;
         }
       }
+
+      if (announcementPictureView.src && !announcementPictureIsPosted(announcementPictureView.src)) closeAnnouncementPicture();
+    }
+
+    const announcementPictureView = {
+      scale: 1,
+      base: 1,
+      x: 0,
+      y: 0,
+      src: '',
+      pointers: new Map(),
+      pinch: null,
+      moved: 0,
+      lastTap: 0,
+      usedPinch: false
+    };
+
+    function announcementPictureIsPosted(src) {
+      const groups = appData.announcements || {};
+      return Object.keys(groups).some(tag => {
+        const bucket = groups[tag] || {};
+        return Object.keys(bucket).some(id => bucket[id] && bucket[id].image === src);
+      });
+    }
+
+    function paintAnnouncementPicture() {
+      const img = document.getElementById('annPicImg');
+      if (!img) return;
+      const size = announcementPictureView.base * announcementPictureView.scale;
+      img.style.transform = 'translate(' + announcementPictureView.x + 'px,' + announcementPictureView.y + 'px) scale(' + size + ')';
+    }
+
+    function clampAnnouncementPicturePan() {
+      const stage = document.getElementById('annPicStage');
+      const img = document.getElementById('annPicImg');
+      if (!stage || !img || !img.naturalWidth) return;
+      const view = announcementPictureView;
+      const width = img.naturalWidth * view.base * view.scale;
+      const height = img.naturalHeight * view.base * view.scale;
+      const sw = stage.clientWidth;
+      const sh = stage.clientHeight;
+      if (view.scale <= 1.01) {
+        view.x = (sw - width) / 2;
+        view.y = (sh - height) / 2;
+        return;
+      }
+      view.x = Math.min(sw - 48, Math.max(48 - width, view.x));
+      view.y = Math.min(sh - 48, Math.max(48 - height, view.y));
+    }
+
+    function fitAnnouncementPicture() {
+      const stage = document.getElementById('annPicStage');
+      const img = document.getElementById('annPicImg');
+      if (!stage || !img || !img.naturalWidth) return;
+      const sw = stage.clientWidth || 1;
+      const sh = stage.clientHeight || 1;
+      announcementPictureView.base = Math.min(sw / img.naturalWidth, sh / img.naturalHeight);
+      announcementPictureView.scale = 1;
+      announcementPictureView.x = (sw - img.naturalWidth * announcementPictureView.base) / 2;
+      announcementPictureView.y = (sh - img.naturalHeight * announcementPictureView.base) / 2;
+      paintAnnouncementPicture();
+    }
+
+    function zoomAnnouncementPicture(nextScale, clientX, clientY) {
+      const stage = document.getElementById('annPicStage');
+      const img = document.getElementById('annPicImg');
+      if (!stage || !img || !announcementPictureView.base) return;
+      const rect = stage.getBoundingClientRect();
+      const px = clientX - rect.left;
+      const py = clientY - rect.top;
+      const prev = announcementPictureView.base * announcementPictureView.scale;
+      const clamped = Math.max(1, Math.min(5, nextScale));
+      const next = announcementPictureView.base * clamped;
+      if (!prev) return;
+      const ratio = next / prev;
+      announcementPictureView.x = px - (px - announcementPictureView.x) * ratio;
+      announcementPictureView.y = py - (py - announcementPictureView.y) * ratio;
+      announcementPictureView.scale = clamped;
+      clampAnnouncementPicturePan();
+      paintAnnouncementPicture();
+    }
+
+    function zoomAnnouncementPictureBy(factor) {
+      const stage = document.getElementById('annPicStage');
+      if (!stage) return;
+      const rect = stage.getBoundingClientRect();
+      zoomAnnouncementPicture(announcementPictureView.scale * factor, rect.left + rect.width / 2, rect.top + rect.height / 2);
+    }
+
+    function ensureAnnouncementPictureGestures() {
+      const stage = document.getElementById('annPicStage');
+      if (!stage || stage.dataset.ready === '1') return;
+      stage.dataset.ready = '1';
+      const view = announcementPictureView;
+      const point = (event) => ({ x: event.clientX, y: event.clientY });
+      const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+      stage.addEventListener('pointerdown', (event) => {
+        try { stage.setPointerCapture(event.pointerId); } catch (err) {}
+        view.pointers.set(event.pointerId, point(event));
+        view.moved = 0;
+        if (view.pointers.size >= 2) view.usedPinch = true;
+        if (view.pointers.size === 2) {
+          const pts = Array.from(view.pointers.values());
+          view.pinch = { dist: Math.max(1, distance(pts[0], pts[1])), scale: view.scale, midX: (pts[0].x + pts[1].x) / 2, midY: (pts[0].y + pts[1].y) / 2 };
+        }
+      });
+      stage.addEventListener('pointermove', (event) => {
+        const prev = view.pointers.get(event.pointerId);
+        if (!prev) return;
+        const now = point(event);
+        view.moved += Math.hypot(now.x - prev.x, now.y - prev.y);
+        view.pointers.set(event.pointerId, now);
+        if (view.pointers.size >= 2 && view.pinch) {
+          const pts = Array.from(view.pointers.values());
+          const dist = Math.max(1, distance(pts[0], pts[1]));
+          const midX = (pts[0].x + pts[1].x) / 2;
+          const midY = (pts[0].y + pts[1].y) / 2;
+          zoomAnnouncementPicture(view.pinch.scale * (dist / view.pinch.dist), midX, midY);
+          view.x += midX - view.pinch.midX;
+          view.y += midY - view.pinch.midY;
+          view.pinch.midX = midX;
+          view.pinch.midY = midY;
+          clampAnnouncementPicturePan();
+          paintAnnouncementPicture();
+          return;
+        }
+        if (view.pointers.size === 1 && view.scale > 1.01) {
+          view.x += now.x - prev.x;
+          view.y += now.y - prev.y;
+          clampAnnouncementPicturePan();
+          paintAnnouncementPicture();
+        }
+      });
+      stage.addEventListener('pointerup', (event) => finishAnnouncementPointer(event));
+      stage.addEventListener('pointercancel', (event) => finishAnnouncementPointer(event));
+      stage.addEventListener('wheel', (event) => {
+        event.preventDefault();
+        const factor = event.deltaY < 0 ? 1.12 : (1 / 1.12);
+        zoomAnnouncementPicture(view.scale * factor, event.clientX, event.clientY);
+      }, { passive: false });
+      window.addEventListener('resize', () => {
+        if (view.src && view.scale <= 1.01) fitAnnouncementPicture();
+      });
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && view.src) closeAnnouncementPicture();
+      });
+    }
+
+    function finishAnnouncementPointer(event) {
+      const view = announcementPictureView;
+      const stage = document.getElementById('annPicStage');
+      view.pointers.delete(event.pointerId);
+      if (stage && stage.hasPointerCapture && stage.hasPointerCapture(event.pointerId)) {
+        try { stage.releasePointerCapture(event.pointerId); } catch (err) {}
+      }
+      if (view.pointers.size < 2) view.pinch = null;
+      if (view.pointers.size > 0) return;
+      const tapped = !view.usedPinch && view.moved < 12;
+      view.usedPinch = false;
+      if (!tapped) {
+        view.lastTap = 0;
+        return;
+      }
+      const now = Date.now();
+      if (now - view.lastTap < 320) {
+        view.lastTap = 0;
+        if (view.scale > 1.05) fitAnnouncementPicture();
+        else zoomAnnouncementPicture(2.5, event.clientX, event.clientY);
+        return;
+      }
+      view.lastTap = now;
+    }
+
+    function openAnnouncementPicture(src) {
+      const safe = announcementImageSrc({ image: src });
+      const modal = document.getElementById('modalAnnouncementPicture');
+      const img = document.getElementById('annPicImg');
+      if (!safe || !modal || !img) return;
+      ensureAnnouncementPictureGestures();
+      announcementPictureView.src = safe;
+      announcementPictureView.scale = 1;
+      document.body.dataset.annPicScroll = document.body.style.overflow || '';
+      document.body.style.overflow = 'hidden';
+      modal.classList.remove('hidden');
+      img.onload = () => fitAnnouncementPicture();
+      if (img.src !== safe) img.src = safe;
+      else if (img.complete) fitAnnouncementPicture();
+    }
+
+    function closeAnnouncementPicture() {
+      const modal = document.getElementById('modalAnnouncementPicture');
+      const img = document.getElementById('annPicImg');
+      announcementPictureView.src = '';
+      announcementPictureView.pointers.clear();
+      announcementPictureView.pinch = null;
+      document.body.style.overflow = document.body.dataset.annPicScroll || '';
+      if (modal) modal.classList.add('hidden');
+      if (img) img.removeAttribute('src');
     }
 
     function studentSaveKey(studentOrId) {
@@ -11401,10 +11775,20 @@ function getTeacherTemplate() {
         </div>
         <div class="flex flex-wrap sm:flex-nowrap gap-2 items-center">
           <input type="text" id="teacherAnnouncementInput" placeholder="輸入公告... / Enter notice..." class="flex-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-200 outline-none focus:border-amber-400">
+          <label for="teacherAnnouncementFile" class="px-3 py-2 rounded-lg bg-slate-950 border border-amber-600 text-amber-200 text-xs font-bold cursor-pointer active:scale-95 shrink-0">
+            <i class="fa-solid fa-image"></i> 圖片 / Picture
+          </label>
+          <input id="teacherAnnouncementFile" type="file" accept="image/*" onchange="pickAnnouncementPicture(event)" class="hidden">
           <button onclick="publishTeacherAnnouncement()" class="px-4 py-2 bg-gradient-to-r from-amber-500 to-yellow-500 text-slate-950 font-black rounded-lg text-xs shadow-md transition active:scale-95 flex items-center gap-1.5 cursor-pointer shrink-0">
             <i class="fa-solid fa-bullhorn"></i> Post
           </button>
         </div>
+        <div id="teacherAnnouncementPreview" class="hidden flex items-center gap-3 rounded-xl border border-amber-500/40 bg-slate-950 p-2">
+          <img id="teacherAnnouncementPreviewImg" alt="Selected announcement picture" class="h-16 w-16 rounded-lg object-cover bg-slate-900">
+          <div class="min-w-0 flex-1 text-[11px] text-amber-100">已選圖片。學生可以點開，用雙指開合放大。 / Picture selected. Students can open it and pinch to enlarge.</div>
+          <button type="button" onclick="clearAnnouncementPicture()" class="min-h-11 shrink-0 rounded-lg border border-rose-700 px-3 text-xs font-bold text-rose-300">移除 / Remove</button>
+        </div>
+        <p class="text-[11px] text-slate-400">圖片會暫時存在 Firebase。刪除這則公告時，圖片會一併從伺服器移除。 / The picture stays on Firebase until you delete this announcement. Deleting the announcement deletes the picture too.</p>
         <div class="mt-3">
           <div id="teacherAnnouncementList" class="space-y-1.5"></div>
         </div>
@@ -12119,6 +12503,7 @@ function logout() {
     shareModal.dataset.minimized = '';
   }
   if (shareChip) shareChip.classList.add('hidden');
+  closeAnnouncementPicture();
   paintWorldRaidOverlay();
   selectedTeacherChatClass = "";
   selectedTeacherChatStudent = "";
