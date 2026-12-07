@@ -1057,6 +1057,7 @@
             </button>
             
             <div id="stAttributeGuide" class="w-full text-left"></div>
+            <p id="studentAttackBanNotice" class="hidden w-full rounded-xl border border-rose-500/60 bg-rose-950/70 px-3 py-2 text-[11px] leading-relaxed text-rose-100">攻擊已關閉。回復、商店、答題、聊天、迷宮、每日試煉和其他功能仍然可用。 / Attacks are off. Healing, the shop, quizzes, chat, the dungeon, the daily trial, and other functions still work.</p>
             <div id="stSkillsGrid" class="grid grid-cols-2 gap-2 w-full"></div>
             <div class="w-full space-y-1.5">
               <div class="flex flex-col sm:flex-row items-stretch gap-2">
@@ -1810,7 +1811,7 @@
     // ⚙️ 系統版本號管理與自動強制更新機制
     // 每當您修改或發布此 html 時，將 CURRENT_APP_VERSION 改大即可 (如 2.5.1, 2.6.0)
     // ==========================================
-    const CURRENT_APP_VERSION = "2.7.99";
+    const CURRENT_APP_VERSION = "2.7.100";
     let isForceUpdating = false;
     let forceUpdateTimer = null;
     let forceUpdateStamp = "";
@@ -5234,6 +5235,7 @@ function migrateLegacyBetrayalBlades(students) {
 
 function studentPvpBlock(attacker, target, className, isCounter) {
   if (!attacker || !target) return { ok: false, reason: 'missing' };
+  if (studentAttacksBanned(attacker) || studentAttacksBanned(target)) return { ok: false, reason: 'attack-ban' };
   if (studentHasHolyBarrier(attacker)) return { ok: false, reason: 'self-barrier' };
   if (studentHasHolyBarrier(target)) return { ok: false, reason: 'target-barrier' };
   if (!studentsAreFactionAllies(attacker, target, className)) return { ok: true };
@@ -5251,6 +5253,10 @@ function studentPvpBlock(attacker, target, className, isCounter) {
 function explainStudentPvpBlock(block, target) {
   const name = target && target.name ? target.name : '對方';
   if (!block || block.ok) return false;
+  if (block.reason === 'attack-ban') {
+    showToast("攻擊已禁止 / Attacks Banned", "老師已禁止攻擊。商店、答題、聊天、迷宮、每日試煉和其他功能仍然可用。 / The teacher turned attacks off. The shop, quizzes, chat, the dungeon, the daily trial, and other functions still work.", "info");
+    return true;
+  }
   if (block.reason === 'self-barrier') {
     showToast("神聖屏障 / Holy Barrier", "屏障期間不能攻擊其他學生。其他功能仍然可用。 / Holy Barrier is active. You cannot attack other students. Other functions still work.", "info");
     return true;
@@ -7123,6 +7129,13 @@ const PASSWORD_KDF_ITERS = 40000;
           saveLocalCache();
           refreshCurrentView();
         });
+        dbRootRef.child('systemSettings/attackBans').on('value', (snap) => {
+          if (!appData.systemSettings) appData.systemSettings = {};
+          appData.systemSettings.attackBans = snap.val() || {};
+          saveLocalCache();
+          updateAttackBanButtonUI();
+          if (currentUser && currentUser.role === 'student') updateStudentUI();
+        });
         // 🔄 即時監聽伺服器強制更新信號（支援手機 App / PWA 背景喚醒）
         // The first snapshot is the broadcast already saved. An older page takes that
         // newer version once. A later timestamp is a teacher press while this page is open.
@@ -7331,6 +7344,19 @@ function sanitizeClassKey(cls) {
       return classes.some(cls => bannedClasses[sanitizeClassKey(cls)]);
     }
 
+    function studentAttacksBanned(student) {
+      const bans = (appData.systemSettings && appData.systemSettings.attackBans) || {};
+      if (bans.ALL) return true;
+      if (!student) return false;
+      const classes = parseStudentClasses(student.classId);
+      return classes.some(cls => !!bans[sanitizeClassKey(cls)]);
+    }
+
+    function selectedClassAttacksBanned() {
+      const bans = (appData.systemSettings && appData.systemSettings.attackBans) || {};
+      return !!bans[sanitizeClassKey(selectedTeacherClass || 'ALL')];
+    }
+
     let studentLockAnnounced = false;
 
     function studentClassLockActive() {
@@ -7452,6 +7478,48 @@ function sanitizeClassKey(cls) {
         lbl.textContent = "Lock Class";
         btn.querySelector('i').className = "fa-solid fa-lock";
       }
+    }
+
+    function updateAttackBanButtonUI() {
+      const btn = document.getElementById('btnToggleAttackBan');
+      const title = document.getElementById('lblAttackBanTitle');
+      const lbl = document.getElementById('lblToggleAttackBan');
+      if (!btn || !title || !lbl) return;
+      const targetClass = selectedTeacherClass || 'ALL';
+      const classLabel = targetClass === 'ALL' ? '全部班級' : targetClass;
+      if (selectedClassAttacksBanned()) {
+        btn.className = "pair-btn bg-amber-600 border border-amber-400 text-slate-950 animate-pulse active:scale-95";
+        title.innerHTML = '<i class="fa-solid fa-hand"></i> 攻擊已禁止';
+        lbl.textContent = classLabel + ' · 再按恢復 / Tap to allow';
+      } else {
+        btn.className = "pair-btn bg-rose-950 border border-rose-500 text-rose-300 active:scale-95";
+        title.innerHTML = '<i class="fa-solid fa-hand-fist"></i> 禁止攻擊';
+        lbl.textContent = classLabel + ' · 攻擊開放 / On';
+      }
+    }
+
+    function toggleCurrentClassAttackBan() {
+      if (!currentUser || currentUser.role !== 'teacher' || !dbRootRef) return;
+      const targetClass = selectedTeacherClass || 'ALL';
+      const tagKey = sanitizeClassKey(targetClass);
+      const next = !selectedClassAttacksBanned();
+      const classLabel = targetClass === 'ALL' ? '全部班級 / All classes' : targetClass;
+      ensurePlaySession().then(() => dbRootRef.child('systemSettings/attackBans/' + tagKey).set(next ? true : null)).then(() => {
+        if (!appData.systemSettings) appData.systemSettings = {};
+        if (!appData.systemSettings.attackBans) appData.systemSettings.attackBans = {};
+        if (next) appData.systemSettings.attackBans[tagKey] = true;
+        else delete appData.systemSettings.attackBans[tagKey];
+        updateAttackBanButtonUI();
+        if (next) {
+          playSound('attack');
+          addBattleLog('🚫 [ATTACKS BANNED] 老師禁止了 [' + classLabel + '] 的攻擊。其他功能仍然可用。 / Attacks are banned. Other functions still work.', 'battle', targetClass);
+          showToast('攻擊已禁止 / Attacks Banned', classLabel + ' 不能再攻擊。商店、答題、聊天、迷宮和其他功能仍然可用。 / Attacks are off. The shop, quizzes, chat, the dungeon, and other functions still work.', 'damage');
+        } else {
+          playSound('heal');
+          addBattleLog('✅ [ATTACKS ALLOWED] 老師恢復了 [' + classLabel + '] 的攻擊。 / Attacks are allowed again.', 'heal', targetClass);
+          showToast('攻擊已恢復 / Attacks Allowed', classLabel + ' 可以再攻擊了。 / Attacks are allowed again.', 'heal');
+        }
+      }).catch(err => alert('設定失敗 / Could not change attacks: ' + (err && err.message ? err.message : err)));
     }
 
     function studentLoginIsClosed() {
@@ -11830,6 +11898,9 @@ function getTeacherTemplate() {
             <button id="btnToggleClassBan" onclick="toggleCurrentClassBan()" class="pair-btn bg-rose-950 border border-rose-500 text-rose-300 active:scale-95">
               <span><i class="fa-solid fa-lock"></i> 鎖定全班</span><small id="lblToggleClassBan">Lock Class</small>
             </button>
+            <button id="btnToggleAttackBan" type="button" onclick="toggleCurrentClassAttackBan()" class="pair-btn bg-rose-950 border border-rose-500 text-rose-300 active:scale-95">
+              <span id="lblAttackBanTitle"><i class="fa-solid fa-hand-fist"></i> 禁止攻擊</span><small id="lblToggleAttackBan">攻擊開放 / On</small>
+            </button>
             <button id="btnForceStudentLogout" type="button" onclick="teacherForceLogoutStudents()" class="pair-btn bg-slate-900 border border-rose-400 text-rose-100 active:scale-95">
               <span><i class="fa-solid fa-door-open"></i> 登出全部學生</span><small>Log out online</small>
             </button>
@@ -12624,6 +12695,7 @@ function getSuperAdminTemplate() {
     populateClassDropdown();
     populateTeacherBountySelect();
     updateClassBanButtonUI();
+    updateAttackBanButtonUI();
     updateStudentLoginBanButtonUI();
     renderTeacherGrid();
     updateClassChatUnreadBadge();
@@ -12834,6 +12906,7 @@ function logout() {
       populateClassDropdown();
       populateTeacherBountySelect();
       updateClassBanButtonUI();
+      updateAttackBanButtonUI();
       updateStudentLoginBanButtonUI();
       renderTeacherFactionPanel();
       renderTeacherTerritory();
@@ -13499,13 +13572,16 @@ function logout() {
       grid.innerHTML = '';
       const skills = digi.skills || [{ name: "Tackle Strike", power: 20, type: "damage", icon: "fa-hand-fist" }];
       const banned = isStudentBanned(st);
+      const attacksOff = studentAttacksBanned(st);
+      const attackNotice = document.getElementById('studentAttackBanNotice');
+      if (attackNotice) attackNotice.classList.toggle('hidden', !attacksOff);
       const boss = appData.teachers[studentTargetTeacherId] || Object.values(appData.teachers || {})[0];
       const bossClass = parseStudentClasses(st.classId)[0] || 'ALL';
 
       skills.forEach((sk, idx) => {
         const isHeal = sk.type === "heal";
         const btnColor = isHeal ? "from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500" : "from-rose-600 to-red-600 hover:from-rose-500 hover:to-red-500";
-        const disabledAttr = (!(Number(st.hp) > 0) || banned) ? 'disabled' : '';
+        const disabledAttr = (!(Number(st.hp) > 0) || banned || (!isHeal && attacksOff)) ? 'disabled' : '';
         const preview = !isHeal && boss ? previewTypedDamage(st, boss, bossClass, sk.power || 20, 'boss') : null;
         const powerLabel = preview ? `${sk.power} → ${preview.damage} DMG · ${preview.note}` : `${sk.power} ${isHeal ? 'HEAL' : 'DMG'}`;
 
@@ -14290,7 +14366,7 @@ else if (mode === 'pvp') {
         const isAttackerDead = !attacker || attacker.isFainted || atkCurHp <= 0;
         const counterBlock = attacker && st ? studentPvpBlock(st, attacker, undefined, true) : { ok: false, reason: 'missing' };
         const counterLocked = isAttackerDead || !counterBlock.ok;
-        const counterLabel = isAttackerDead ? '對手已倒下' : (counterBlock.reason === 'self-barrier' || counterBlock.reason === 'target-barrier' ? '屏障' : (counterBlock.reason === 'ally' ? '盟友免疫' : '立即反擊'));
+        const counterLabel = isAttackerDead ? '對手已倒下' : (counterBlock.reason === 'attack-ban' ? '攻擊已禁止' : (counterBlock.reason === 'self-barrier' || counterBlock.reason === 'target-barrier' ? '屏障' : (counterBlock.reason === 'ally' ? '盟友免疫' : '立即反擊')));
 
         html += `
           <div class="p-3 bg-slate-950 border border-rose-500/50 rounded-2xl flex items-center justify-between gap-3 shadow-md">
@@ -14711,6 +14787,7 @@ else if (mode === 'pvp') {
         sel.value = 'ALL';
       }
       updateClassBanButtonUI();
+      updateAttackBanButtonUI();
       updateStudentLoginBanButtonUI();
       updateReviveQuizTeacherPanel();
       updateDailyTrialTeacherPanel();
@@ -14730,6 +14807,7 @@ else if (mode === 'pvp') {
       resetPickerRoundPool();
       populateTeacherBountySelect();
       updateClassBanButtonUI();
+      updateAttackBanButtonUI();
       updateStudentLoginBanButtonUI();
       renderTeacherFactionPanel(); // 👈 補上這一行，讓切換班別時即時更新陣營面板
       renderTeacherTerritory();
@@ -22117,6 +22195,11 @@ function startStudentExamTimer() {
         return;
       }
 
+      if (studentAttacksBanned(st)) {
+        explainStudentPvpBlock({ ok: false, reason: 'attack-ban' }, null);
+        return;
+      }
+
       // 檢查剩餘攻擊次數 (Attack Quota)
       if ((st.attackQuota || 0) <= 0) {
         playSound('attack');
@@ -22141,6 +22224,10 @@ function startStudentExamTimer() {
       await ensurePlaySession();
       const st = appData.students[currentUser.id];
       if (!st || !(Number(st.hp) > 0) || isStudentBanned(st)) return;
+      if (studentAttacksBanned(st)) {
+        explainStudentPvpBlock({ ok: false, reason: 'attack-ban' }, null);
+        return;
+      }
       if (!(await releaseStaleFaint(st))) { attackNotSaved(); return; }
       const tcId = studentTargetTeacherId || 'teacher1';
       const tc = appData.teachers[tcId] || Object.values(appData.teachers || {})[0];
@@ -22254,6 +22341,10 @@ function startStudentExamTimer() {
       if (!modal) return;
       const st = appData.students[currentUser.id];
       if (!st) return;
+      if (studentAttacksBanned(st)) {
+        explainStudentPvpBlock({ ok: false, reason: 'attack-ban' }, null);
+        return;
+      }
 
       const stClasses = parseStudentClasses(st.classId);
       if (stClasses.length === 0) stClasses.push("ALL");
