@@ -331,6 +331,7 @@
     </div>
     <p class="text-xs text-rose-300 font-pixel mt-4 tracking-widest text-center px-4">HP 降到 0，進入靜止狀態。<br>HP Reduced to Zero. In Stasis Mode.</p>
     <div id="deathReviveHint" class="text-amber-200 text-xs mt-3 max-w-md text-center leading-relaxed px-6"></div>
+    <div id="deathDevolveCountdown" class="text-orange-200 text-xs mt-2 max-w-md text-center leading-relaxed px-6 font-bold"></div>
     <button id="btnDeathReviveQuiz" type="button" onclick="openReviveQuizFromDeath()" class="mt-4 w-full max-w-xs min-h-[48px] px-4 py-2.5 rounded-full font-black text-xs bg-gradient-to-r from-emerald-500 to-teal-400 text-slate-950 cursor-pointer active:scale-95 pointer-events-auto touch-manipulation">
       <i class="fa-solid fa-heart-pulse mr-1"></i> 復活答題（今日 3 次）/ Revive Quiz (3 a day)
     </button>
@@ -385,16 +386,16 @@
   </div>
 
   <!-- 🛡️ 學生在線被攻擊通知與反擊列表視窗 (Counter-Attack Alert Modal) -->
-  <div id="modalCounterAttack" class="fixed inset-0 bg-slate-950/85 backdrop-blur-md z-[10050] flex items-center justify-center p-4 hidden">
-    <div class="bg-slate-900 border-2 border-rose-500 rounded-3xl max-w-lg w-full max-h-[80vh] flex flex-col p-5 text-slate-200 shadow-[0_0_35px_rgba(244,63,94,0.4)] relative">
+  <div id="modalCounterAttack" class="fixed top-14 left-2 right-2 z-[45] hidden pointer-events-none sm:left-auto sm:right-4 sm:w-[26rem]">
+    <div class="pointer-events-auto bg-slate-900/95 border-2 border-rose-500 rounded-2xl w-full max-h-[34vh] flex flex-col p-3 text-slate-200 shadow-2xl relative">
       <div class="flex justify-between items-center border-b border-rose-500/30 pb-3">
         <div class="flex items-center gap-2.5">
-          <div class="w-10 h-10 rounded-xl bg-rose-500/20 border border-rose-500 flex items-center justify-center text-rose-400 text-lg animate-bounce">
+          <div class="w-8 h-8 rounded-xl bg-rose-500/20 border border-rose-500 flex items-center justify-center text-rose-400 text-sm shrink-0">
             <i class="fa-solid fa-shield-virus"></i>
           </div>
           <div>
-            <h3 class="font-black text-base text-rose-400 uppercase tracking-wider font-pixel">⚠️ 遭受攻擊警報 (Under Attack!)</h3>
-            <p class="text-[11px] text-slate-400">反擊不消耗攻擊次數！每筆攻擊限反擊一次，若死亡將立即鎖定並清空。<br>A counter does not use an attack. Each hit can be countered once. If you faint, this list locks and clears.</p>
+            <h3 class="font-black text-sm text-rose-400 uppercase tracking-wider font-pixel">遭受攻擊 / Under Attack</h3>
+            <p class="text-[10px] text-slate-400 leading-snug">這張卡片不會擋住畫面。反擊不消耗攻擊次數。 / This card stays out of the way. A counter does not use an attack.</p>
           </div>
         </div>
         <button onclick="closeCounterAttackModal()" class="text-slate-400 hover:text-white text-lg cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
@@ -408,7 +409,7 @@
           <i class="fa-solid fa-trash-can mr-1"></i> 忽略並清空全部
         </button>
         <button onclick="closeCounterAttackModal()" class="px-4 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold cursor-pointer active:scale-95">
-          暫時關閉 (稍後反擊)
+          收起 / Hide
         </button>
       </div>
     </div>
@@ -1089,6 +1090,7 @@
             </h3>
 
             <!-- HP Progress Bar -->
+            <div id="stDevoStatus" class="mt-3 space-y-1.5"></div>
             <div class="mt-4 space-y-1.5">
               <div class="flex justify-between text-xs font-bold">
                 <span class="text-emerald-400"><i class="fa-solid fa-heart mr-1"></i>Health Points 生命值 (HP)</span>
@@ -1811,7 +1813,7 @@
     // ⚙️ 系統版本號管理與自動強制更新機制
     // 每當您修改或發布此 html 時，將 CURRENT_APP_VERSION 改大即可 (如 2.5.1, 2.6.0)
     // ==========================================
-    const CURRENT_APP_VERSION = "2.7.100";
+    const CURRENT_APP_VERSION = "2.7.102";
     let isForceUpdating = false;
     let forceUpdateTimer = null;
     let forceUpdateStamp = "";
@@ -2541,7 +2543,7 @@
         badgeBg: "bg-emerald-600",
         icon: "💖",
         weight: 0,
-        description: "被擊敗時自動使用，立刻滿血復活一次。不需要自己按。\n(Used automatically when you are defeated. Revives to full HP once. No button required.)",
+        description: "同時只能持有 1 個。被擊敗時自動使用，立刻滿血復活一次。不需要自己按。已經持有時不能再買。\n(You can hold only 1. Used automatically when you are defeated. Revives to full HP once. No button required. You cannot buy another while you hold one.)",
         effect: (st) => {
           return "這個核心會在被擊敗時自動使用。 / Used automatically when you are defeated.";
         }
@@ -2584,7 +2586,7 @@ const SHOP_CATALOG = [
     name: "自動復活核心 (Auto Revive Core)",
     cost: 500,
     icon: "💖",
-    desc: "被擊敗時自動使用，立刻滿血復活一次。不用自己按 (Auto-uses on defeat, full HP revive, once per core)"
+    desc: "同時只能持有 1 個。被擊敗時自動使用，立刻滿血復活一次。不用自己按。已經持有時再買不會扣金幣。 / You can hold only 1. It is used automatically on defeat and restores full HP. Buying another while you hold one does not spend coins."
   },
   {
     id: "item_betrayal_blade",
@@ -2692,7 +2694,9 @@ function renderShopItems() {
   container.innerHTML = '';
 
   SHOP_CATALOG.forEach(item => {
-    const canAfford = (st.coins || 0) >= item.cost;
+    const heldCore = item.id === 'item_auto_revive' && autoReviveItemCount(st) >= 1;
+    const canAfford = !heldCore && (st.coins || 0) >= item.cost;
+    const buyLabel = heldCore ? '已持有 (Held)' : '購買 (Buy)';
     const card = document.createElement('div');
     card.className = "bg-slate-950 border border-slate-800 rounded-2xl p-3 flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 shadow hover:border-yellow-500/40 transition";
     card.innerHTML = `
@@ -2706,7 +2710,7 @@ function renderShopItems() {
       <div class="flex items-center gap-3 shrink-0">
         <span class="font-pixel text-xs text-amber-400 font-bold whitespace-nowrap">${item.cost} Coins</span>
         <button onclick="buyShopItem('${item.id}')" ${!canAfford ? 'disabled' : ''} class="min-h-11 px-3.5 py-2 rounded-xl font-bold text-xs ${canAfford ? 'bg-gradient-to-r from-yellow-500 to-amber-500 hover:from-yellow-400 hover:to-amber-400 text-slate-950 cursor-pointer active:scale-95' : 'bg-slate-800 text-slate-600 cursor-not-allowed'} shadow">
-          購買 (Buy)
+          ${buyLabel}
         </button>
       </div>
     `;
@@ -2720,6 +2724,10 @@ function buyShopItem(shopItemId) {
   if (!item) return;
   const st = appData.students[currentUser.id];
   if (!st || !dbRootRef) return;
+  if (item.id === 'item_auto_revive' && autoReviveItemCount(st) >= 1) {
+    showToast("已經持有 / Already Held", "自動復活核心同時只能持有 1 個，這次沒有扣金幣。 / You can hold only 1 Auto Revive Core, so no coins were spent.", "info");
+    return;
+  }
   if ((Number(st.coins) || 0) < item.cost) {
     showToast("購買失敗", "數碼幣餘額不足！(Insufficient Coins)", "damage");
     return;
@@ -2730,9 +2738,11 @@ function buyShopItem(shopItemId) {
       if (!cur) return;
       const currentCoins = Number(cur.coins) || 0;
       if (currentCoins < item.cost) return;
-      cur.coins = currentCoins - item.cost;
       if (!cur.inventory || typeof cur.inventory !== 'object') cur.inventory = {};
-      cur.inventory[item.id] = (Number(cur.inventory[item.id]) || 0) + 1;
+      const held = Math.floor(Number(cur.inventory[item.id]) || 0);
+      if (item.id === 'item_auto_revive' && held >= 1) return;
+      cur.coins = currentCoins - item.cost;
+      cur.inventory[item.id] = item.id === 'item_auto_revive' ? 1 : held + 1;
       return cur;
     }, (err, committed, snap) => {
       if (err || !committed || !snap || !snap.exists()) {
@@ -3141,6 +3151,255 @@ const DIGIMON_DB = {
       if (cur.stage === "IN-TRAINING") return "botamon";
       if (cur.stage === "FRESH") return getRandomEggId();
       return getRandomEggId();
+    }
+
+    const FAINT_DEVOLVE_MS = 24 * 60 * 60 * 1000;
+    const DEVO_IMMUNE_MS = 48 * 60 * 60 * 1000;
+    const autoDevoPending = new Set();
+    const faintStampPending = new Set();
+    let devoCountdownTimer = null;
+
+    function digimonStageRank(digiId) {
+      const digi = DIGIMON_DB[digiId] || DIGIMON_DB['digitama1'];
+      const rank = STAGE_ORDER[digi && digi.stage];
+      return rank === undefined ? 0 : rank;
+    }
+
+    function formatRemainClock(ms) {
+      const total = Math.max(0, Math.ceil(Number(ms) / 1000));
+      const hours = Math.floor(total / 3600);
+      const minutes = Math.floor((total % 3600) / 60);
+      const seconds = total % 60;
+      const pad = n => String(n).padStart(2, '0');
+      return hours + ':' + pad(minutes) + ':' + pad(seconds);
+    }
+
+    function checkAndApplyAutoDevolution(studentKey, reasonType) {
+      if (!dbRootRef || !studentKey) return Promise.resolve(false);
+      if (reasonType !== 'faint_timeout' && reasonType !== 'penalty_limit') return Promise.resolve(false);
+      const mark = studentKey + ':' + reasonType;
+      if (autoDevoPending.has(mark)) return Promise.resolve(false);
+      autoDevoPending.add(mark);
+      let applied = null;
+      return new Promise(resolve => {
+        dbRootRef.child('students/' + studentKey).transaction(cur => {
+          applied = null;
+          if (!cur || typeof cur !== 'object') return;
+          if ((Number(cur.devoImmuneUntil) || 0) > syncedNow()) return;
+          const rank = digimonStageRank(cur.currentDigiId);
+          if (rank <= 1) return;
+          if (reasonType === 'faint_timeout' && rank <= 3) return;
+          if (reasonType === 'faint_timeout') {
+            if (cur.isFainted !== true) return;
+            const at = Number(cur.faintedAt) || 0;
+            if (!(at > 0) || (syncedNow() - at) < FAINT_DEVOLVE_MS) return;
+          } else if ((Number(cur.penaltyCount) || 0) < 3) {
+            return;
+          }
+          const prevId = getPreviousDigiId(cur.currentDigiId);
+          if (!prevId || prevId === cur.currentDigiId) return;
+          const prevDigi = DIGIMON_DB[prevId] || DIGIMON_DB['digitama1'];
+          cur.currentDigiId = prevId;
+          cur.exp = Math.floor((Number(prevDigi.nextExp) || 100) * 0.5);
+          cur.hp = prevDigi.maxHp || 100;
+          cur.isFainted = false;
+          cur.faintedAt = 0;
+          cur.penaltyCount = 0;
+          cur.devoImmuneUntil = syncedNow() + DEVO_IMMUNE_MS;
+          cur.devoCount = (Number(cur.devoCount) || 0) + 1;
+          if (!cur.unlockedDex || typeof cur.unlockedDex !== 'object') cur.unlockedDex = {};
+          cur.unlockedDex[prevId] = true;
+          if (cur.inventory && Math.floor(Number(cur.inventory.item_auto_revive) || 0) > 1) {
+            cur.inventory = Object.assign({}, cur.inventory, { item_auto_revive: 1 });
+          }
+          applied = { name: cur.name || studentKey, classId: cur.classId || '', digiName: prevDigi.name, id: cur.id || studentKey };
+          return cur;
+        }, (err, committed, snap) => {
+          autoDevoPending.delete(mark);
+          if (err || !committed || !snap || !snap.exists() || !applied) {
+            resolve(false);
+            return;
+          }
+          const val = snap.val() || {};
+          const local = (appData.students && (appData.students[val.id] || appData.students[studentKey])) || null;
+          if (local) {
+            local.currentDigiId = val.currentDigiId;
+            local.exp = Number(val.exp) || 0;
+            local.hp = Number(val.hp) || 0;
+            local.isFainted = false;
+            local.faintedAt = 0;
+            local.penaltyCount = 0;
+            local.devoImmuneUntil = Number(val.devoImmuneUntil) || 0;
+            local.devoCount = Number(val.devoCount) || 0;
+          }
+          const why = reasonType === 'faint_timeout' ? '倒下超過 24 小時' : '腐敗點數達到 3';
+          const whyEn = reasonType === 'faint_timeout' ? 'fainted for 24 hours' : 'corruption reached 3';
+          playSound('faint');
+          addBattleLog(`🔻 [AUTO DEVOLVE] ${applied.name} 因${why}自動退化為【${applied.digiName}】，經驗保留為新形態下一級的一半，並立刻滿血。48 小時內不會再自動退化。 / ${applied.name} auto-devolved to ${applied.digiName} because they ${whyEn}. EXP is half of the new form's next level, HP is full, and auto-devolution waits 48 hours.`, 'battle', applied.classId);
+          const who = (local && local.id) || val.id || studentKey;
+          if (currentUser && String(currentUser.id) === String(who)) {
+            showToast('自動退化 / Auto Devolution', `${why}，已退化為【${applied.digiName}】並滿血。48 小時內不會再自動退化。 / You are now ${applied.digiName} at full HP. No auto-devolution for 48 hours.`, 'damage');
+          }
+          if (currentUser && currentUser.role === 'teacher' && typeof renderTeacherGrid === 'function') renderTeacherGrid();
+          if (typeof updateStudentUI === 'function') updateStudentUI();
+          resolve(true);
+        }, false);
+      });
+    }
+
+    function stampFaintedAt(studentKey, value) {
+      if (!dbRootRef || !studentKey) return;
+      const mark = studentKey + ':' + (value > 0 ? 'down' : 'up');
+      if (faintStampPending.has(mark)) return;
+      faintStampPending.add(mark);
+      dbRootRef.child('students/' + studentKey + '/faintedAt').set(value).then(() => {
+        faintStampPending.delete(mark);
+      }).catch(() => {
+        faintStampPending.delete(mark);
+      });
+    }
+
+    function watchAutoDevolution(students) {
+      if (!dbRootRef || !currentUser || !students) return;
+      const now = syncedNow();
+      const teacher = currentUser.role === 'teacher' || currentUser.role === 'superadmin';
+      Object.values(students).forEach(st => {
+        if (!st || !st.id) return;
+        const own = currentUser.role === 'student' && String(currentUser.id) === String(st.id);
+        if (!own && !teacher) return;
+        const key = st.firebaseKey || st.id;
+        const dead = !!st.isFainted || Number(st.hp) <= 0;
+        if (dead && !(Number(st.faintedAt) > 0)) stampFaintedAt(key, now);
+        else if (!dead && Number(st.faintedAt) > 0) stampFaintedAt(key, 0);
+        else if (dead && Number(st.faintedAt) > 0 && now - Number(st.faintedAt) >= FAINT_DEVOLVE_MS) {
+          checkAndApplyAutoDevolution(key, 'faint_timeout');
+        }
+        if ((Number(st.penaltyCount) || 0) >= 3 && !((Number(st.devoImmuneUntil) || 0) > now)) checkAndApplyAutoDevolution(key, 'penalty_limit');
+      });
+    }
+
+    function teacherAddPenalty(studentId) {
+      if (!currentUser || (currentUser.role !== 'teacher' && currentUser.role !== 'superadmin') || !dbRootRef) return;
+      const student = appData.students[studentId];
+      if (!student) return;
+      const key = studentSaveKey(student);
+      dbRootRef.child('students/' + key + '/penaltyCount').transaction(cur => {
+        return Math.max(0, Math.floor(Number(cur) || 0)) + 1;
+      }, (err, committed, snap) => {
+        if (err || !committed || !snap) {
+          showToast('腐敗點數沒有加上 / Penalty Not Saved', '請再按一次。 / Press it again.', 'damage');
+          return;
+        }
+        const count = Math.floor(Number(snap.val()) || 0);
+        student.penaltyCount = count;
+        addBattleLog(`⚠️ [PENALTY] 老師給 ${student.name} +1 腐敗點數，目前 ${count} / 3。 / +1 corruption for ${student.name}. Now ${count} / 3.`, 'battle', student.classId);
+        showToast('腐敗點數 / Corruption', `${student.name}：${count} / 3`, 'damage');
+        renderTeacherGrid();
+        if (count >= 3) checkAndApplyAutoDevolution(key, 'penalty_limit');
+      }, false);
+    }
+
+    function reduceStudentPenalty(studentKey) {
+      if (!dbRootRef || !studentKey) return;
+      dbRootRef.child('students/' + studentKey + '/penaltyCount').transaction(cur => {
+        const n = Math.floor(Number(cur) || 0);
+        if (n <= 0) return;
+        return n - 1;
+      }, (err, committed, snap) => {
+        if (err || !committed || !snap) return;
+        const left = Math.floor(Number(snap.val()) || 0);
+        const local = appData.students && Object.values(appData.students).find(row => row && (row.firebaseKey === studentKey || row.id === studentKey));
+        if (local) local.penaltyCount = left;
+        if (currentUser && currentUser.role === 'student' && local && String(currentUser.id) === String(local.id)) {
+          showToast('腐敗減輕 / Corruption Reduced', `腐敗點數 ${left} / 3。 / Corruption is now ${left} / 3.`, 'heal');
+        }
+        paintStudentDevoBadges();
+      }, false);
+    }
+
+    function noteTrialAnswerStreak(correct) {
+      if (!currentUser || currentUser.role !== 'student' || !dbRootRef) return;
+      const st = appData.students[currentUser.id];
+      if (!st) return;
+      const key = studentSaveKey(st);
+      const ref = dbRootRef.child('students/' + key + '/trialCorrectStreak');
+      if (!correct) {
+        st.trialCorrectStreak = 0;
+        ref.set(0).catch(() => {});
+        return;
+      }
+      ref.transaction(cur => {
+        const next = Math.floor(Number(cur) || 0) + 1;
+        return next >= 5 ? 0 : next;
+      }, (err, committed, snap) => {
+        if (err || !committed || !snap) return;
+        const shown = Math.floor(Number(snap.val()) || 0);
+        st.trialCorrectStreak = shown;
+        if (shown === 0) {
+          reduceStudentPenalty(key);
+          showToast('連續答對 / Five Correct', '每日試煉連續答對 5 題，腐敗點數 -1。 / Five daily trial answers in a row. Corruption -1.', 'heal');
+        }
+      }, false);
+    }
+
+    function paintStudentDevoBadges() {
+      const box = document.getElementById('stDevoStatus');
+      if (!box) return;
+      const st = currentUser && currentUser.role === 'student' ? appData.students[currentUser.id] : null;
+      if (!st) {
+        box.innerHTML = '';
+        return;
+      }
+      const pieces = [];
+      const penalty = Math.max(0, Math.floor(Number(st.penaltyCount) || 0));
+      if (penalty > 0) {
+        pieces.push(`<div class="rounded-xl border border-orange-500 bg-orange-950/70 px-3 py-2 text-[11px] font-black leading-snug text-orange-100">⚠️ Corruption: ${penalty} / 3 (Auto-devolves at 3)<br><span class="font-bold text-orange-200">腐敗 ${penalty} / 3，滿 3 點會自動退化。</span></div>`);
+      }
+      const immuneLeft = (Number(st.devoImmuneUntil) || 0) - syncedNow();
+      if (immuneLeft > 0) {
+        const hours = Math.max(1, Math.ceil(immuneLeft / 3600000));
+        pieces.push(`<div class="rounded-xl border border-sky-400 bg-sky-950/70 px-3 py-2 text-[11px] font-black leading-snug text-sky-100">🛡️ Devolution Shield Active (${hours}h left)<br><span class="font-bold text-sky-200">退化保護還有 ${hours} 小時。</span></div>`);
+      }
+      box.innerHTML = pieces.join('');
+    }
+
+    function paintDeathDevolveCountdown() {
+      const el = document.getElementById('deathDevolveCountdown');
+      if (!el) return;
+      const st = currentUser && currentUser.role === 'student' ? appData.students[currentUser.id] : null;
+      const dead = !!(st && ((Number(st.hp) <= 0) || st.isFainted));
+      if (!dead) {
+        el.textContent = '';
+        return;
+      }
+      const rank = digimonStageRank(st.currentDigiId);
+      if (rank <= 3) {
+        el.textContent = '這個階段不會因為倒下 24 小時而自動退化。 / This stage does not auto-devolve after 24 hours fainted.';
+        return;
+      }
+      if ((Number(st.devoImmuneUntil) || 0) > syncedNow()) {
+        el.textContent = '退化保護生效中，倒下不會自動退化。 / A devolution shield is active, so staying fainted will not auto-devolve you.';
+        return;
+      }
+      const at = Number(st.faintedAt) || 0;
+      if (!(at > 0)) {
+        el.textContent = '倒下計時開始後，24 小時內請用復活答題。 / Once the faint timer starts, use the revive quiz within 24 hours.';
+        return;
+      }
+      const left = FAINT_DEVOLVE_MS - (syncedNow() - at);
+      if (left <= 0) {
+        el.textContent = '已超過 24 小時，正在自動退化。 / 24 hours are up. Auto-devolution is starting.';
+        return;
+      }
+      el.textContent = `自動退化倒數 ${formatRemainClock(left)}。請用復活答題，避免退化一級。 / Auto-devolution in ${formatRemainClock(left)}. Use the revive quiz to avoid dropping one stage.`;
+    }
+
+    function ensureDevoCountdownTimer() {
+      if (devoCountdownTimer) return;
+      devoCountdownTimer = setInterval(() => {
+        paintDeathDevolveCountdown();
+        paintStudentDevoBadges();
+      }, 1000);
     }
 
     function parseStudentClasses(rawClass) {
@@ -6631,7 +6890,7 @@ const PASSWORD_KDF_ITERS = 40000;
     skinId: s.skinId || 'skin-classic',
     attackQuota: Number(s.attackQuota) || 0,
     gachaTickets: (s.gachaTickets !== undefined && s.gachaTickets !== null) ? Number(s.gachaTickets) : 0,
-    inventory: (s.inventory && typeof s.inventory === 'object') ? s.inventory : {},
+    inventory: capAutoReviveInventory(s.inventory),
     unlockedDex: (s.unlockedDex && typeof s.unlockedDex === 'object') ? s.unlockedDex : { [currentDigiId]: true },
     currentDigiId: currentDigiId,
     courage: Number(s.courage) || 0,
@@ -6659,7 +6918,12 @@ const PASSWORD_KDF_ITERS = 40000;
     friendshipCrests: Math.max(0, Number(s.friendshipCrests) || 0),
     betrayalBlade: !!s.betrayalBlade,
     betrayalBladeUntil: Number(s.betrayalBladeUntil) || 0,
-    holyBarrierUntil: Number(s.holyBarrierUntil) || 0
+    holyBarrierUntil: Number(s.holyBarrierUntil) || 0,
+    faintedAt: Math.max(0, Number(s.faintedAt) || 0),
+    penaltyCount: Math.max(0, Math.floor(Number(s.penaltyCount) || 0)),
+    devoImmuneUntil: Math.max(0, Number(s.devoImmuneUntil) || 0),
+    devoCount: Math.max(0, Math.floor(Number(s.devoCount) || 0)),
+    trialCorrectStreak: Math.max(0, Math.floor(Number(s.trialCorrectStreak) || 0))
   };
 }
 
@@ -6952,6 +7216,8 @@ const PASSWORD_KDF_ITERS = 40000;
           }
           migrateLegacyBetrayalBlades(appData.students);
           noteOverCapShields(val);
+          noteExcessAutoReviveCores(val);
+          watchAutoDevolution(appData.students);
           saveLocalCache();
           paintOwnSpyMark();
           if (!currentUser) {
@@ -7285,6 +7551,7 @@ const PASSWORD_KDF_ITERS = 40000;
         console.error("App startup failure:", e);
       }
       ensureTerritoryDailyTimer();
+      ensureDevoCountdownTimer();
       registerDigimonWorker();
       paintHomeScreenNotifyBar();
       const deathReviveBtn = document.getElementById('btnDeathReviveQuiz');
@@ -9157,6 +9424,9 @@ function issueTerritoryDailyRewards() {
           grantedCore = true;
         } else {
           delete next.territoryCoreClass;
+        }
+        if (next.inventory && Math.floor(Number(next.inventory.item_auto_revive) || 0) > 1) {
+          next.inventory = Object.assign({}, next.inventory, { item_auto_revive: 1 });
         }
         return next;
       };
@@ -12629,6 +12899,8 @@ function getSuperAdminTemplate() {
     async function enterDashboard() {
   if (!currentUser) return;
   persistOverCapShields();
+  persistExcessAutoReviveCores();
+  watchAutoDevolution(appData.students);
   paintHomeScreenNotifyBar();
 
   // 🛡️ 防禦核心：嚴密阻擋學生在 F12 Console 隨意捏造 currentUser.role 進入介面
@@ -13161,6 +13433,8 @@ function logout() {
         clearStudentClassLock();
       }
 
+      paintStudentDevoBadges();
+      paintDeathDevolveCountdown();
       if (isDead && !banned) {
         hideDailyTrialModal();
         offerReviveQuizIfNeeded();
@@ -14137,6 +14411,7 @@ else if (mode === 'pvp') {
       const canCounterRevive = isKill && counterCharges > 0;
       strikeUpdates[`students/${strikeTargetKey}/hp`] = finalTargetHp;
       strikeUpdates[`students/${strikeTargetKey}/isFainted`] = isKill;
+      strikeUpdates[`students/${strikeTargetKey}/faintedAt`] = isKill ? syncedNow() : 0;
       if (isKill) {
         strikeUpdates[`students/${strikeTargetKey}/killedByName`] = `${st.name} (${myDigi.name})`;
         strikeUpdates[`students/${strikeTargetKey}/killedById`] = st.id;
@@ -14163,6 +14438,7 @@ else if (mode === 'pvp') {
         const reviveUpdates = {};
         reviveUpdates[`students/${strikeTargetKey}/hp`] = full;
         reviveUpdates[`students/${strikeTargetKey}/isFainted`] = false;
+        reviveUpdates[`students/${strikeTargetKey}/faintedAt`] = 0;
         reviveUpdates[`students/${strikeTargetKey}/killedByName`] = null;
         reviveUpdates[`students/${strikeTargetKey}/killedById`] = null;
         reviveUpdates[`students/${strikeTargetKey}/inventory/item_auto_revive`] = Math.max(0, counterCharges - 1);
@@ -14445,10 +14721,12 @@ else if (mode === 'pvp') {
       playSound('heal');
       addBattleLog(`✨ [REVIVAL] Teacher revived [${s.name}] with full HP!`, "heal", s.classId);
       showToast("Student Revived!", `Restored ${s.name} to full life!`, "heal");
+      reduceStudentPenalty(studentSaveKey(s));
 
       // 保持原本的 attackQuota 及 gachaTickets 不變，僅恢復 HP 並解除倒下狀態
       patchStudentAtomic(studentId, {
         isFainted: false,
+        faintedAt: 0,
         hp: reviveHp,
         reviveQuizPending: null,
         reviveQuizClosed: null,
@@ -14961,7 +15239,49 @@ else if (mode === 'pvp') {
     function autoReviveItemCount(student) {
       const inv = student && student.inventory;
       const n = inv && Number(inv.item_auto_revive);
-      return n > 0 ? n : 0;
+      if (!(n > 0)) return 0;
+      return Math.min(1, Math.floor(n));
+    }
+
+    function capAutoReviveInventory(inventory) {
+      const source = (inventory && typeof inventory === 'object') ? inventory : {};
+      const n = Math.floor(Number(source.item_auto_revive) || 0);
+      if (n <= 1) return source;
+      return Object.assign({}, source, { item_auto_revive: 1 });
+    }
+
+    const excessAutoRevivePending = new Set();
+    let excessAutoReviveSeen = {};
+
+    function noteExcessAutoReviveCores(rawStudents) {
+      Object.keys(rawStudents || {}).forEach(key => {
+        const raw = rawStudents[key] || {};
+        const n = Math.floor(Number(raw.inventory && raw.inventory.item_auto_revive) || 0);
+        if (n > 1) excessAutoReviveSeen[key] = n;
+      });
+      persistExcessAutoReviveCores();
+    }
+
+    function persistExcessAutoReviveCores() {
+      if (!dbRootRef || !currentUser) return;
+      Object.keys(excessAutoReviveSeen).forEach(key => collapseAutoReviveCores(key, excessAutoReviveSeen[key]));
+    }
+
+    function collapseAutoReviveCores(key, seen) {
+      const mark = key + ':' + seen;
+      if (!dbRootRef || excessAutoRevivePending.has(mark)) return;
+      excessAutoRevivePending.add(mark);
+      const ref = dbRootRef.child('students/' + key + '/inventory/item_auto_revive');
+      const finish = () => {
+        excessAutoRevivePending.delete(mark);
+        delete excessAutoReviveSeen[key];
+      };
+      const readCount = () => ref.once('value').then(snap => Math.floor(Number(snap.val()) || 0));
+      const stepDown = () => readCount().then(current => {
+        if (current <= 1) return;
+        return ref.set(current - 1).then(stepDown);
+      });
+      ref.set(1).then(readCount).then(left => (left > 1 ? stepDown() : null)).catch(() => stepDown()).then(finish, finish);
     }
 
     function fullHpOfStudent(student) {
@@ -15342,12 +15662,14 @@ function publishEvoEdges() {
           local.inventory.item_auto_revive = Math.max(0, charges - 1);
           local.hp = fullHpOfStudent(local);
           local.isFainted = false;
+          local.faintedAt = 0;
           local.killedByName = null;
           local.killedById = null;
           return { committed: true, fainted: false, itemUsed: true, hp: local.hp, charges: charges - 1, patch: { hp: local.hp, isFainted: false, killedByName: null, killedById: null, inventory: local.inventory } };
         }
         local.hp = nextHp;
         local.isFainted = lethal;
+        local.faintedAt = lethal ? syncedNow() : 0;
         if (lethal) {
           local.reviveQuizClosed = false;
           local.reviveQuizPending = null;
@@ -15381,17 +15703,24 @@ function publishEvoEdges() {
           const hpNow = (cur.hp !== undefined && cur.hp !== null) ? Number(cur.hp) : maxHp;
           if (cur.isFainted || hpNow <= 0) return;
           const next = Math.max(0, hpNow - Number(damage || 0));
-          const charges = (cur.inventory && Number(cur.inventory.item_auto_revive)) || 0;
+          const rawCharges = Math.max(0, Math.floor(Number(cur.inventory && cur.inventory.item_auto_revive) || 0));
+          if (rawCharges > 1) {
+            if (!cur.inventory) cur.inventory = {};
+            cur.inventory.item_auto_revive = 1;
+          }
+          const charges = rawCharges > 0 ? 1 : 0;
           if (next <= 0 && charges > 0) {
             if (!cur.inventory) cur.inventory = {};
-            cur.inventory.item_auto_revive = Math.max(0, charges - 1);
+            cur.inventory.item_auto_revive = 0;
             cur.hp = maxHp;
             cur.isFainted = false;
+            cur.faintedAt = 0;
             cur.killedByName = null;
             cur.killedById = null;
           } else {
             cur.hp = next;
             cur.isFainted = next <= 0;
+            cur.faintedAt = next <= 0 ? syncedNow() : 0;
             if (next <= 0) {
               delete cur.reviveQuizClosed;
               delete cur.reviveQuizPending;
@@ -15643,6 +15972,7 @@ function publishEvoEdges() {
         if (outcome.correct) {
           updates[base + 'hp'] = Math.min(4000, Math.max(1, Number(draft.hp) || 1));
           updates[base + 'isFainted'] = false;
+          updates[base + 'faintedAt'] = 0;
           updates[base + 'killedByName'] = null;
           updates[base + 'killedById'] = null;
         }
@@ -16006,14 +16336,17 @@ function publishEvoEdges() {
         playSound('attack');
         addBattleLog(`[DAILY TRIAL] ${student.name} 放棄了一題每日試煉，用掉 1 次。今日還可答 ${left} / ${DAILY_TRIAL_QUOTA} 題。 / Gave up one daily trial question and used 1 try. Questions left today: ${left} / ${DAILY_TRIAL_QUOTA}.`, 'battle', className);
         showToast('已放棄這題 / Question Given Up', `這題用掉 1 次，沒有金幣。今日還可答 ${left} / ${DAILY_TRIAL_QUOTA} 題。 / This try is used and no coins were given. Questions left today: ${left} / ${DAILY_TRIAL_QUOTA}.`, 'damage');
+        noteTrialAnswerStreak(false);
         return;
       }
       if (outcome.correct) {
         playSound('heal');
         addBattleLog(`[DAILY TRIAL] ${student.name} 答對每日試煉，獲得 20 金幣。今日還可答 ${left} / ${DAILY_TRIAL_QUOTA} 題。 / Correct. +20 coins. Questions left today: ${left} / ${DAILY_TRIAL_QUOTA}.`, 'heal', className);
         showToast('答對了 / Correct', `獲得 20 金幣。今日還可答 ${left} / ${DAILY_TRIAL_QUOTA} 題。 / You gained 20 coins. Questions left today: ${left} / ${DAILY_TRIAL_QUOTA}.`, 'heal');
+        noteTrialAnswerStreak(true);
         return;
       }
+      noteTrialAnswerStreak(false);
       playSound('attack');
       addBattleLog(`[DAILY TRIAL] ${student.name} 答錯每日試煉，沒有金幣，不能再答同一題。今日還可答 ${left} / ${DAILY_TRIAL_QUOTA} 題。 / Wrong. No coins, and that question cannot be tried again today. Questions left today: ${left} / ${DAILY_TRIAL_QUOTA}.`, 'battle', className);
       showToast('答錯了 / Wrong', `沒有金幣，這題今天不能再答。今日還可答 ${left} / ${DAILY_TRIAL_QUOTA} 題。 / No coins. You cannot try this question again today. Questions left today: ${left} / ${DAILY_TRIAL_QUOTA}.`, 'damage');
@@ -16498,6 +16831,7 @@ function publishEvoEdges() {
               if (change > 0) {
                 addBattleLog(`🎫 [DUNGEON] Teacher issued ${change} Digital Matrix ticket to [${name}]. Left: ${left}.`, 'battle', student && student.classId, true);
                 showToast('迷宮券 / Dungeon Ticket', `+${change} → ${name}（餘 ${left}）`, 'evolution');
+                if (student) reduceStudentPenalty(studentSaveKey(student));
               } else {
                 addBattleLog(`🎫 [DUNGEON] Teacher removed ${-change} Digital Matrix ticket from [${name}]. Left: ${left}.`, 'battle', student && student.classId, true);
                 showToast('迷宮券 / Dungeon Ticket', `${change} → ${name}（餘 ${left}）`, 'damage');
@@ -17751,7 +18085,7 @@ function publishEvoEdges() {
         s.id, s.name, s.hp, s.exp, s.attackQuota, s.gachaTickets, s.coins,
         s.isFainted ? 1 : 0, s.hasShield ? 1 : 0, s.isBanned ? 1 : 0, s.isStarred ? 1 : 0,
         s.currentDigiId, fac.factionId || '', bountyId === s.id ? 1 : 0,
-        reviveQuizLeft(s), dailyTrialLeft(s), s.dungeonTickets || 0,
+        reviveQuizLeft(s), dailyTrialLeft(s), s.dungeonTickets || 0, s.penaltyCount || 0, s.devoCount || 0,
         JSON.stringify(s.classSpy || {})
       ].join(':');
     }
@@ -17875,6 +18209,7 @@ function publishEvoEdges() {
             </div>
             <div class="text-emerald-300 font-mono text-[11px] mt-1">復活答題 Revive ${reviveQuizLeft(s)} / 3${autoReviveItemCount(s) ? ` · 自動復活核心 Auto Revive x${autoReviveItemCount(s)}` : ''}</div>
             <div class="text-amber-300 font-mono text-[11px]">每日試煉 Trial ${dailyTrialLeft(s)} / 10</div>
+            <div class="text-orange-300 font-mono text-[11px]">腐敗 Corruption ${Math.max(0, Math.floor(Number(s.penaltyCount) || 0))} / 3</div>
           </div>
         </div>
       </div>
@@ -17892,6 +18227,7 @@ function publishEvoEdges() {
         <button onclick="deductDungeonTicket('${s.id}', 1)" class="pair-btn bg-slate-900 border border-violet-700 text-violet-200 active:scale-95" title="扣除 1 張迷宮券 / Remove 1 dungeon ticket"><span>-1 迷宮券</span><small>-Dungeon</small></button>
         <button onclick="promptHealStudent('${s.id}')" class="pair-btn bg-emerald-950 border border-emerald-800 text-emerald-300 active:scale-95"><span>+HP</span><small>Restore</small></button>
         <button onclick="promptPenalizeHp('${s.id}')" class="pair-btn bg-rose-950 border border-rose-700/60 text-rose-300 active:scale-95"><span>-HP</span><small>Deduct</small></button>
+        <button onclick="teacherAddPenalty('${s.id}')" class="pair-btn bg-orange-950 border border-orange-500 text-orange-100 active:scale-95"><span>⚠️ +1 Penalty</span><small>${Math.max(0, Math.floor(Number(s.penaltyCount) || 0))} / 3</small></button>
         ${isDead ? `
           <button onclick="teacherReviveStudent('${s.id}')" class="pair-btn bg-emerald-600 border border-emerald-400 text-slate-950 animate-pulse active:scale-95"><span><i class="fa-solid fa-heart-pulse"></i> 復活</span><small>Revive</small></button>
           <button onclick="teacherDegradeStudent('${s.id}')" class="pair-btn bg-rose-900 border border-rose-600 text-rose-200 active:scale-95"><span><i class="fa-solid fa-arrow-down"></i> 退化</span><small>De-Evolve</small></button>
@@ -17950,6 +18286,7 @@ function teacherAdjustStudentCoins(studentId, mode = 'add') {
         playSound('gacha');
         addBattleLog(`💰⭐ [COIN REWARD] 老師獎勵了學生 [${s.name}] +${amount} 數碼幣 (現有: ${finalCoins})！`, "gacha", s.classId);
         showToast("數碼幣獎勵成功", `已發放 +${amount} 金幣給 ${s.name}！`, "heal");
+        reduceStudentPenalty(studentSaveKey(s));
       } else {
         playSound('attack');
         addBattleLog(`💸⚠️ [COIN DEDUCT] 老師扣除了學生 [${s.name}] -${amount} 數碼幣 (剩餘: ${finalCoins})！`, "battle", s.classId);
@@ -18195,6 +18532,7 @@ function teacherToggleClassSpy(studentId, event) {
       playSound('heal');
       addBattleLog(`⭐ [REWARD] ${s.name} received +${amt} EXP & +${amt} Trait Points!`, "normal", s.classId);
       showToast("Reward Given", `Awarded +${amt} EXP & +${amt} Trait Points to ${s.name}!`, "info");
+      reduceStudentPenalty(studentSaveKey(s));
     }
 
     function promptRewardAllStudents() {
@@ -18247,11 +18585,13 @@ function teacherToggleClassSpy(studentId, event) {
       patchStudentAtomic(id, {
         hp: nextHp,
         isFainted: false,
+        faintedAt: 0,
         reviveQuizPending: null,
         reviveQuizClosed: null
       });
       playSound('heal');
       addBattleLog(`💚 Teacher healed ${s.name} for +${amount} HP.`, "heal", s.classId);
+      reduceStudentPenalty(studentSaveKey(s));
     }
 
     function penalizeHp(id, amount) {
@@ -18291,6 +18631,7 @@ function teacherToggleClassSpy(studentId, event) {
         const digi = DIGIMON_DB[s.currentDigiId] || DIGIMON_DB['digitama1'];
         updates[`students/${s.id}/hp`] = digi.maxHp || 100;
         updates[`students/${s.id}/isFainted`] = false;
+        updates[`students/${s.id}/faintedAt`] = 0;
       });
 
       executeAtomicMultiPathUpdate(updates);
@@ -18308,6 +18649,7 @@ function teacherToggleClassSpy(studentId, event) {
       playSound('shield');
       addBattleLog(`⚔️ [ACTION QUOTA] Granted +${amount} Attack Quota to ${s.name}.`, "normal", s.classId);
       showToast("Quota Granted", `Granted +${amount} quota to ${s.name}!`, "info");
+      if (amount > 0) reduceStudentPenalty(studentSaveKey(s));
     }
 
     function grantGachaTicket(studentId, amount) {
@@ -18319,6 +18661,7 @@ function teacherToggleClassSpy(studentId, event) {
       playSound('gacha');
       addBattleLog(`🎁 [GACHA TICKET] Rewarded +${amount} Ticket to ${s.name}.`, "gacha", s.classId);
       showToast("Ticket Rewarded", `Awarded +${amount} Ticket to ${s.name}!`, "gacha");
+      if (amount > 0) reduceStudentPenalty(studentSaveKey(s));
     }
 
     function handleExcelImport(event) {
@@ -22276,6 +22619,7 @@ function startStudentExamTimer() {
       bossUpdates[`teachers/${tc.id}/hp`] = nextHp;
       if (counterHp <= 0) {
         bossUpdates[`students/${base.key}/isFainted`] = true;
+        bossUpdates[`students/${base.key}/faintedAt`] = syncedNow();
         bossUpdates[`students/${base.key}/reviveQuizPending`] = null;
         bossUpdates[`students/${base.key}/reviveQuizClosed`] = null;
         bossUpdates[`students/${base.key}/killedByName`] = `${tc.name} (${tcDigi.name})`;
@@ -22300,6 +22644,7 @@ function startStudentExamTimer() {
         const reviveUpdates = {};
         reviveUpdates[`students/${base.key}/hp`] = full;
         reviveUpdates[`students/${base.key}/isFainted`] = false;
+        reviveUpdates[`students/${base.key}/faintedAt`] = 0;
         reviveUpdates[`students/${base.key}/killedByName`] = null;
         reviveUpdates[`students/${base.key}/killedById`] = null;
         reviveUpdates[`students/${base.key}/inventory/item_auto_revive`] = Math.max(0, reviveCharges - 1);
@@ -22656,6 +23001,7 @@ function startStudentExamTimer() {
       const canRevive = nextHp <= 0 && reviveCharges > 0;
       updates[`students/${targetKey}/hp`] = nextHp;
       updates[`students/${targetKey}/isFainted`] = nextHp <= 0;
+      updates[`students/${targetKey}/faintedAt`] = nextHp <= 0 ? syncedNow() : 0;
       if (nextHp <= 0) {
         updates[`students/${targetKey}/reviveQuizPending`] = null;
         updates[`students/${targetKey}/killedByName`] = `${me.name} (${myDigi.name})`;
@@ -22680,6 +23026,7 @@ function startStudentExamTimer() {
         const reviveUpdates = {};
         reviveUpdates[`students/${targetKey}/hp`] = full;
         reviveUpdates[`students/${targetKey}/isFainted`] = false;
+        reviveUpdates[`students/${targetKey}/faintedAt`] = 0;
         reviveUpdates[`students/${targetKey}/killedByName`] = null;
         reviveUpdates[`students/${targetKey}/killedById`] = null;
         reviveUpdates[`students/${targetKey}/inventory/item_auto_revive`] = Math.max(0, reviveCharges - 1);
@@ -22784,8 +23131,10 @@ function startStudentExamTimer() {
 
         if (nextHp === 0) {
           targetData.isFainted = true;
+          targetData.faintedAt = syncedNow();
         } else {
           targetData.isFainted = false;
+          targetData.faintedAt = 0;
         }
         return targetData;
       }, (err, committed, snap) => {
