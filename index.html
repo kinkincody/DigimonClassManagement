@@ -12436,10 +12436,13 @@ function getTeacherTemplate() {
             </div>
             <div>
               <h3 class="text-sm sm:text-base font-black text-amber-300 uppercase tracking-wider font-pixel">Pop-up Quiz 搶答管理中心</h3>
-              <p class="text-[11px] text-slate-400">Excel：A 題目、B 正確答案、C-E 錯誤答案、F 題型（fill 代表填空）、H 圖片或 PDF 路徑。有路徑就顯示在題目上面，電腦用滾輪、平板和手機用雙指放大縮小。放大後可以滑動看不同位置。預設是滑動，按下筆或螢光筆才會畫。螢光筆是透明的，字仍然看得到。標記不會儲存。H 欄空白就只顯示題目。填空會忽略多餘空格和逗號。<br>Excel: A question, B correct answer, C-E wrong answers, F type (fill means fill-in), H picture or PDF path. A path shows above the question, with mouse-wheel or two-finger zoom, slide to look around, and a temporary pen or transparent highlight. A blank H shows the question only. Fill-in answers ignore extra spaces and commas.</p>
+              <p class="text-[11px] text-slate-400">Excel：A 題目、B 正確答案、C-E 錯誤答案、F 題型（fill 代表填空）、G 題解（可留空）、H 圖片或 PDF 路徑。有路徑就顯示在題目上面，電腦用滾輪、平板和手機用雙指放大縮小。放大後可以滑動看不同位置。預設是滑動，按下筆或螢光筆才會畫。螢光筆是透明的，字仍然看得到。標記不會儲存。H 欄空白就只顯示題目。填空會忽略多餘空格和逗號。<br>Excel: A question, B correct answer, C-E wrong answers, F type (fill means fill-in), G explanation (optional), H picture or PDF path. A path shows above the question, with mouse-wheel or two-finger zoom, slide to look around, and a temporary pen or transparent highlight. A blank H shows the question only. Fill-in answers ignore extra spaces and commas.</p>
             </div>
           </div>
-          <div class="flex items-center gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="downloadQuizExcelTemplate()" class="px-3.5 py-1.5 rounded-xl bg-amber-950 border border-amber-500/80 text-amber-200 text-xs font-bold hover:bg-amber-900 transition flex items-center gap-1.5 cursor-pointer active:scale-95 shadow">
+              <i class="fa-solid fa-file-arrow-down"></i> 下載 Excel 範本 / Download Template
+            </button>
             <label for="excelQuizFileInput" class="cursor-pointer px-3.5 py-1.5 rounded-xl bg-emerald-950 border border-emerald-600 text-emerald-300 text-xs font-bold hover:bg-emerald-900 transition flex items-center gap-1.5 active:scale-95 shadow">
               <i class="fa-solid fa-file-excel"></i> 匯入 Excel 題庫 / Import Excel
             </label>
@@ -12829,9 +12832,12 @@ function getSuperAdminTemplate() {
     <div class="bg-slate-900 border border-cyan-500/40 rounded-xl p-5 shadow-lg flex flex-wrap justify-between items-center gap-3">
       <div>
         <h2 class="text-base font-bold text-cyan-300"><i class="fa-solid fa-key mr-2"></i>Global Superadmin Operations</h2>
-        <p class="text-xs text-slate-400">Manage all accounts and class progression.</p>
+        <p class="text-xs text-slate-400">Manage all accounts and class progression. Excel 匯入欄位：A 帳號/學號、B 密碼（留空預設 123）、C 姓名、D 班級（多班可用逗號分隔）、E 負責老師 ID。</p>
       </div>
       <div class="flex flex-wrap gap-2">
+        <button type="button" onclick="downloadAdminAccountExcelTemplate()" class="px-3.5 py-2 bg-emerald-950 hover:bg-emerald-900 border border-emerald-500/80 text-emerald-200 font-bold rounded-lg text-xs shadow-md flex items-center gap-1.5 cursor-pointer transition active:scale-95">
+          <i class="fa-solid fa-file-arrow-down"></i> 下載批量新增戶口範本 / Account Template
+        </button>
         <label for="adminExcelFileInput" class="cursor-pointer px-3.5 py-2 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold rounded-lg text-xs shadow-md flex items-center gap-1.5 transition active:scale-95">
           <i class="fa-solid fa-file-excel"></i> Admin Excel Import
         </label>
@@ -18719,9 +18725,94 @@ function teacherToggleClassSpy(studentId, event) {
       reader.readAsArrayBuffer(file);
     }
 
+    function downloadAdminAccountExcelTemplate() {
+      if (!currentUser || currentUser.role !== 'superadmin') return;
+
+      const teacherList = Object.entries(appData.teachers || {}).map(([key, t]) => ({
+        id: (t && t.id) ? String(t.id).trim() : String(key).trim(),
+        name: (t && t.name) ? String(t.name).trim() : String(key).trim()
+      })).filter(t => t.id);
+      const defaultTeacherId = teacherList.length > 0 ? teacherList[0].id : 'teacher1';
+
+      const accountRows = [
+        [
+          '帳號 / 學號 (Username / ID)',
+          '密碼 (Password, 留空預設123)',
+          '姓名 (Display Name, 留空同帳號)',
+          '班級 (Class, 可逗號分隔多班)',
+          '負責老師ID (Teacher ID, 可留空)'
+        ],
+        ['s2026001', '123456', '陳小明', 'Class-1A', defaultTeacherId],
+        ['s2026002', '123456', '林美玲', 'Class-1B', defaultTeacherId],
+        ['s2026003', '123456', '張大文', 'Class-1A, Class-1B', defaultTeacherId]
+      ];
+
+      const guideRows = [
+        ['欄位 / Column', '名稱 / Field', '是否必填 / Required', '說明 / Instructions'],
+        ['A', '帳號 / 學號 (Username / ID)', '必填 / Required', '學生登入帳號或學號（系統內部會自動轉為小寫作為 ID）。第 1 列為標題列，匯入時自動略過；若 A 欄為空則跳過該列。 / Student login ID (stored lowercase internally). Row 1 is the header and skipped on import; blank A rows are skipped.'],
+        ['B', '密碼 (Password)', '選填 / Optional', '學生登入密碼。留空則預設為 123。若該帳號已存在，匯入會將其密碼更新為此欄數值。 / Login password. Defaults to "123" if blank. For existing accounts, this updates their password.'],
+        ['C', '姓名 (Display Name)', '選填 / Optional', '系統顯示的學生姓名。留空則預設與 A 欄帳號相同。 / Student display name. Defaults to the username in Column A if blank.'],
+        ['D', '班級 (Class)', '選填 / Optional', '學生所屬班級，留空預設 Class-1A。如學生同屬多個班級，可用逗號分隔（例：Class-1A, Class-1B）。已存在帳號會保留舊班級並合併新班級。 / Class name(s), default "Class-1A". Separate multiple classes with commas. Existing accounts merge new classes without losing progress.'],
+        ['E', '負責老師ID (Teacher ID)', '選填 / Optional', '該班級／學生的負責老師 ID，留空預設 teacher1。請填寫系統中已建立的老師帳號 ID（見下方清單）。 / Assigned teacher ID (defaults to "teacher1"). Use an existing teacher ID listed below.'],
+        ['', '', '', ''],
+        ['使用提示 / Tips', '', '', '1. 請在第一個工作表「帳號名單 Accounts」填寫學生資料，上傳前請刪除或覆寫第 2–4 列範例。 / Enter student rows in the first sheet ("帳號名單 Accounts"). Replace or delete sample rows 2–4 before uploading.'],
+        ['', '', '', '2. 若帳號已存在，系統只會更新姓名、密碼並合併班級，不會清空數碼暴龍與 EXP 進度。 / Existing student accounts keep their Digimon and EXP progress; only name, password, and merged classes are updated.'],
+        ['', '', '', '3. 儲存後回到最高管理員頁面，點擊「Admin Excel Import」即可批量匯入。 / Save the file and click "Admin Excel Import" on the Superadmin dashboard to import.']
+      ];
+
+      if (teacherList.length > 0) {
+        guideRows.push(['', '', '', '']);
+        guideRows.push(['現有老師ID / Teachers', '老師姓名 / Teacher Name', '', '可直接複製左側 ID 貼到工作表 1 的 E 欄 / Copy the Teacher ID into Column E of Sheet 1']);
+        teacherList.forEach(t => {
+          guideRows.push([t.id, t.name, '', '']);
+        });
+      }
+
+      if (typeof XLSX === 'undefined') {
+        const csvCell = (val) => '"' + String(val == null ? '' : val).replace(/"/g, '""') + '"';
+        const csv = '\uFEFF' + accountRows.map(row => row.map(csvCell).join(',')).join('\r\n');
+        triggerTemplateFileDownload(new Blob([csv], { type: 'text/csv;charset=utf-8;' }), 'Admin_Accounts_Template.csv');
+        showToast("已下載範本 / Template Downloaded", "Excel 工具未載入，已改為下載 CSV 範本（可用 Excel 開啟並直接匯入）。 / Downloaded CSV template (openable in Excel and directly importable).", "heal");
+        return;
+      }
+
+      try {
+        const wb = XLSX.utils.book_new();
+        const accountSheet = XLSX.utils.aoa_to_sheet(accountRows);
+        accountSheet['!cols'] = [
+          { wch: 28 },
+          { wch: 28 },
+          { wch: 30 },
+          { wch: 30 },
+          { wch: 30 }
+        ];
+        XLSX.utils.book_append_sheet(wb, accountSheet, '帳號名單 Accounts');
+
+        const guideSheet = XLSX.utils.aoa_to_sheet(guideRows);
+        guideSheet['!cols'] = [
+          { wch: 22 },
+          { wch: 28 },
+          { wch: 20 },
+          { wch: 80 }
+        ];
+        XLSX.utils.book_append_sheet(wb, guideSheet, '填寫說明 Guide');
+
+        const wbOut = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+        const blob = new Blob([wbOut], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+        triggerTemplateFileDownload(blob, 'Admin_Accounts_Template.xlsx');
+        showToast("已下載範本 / Template Downloaded", "已下載 Admin_Accounts_Template.xlsx，填寫後可直接點選 Admin Excel Import 批量匯入！ / Downloaded Admin_Accounts_Template.xlsx!", "heal");
+      } catch (err) {
+        alert("範本下載失敗 / Template Download Error: " + (err && err.message ? err.message : err));
+      }
+    }
+
     async function handleAdminExcelImport(event) {
       const file = event.target.files && event.target.files[0];
       if (!file || !currentUser || currentUser.role !== 'superadmin') return;
+      if (typeof XLSX === 'undefined') {
+        event.target.value = '';
+        return alert('Excel 讀取工具尚未載入，請重新整理後再試。 / The Excel reader is not loaded yet. Refresh and try again.');
+      }
 
       const reader = new FileReader();
       reader.onload = async function(e) {
@@ -19834,9 +19925,125 @@ function teacherToggleClassSpy(studentId, event) {
 
     let importedQuizBank = [];
 
+    function triggerTemplateFileDownload(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function downloadQuizExcelTemplate() {
+      const quizRows = [
+        [
+          '題目 (Question)',
+          '正確答案 (Correct Answer)',
+          '錯誤選項1 (Wrong 1)',
+          '錯誤選項2 (Wrong 2)',
+          '錯誤選項3 (Wrong 3)',
+          '題型 (留空=選擇題 / fill=填空)',
+          '題解 (Explanation, 可留空)',
+          '圖片或PDF路徑 (Image/PDF Path, 可留空)'
+        ],
+        [
+          '下列哪一隻數碼暴龍是疫苗種 (Vaccine)？',
+          'Agumon',
+          'Gabumon',
+          'Devimon',
+          'Gazimon',
+          '',
+          '亞古獸 (Agumon) 屬於疫苗種數碼暴龍。',
+          ''
+        ],
+        [
+          '填空範例：12 × 5 = ?',
+          '60',
+          '',
+          '',
+          '',
+          'fill',
+          '12 乘以 5 等於 60。填空題只需填寫 A、B 欄並在 F 欄填 fill。',
+          ''
+        ],
+        [
+          '看圖作答範例：這隻數碼暴龍的名字是？',
+          'Agumon',
+          'Patamon',
+          'Tentomon',
+          'Palmon',
+          '',
+          '圖中是亞古獸 (Agumon)。若不需圖片或 PDF，將 H 欄留空即可。',
+          './images/agumon.png'
+        ]
+      ];
+
+      const guideRows = [
+        ['欄位 / Column', '名稱 / Field', '是否必填 / Required', '說明 / Instructions'],
+        ['A', '題目 (Question)', '必填 / Required', '輸入搶答題目文字。第 1 列為標題列，系統匯入時會自動略過。 / Enter the question text. Row 1 is the header and is skipped on import.'],
+        ['B', '正確答案 (Correct Answer)', '必填 / Required', '輸入正確答案。選項順序在發布時會自動隨機打亂。 / Enter the correct answer. Options are shuffled automatically when launched.'],
+        ['C', '錯誤選項 1 (Wrong 1)', '選擇題必填 / MCQ Required', '選擇題至少需填寫 1 個錯誤選項；填空題請留空。 / Required for MCQ (at least 1 wrong option). Leave blank for fill-in questions.'],
+        ['D', '錯誤選項 2 (Wrong 2)', '選填 / Optional', '選擇題第 2 個錯誤選項（可留空）。 / Optional 2nd wrong option for MCQ.'],
+        ['E', '錯誤選項 3 (Wrong 3)', '選填 / Optional', '選擇題第 3 個錯誤選項（可留空）。 / Optional 3rd wrong option for MCQ.'],
+        ['F', '題型 (Type)', '選填 / Optional', '留空或填 mcq 代表選擇題；填 fill（或 填空）代表填空題。填空批改會忽略大小寫、多餘空格和逗號。 / Leave blank for MCQ, or enter "fill" for fill-in-the-blank (case, extra spaces, and commas are ignored).'],
+        ['G', '題解 (Explanation)', '選填 / Optional', '可留空。填寫後會在學生答題結果中顯示題解說明。 / Optional explanation shown with the answer feedback.'],
+        ['H', '圖片或 PDF 路徑 (Image/PDF)', '選填 / Optional', '可留空。填寫系統圖片路徑（例如 ./images/agumon.png）或公開圖片/PDF 網址（https://...）。 / Optional relative image path (e.g. ./images/agumon.png) or public image/PDF URL.'],
+        ['', '', '', ''],
+        ['使用提示 / Tips', '', '', '1. 請在第一個工作表「題庫 Quiz」填寫題目，上傳前可覆寫或刪除第 2–4 列範例。 / Put your questions in the first sheet ("題庫 Quiz"). Replace or delete sample rows 2–4 before uploading.'],
+        ['', '', '', '2. 儲存後回到 Pop-up Quiz 搶答管理中心，點擊「匯入 Excel 題庫」即可載入。 / Save and click "Import Excel" in the Pop-up Quiz panel to load your bank.']
+      ];
+
+      if (typeof XLSX === 'undefined') {
+        const csvCell = (val) => '"' + String(val == null ? '' : val).replace(/"/g, '""') + '"';
+        const csv = '\uFEFF' + quizRows.map(row => row.map(csvCell).join(',')).join('\r\n');
+        triggerTemplateFileDownload(new Blob([csv], { type: 'text/csv;charset=utf-8;' }), 'PopUp_Quiz_Template.csv');
+        showToast("已下載範本 / Template Downloaded", "Excel 工具未載入，已改為下載 CSV 範本（可用 Excel 開啟並直接匯入）。 / Downloaded CSV template (openable in Excel and directly importable).", "evolution");
+        return;
+      }
+
+      try {
+        const wb = XLSX.utils.book_new();
+        const quizSheet = XLSX.utils.aoa_to_sheet(quizRows);
+        quizSheet['!cols'] = [
+          { wch: 44 },
+          { wch: 24 },
+          { wch: 20 },
+          { wch: 20 },
+          { wch: 20 },
+          { wch: 28 },
+          { wch: 44 },
+          { wch: 36 }
+        ];
+        XLSX.utils.book_append_sheet(wb, quizSheet, '題庫 Quiz');
+
+        const guideSheet = XLSX.utils.aoa_to_sheet(guideRows);
+        guideSheet['!cols'] = [
+          { wch: 16 },
+          { wch: 30 },
+          { wch: 24 },
+          { wch: 76 }
+        ];
+        XLSX.utils.book_append_sheet(wb, guideSheet, '填寫說明 Guide');
+
+        const wbOut = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+        const blob = new Blob([wbOut], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+        triggerTemplateFileDownload(blob, 'PopUp_Quiz_Template.xlsx');
+        showToast("已下載範本 / Template Downloaded", "已下載 PopUp_Quiz_Template.xlsx，填寫後可直接匯入題庫！ / Downloaded PopUp_Quiz_Template.xlsx. Fill it in and import directly!", "evolution");
+      } catch (err) {
+        alert("範本下載失敗 / Template Download Error: " + (err && err.message ? err.message : err));
+      }
+    }
+
     function handleQuizExcelImport(event) {
-      const file = event.target.files[0];
+      const input = event.target;
+      const file = input && input.files ? input.files[0] : null;
+      if (input) input.value = '';
       if (!file) return;
+      if (typeof XLSX === 'undefined') {
+        return alert('Excel 讀取工具尚未載入，請重新整理後再試。 / The Excel reader is not loaded yet. Refresh and try again.');
+      }
 
       const reader = new FileReader();
       reader.onload = function(e) {
