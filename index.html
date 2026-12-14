@@ -1113,7 +1113,7 @@
               <div class="w-full bg-slate-950 rounded-full h-3 p-0.5 border border-slate-800">
                 <div id="stExpBar" class="bg-gradient-to-r from-cyan-500 to-blue-500 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
               </div>
-              <p id="stNextEvolveNotice" class="text-[11px] text-slate-400 text-right">-- EXP needed for next evolution</p>
+              <p id="stNextEvolveNotice" class="text-[11px] text-slate-400 text-left mt-1">-- EXP needed for next evolution</p>
             </div>
 
 <!-- 4 Traits Allocation by Student -->
@@ -1456,7 +1456,7 @@
     <div class="flex-1 overflow-y-auto custom-scrollbar my-2 space-y-2 pr-1" id="shopItemsContainer"></div>
 
     <div class="pt-3 border-t border-slate-800 flex flex-wrap justify-between items-center gap-2 text-xs text-slate-400">
-      <span>★ 提示：完成每日試煉、課堂搶答、考卷與懸賞可賺取大量金幣與經驗！攻擊次數須透過搶答、抽獎或老師獎勵獲得。</span>
+      <span>★ 提示：完成每日試煉、課堂搶答、考卷與懸賞可賺取大量金幣與經驗！戰意驅動晶片售 120 金幣（不可透過擊殺同學圖利）。</span>
       <button onclick="toggleShopModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 cursor-pointer active:scale-95">關閉</button>
     </div>
   </div>
@@ -2660,7 +2660,15 @@ const SHOP_CATALOG = [
     desc: "專注特質培養！使用永久增加 +50 友情特質 (+50 Friendship Trait)"
   },
 
-  // --- 防禦與戰術回復 (Defense & Recovery) ---
+  // --- 防禦與戰術回復 (Defense & Combat) ---
+  {
+    id: "energy_booster",
+    category: "defense",
+    name: "戰意驅動晶片 (Digi-Battery)",
+    cost: 120,
+    icon: "🔋",
+    desc: "購買後存入背包，使用增加 +2 次攻擊次數（平均 60 金幣/次，無法靠擊殺同學回本，適合用於首領戰或懸賞）。 / Grants +2 Attack Quotas (60 coins/attack; priced above PvP rewards to prevent farming)."
+  },
   {
     id: "potion_small",
     category: "defense",
@@ -2780,7 +2788,7 @@ function renderShopItems() {
   const tabs = [
     { key: 'all', label: '全部 All' },
     { key: 'growth', label: '🥩 培育成長' },
-    { key: 'defense', label: '🛡️ 防禦回復' },
+    { key: 'defense', label: '🛡️ 防禦戰鬥' },
     { key: 'skin', label: '🎨 暴龍機塗裝' }
   ];
   const tabBar = document.createElement('div');
@@ -5703,11 +5711,80 @@ function migrateLegacyBetrayalBlades(students) {
   });
 }
 
+const REVIVE_PROTECT_MS = 2 * 60 * 60 * 1000;
+
+function studentReviveProtectUntil(student) {
+  const until = Number(student && student.reviveProtectUntil) || 0;
+  return until > syncedNow() ? until : 0;
+}
+
+function studentHasReviveProtect(student) {
+  return studentReviveProtectUntil(student) > syncedNow();
+}
+
+function reviveProtectRemainLabel(student) {
+  const until = studentReviveProtectUntil(student);
+  if (!until) return '';
+  const totalMin = Math.max(1, Math.ceil((until - syncedNow()) / 60000));
+  const h = Math.floor(totalMin / 60);
+  const m = totalMin % 60;
+  return h > 0 ? `${h} 小時 ${m} 分` : `${m} 分鐘`;
+}
+
+function pvpStageRankDiff(attacker, target) {
+  const atkRank = digimonStageRank(attacker && attacker.currentDigiId);
+  const tgtRank = digimonStageRank(target && target.currentDigiId);
+  return tgtRank - atkRank; // >0: 越級挑戰, <0: 以強凌弱
+}
+
+function applyPvpFairnessDamage(rawDmg, attacker, target) {
+  let dmg = Math.max(1, Math.round(Number(rawDmg) || 1));
+  const diff = pvpStageRankDiff(attacker, target);
+  let note = '';
+  if (diff >= 1) {
+    // 弱者挑戰強者（逆襲加成 +30%）
+    dmg = Math.max(1, Math.round(dmg * 1.3));
+    note = '逆襲 +30%';
+  } else if (diff === -1) {
+    // 強者打低一階（階級壓制減傷 -25%）
+    dmg = Math.max(1, Math.round(dmg * 0.75));
+    note = '壓制減傷 -25%';
+  }
+  // 單擊傷害上限：最多只能造成目標最大 HP 的 45%（防止滿血被一招秒殺）
+  const tgtDigi = DIGIMON_DB[target && target.currentDigiId] || DIGIMON_DB.digitama1;
+  const maxHp = Math.max(100, Number(tgtDigi && tgtDigi.maxHp) || 100);
+  const cap = Math.max(20, Math.floor(maxHp * 0.45));
+  let capped = false;
+  if (dmg > cap) {
+    dmg = cap;
+    capped = true;
+    note = note ? `${note} · 上限45%HP` : '防秒殺上限45%HP';
+  }
+  return { damage: dmg, note, capped, diff };
+}
+
+function isStudentActiveBounty(target, className) {
+  if (!target || !appData || !appData.bounties) return false;
+  const cls = className || parseStudentClasses(target.classId)[0] || 'ALL';
+  const key = sanitizeClassKey(cls);
+  return appData.bounties[key] === target.id || appData.bounties['ALL'] === target.id;
+}
+
 function studentPvpBlock(attacker, target, className, isCounter) {
   if (!attacker || !target) return { ok: false, reason: 'missing' };
   if (studentAttacksBanned(attacker) || studentAttacksBanned(target)) return { ok: false, reason: 'attack-ban' };
   if (studentHasHolyBarrier(attacker)) return { ok: false, reason: 'self-barrier' };
   if (studentHasHolyBarrier(target)) return { ok: false, reason: 'target-barrier' };
+  const isBounty = isStudentActiveBounty(target, className);
+  if (!isCounter && !isBounty) {
+    if (studentHasReviveProtect(target)) {
+      return { ok: false, reason: 'revive-protect', remain: reviveProtectRemainLabel(target) };
+    }
+    const diff = pvpStageRankDiff(attacker, target);
+    if (diff <= -2) {
+      return { ok: false, reason: 'stage-gap', gap: -diff };
+    }
+  }
   if (!studentsAreFactionAllies(attacker, target, className)) return { ok: true };
   const atkBlade = studentHasBetrayalBlade(attacker);
   const tgtBlade = studentHasBetrayalBlade(target);
@@ -5735,6 +5812,14 @@ function explainStudentPvpBlock(block, target) {
     showToast("神聖屏障 / Holy Barrier", `${name} 正處於神聖屏障，這段時間不能被其他學生攻擊。 / ${name} is inside a Holy Barrier and cannot be attacked by other students.`, "info");
     return true;
   }
+  if (block.reason === 'revive-protect') {
+    showToast("🕊️ 復活保護罩 / Revive Shield", `${name} 剛復活，尚有 ${block.remain || '保護'} 免受攻擊保護，不能連續針對！ / ${name} just revived and has PvP grace protection (${block.remain || 'active'}).`, "info");
+    return true;
+  }
+  if (block.reason === 'stage-gap') {
+    showToast("🛡️ 階級保護 / Stage Gap Shield", `${name} 比你低 ${block.gap || 2} 階，受新手保護無法主動攻擊！請挑戰同階、相差 1 階內或更強的對手（懸賞目標除外）。 / Cannot attack classmates 2+ stages lower (bounty targets excepted).`, "info");
+    return true;
+  }
   if (block.reason === 'counter-only') {
     showToast("只能反擊 / Counter Only", "你沒有使用背叛之刃，不能主動攻擊，但可以反擊。 / You have not used a Betrayal Blade, so you cannot attack this student. You can still counter.", "info");
     return true;
@@ -5749,6 +5834,9 @@ function explainStudentPvpBlock(block, target) {
 function battleItemStatusText(student) {
   if (!student) return '';
   const lines = [];
+  if (studentHasReviveProtect(student)) {
+    lines.push(`🕊️ 復活保護罩剩餘 ${reviveProtectRemainLabel(student)}：其他同學不能主動攻擊你（若你主動攻擊同學則保護立即解除）。 / Revive Grace Shield (${reviveProtectRemainLabel(student)} left): immune to PvP attacks unless you attack first.`);
+  }
   if (studentHasBetrayalBlade(student)) {
     lines.push(`背叛之刃剩餘 ${betrayalBladeRemainLabel(student)}：你可以主動攻擊同陣營。沒有使用背叛之刃的同陣營學生不能主動攻擊你，只能反擊。 / Betrayal Blade ${betrayalBladeRemainLabel(student)} left: you can attack your faction. Faction mates without a blade cannot attack you, and can only counter.`);
   }
@@ -7130,6 +7218,7 @@ const PASSWORD_KDF_ITERS = 40000;
     betrayalBlade: !!s.betrayalBlade,
     betrayalBladeUntil: Number(s.betrayalBladeUntil) || 0,
     holyBarrierUntil: Number(s.holyBarrierUntil) || 0,
+    reviveProtectUntil: Math.max(0, Number(s.reviveProtectUntil) || 0),
     faintedAt: Math.max(0, Number(s.faintedAt) || 0),
     penaltyCount: Math.max(0, Math.floor(Number(s.penaltyCount) || 0)),
     devoImmuneUntil: Math.max(0, Number(s.devoImmuneUntil) || 0),
@@ -8459,7 +8548,16 @@ function previewTypedDamage(attacker, defender, className, rawPower, kind) {
   const defType = kind === 'boss'
     ? ((DIGIMON_DB[defender && defender.partnerDigiId] || DIGIMON_DB.wargreymon).type)
     : ((DIGIMON_DB[defender && defender.currentDigiId] || DIGIMON_DB.digitama1).type);
-  return attributeStrike(dmg, atkDigi.type, defType);
+  const typed = attributeStrike(dmg, atkDigi.type, defType);
+  if (kind === 'pvp' && defender) {
+    const fair = applyPvpFairnessDamage(typed.damage, attacker, defender);
+    return {
+      damage: fair.damage,
+      mult: typed.mult,
+      note: [typed.note, fair.note].filter(Boolean).join(' · ')
+    };
+  }
+  return typed;
 }
 
 let worldRaidQuestions = [];
@@ -13638,9 +13736,15 @@ function logout() {
       const stage = String((digi && digi.stage) || '').toUpperCase();
       const totalTraits = allocatedTraitTotal(st);
       const maxTrait = Math.max(Number(st && st.courage) || 0, Number(st && st.love) || 0, Number(st && st.discipline) || 0, Number(st && st.wisdom) || 0);
+      const exp = Number(st && st.exp) || 0;
 
       if (stage === "ULTRA") {
-        return { canEvolve: false, isMax: true, message: "✨ Max Level Reached (Ultra / 超究極體)!" };
+        return {
+          canEvolve: false, isMax: true, expMet: true, totalMet: true, maxMet: true,
+          exp, nextExp: 0, totalTraits, requiredTotal: 0, maxTrait, requiredMax: 0,
+          goal: 'Ultra / 超究極體',
+          message: "✨ 已達最高進化階段（超究極體 / Ultra）！"
+        };
       }
 
       const floor = stageEvolutionFloor(stage);
@@ -13648,24 +13752,31 @@ function logout() {
       const nextExp = Math.max(Number(digi && digi.nextExp) || 0, floor ? floor.exp : 0, dest.exp);
       const requiredTotal = Math.max(floor ? floor.traits : 0, dest.traits);
       const requiredMax = floor ? floor.dominant : 30;
-      const exp = Number(st && st.exp) || 0;
-      const goal = stage === 'ULTIMATE' ? 'Mega / 究極體' : (stage === 'MEGA' ? 'Ultra / 超究極體' : 'the next stage / 下一階');
+      const goal = stage === 'ULTIMATE' ? '究極體 (Mega)' : (stage === 'MEGA' ? '超究極體 (Ultra)' : '下一階 (Next Stage)');
 
       const expMet = exp >= nextExp;
       const totalMet = totalTraits >= requiredTotal;
       const maxMet = maxTrait >= requiredMax;
 
+      let message = '';
       if (!expMet) {
-        return { canEvolve: false, isMax: false, expMet, totalMet, maxMet, message: `Need ${nextExp - exp} more EXP to reach ${goal}` };
-      }
-      if (!totalMet) {
-        return { canEvolve: false, isMax: false, expMet, totalMet, maxMet, message: `⚠️ Allocate ${requiredTotal - totalTraits} more trait points to reach ${goal}` };
-      }
-      if (!maxMet) {
-        return { canEvolve: false, isMax: false, expMet, totalMet, maxMet, message: `⚠️ Dominant trait must be >= ${requiredMax} pts (Current Max: ${maxTrait})` };
+        message = `還差 ${nextExp - exp} EXP 才能進化至 ${goal}`;
+      } else if (!totalMet) {
+        message = `⚠️ 經驗已滿，還需分配 ${requiredTotal - totalTraits} 點特質總和才能進化至 ${goal}`;
+      } else if (!maxMet) {
+        message = `⚠️ 最高單項特質需達 ${requiredMax} 點（目前最高：${maxTrait}）`;
+      } else {
+        message = `✨ 進化條件已全部達成！請按左側「EVOLVE 進化」（一次只進化一階）。`;
       }
 
-      return { canEvolve: true, isMax: false, expMet: true, totalMet: true, maxMet: true, message: "✨ Evolution Ready! One stage at a time. / 一次只進化一階。" };
+      return {
+        canEvolve: expMet && totalMet && maxMet,
+        isMax: false,
+        expMet, totalMet, maxMet,
+        exp, nextExp, totalTraits, requiredTotal, maxTrait, requiredMax,
+        goal,
+        message
+      };
     }
 
     function updateStudentUI() {
@@ -13786,17 +13897,38 @@ function logout() {
       document.getElementById('stHpText').textContent = `${st.hp} / ${maxHp} HP`;
       document.getElementById('stHpBar').style.width = `${hpPct}%`;
 
-      const nextExp = digi.nextExp || 0;
-      const expPct = nextExp > 0 ? Math.max(0, Math.min(100, Math.round(((st.exp || 0) / nextExp) * 100))) : 100;
-      document.getElementById('stExpText').textContent = nextExp > 0 ? `${st.exp || 0} / ${nextExp} EXP` : `MAX EXP (${st.exp || 0})`;
-      document.getElementById('stExpBar').style.width = `${expPct}%`;
-      document.getElementById('stAvailableTraitBadge').textContent = `Unallocated: ${st.statPool || 0} pts`;
-
       const req = getEvolutionRequirements(digi, st);
+      const nextExp = req.isMax ? 0 : (req.nextExp || 0);
+      const curExp = Number(st.exp) || 0;
+      const expPct = nextExp > 0 ? Math.max(0, Math.min(100, Math.round((curExp / nextExp) * 100))) : 100;
+      document.getElementById('stExpText').textContent = nextExp > 0
+        ? `${curExp} / ${nextExp} EXP (${expPct}%)`
+        : `MAX 超究極體 (${curExp} EXP)`;
+      document.getElementById('stExpBar').style.width = `${expPct}%`;
+      document.getElementById('stAvailableTraitBadge').textContent = `剩餘可分配 / Unallocated: ${st.statPool || 0} pts`;
+
       const noticeEl = document.getElementById('stNextEvolveNotice');
       if (noticeEl) {
-        noticeEl.textContent = req.message;
-        noticeEl.className = req.canEvolve ? "text-[11px] text-amber-300 font-bold text-right animate-pulse" : "text-[11px] text-slate-400 text-right";
+        if (req.isMax) {
+          noticeEl.className = "text-[11px] text-amber-300 font-bold text-left mt-1";
+          noticeEl.textContent = req.message;
+        } else if (req.canEvolve) {
+          noticeEl.className = "text-[11px] text-amber-300 font-bold text-left mt-1.5 rounded-lg bg-amber-950/50 border border-amber-400/60 px-2.5 py-1.5 animate-pulse";
+          noticeEl.textContent = req.message;
+        } else {
+          const pool = Math.max(0, Number(st.statPool) || 0);
+          const poolHint = (!req.totalMet || !req.maxMet) && pool > 0
+            ? `<div class="text-amber-300 font-bold mt-1">👉 你目前有 ${pool} 點未分配特質，請在下方點擊 +10 / +100 / all 分配後即可進化！</div>`
+            : '';
+          noticeEl.className = "text-[11px] text-slate-300 text-left mt-1.5 rounded-lg bg-slate-950/80 border border-slate-700/80 px-2.5 py-2 space-y-0.5 leading-relaxed";
+          noticeEl.innerHTML = `
+            <div class="font-bold text-cyan-300">進化至【${escapeHtml(req.goal)}】需同時滿足三項條件 / 3 Evolution Requirements:</div>
+            <div class="${req.expMet ? 'text-emerald-300' : 'text-slate-300'}">${req.expMet ? '✅' : '⏳'} ① 經驗 EXP：<b>${req.exp} / ${req.nextExp}</b>${req.expMet ? '（已達標）' : `（還差 ${req.nextExp - req.exp}）`}</div>
+            <div class="${req.totalMet ? 'text-emerald-300' : 'text-amber-200'}">${req.totalMet ? '✅' : '⏳'} ② 已分配特質總和：<b>${req.totalTraits} / ${req.requiredTotal}</b>${req.totalMet ? '（已達標）' : `（還差 ${req.requiredTotal - req.totalTraits}）`}</div>
+            <div class="${req.maxMet ? 'text-emerald-300' : 'text-amber-200'}">${req.maxMet ? '✅' : '⏳'} ③ 最高單項特質：<b>${req.maxTrait} / ${req.requiredMax}</b>${req.maxMet ? '（已達標）' : `（還差 ${req.requiredMax - req.maxTrait}）`}</div>
+            ${poolHint}
+          `;
+        }
       }
 
       const btnEvolve = document.getElementById('btnEvolve');
@@ -14580,8 +14712,11 @@ else if (mode === 'pvp') {
       }
       calculatedDmg = Math.max(1, Math.round(calculatedDmg * territoryDamageMultiplier(st, myClasses[0])));
       const attrHit = attributeStrike(calculatedDmg, myDigi.type, tgtDigi.type);
-      calculatedDmg = attrHit.damage;
-      const attrNote = attrHit.note ? ` · ${attrHit.note}` : '';
+      const fairStrike = applyPvpFairnessDamage(attrHit.damage, st, target);
+      calculatedDmg = fairStrike.damage;
+      const attrNote = [attrHit.note, fairStrike.note].filter(Boolean).length
+        ? ' · ' + [attrHit.note, fairStrike.note].filter(Boolean).join(' · ')
+        : '';
 
       // 扣除攻擊次數（僅主動攻擊扣除，反擊不扣）。先算好，寫入成功才改畫面和紀錄。
       const newQuota = isCounterAttack ? strikeBase.quota : strikeBase.quota - 1;
@@ -14661,12 +14796,13 @@ else if (mode === 'pvp') {
         const isBounty = (appData.bounties && (appData.bounties[tagKey] === target.id || appData.bounties['ALL'] === target.id));
 
         if (isBounty) {
-          bountyBonusExp = 300;
+          bountyBonusExp = 200;
           bountyBonusTickets = 1;
+          earnedCoins += 80;
         }
 
         totalExpAward = Math.round((earnedExp + bountyBonusExp) * territoryExpMultiplier(st, myClasses[0]));
-        if (studentHoldsTerritoryNode(st, myClasses[0], 'core')) {
+        if (earnedCoins > 0 && studentHoldsTerritoryNode(st, myClasses[0], 'core')) {
           earnedCoins += 5;
           worldTreeCoins = 5;
         }
@@ -14678,7 +14814,10 @@ else if (mode === 'pvp') {
 
       const strikeUpdates = {};
       strikeUpdates[`students/${strikeBase.key}/hp`] = finalSelfHp;
-      if (!isCounterAttack) strikeUpdates[`students/${strikeBase.key}/attackQuota`] = newQuota;
+      if (!isCounterAttack) {
+        strikeUpdates[`students/${strikeBase.key}/attackQuota`] = newQuota;
+        if (studentHasReviveProtect(st)) strikeUpdates[`students/${strikeBase.key}/reviveProtectUntil`] = 0;
+      }
       if (isKill) {
         strikeUpdates[`students/${strikeBase.key}/coins`] = nextCoins;
         strikeUpdates[`students/${strikeBase.key}/exp`] = nextExp;
@@ -14714,9 +14853,11 @@ else if (mode === 'pvp') {
       if (canCounterRevive) {
         const full = fullHpOfStudent(target);
         const reviveUpdates = {};
+        const protectUntil = syncedNow() + REVIVE_PROTECT_MS;
         reviveUpdates[`students/${strikeTargetKey}/hp`] = full;
         reviveUpdates[`students/${strikeTargetKey}/isFainted`] = false;
         reviveUpdates[`students/${strikeTargetKey}/faintedAt`] = 0;
+        reviveUpdates[`students/${strikeTargetKey}/reviveProtectUntil`] = protectUntil;
         reviveUpdates[`students/${strikeTargetKey}/killedByName`] = null;
         reviveUpdates[`students/${strikeTargetKey}/killedById`] = null;
         reviveUpdates[`students/${strikeTargetKey}/inventory/item_auto_revive`] = Math.max(0, counterCharges - 1);
@@ -14726,6 +14867,7 @@ else if (mode === 'pvp') {
           target.inventory.item_auto_revive = Math.max(0, counterCharges - 1);
           target.hp = full;
           target.isFainted = false;
+          target.reviveProtectUntil = protectUntil;
           target.killedByName = null;
           target.killedById = null;
           logAutoRevive(target, st.classId, counterCharges - 1);
@@ -15005,6 +15147,7 @@ else if (mode === 'pvp') {
       patchStudentAtomic(studentId, {
         isFainted: false,
         faintedAt: 0,
+        reviveProtectUntil: syncedNow() + REVIVE_PROTECT_MS,
         hp: reviveHp,
         reviveQuizPending: null,
         reviveQuizClosed: null,
@@ -16251,6 +16394,7 @@ function publishEvoEdges() {
           updates[base + 'hp'] = Math.min(4000, Math.max(1, Number(draft.hp) || 1));
           updates[base + 'isFainted'] = false;
           updates[base + 'faintedAt'] = 0;
+          updates[base + 'reviveProtectUntil'] = syncedNow() + REVIVE_PROTECT_MS;
           updates[base + 'killedByName'] = null;
           updates[base + 'killedById'] = null;
         }
@@ -23277,6 +23421,8 @@ function startStudentExamTimer() {
         const isBounty = (activeBountyTargetId === target.id);
         let pvpTag = '';
         if (studentHasHolyBarrier(target) || strike.reason === 'self-barrier' || strike.reason === 'target-barrier') pvpTag = '<span class="text-[10px] px-2 py-0.5 rounded bg-sky-950 text-sky-200 border border-sky-400 block mt-1">屏障 / Barrier</span>';
+        else if (strike.reason === 'revive-protect') pvpTag = `<span class="text-[10px] px-2 py-0.5 rounded bg-emerald-950 text-emerald-200 border border-emerald-400 block mt-1">🕊️ 復活保護 (${strike.remain || '保護中'})</span>`;
+        else if (strike.reason === 'stage-gap') pvpTag = '<span class="text-[10px] px-2 py-0.5 rounded bg-violet-950 text-violet-200 border border-violet-400 block mt-1">🛡️ 階級保護 (差2階+)</span>';
         else if (strike.reason === 'counter-only') pvpTag = '<span class="text-[10px] px-2 py-0.5 rounded bg-amber-950 text-amber-200 border border-amber-500 block mt-1">只能反擊</span>';
         else if (canStrike && isSameFaction) pvpTag = '<span class="text-[10px] px-2 py-0.5 rounded bg-rose-950 text-rose-200 border border-rose-500 block mt-1">背刺 / Betray</span>';
         else if (isSameFaction) pvpTag = '<span class="text-[10px] px-2 py-0.5 rounded bg-indigo-950 text-indigo-300 border border-indigo-600 block mt-1">同陣營盟友 (免傷)</span>';
@@ -23289,10 +23435,10 @@ function startStudentExamTimer() {
 
         let rankDiffLabel = "同級 (Same)";
         let rankColor = "text-cyan-300";
-        if (diffRank >= 2) { rankDiffLabel = `越兩級+ (+${diffRank} Mega Gap)`; rankColor = "text-amber-400 font-bold"; }
-        else if (diffRank === 1) { rankDiffLabel = "越一級 (+1 Higher)"; rankColor = "text-emerald-400 font-bold"; }
-        else if (diffRank === -1) { rankDiffLabel = "弱一級 (-1 Lower)"; rankColor = "text-slate-400"; }
-        else if (diffRank <= -2) { rankDiffLabel = "弱兩級+ (Weak/No EXP)"; rankColor = "text-purple-400"; }
+        if (diffRank >= 2) { rankDiffLabel = `越兩級+ (逆襲 +30%)`; rankColor = "text-amber-400 font-bold"; }
+        else if (diffRank === 1) { rankDiffLabel = "越一級 (逆襲 +30%)"; rankColor = "text-emerald-400 font-bold"; }
+        else if (diffRank === -1) { rankDiffLabel = "弱一級 (減傷 -25%)"; rankColor = "text-slate-400"; }
+        else if (diffRank <= -2) { rankDiffLabel = "弱兩級+ (受保護)"; rankColor = "text-purple-400"; }
 
         const card = document.createElement('div');
         card.className = `p-3 rounded-2xl border ${isBounty ? 'border-rose-500 bg-rose-950/20' : (canStrike ? 'border-slate-800 bg-slate-950 hover:border-cyan-400/80 cursor-pointer' : 'border-indigo-600/50 bg-indigo-950/20')} flex items-center justify-between gap-3 transition ${isFainted ? 'opacity-40 cursor-not-allowed' : ''}`;
@@ -23411,14 +23557,20 @@ function startStudentExamTimer() {
       const rebirthMultiplier = 1 + ((me.rebirthCount || 0) * 0.1);
       dmg = Math.max(1, Math.round(dmg * rebirthMultiplier * territoryDamageMultiplier(me, targetClass)));
       const pvpHit = attributeStrike(dmg, myDigi.type, tgtDigi.type);
-      dmg = pvpHit.damage;
-      const pvpNote = pvpHit.note ? ` · ${pvpHit.note}` : '';
+      const fairPvp = applyPvpFairnessDamage(pvpHit.damage, me, target);
+      dmg = fairPvp.damage;
+      const noteParts = [pvpHit.note, fairPvp.note].filter(Boolean);
+      const pvpNote = noteParts.length ? ` · ${noteParts.join(' · ')}` : '';
 
-      // 扣除攻擊次數。紀錄只在攻擊次數和目標 HP 都寫入之後才留下。
+      // 扣除攻擊次數。若攻擊方自身有復活保護，主動發起 PvP 會自動解除保護。
       const newQuota = base.quota - 1;
       const meKey = base.key;
       const updates = {};
       updates[`students/${meKey}/attackQuota`] = newQuota;
+      if (studentHasReviveProtect(me)) {
+        updates[`students/${meKey}/reviveProtectUntil`] = 0;
+        me.reviveProtectUntil = 0;
+      }
 
       if (territoryBlocksAttack(target, targetClass)) {
         const blocked = await commitPlayUpdate(updates);
@@ -23541,6 +23693,7 @@ function startStudentExamTimer() {
         reviveUpdates[`students/${targetKey}/hp`] = full;
         reviveUpdates[`students/${targetKey}/isFainted`] = false;
         reviveUpdates[`students/${targetKey}/faintedAt`] = 0;
+        reviveUpdates[`students/${targetKey}/reviveProtectUntil`] = syncedNow() + REVIVE_PROTECT_MS;
         reviveUpdates[`students/${targetKey}/killedByName`] = null;
         reviveUpdates[`students/${targetKey}/killedById`] = null;
         reviveUpdates[`students/${targetKey}/inventory/item_auto_revive`] = Math.max(0, reviveCharges - 1);
