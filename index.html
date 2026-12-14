@@ -381,7 +381,7 @@
           <button type="button" onclick="stopDailyTrial()" class="min-h-[48px] py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs cursor-pointer active:scale-95">稍後再答 / Stop for now</button>
         </div>
       </div>
-      <p class="text-[11px] text-slate-400 mt-4 leading-relaxed">題目一出現就不能免費離開。答對得 20 金幣。答錯不能再答同一題，並用掉 1 次。答完可以停止，剩下的次數留到今天稍後。每日 10 次，香港時間午夜 00:00 重新計算。<br>Once a question is open, leaving it uses 1 try. A correct answer gives 20 coins. A wrong answer cannot be tried again and uses 1 try. After each answer you can stop and continue later today. 10 tries return at 00:00 Hong Kong time.</p>
+      <p class="text-[11px] text-slate-400 mt-4 leading-relaxed">題目一出現就不能免費離開。答對每題獲得 +30 EXP 與 +25 金幣。答錯不能再答同一題，並用掉 1 次。答完可以停止，剩下的次數留到今天稍後。每日 10 次，香港時間午夜 00:00 重新計算。<br>Once a question is open, leaving it uses 1 try. Each correct answer awards +30 EXP & +25 coins. A wrong answer cannot be tried again and uses 1 try. After each answer you can stop and continue later today. 10 tries return at 00:00 Hong Kong time.</p>
     </div>
   </div>
 
@@ -480,21 +480,21 @@
       </div>
 
       <!-- 搶答名次獎勵規則橫幅 -->
-      <div class="bg-slate-950/90 border border-amber-500/40 rounded-xl py-2 px-2.5 mb-4 text-[10px] sm:text-xs flex items-center justify-between gap-1 font-mono">
+      <div class="bg-slate-950/90 border border-amber-500/40 rounded-xl py-2 px-2.5 mb-4 text-[10px] sm:text-xs flex flex-wrap items-center justify-between gap-1 font-mono">
         <span class="text-amber-400 font-bold flex items-center gap-1">
-          <i class="fa-solid fa-crown text-amber-300"></i> 1st: +2 Attacks
+          <i class="fa-solid fa-crown text-amber-300"></i> 1st: +2攻 +120EXP +40幣
         </span>
         <span class="text-slate-600">|</span>
         <span class="text-slate-300 font-bold flex items-center gap-1">
-          <i class="fa-solid fa-medal text-slate-300"></i> 2nd: +1 Attack
+          <i class="fa-solid fa-medal text-slate-300"></i> 2nd: +1攻 +90EXP +30幣
         </span>
         <span class="text-slate-600">|</span>
         <span class="text-amber-500 font-bold flex items-center gap-1">
-          <i class="fa-solid fa-award text-amber-500"></i> 3rd: +30 EXP
+          <i class="fa-solid fa-award text-amber-500"></i> 3rd: +70EXP +25幣
         </span>
         <span class="text-slate-600">|</span>
         <span class="text-emerald-400 font-bold flex items-center gap-1">
-          <i class="fa-solid fa-check"></i> 答對: +10 EXP
+          <i class="fa-solid fa-check"></i> 答對: +40EXP +15幣
         </span>
       </div>
       
@@ -952,9 +952,12 @@
             <div class="text-[10px] text-amber-300 font-pixel uppercase tracking-widest flex items-center gap-1.5">
               <i class="fa-solid fa-trophy text-amber-400 animate-pulse"></i> Elimination Bounty 擊殺懸賞獎勵:
             </div>
-            <div class="flex items-center gap-2 mt-1">
+            <div class="flex flex-wrap items-center gap-2 mt-1">
               <span class="px-2.5 py-1 rounded-xl bg-amber-500/20 border border-amber-400 text-amber-300 font-pixel text-[11px] font-black shadow-md flex items-center gap-1">
-                <i class="fa-solid fa-bolt text-amber-400"></i> +300 EXP
+                <i class="fa-solid fa-bolt text-amber-400"></i> +200 EXP
+              </span>
+              <span class="px-2.5 py-1 rounded-xl bg-yellow-500/20 border border-yellow-400 text-yellow-300 font-pixel text-[11px] font-black shadow-md flex items-center gap-1">
+                <i class="fa-solid fa-coins text-yellow-400"></i> +80 Coins
               </span>
               <span class="px-2.5 py-1 rounded-xl bg-purple-500/20 border border-purple-400 text-purple-300 font-pixel text-[11px] font-black shadow-md flex items-center gap-1">
                 <i class="fa-solid fa-ticket text-purple-400"></i> +1 Ticket 抽獎券
@@ -1067,7 +1070,7 @@
                   <i class="fa-solid fa-scroll mr-1"></i> 馴獸師每日試煉 / Tamer's Daily Trial
                 </button>
               </div>
-              <p id="dailyTrialQuotaText" class="text-[10px] text-center text-amber-200/90">每日試煉 Trial：今日還可答 10 / 10 題。這 10 次只計試煉金幣，不計復活答題的 3 次。香港時間午夜 00:00 重新計算。 / Trial: 10 / 10 left today. These 10 tries are only for trial coins, not the 3 revive answers. Resets at 00:00 Hong Kong time.</p>
+              <p id="dailyTrialQuotaText" class="text-[10px] text-center text-amber-200/90">每日試煉 Trial：今日還可答 10 / 10 題。答對每題 +30 EXP 與 +25 金幣，不計復活答題的 3 次。香港時間午夜 00:00 重新計算。 / Trial: 10 / 10 left today. Each correct answer awards +30 EXP & +25 coins. Resets at 00:00 Hong Kong time.</p>
             </div>
 
             <div class="flex items-center justify-between w-full px-2 text-xs">
@@ -1452,8 +1455,8 @@
     <!-- 商品列表 -->
     <div class="flex-1 overflow-y-auto custom-scrollbar my-2 space-y-2 pr-1" id="shopItemsContainer"></div>
 
-    <div class="pt-3 border-t border-slate-800 flex justify-between items-center text-xs text-slate-400">
-      <span>★ 提示：擊殺同級/越級對手獲 10 金幣，擊殺懸賞目標獲 20 金幣！</span>
+    <div class="pt-3 border-t border-slate-800 flex flex-wrap justify-between items-center gap-2 text-xs text-slate-400">
+      <span>★ 提示：完成每日試煉、課堂搶答、考卷與懸賞可賺取大量金幣與經驗！攻擊次數須透過搶答、抽獎或老師獎勵獲得。</span>
       <button onclick="toggleShopModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 cursor-pointer active:scale-95">關閉</button>
     </div>
   </div>
@@ -2579,100 +2582,181 @@
       }
     };
 
-// 🛒 商店商品清單
+// 🛒 商店商品清單（平衡經濟：移除直接購買攻擊次數，新增培育肉類、紋章與暴龍機塗裝）
+let activeShopCategory = 'all';
+
 const SHOP_CATALOG = [
+  // --- 培育與進化成長 (Growth & Traits) ---
   {
-    id: "item_auto_revive",
-    name: "自動復活核心 (Auto Revive Core)",
-    cost: 500,
-    icon: "💖",
-    desc: "同時只能持有 1 個。被擊敗時自動使用，立刻滿血復活一次。不用自己按。已經持有時再買不會扣金幣。 / You can hold only 1. It is used automatically on defeat and restores full HP. Buying another while you hold one does not spend coins."
+    id: "meat_small",
+    category: "growth",
+    name: "小數碼肉 (Small Digimon Meat)",
+    cost: 100,
+    icon: "🥩",
+    desc: "購買後存入背包，使用立即獲得 +30 EXP 與 +30 自由特質點 (+30 EXP & +30 Stat Points)"
   },
   {
-    id: "item_betrayal_blade",
-    name: "背叛之刃 (Betrayal Blade)",
-    cost: 500,
-    icon: "🗡️",
-    desc: "使用後生效 2 小時。你可以主動攻擊同陣營的學生。沒有使用背叛之刃的同陣營學生不能主動攻擊你，只能反擊。兩位都使用了背叛之刃時，可以互相主動攻擊。都沒有使用時，同陣營仍然免疫，包括反擊。不同陣營的攻擊規則不變。生效期間再按使用不會消耗，也不會加時。 / After use, this lasts 2 hours. You can attack students in your faction. A same-faction student who has not used a Betrayal Blade cannot attack you, and can only counter. Two blade users can attack each other. If neither has used a blade, same-faction immunity stays, including counters. Other factions stay the same. Using it again while it is already on does not consume another blade and does not add time."
+    id: "meat_medium",
+    category: "growth",
+    name: "中數碼肉 (Medium Digimon Meat)",
+    cost: 240,
+    icon: "🍖",
+    desc: "購買後存入背包，使用立即獲得 +80 EXP 與 +80 自由特質點 (+80 EXP & +80 Stat Points)"
   },
   {
-    id: "item_holy_barrier",
-    name: "神聖屏障 (Holy Barrier)",
-    cost: 600,
-    icon: "🕊️",
-    desc: "使用後 8 小時內，你不能攻擊其他學生，其他學生也不能攻擊你或反擊你。老師的傷害、首領戰、商店、答題、迷宮、特質、聊天、每日試煉和復活仍然可用。再使用會從現在重新計算 8 小時。 / For 8 hours you cannot attack other students, and other students cannot attack or counter you. Teacher damage, boss fights, the shop, quizzes, the dungeon, traits, chat, the daily trial, and revive still work. Using another barrier starts a new 8 hours from now."
+    id: "meat_large",
+    category: "growth",
+    name: "特大巨獸肉 (Giant Beast Meat)",
+    cost: 550,
+    icon: "🍗",
+    desc: "購買後存入背包，使用立即獲得 +200 EXP 與 +200 自由特質點 (+200 EXP & +200 Stat Points)"
   },
+  {
+    id: "chip_courage",
+    category: "growth",
+    name: "勇氣數據晶片 (Courage Trait Chip)",
+    cost: 180,
+    icon: "🔥",
+    desc: "使用增加 +50 EXP 及 +50 勇氣特質，助你邁向勇氣進化路線 (+50 EXP & +50 Courage)"
+  },
+  {
+    id: "chip_love",
+    category: "growth",
+    name: "友情數據晶片 (Friendship Trait Chip)",
+    cost: 180,
+    icon: "🐺",
+    desc: "使用增加 +50 EXP 及 +50 友情特質，助你邁向友情進化路線 (+50 EXP & +50 Friendship)"
+  },
+  {
+    id: "chip_discipline",
+    category: "growth",
+    name: "紀律數據晶片 (Discipline Trait Chip)",
+    cost: 180,
+    icon: "🛡️",
+    desc: "使用增加 +50 EXP 及 +50 紀律特質，助你邁向紀律進化路線 (+50 EXP & +50 Discipline)"
+  },
+  {
+    id: "chip_wisdom",
+    category: "growth",
+    name: "智慧數據晶片 (Wisdom Trait Chip)",
+    cost: 180,
+    icon: "🧠",
+    desc: "使用增加 +50 EXP 及 +50 智慧特質，助你邁向智慧進化路線 (+50 EXP & +50 Wisdom)"
+  },
+  {
+    id: "crest_courage",
+    category: "growth",
+    name: "勇氣紋章碎片 (Crest of Courage)",
+    cost: 220,
+    icon: "☀️",
+    desc: "專注特質培養！使用永久增加 +50 勇氣特質 (+50 Courage Trait)"
+  },
+  {
+    id: "crest_friendship",
+    category: "growth",
+    name: "友情紋章徽章 (Crest of Friendship)",
+    cost: 220,
+    icon: "💠",
+    desc: "專注特質培養！使用永久增加 +50 友情特質 (+50 Friendship Trait)"
+  },
+
+  // --- 防禦與戰術回復 (Defense & Recovery) ---
   {
     id: "potion_small",
+    category: "defense",
     name: "小回復藥水 (Mini Recovery Potion)",
-    cost: 15, // 原價 5 的兩倍
+    cost: 30,
     icon: "🧪",
     desc: "購買後存入背包，使用可恢復 50 HP (Recovers +50 HP on use)"
   },
   {
     id: "potion_large",
+    category: "defense",
     name: "大生命藥水 (Large Recovery Potion)",
-    cost: 30, // 新增
+    cost: 80,
     icon: "🧴",
     desc: "購買後存入背包，使用可恢復 150 HP (Recovers +150 HP on use)"
   },
   {
     id: "potion_full",
+    category: "defense",
     name: "全滿生命精華 (Full Recovery Elixir)",
-    cost: 45, // 原價 15 的兩倍
+    cost: 200,
     icon: "💊",
     desc: "購買後存入背包，使用可完全恢復 100% 全滿 HP (Restores HP to 100% full capacity)"
   },
   {
-    id: "energy_booster",
-    name: "戰意驅動晶片 (Digi-Battery)",
-    cost: 24, // 原價 8 的兩倍
-    icon: "🔋",
-    desc: "購買後存入背包，使用立即增加 +2 次攻擊次數 (Grants +2 Attack Quotas)"
-  },
-  {
     id: "item_shield",
+    category: "defense",
     name: "單次防禦聖盾 (Aegis Shield)",
-    cost: 75, // 原價 25 的兩倍
+    cost: 120,
     icon: "🛡️",
-    desc: "購買後存入背包，使用增加 1 次防禦。聖盾最多 10 次，不會超過 (Adds 1 block, up to 10. Never more than 10)"
+    desc: "購買後存入背包，使用增加 1 次防禦。聖盾最多 10 次，不會超過 (Adds 1 block, up to 10)"
   },
   {
     id: "item_mega_shield",
+    category: "defense",
     name: "十次超能聖盾 (Giga Aegis 10x Shield)",
-    cost: 250, // 抵擋 10 次，性價比極高
+    cost: 800,
     icon: "🔰",
-    desc: "購買後存入背包，使用把聖盾補到 10 次。已經有聖盾時只會補滿到 10，不會超過 (Fills the shield up to 10 charges and never past 10)"
+    desc: "購買後存入背包，使用把聖盾補到 10 次。已經有聖盾時只會補滿到 10，不會超過 (Fills shield up to 10)"
   },
   {
-    id: "chip_courage",
-    name: "勇氣數據晶片 (Courage Trait Chip)",
-    cost: 60, // 原價 20 的兩倍
-    icon: "🔥",
-    desc: "使用增加 +50 EXP 及 +50 勇氣特質 (+50 EXP & +50 Courage Trait)"
+    id: "item_holy_barrier",
+    category: "defense",
+    name: "神聖屏障 (Holy Barrier)",
+    cost: 700,
+    icon: "🕊️",
+    desc: "使用後 8 小時內免受同學攻擊，亦不能攻擊同學。老師傷害、首領戰、商店、答題、迷宮與每日試煉正常可用。 / 8h PvP truce while quizzes, daily trial, dungeon & shop stay active."
   },
   {
-    id: "chip_love",
-    name: "友情數據晶片 (Friendship Trait Chip)",
-    cost: 60, // 原價 20 的兩倍
-    icon: "🐺",
-    desc: "使用增加 +50 EXP 及 +50 友情特質 (+50 EXP & +50 Friendship Trait)"
+    id: "item_betrayal_blade",
+    category: "defense",
+    name: "背叛之刃 (Betrayal Blade)",
+    cost: 800,
+    icon: "🗡️",
+    desc: "使用後生效 2 小時。你可以主動攻擊同陣營學生，未持刃的同陣營學生只能反擊你。 / Lasts 2 hours. Allows attacking same-faction teammates."
   },
   {
-    id: "chip_discipline",
-    name: "紀律數據晶片 (Discipline Trait Chip)",
-    cost: 60, // 原價 20 的兩倍
-    icon: "🛡️",
-    desc: "使用增加 +50 EXP 及 +50 紀律特質 (+50 EXP & +50 Discipline Trait)"
+    id: "item_auto_revive",
+    category: "defense",
+    name: "自動復活核心 (Auto Revive Core)",
+    cost: 900,
+    icon: "💖",
+    desc: "同時只能持有 1 個。被擊敗時自動使用，立刻滿血復活一次，不需手動按鍵。 / Hold max 1. Auto-revives to full HP on defeat."
+  },
+
+  // --- 暴龍機專屬外觀 (Digivice Skins) ---
+  {
+    id: "skin_courage",
+    category: "skin",
+    name: "烈焰紅 D-3 塗裝 (D-3 Flame Red Skin)",
+    cost: 600,
+    icon: "🎨",
+    desc: "專屬暴龍機外觀！使用後將個人暴龍機介面換成烈焰勇氣紅主題。 / Equips the Crimson Flame D-3 theme."
   },
   {
-    id: "chip_wisdom",
-    name: "智慧數據晶片 (Wisdom Trait Chip)",
-    cost: 60, // 原價 20 的兩倍
-    icon: "🧠",
-    desc: "使用增加 +50 EXP 及 +50 智慧特質 (+50 EXP & +50 Wisdom Trait)"
+    id: "skin_friendship",
+    category: "skin",
+    name: "深海藍 D-3 塗裝 (D-3 Wolf Blue Skin)",
+    cost: 600,
+    icon: "🌊",
+    desc: "專屬暴龍機外觀！使用後將個人暴龍機介面換成深海友情藍主題。 / Equips the Deep Ocean Wolf Blue D-3 theme."
+  },
+  {
+    id: "skin_gold",
+    category: "skin",
+    name: "神聖黃金 D-Power 塗裝 (Sacred Gold Skin)",
+    cost: 1500,
+    icon: "👑",
+    desc: "傳說級暴龍機外觀！使用後將個人暴龍機介面換成尊貴神聖黃金主題。 / Equips the Legendary Golden D-Power theme."
   }
 ];
+
+function setShopCategory(cat) {
+  activeShopCategory = cat || 'all';
+  renderShopItems();
+}
 
 function toggleShopModal() {
   const modal = document.getElementById('modalShop');
@@ -2693,7 +2777,30 @@ function renderShopItems() {
   if (!container) return;
   container.innerHTML = '';
 
-  SHOP_CATALOG.forEach(item => {
+  const tabs = [
+    { key: 'all', label: '全部 All' },
+    { key: 'growth', label: '🥩 培育成長' },
+    { key: 'defense', label: '🛡️ 防禦回復' },
+    { key: 'skin', label: '🎨 暴龍機塗裝' }
+  ];
+  const tabBar = document.createElement('div');
+  tabBar.className = 'flex flex-wrap gap-1.5 pb-2 sticky top-0 bg-slate-900/95 backdrop-blur z-10';
+  tabs.forEach(t => {
+    const active = activeShopCategory === t.key;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.onclick = () => setShopCategory(t.key);
+    btn.className = `px-3 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer active:scale-95 ${active ? 'bg-amber-500 text-slate-950 border-amber-300' : 'bg-slate-950 text-slate-300 border-slate-700 hover:border-amber-500/50'}`;
+    btn.textContent = t.label;
+    tabBar.appendChild(btn);
+  });
+  container.appendChild(tabBar);
+
+  const visibleItems = activeShopCategory === 'all'
+    ? SHOP_CATALOG
+    : SHOP_CATALOG.filter(item => item.category === activeShopCategory);
+
+  visibleItems.forEach(item => {
     const heldCore = item.id === 'item_auto_revive' && autoReviveItemCount(st) >= 1;
     const canAfford = !heldCore && (st.coins || 0) >= item.cost;
     const buyLabel = heldCore ? '已持有 (Held)' : '購買 (Buy)';
@@ -3078,7 +3185,8 @@ const DIGIMON_DB = {
 
     // ========================================================
     // ⚔️ 計算擊殺階級差距之基礎經驗值 (PvP Kill EXP Calculator)
-    // 同級: 100 EXP | 越一級: 150 EXP | 越兩級+: 200 EXP | 弱一級: 50 EXP | 弱兩級+: 0 EXP
+    // 平衡調整：對決僅為額外樂趣，主要經驗來源改為每日答題與課堂活動
+    // 同級: 30 EXP | 越一級: 45 EXP | 越兩級+: 60 EXP | 弱一級: 10 EXP | 弱兩級+: 0 EXP
     // ========================================================
     function calculatePvPBaseKillExp(attackerDigiId, targetDigiId) {
       const atkDigi = DIGIMON_DB[attackerDigiId] || DIGIMON_DB['digitama1'];
@@ -3089,10 +3197,10 @@ const DIGIMON_DB = {
 
       const diff = tgtStageRank - atkStageRank; // 目標階級 - 攻擊者階級 (Target Rank - Attacker Rank)
 
-      if (diff >= 2) return 200;       // 越兩級或以上 (+2 or more ranks): 200 EXP
-      if (diff === 1) return 150;      // 越一級 (+1 rank higher): 150 EXP
-      if (diff === 0) return 100;      // 平級 (Same rank): 100 EXP
-      if (diff === -1) return 50;      // 弱一級 (-1 rank lower): 50 EXP
+      if (diff >= 2) return 60;        // 越兩級或以上 (+2 or more ranks): 60 EXP
+      if (diff === 1) return 45;       // 越一級 (+1 rank higher): 45 EXP
+      if (diff === 0) return 30;       // 平級 (Same rank): 30 EXP
+      if (diff === -1) return 10;      // 弱一級 (-1 rank lower): 10 EXP
       return 0;                        // 弱兩級或以下 (-2 ranks or lower): 0 EXP (無經驗 No EXP)
     }
 
@@ -3174,77 +3282,134 @@ const DIGIMON_DB = {
       return hours + ':' + pad(minutes) + ':' + pad(seconds);
     }
 
-    function checkAndApplyAutoDevolution(studentKey, reasonType) {
-      if (!dbRootRef || !studentKey) return Promise.resolve(false);
-      if (reasonType !== 'faint_timeout' && reasonType !== 'penalty_limit') return Promise.resolve(false);
+    function buildAutoDevolutionPatch(cur, reasonType, now) {
+      if (!cur || typeof cur !== 'object') return null;
+      const rank = digimonStageRank(cur.currentDigiId);
+      if (reasonType === 'faint_timeout') {
+        if ((Number(cur.devoImmuneUntil) || 0) > now) return null;
+        if (rank <= 3) return null;
+        if (cur.isFainted !== true) return null;
+        const at = Number(cur.faintedAt) || 0;
+        if (!(at > 0) || (now - at) < FAINT_DEVOLVE_MS) return null;
+      } else if (reasonType === 'penalty_limit') {
+        if ((Number(cur.penaltyCount) || 0) < 3) return null;
+      } else {
+        return null;
+      }
+
+      const curDigi = DIGIMON_DB[cur.currentDigiId] || DIGIMON_DB['digitama1'];
+      if (rank <= 0) {
+        // 已是數碼蛋（最低階段）：清空數碼蛋經驗並歸零腐敗點數
+        const patch = {
+          exp: 0,
+          penaltyCount: 0,
+          devoCount: (Number(cur.devoCount) || 0) + 1
+        };
+        return {
+          patch,
+          eggReset: true,
+          digiId: cur.currentDigiId || 'digitama1',
+          digiName: curDigi.name,
+          maxHp: Number(cur.hp) || curDigi.maxHp || 200
+        };
+      }
+
+      const prevId = getPreviousDigiId(cur.currentDigiId);
+      if (!prevId || prevId === cur.currentDigiId) return null;
+      const prevDigi = DIGIMON_DB[prevId] || DIGIMON_DB['digitama1'];
+      const floor = typeof stageEvolutionFloor === 'function' ? stageEvolutionFloor(prevDigi.stage) : null;
+      const targetNextExp = Math.max(Number(prevDigi.nextExp) || 100, floor ? floor.exp : 0);
+      const nextExp = Math.floor(targetNextExp * 0.5);
+      const nextHp = prevDigi.maxHp || 100;
+      const patch = {
+        currentDigiId: prevId,
+        exp: nextExp,
+        hp: nextHp,
+        isFainted: false,
+        faintedAt: 0,
+        penaltyCount: 0,
+        devoCount: (Number(cur.devoCount) || 0) + 1
+      };
+      if (reasonType === 'faint_timeout') {
+        patch.devoImmuneUntil = now + DEVO_IMMUNE_MS;
+      }
+      patch['unlockedDex/' + prevId] = true;
+      return {
+        patch,
+        eggReset: false,
+        digiId: prevId,
+        digiName: prevDigi.name,
+        maxHp: nextHp
+      };
+    }
+
+    function applyLocalDevolutionState(studentKey, plan, reasonType, curMeta) {
+      const val = plan.patch;
+      const local = (appData.students && (appData.students[curMeta.id] || appData.students[studentKey])) || null;
+      if (local) {
+        if (!plan.eggReset) {
+          local.currentDigiId = val.currentDigiId;
+          local.hp = Number(val.hp) || 0;
+          local.isFainted = false;
+          local.faintedAt = 0;
+          if (!local.unlockedDex || typeof local.unlockedDex !== 'object') local.unlockedDex = {};
+          local.unlockedDex[plan.digiId] = true;
+        }
+        local.exp = Number(val.exp) || 0;
+        local.penaltyCount = 0;
+        if (val.devoImmuneUntil !== undefined) local.devoImmuneUntil = Number(val.devoImmuneUntil) || 0;
+        local.devoCount = Number(val.devoCount) || 0;
+        saveLocalCache();
+      }
+      const why = reasonType === 'faint_timeout' ? '倒下超過 24 小時' : '腐敗點數達到 3';
+      const whyEn = reasonType === 'faint_timeout' ? 'fainted for 24 hours' : 'penalty points reached 3';
+      playSound('faint');
+      if (plan.eggReset) {
+        addBattleLog(`🔻 [AUTO DEVOLVE] ${curMeta.name} 因${why}，已是數碼蛋階段，EXP 已歸零並重置腐敗點數！ / ${curMeta.name}'s EXP was reset to 0 (${whyEn}).`, 'battle', curMeta.classId);
+      } else {
+        const immuneNote = reasonType === 'faint_timeout' ? '48 小時內不會再因倒下自動退化。' : '腐敗點數已重置為 0 / 3。';
+        addBattleLog(`🔻 [AUTO DEVOLVE] ${curMeta.name} 因${why}自動退化為【${plan.digiName}】，經驗保留為新形態下一級的一半，並立刻滿血。${immuneNote} / ${curMeta.name} auto-devolved to ${plan.digiName} because ${whyEn}.`, 'battle', curMeta.classId);
+      }
+      const who = (local && local.id) || curMeta.id || studentKey;
+      if (currentUser && (String(currentUser.id) === String(who) || currentUser.role === 'teacher' || currentUser.role === 'superadmin')) {
+        const toastMsg = plan.eggReset
+          ? `${curMeta.name} 因${why}，數碼蛋 EXP 已歸零，腐敗點數已重置。`
+          : `${curMeta.name} 因${why}，已自動退化為【${plan.digiName}】！`;
+        showToast('🔻 自動退化生效 / Auto Devolution', toastMsg, 'damage');
+      }
+      if (currentUser && (currentUser.role === 'teacher' || currentUser.role === 'superadmin') && typeof renderTeacherGrid === 'function') renderTeacherGrid();
+      if (typeof updateStudentUI === 'function') updateStudentUI();
+    }
+
+    async function checkAndApplyAutoDevolution(studentKey, reasonType) {
+      if (!dbRootRef || !studentKey) return false;
+      if (reasonType !== 'faint_timeout' && reasonType !== 'penalty_limit') return false;
       const mark = studentKey + ':' + reasonType;
-      if (autoDevoPending.has(mark)) return Promise.resolve(false);
+      if (autoDevoPending.has(mark)) return false;
       autoDevoPending.add(mark);
-      let applied = null;
-      return new Promise(resolve => {
-        dbRootRef.child('students/' + studentKey).transaction(cur => {
-          applied = null;
-          if (!cur || typeof cur !== 'object') return;
-          if ((Number(cur.devoImmuneUntil) || 0) > syncedNow()) return;
-          const rank = digimonStageRank(cur.currentDigiId);
-          if (rank <= 1) return;
-          if (reasonType === 'faint_timeout' && rank <= 3) return;
-          if (reasonType === 'faint_timeout') {
-            if (cur.isFainted !== true) return;
-            const at = Number(cur.faintedAt) || 0;
-            if (!(at > 0) || (syncedNow() - at) < FAINT_DEVOLVE_MS) return;
-          } else if ((Number(cur.penaltyCount) || 0) < 3) {
-            return;
-          }
-          const prevId = getPreviousDigiId(cur.currentDigiId);
-          if (!prevId || prevId === cur.currentDigiId) return;
-          const prevDigi = DIGIMON_DB[prevId] || DIGIMON_DB['digitama1'];
-          cur.currentDigiId = prevId;
-          cur.exp = Math.floor((Number(prevDigi.nextExp) || 100) * 0.5);
-          cur.hp = prevDigi.maxHp || 100;
-          cur.isFainted = false;
-          cur.faintedAt = 0;
-          cur.penaltyCount = 0;
-          cur.devoImmuneUntil = syncedNow() + DEVO_IMMUNE_MS;
-          cur.devoCount = (Number(cur.devoCount) || 0) + 1;
-          if (!cur.unlockedDex || typeof cur.unlockedDex !== 'object') cur.unlockedDex = {};
-          cur.unlockedDex[prevId] = true;
-          if (cur.inventory && Math.floor(Number(cur.inventory.item_auto_revive) || 0) > 1) {
-            cur.inventory = Object.assign({}, cur.inventory, { item_auto_revive: 1 });
-          }
-          applied = { name: cur.name || studentKey, classId: cur.classId || '', digiName: prevDigi.name, id: cur.id || studentKey };
-          return cur;
-        }, (err, committed, snap) => {
-          autoDevoPending.delete(mark);
-          if (err || !committed || !snap || !snap.exists() || !applied) {
-            resolve(false);
-            return;
-          }
-          const val = snap.val() || {};
-          const local = (appData.students && (appData.students[val.id] || appData.students[studentKey])) || null;
-          if (local) {
-            local.currentDigiId = val.currentDigiId;
-            local.exp = Number(val.exp) || 0;
-            local.hp = Number(val.hp) || 0;
-            local.isFainted = false;
-            local.faintedAt = 0;
-            local.penaltyCount = 0;
-            local.devoImmuneUntil = Number(val.devoImmuneUntil) || 0;
-            local.devoCount = Number(val.devoCount) || 0;
-          }
-          const why = reasonType === 'faint_timeout' ? '倒下超過 24 小時' : '腐敗點數達到 3';
-          const whyEn = reasonType === 'faint_timeout' ? 'fainted for 24 hours' : 'corruption reached 3';
-          playSound('faint');
-          addBattleLog(`🔻 [AUTO DEVOLVE] ${applied.name} 因${why}自動退化為【${applied.digiName}】，經驗保留為新形態下一級的一半，並立刻滿血。48 小時內不會再自動退化。 / ${applied.name} auto-devolved to ${applied.digiName} because they ${whyEn}. EXP is half of the new form's next level, HP is full, and auto-devolution waits 48 hours.`, 'battle', applied.classId);
-          const who = (local && local.id) || val.id || studentKey;
-          if (currentUser && String(currentUser.id) === String(who)) {
-            showToast('自動退化 / Auto Devolution', `${why}，已退化為【${applied.digiName}】並滿血。48 小時內不會再自動退化。 / You are now ${applied.digiName} at full HP. No auto-devolution for 48 hours.`, 'damage');
-          }
-          if (currentUser && currentUser.role === 'teacher' && typeof renderTeacherGrid === 'function') renderTeacherGrid();
-          if (typeof updateStudentUI === 'function') updateStudentUI();
-          resolve(true);
-        }, false);
-      });
+      try {
+        await ensurePlaySession();
+        const snap = await dbRootRef.child('students/' + studentKey).once('value');
+        const cur = snap && snap.exists() ? snap.val() : null;
+        if (!cur || typeof cur !== 'object') return false;
+        const plan = buildAutoDevolutionPatch(cur, reasonType, syncedNow());
+        if (!plan) return false;
+        await dbRootRef.child('students/' + studentKey).update(plan.patch);
+        applyLocalDevolutionState(studentKey, plan, reasonType, {
+          id: cur.id || studentKey,
+          name: cur.name || studentKey,
+          classId: cur.classId || ''
+        });
+        return true;
+      } catch (err) {
+        console.error('Auto-devolution failed:', err);
+        if (currentUser && (currentUser.role === 'teacher' || currentUser.role === 'superadmin')) {
+          showToast('自動退化未儲存 / Auto-Devolve Failed', '資料庫寫入被拒絕，請確認已部署最新 Firebase rules 後再試。 / Write rejected. Please update Firebase rules.', 'damage');
+        }
+        return false;
+      } finally {
+        autoDevoPending.delete(mark);
+      }
     }
 
     function stampFaintedAt(studentKey, value) {
@@ -3274,29 +3439,75 @@ const DIGIMON_DB = {
         else if (dead && Number(st.faintedAt) > 0 && now - Number(st.faintedAt) >= FAINT_DEVOLVE_MS) {
           checkAndApplyAutoDevolution(key, 'faint_timeout');
         }
-        if ((Number(st.penaltyCount) || 0) >= 3 && !((Number(st.devoImmuneUntil) || 0) > now)) checkAndApplyAutoDevolution(key, 'penalty_limit');
+        if ((Number(st.penaltyCount) || 0) >= 3) {
+          checkAndApplyAutoDevolution(key, 'penalty_limit');
+        }
       });
     }
 
-    function teacherAddPenalty(studentId) {
+    async function teacherAddPenalty(studentId) {
       if (!currentUser || (currentUser.role !== 'teacher' && currentUser.role !== 'superadmin') || !dbRootRef) return;
       const student = appData.students[studentId];
       if (!student) return;
       const key = studentSaveKey(student);
-      dbRootRef.child('students/' + key + '/penaltyCount').transaction(cur => {
-        return Math.max(0, Math.floor(Number(cur) || 0)) + 1;
-      }, (err, committed, snap) => {
-        if (err || !committed || !snap) {
-          showToast('腐敗點數沒有加上 / Penalty Not Saved', '請再按一次。 / Press it again.', 'damage');
-          return;
+      const lockKey = key + ':penalty_add';
+      if (autoDevoPending.has(lockKey)) return;
+      autoDevoPending.add(lockKey);
+      try {
+        await ensurePlaySession();
+        const snap = await dbRootRef.child('students/' + key).once('value');
+        const fresh = (snap && snap.exists() && snap.val()) ? snap.val() : student;
+        const nextCount = Math.max(0, Math.floor(Number(fresh.penaltyCount) || 0)) + 1;
+
+        if (nextCount >= 3) {
+          const candidate = Object.assign({}, fresh, { penaltyCount: nextCount });
+          const plan = buildAutoDevolutionPatch(candidate, 'penalty_limit', syncedNow());
+          if (plan) {
+            await dbRootRef.child('students/' + key).update(plan.patch);
+            addBattleLog(`⚠️ [PENALTY] 老師給 ${student.name} +1 腐敗點數，累計達到 3 / 3，觸發自動退化！ / +1 penalty for ${student.name} (3 / 3) — triggering auto-devolution!`, 'battle', student.classId);
+            applyLocalDevolutionState(key, plan, 'penalty_limit', {
+              id: student.id,
+              name: student.name,
+              classId: student.classId || ''
+            });
+            return;
+          }
         }
-        const count = Math.floor(Number(snap.val()) || 0);
-        student.penaltyCount = count;
-        addBattleLog(`⚠️ [PENALTY] 老師給 ${student.name} +1 腐敗點數，目前 ${count} / 3。 / +1 corruption for ${student.name}. Now ${count} / 3.`, 'battle', student.classId);
-        showToast('腐敗點數 / Corruption', `${student.name}：${count} / 3`, 'damage');
+
+        await dbRootRef.child('students/' + key).update({ penaltyCount: nextCount });
+        student.penaltyCount = nextCount;
+        saveLocalCache();
+        addBattleLog(`⚠️ [PENALTY] 老師給 ${student.name} +1 腐敗點數，目前 ${nextCount} / 3。 / +1 penalty for ${student.name}. Now ${nextCount} / 3.`, 'battle', student.classId);
+        showToast('⚠️ 腐敗點數 / Penalty Point', `${student.name}：${nextCount} / 3（滿 3 點將自動退化）`, 'damage');
         renderTeacherGrid();
-        if (count >= 3) checkAndApplyAutoDevolution(key, 'penalty_limit');
-      }, false);
+      } catch (err) {
+        console.error('teacherAddPenalty failed:', err);
+        showToast('腐敗點數沒有加上 / Penalty Not Saved', '寫入失敗：' + (err && err.message ? err.message : '請再試一次'), 'damage');
+      } finally {
+        autoDevoPending.delete(lockKey);
+      }
+    }
+
+    async function teacherRemovePenalty(studentId) {
+      if (!currentUser || (currentUser.role !== 'teacher' && currentUser.role !== 'superadmin') || !dbRootRef) return;
+      const student = appData.students[studentId];
+      if (!student) return;
+      const curCount = Math.max(0, Math.floor(Number(student.penaltyCount) || 0));
+      if (curCount <= 0) return;
+      const key = studentSaveKey(student);
+      try {
+        await ensurePlaySession();
+        const nextCount = Math.max(0, curCount - 1);
+        await dbRootRef.child('students/' + key).update({ penaltyCount: nextCount });
+        student.penaltyCount = nextCount;
+        saveLocalCache();
+        addBattleLog(`✨ [PENALTY] 老師為 ${student.name} 減少 1 點腐敗點數，目前 ${nextCount} / 3。`, 'heal', student.classId);
+        showToast('腐敗點數已減輕 / Penalty Reduced', `${student.name}：${nextCount} / 3`, 'heal');
+        renderTeacherGrid();
+      } catch (err) {
+        console.error('teacherRemovePenalty failed:', err);
+        showToast('操作失敗 / Failed', '請再試一次。', 'damage');
+      }
     }
 
     function reduceStudentPenalty(studentKey) {
@@ -9348,8 +9559,8 @@ function grantTerritoryNodePoints(student, className, points, sourceLabel) {
   });
 }
 
-const FILE_ISLAND_DAILY_ATTACKS = 10;
-const WORLD_CORE_DAILY_COINS = 200;
+const FILE_ISLAND_DAILY_ATTACKS = 3;
+const WORLD_CORE_DAILY_COINS = 120;
 const territoryDailyInFlight = {};
 let territoryDailyRunning = false;
 let territoryDailyTimer = null;
@@ -12129,287 +12340,299 @@ function getTeacherTemplate() {
       </button>
     </div>
 
-    <div id="teacherSubViewMain" class="space-y-6">
-      <div class="sticky top-[4.75rem] z-40 rounded-xl border border-cyan-500/50 bg-slate-950/95 backdrop-blur p-2">
-        <div class="jump-grid">
-          <button type="button" onclick="document.getElementById('teacherSectionClass').scrollIntoView({behavior:'smooth',block:'start'})" class="pair-btn bg-cyan-950 border border-cyan-500 text-cyan-100"><span>班級</span><small>Class</small></button>
-          <button type="button" onclick="document.getElementById('teacherSectionFactions').scrollIntoView({behavior:'smooth',block:'start'})" class="pair-btn bg-indigo-950 border border-indigo-400 text-indigo-100"><span>陣營</span><small>Factions</small></button>
-          <button type="button" onclick="document.getElementById('teacherSectionStudents').scrollIntoView({behavior:'smooth',block:'start'})" class="pair-btn bg-amber-950 border border-amber-400 text-amber-100"><span>學生</span><small>Students</small></button>
-        </div>
-      </div>
-      <div id="teacherSectionClass" class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 border border-cyan-500/40 rounded-2xl p-3 sm:p-5 shadow-xl space-y-4 scroll-mt-36">
-        <div class="flex flex-wrap items-center justify-between gap-4">
-          <div class="flex items-center gap-4">
-            <div class="w-16 h-16 bg-slate-950 rounded-xl p-1.5 border border-cyan-400 flex items-center justify-center">
-              <img id="tcBossImg" src="" class="max-w-full max-h-full object-contain">
-            </div>
-            <div>
-              <div class="flex items-center gap-2">
-                <span class="text-xs font-bold text-amber-300 font-pixel uppercase">教師夥伴 / Teacher Partner</span>
-                <span id="tcBossStage" class="text-[10px] px-2 py-0.5 rounded bg-cyan-950 border border-cyan-700 text-cyan-300 font-bold">MEGA</span>
-              </div>
-              <h3 id="tcBossName" class="text-lg font-black text-white mt-0.5">WarGreymon (Partner)</h3>
-              <div class="text-xs text-emerald-400 font-mono font-bold mt-0.5" id="tcBossHp">HP: 2000 / 2000</div>
-            </div>
+    <div id="teacherSubViewMain" class="space-y-4">
+      <!-- 🧭 整合式頂部課堂控制列：隨時切換班級 + 高頻按鈕 + 快速跳轉 -->
+      <div class="sticky top-[4.5rem] z-40 rounded-2xl border border-cyan-500/50 bg-slate-950/95 backdrop-blur-md p-3 shadow-2xl space-y-2.5">
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="flex items-center gap-2 flex-1 min-w-[200px]">
+            <label for="teacherClassFilter" class="text-xs font-black text-cyan-300 shrink-0 flex items-center gap-1">
+              <i class="fa-solid fa-school"></i> 班級
+            </label>
+            <select id="teacherClassFilter" onchange="onClassFilterChange(this.value)" class="min-h-11 flex-1 bg-slate-900 border border-cyan-500/60 text-sm font-bold rounded-xl px-3 py-1.5 text-cyan-100 outline-none focus:border-cyan-300"></select>
           </div>
-          <div class="pair-grid min-w-0">
-            <button onclick="teacherBroadcastLatestVersion()" class="pair-btn bg-cyan-950 border border-cyan-500 text-cyan-300 active:scale-95" title="強制全班學生瀏覽器重新整理至最新版本 / Force every student browser to reload">
-              <span><i class="fa-solid fa-cloud-arrow-up"></i> 強制更新 <span class="app-version-badge font-mono">v${CURRENT_APP_VERSION}</span></span><small>Update</small>
-            </button>
-            <button id="btnToggleStealthMode" onclick="toggleTeacherStealthMode()" class="pair-btn bg-slate-800 border border-slate-600 text-slate-300 active:scale-95">
-              <span><i class="fa-solid fa-user-ninja"></i> 隱藏模式</span><small id="lblStealthMode">關閉 / Off</small>
-            </button>
-            <div class="pair-btn relative bg-gradient-to-r from-amber-500 to-yellow-500 text-slate-950 overflow-hidden select-none">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <div class="relative min-h-10 px-3 py-1.5 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-500 text-slate-950 font-black text-xs flex items-center gap-1.5 overflow-hidden select-none shadow cursor-pointer active:scale-95">
               <span class="pointer-events-none"><i class="fa-solid fa-dice"></i> 幸運抽學生</span>
-              <small class="pointer-events-none">Lucky Draw</small>
               <button onclick="startRandomPicker(false, false)" class="absolute top-0 left-0 w-1/2 h-full opacity-0 cursor-pointer z-10" title="公平抽選 / Fair Draw"></button>
               <button onclick="startRandomPicker(true, false)" class="absolute top-0 right-0 w-1/2 h-full opacity-0 cursor-pointer z-10" title="收藏優先 / Favorite Draw"></button>
             </div>
-            <button id="btnToggleClassBan" onclick="toggleCurrentClassBan()" class="pair-btn bg-rose-950 border border-rose-500 text-rose-300 active:scale-95">
-              <span><i class="fa-solid fa-lock"></i> 鎖定全班</span><small id="lblToggleClassBan">Lock Class</small>
+            <button onclick="promptRewardAllStudents()" class="min-h-10 px-3 py-1.5 rounded-xl bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white font-black text-xs shadow cursor-pointer active:scale-95 flex items-center gap-1">
+              <i class="fa-solid fa-bolt"></i> 全班 +EXP
             </button>
-            <button id="btnToggleAttackBan" type="button" onclick="toggleCurrentClassAttackBan()" class="pair-btn bg-rose-950 border border-rose-500 text-rose-300 active:scale-95">
-              <span id="lblAttackBanTitle"><i class="fa-solid fa-hand-fist"></i> 禁止攻擊</span><small id="lblToggleAttackBan">攻擊開放 / On</small>
+            <button onclick="teacherPromptCoinsByClassNumber()" class="min-h-10 px-3 py-1.5 rounded-xl bg-yellow-950 hover:bg-yellow-900 border border-amber-400 text-amber-200 font-bold text-xs cursor-pointer active:scale-95 flex items-center gap-1">
+              <i class="fa-solid fa-coins"></i> 學號 +金幣
             </button>
-            <button id="btnForceStudentLogout" type="button" onclick="teacherForceLogoutStudents()" class="pair-btn bg-slate-900 border border-rose-400 text-rose-100 active:scale-95">
-              <span><i class="fa-solid fa-door-open"></i> 登出全部學生</span><small>Log out online</small>
+            <button id="btnToggleClassBan" onclick="toggleCurrentClassBan()" class="min-h-10 px-3 py-1.5 rounded-xl bg-rose-950 hover:bg-rose-900 border border-rose-500 text-rose-200 font-bold text-xs cursor-pointer active:scale-95 flex items-center gap-1">
+              <i class="fa-solid fa-lock"></i> <span>鎖班</span> <small id="lblToggleClassBan" class="opacity-80 font-mono">Lock</small>
             </button>
-            <button id="btnToggleStudentLogin" type="button" onclick="teacherToggleStudentLoginBan()" class="pair-btn bg-rose-950 border border-rose-500 text-rose-300 active:scale-95">
-              <span id="lblStudentLoginBanTitle"><i class="fa-solid fa-right-to-bracket"></i> 禁止學生登入</span><small id="lblStudentLoginBan">登入開放 / Open</small>
-            </button>
-            <button id="btnTeacherPasswordChange" type="button" onclick="teacherToggleStudentPasswordChange()" class="hidden pair-btn bg-cyan-950 border border-cyan-400 text-cyan-100 active:scale-95">
-              <span><i class="fa-solid fa-key"></i> 學生改密碼</span><small id="lblTeacherPasswordChange">未開放 / Off</small>
-            </button>
-            <button id="btnTeacherStudentTest" type="button" onclick="switchTeacherSubTab('test')" class="pair-btn pair-span bg-violet-950 border border-violet-400 text-violet-100 active:scale-95">
-              <span><i class="fa-solid fa-user-graduate"></i> 學生測試</span><small>Test tab</small>
+            <button id="btnToggleAttackBan" type="button" onclick="toggleCurrentClassAttackBan()" class="min-h-10 px-3 py-1.5 rounded-xl bg-rose-950 hover:bg-rose-900 border border-rose-500 text-rose-200 font-bold text-xs cursor-pointer active:scale-95 flex items-center gap-1">
+              <span id="lblAttackBanTitle"><i class="fa-solid fa-hand-fist"></i> 禁攻</span> <small id="lblToggleAttackBan" class="opacity-80 font-mono">開放</small>
             </button>
           </div>
         </div>
-        <section class="rounded-xl border border-cyan-500/30 bg-slate-950/60 p-3 space-y-2">
-          <div class="text-[11px] font-black uppercase tracking-wider text-cyan-200">全班操作 / Class Actions</div>
-          <div class="pair-grid">
-            <button onclick="rewardAllAttackQuota(1)" class="pair-btn bg-emerald-950 border border-emerald-600 text-emerald-300"><span>+1 攻擊</span><small>+Attack</small></button>
-            <button onclick="deductAllAttackQuota(1)" class="pair-btn bg-rose-950 border border-rose-600 text-rose-300"><span>-1 攻擊</span><small>-Attack</small></button>
-            <button onclick="rewardAllGachaTickets(1)" class="pair-btn bg-amber-950 border border-amber-600 text-amber-300"><span>+1 抽獎券</span><small>+Gacha</small></button>
-            <button onclick="deductAllGachaTickets(1)" class="pair-btn bg-slate-900 border border-purple-800 text-purple-300"><span>-1 抽獎券</span><small>-Gacha</small></button>
-            <button onclick="teacherPromptClassCoins('reward')" class="pair-btn bg-yellow-950 border border-yellow-500 text-yellow-300"><span>+金幣</span><small>+Coins</small></button>
-            <button onclick="teacherPromptClassCoins('deduct')" class="pair-btn bg-slate-900 border border-yellow-800 text-yellow-500"><span>-金幣</span><small>-Coins</small></button>
-            <button onclick="teacherHealAll()" class="pair-btn bg-emerald-950 border border-emerald-500 text-emerald-300"><span>回復 HP</span><small>Restore HP</small></button>
-            <button onclick="promptPenalizeAllHp()" class="pair-btn bg-purple-950 border border-purple-600 text-purple-300"><span>自訂扣血</span><small>-HP</small></button>
-            <button onclick="teacherPromptCoinsByClassNumber()" class="pair-btn pair-span bg-yellow-950 border border-amber-400 text-amber-200"><span>指定學號金幣</span><small>點學號 +20</small></button>
-          </div>
-        </section>
-        <section class="rounded-xl border border-amber-500/40 bg-slate-950/60 p-3 space-y-2">
-          <div class="text-[11px] font-black uppercase tracking-wider text-amber-300">首領攻擊 / Boss Attack</div>
-          <div class="pair-grid">
-            <button onclick="teacherCastSkill('single_ult')" class="pair-btn bg-rose-600 border border-rose-400 text-white"><span>點選 1 人</span><small>Target 1</small></button>
-            <button onclick="teacherCastSkill('aoe_ult')" class="pair-btn bg-purple-950 border border-purple-600 text-purple-300"><span>全班必殺</span><small>Full Class</small></button>
-            <button onclick="teacherHealSelf()" class="pair-btn pair-span bg-teal-950 border border-teal-500 text-teal-300"><span>回復首領</span><small>Boss HP</small></button>
-          </div>
-          <p class="text-[10px] text-slate-400">單人攻擊改為點學生卡片，不用輸入號碼。 / Single attack: tap a student card. No number to type.</p>
-        </section>
-      </div>
-
-      <div id="teacherSectionFactions" class="bg-gradient-to-r from-slate-900 via-indigo-950/50 to-slate-900 border-2 border-indigo-500/60 rounded-xl p-4 shadow-xl space-y-4 scroll-mt-36">
-        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2">
-          <div class="flex items-center gap-2">
-            <i class="fa-solid fa-flag text-indigo-400 text-base animate-pulse"></i>
-            <h4 class="text-xs font-black text-indigo-300 uppercase tracking-wider font-pixel">Faction War & Transfer Hub</h4>
-          </div>
-          <span class="text-xs text-indigo-300 font-mono font-bold" id="teacherFactionClassTag">Class: All</span>
-        </div>
-        <div class="flex flex-wrap sm:flex-nowrap gap-2 items-center">
-          <input type="text" id="teacherNewFactionName" placeholder="New faction name..." class="flex-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-200 outline-none focus:border-indigo-400">
-          <button onclick="createNewFaction()" class="px-4 py-2 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-black rounded-lg text-xs shadow-md transition active:scale-95 flex items-center gap-1.5 cursor-pointer shrink-0">
-            <i class="fa-solid fa-plus"></i> Add Faction to Class
-          </button>
-        </div>
-        <div class="border-t border-indigo-900/50 pt-3 bg-slate-950/60 p-3 rounded-xl border border-indigo-500/30">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-            <div class="flex items-center gap-1.5">
-              <i class="fa-solid fa-wand-magic-sparkles text-amber-400 text-xs"></i>
-              <span class="text-xs font-black text-indigo-200 uppercase font-pixel">陣營指定操控 (Faction Commander)</span>
-            </div>
-            <button onclick="toggleFactionBuffModal()" class="text-[10px] text-amber-300 hover:underline flex items-center gap-1 cursor-pointer">
-              <i class="fa-solid fa-book-open"></i> 查看 Buff/Debuff 完整數值說明
-            </button>
-          </div>
-          <div class="grid grid-cols-1 gap-3">
-            <div class="flex items-center gap-2">
-              <label class="text-xs font-bold text-slate-300 shrink-0">選擇目標陣營：</label>
-              <select id="teacherTargetFactionSelect" class="flex-1 min-h-12 min-w-0 bg-slate-900 border border-indigo-500/60 rounded-lg px-2.5 py-1.5 text-base text-indigo-200 outline-none">
-                <option value="">-- 請選擇陣營 / Select a faction --</option>
-              </select>
-            </div>
-            <div class="pair-grid">
-              <button onclick="teacherRewardFactionPrompt('exp')" class="pair-btn bg-cyan-950 border border-cyan-500 text-cyan-300 active:scale-95"><span>+經驗</span><small>+EXP</small></button>
-              <button onclick="teacherRewardFactionPrompt('ticket')" class="pair-btn bg-purple-950 border border-purple-500 text-purple-300 active:scale-95"><span>+抽獎券</span><small>+Ticket</small></button>
-              <button onclick="teacherRewardFactionPrompt('quota')" class="pair-btn bg-amber-950 border border-amber-500 text-amber-300 active:scale-95"><span>+攻擊次數</span><small>+Attacks</small></button>
-              <button onclick="teacherAttackFactionPrompt()" class="pair-btn bg-rose-950 border border-rose-500 text-rose-300 active:scale-95"><span>攻擊此陣營</span><small>Attack</small></button>
-            </div>
-          </div>
-        </div>
-        <div class="space-y-1.5">
-          <div class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Active Factions in this Class:</div>
-          <div id="teacherFactionList" class="flex flex-wrap gap-2"></div>
-        </div>
-        <div class="border-t border-slate-800 pt-3">
-          <div class="text-[11px] font-bold text-amber-300 uppercase tracking-wider mb-2 flex items-center gap-1.5">
-            <i class="fa-solid fa-envelope-open-text text-amber-400"></i> Pending Transfer Applications (<span id="teacherFactionPendingCount">0</span>)
-          </div>
-          <div id="teacherFactionPendingList" class="space-y-1.5 max-h-36 overflow-y-auto custom-scrollbar"></div>
+        <div class="flex flex-wrap items-center gap-1.5 pt-1 border-t border-slate-800/80 text-[11px]">
+          <span class="text-slate-500 font-bold mr-1">快速跳轉:</span>
+          <button type="button" onclick="const e=document.getElementById('teacherSectionStudents');if(e)e.scrollIntoView({behavior:'smooth',block:'start'})" class="px-2.5 py-1 rounded-lg bg-amber-950/80 border border-amber-500/60 text-amber-200 font-bold cursor-pointer hover:bg-amber-900">👥 學生名冊</button>
+          <button type="button" onclick="const e=document.getElementById('teacherSectionClass');if(e){e.open=true;e.scrollIntoView({behavior:'smooth',block:'start'})}" class="px-2.5 py-1 rounded-lg bg-cyan-950/80 border border-cyan-500/60 text-cyan-200 font-bold cursor-pointer hover:bg-cyan-900">🎛️ 全班與首領操控</button>
+          <button type="button" onclick="const e=document.getElementById('teacherSectionNotice');if(e){e.open=true;e.scrollIntoView({behavior:'smooth',block:'start'})}" class="px-2.5 py-1 rounded-lg bg-rose-950/80 border border-rose-500/60 text-rose-200 font-bold cursor-pointer hover:bg-rose-900">📢 公告與懸賞</button>
+          <button type="button" onclick="const e=document.getElementById('teacherSectionBanks');if(e){e.open=true;e.scrollIntoView({behavior:'smooth',block:'start'})}" class="px-2.5 py-1 rounded-lg bg-emerald-950/80 border border-emerald-500/60 text-emerald-200 font-bold cursor-pointer hover:bg-emerald-900">📚 題庫中心</button>
+          <button type="button" onclick="const e=document.getElementById('teacherSectionLogs');if(e)e.scrollIntoView({behavior:'smooth',block:'start'})" class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-600 text-slate-200 font-bold cursor-pointer hover:bg-slate-700">📜 課堂紀錄</button>
+          <button type="button" onclick="switchTeacherSubTab('faction')" class="px-2.5 py-1 rounded-lg bg-indigo-950/80 border border-indigo-400/60 text-indigo-200 font-bold cursor-pointer hover:bg-indigo-900">🚩 陣營管理</button>
         </div>
       </div>
 
-      <div class="bg-gradient-to-r from-slate-900 via-rose-950/40 to-slate-900 border-2 border-rose-500/60 rounded-xl p-4 shadow-xl space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2">
-          <div class="flex items-center gap-2">
-            <i class="fa-solid fa-crosshairs text-rose-400 text-base animate-pulse"></i>
-            <h4 class="text-xs font-black text-rose-300 uppercase tracking-wider font-pixel">Class Bounty Target Setup</h4>
+      <!-- 👥 1. 學生名冊置頂（上課最常用，免捲動直達） -->
+      <div id="teacherSectionStudents" class="bg-slate-900 border border-slate-700/80 rounded-2xl p-3 sm:p-4 shadow-xl scroll-mt-44 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+          <div class="flex items-center gap-2 flex-1 min-w-[220px]">
+            <i class="fa-solid fa-magnifying-glass text-cyan-400 text-xs"></i>
+            <input id="teacherStudentSearch" type="search" oninput="onTeacherStudentSearch(this.value)" placeholder="搜尋學生姓名、帳號、學號... / Search name, id, number" class="min-h-10 flex-1 bg-slate-950 border border-cyan-500/50 rounded-xl px-3 text-xs sm:text-sm text-cyan-100 outline-none focus:border-cyan-300">
           </div>
-          <span class="text-xs text-rose-400 font-mono font-bold" id="teacherBountyClassTag">Class: All</span>
-        </div>
-        <label class="text-xs text-slate-300 font-bold">Select Target Student:</label>
-        <select id="teacherBountyStudentSelect" class="min-h-12 w-full min-w-0 bg-slate-950 border border-rose-500/50 rounded-lg px-3 py-2 text-base text-rose-200 outline-none"></select>
-        <div class="pair-grid">
-          <button onclick="assignCurrentClassBounty()" class="pair-btn bg-gradient-to-r from-rose-600 to-red-600 text-white active:scale-95">
-            <span><i class="fa-solid fa-skull"></i> 設為懸賞</span><small>Set Bounty</small>
-          </button>
-          <button onclick="clearCurrentClassBounty()" class="pair-btn bg-slate-800 border border-slate-600 text-slate-300 active:scale-95">
-            <span><i class="fa-solid fa-ban"></i> 取消懸賞</span><small>Cancel</small>
-          </button>
-        </div>
-        <div id="teacherCurrentBountyDisplay" class="hidden bg-slate-950 border border-rose-500/40 rounded-xl p-3 flex items-center justify-between">
-          <div class="flex items-center gap-3">
-            <div class="w-12 h-12 bg-slate-900 rounded-lg p-1 border border-rose-500/60 flex items-center justify-center shrink-0">
-              <img id="tcBountyDisplayImg" src="" class="max-w-full max-h-full object-contain">
-            </div>
-            <div>
-              <div class="flex items-center gap-2">
-                <span class="text-xs font-bold text-rose-400 font-pixel" id="tcBountyDisplayName"></span>
-                <span class="text-[9px] px-1.5 py-0.2 rounded bg-rose-950 border border-rose-600 text-rose-300 font-bold uppercase" id="tcBountyDisplayStatus"></span>
-              </div>
-              <div class="text-[11px] text-slate-300 font-mono mt-0.5" id="tcBountyDisplayDigi"></div>
-              <div class="text-[10px] text-emerald-400 font-mono font-bold" id="tcBountyDisplayHp"></div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="bg-slate-900 border border-amber-500/50 rounded-xl p-4 shadow-xl space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2">
-          <div class="flex items-center gap-2">
-            <i class="fa-solid fa-bullhorn text-amber-400"></i>
-            <h4 class="text-xs font-black text-amber-300 uppercase tracking-wider font-pixel">Class Announcement Center</h4>
-          </div>
-          <div class="flex items-center gap-2">
-            <span class="text-xs text-amber-300 font-mono font-bold" id="teacherAnnouncementTargetTag">Target: All Classes</span>
-            <button id="btnNotifyAnnouncement" type="button" onclick="sendAnnouncementHomeAlert()" class="hidden px-2.5 py-1 rounded bg-amber-400 text-slate-950 text-xs font-black cursor-pointer active:scale-95">通知主畫面 / Notify</button>
-            <button onclick="clearCurrentClassAnnouncements()" class="px-2.5 py-1 rounded bg-rose-950 border border-rose-600 text-rose-300 text-xs font-bold hover:bg-rose-900 transition flex items-center gap-1 cursor-pointer active:scale-95">
-              <i class="fa-solid fa-trash-can"></i> Clear All
-            </button>
-          </div>
-        </div>
-        <div class="flex flex-wrap sm:flex-nowrap gap-2 items-center">
-          <input type="text" id="teacherAnnouncementInput" placeholder="輸入公告... / Enter notice..." class="flex-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-200 outline-none focus:border-amber-400">
-          <label for="teacherAnnouncementFile" class="px-3 py-2 rounded-lg bg-slate-950 border border-amber-600 text-amber-200 text-xs font-bold cursor-pointer active:scale-95 shrink-0">
-            <i class="fa-solid fa-image"></i> 圖片 / Picture
-          </label>
-          <input id="teacherAnnouncementFile" type="file" accept="image/*" onchange="pickAnnouncementPicture(event)" class="hidden">
-          <button onclick="publishTeacherAnnouncement()" class="px-4 py-2 bg-gradient-to-r from-amber-500 to-yellow-500 text-slate-950 font-black rounded-lg text-xs shadow-md transition active:scale-95 flex items-center gap-1.5 cursor-pointer shrink-0">
-            <i class="fa-solid fa-bullhorn"></i> Post
-          </button>
-        </div>
-        <div id="teacherAnnouncementPreview" class="hidden flex items-center gap-3 rounded-xl border border-amber-500/40 bg-slate-950 p-2">
-          <img id="teacherAnnouncementPreviewImg" alt="Selected announcement picture" class="h-16 w-16 rounded-lg object-cover bg-slate-900">
-          <div class="min-w-0 flex-1 text-[11px] text-amber-100">已選圖片。學生可以點開，用雙指開合放大。 / Picture selected. Students can open it and pinch to enlarge.</div>
-          <button type="button" onclick="clearAnnouncementPicture()" class="min-h-11 shrink-0 rounded-lg border border-rose-700 px-3 text-xs font-bold text-rose-300">移除 / Remove</button>
-        </div>
-        <p class="text-[11px] text-slate-400">圖片會暫時存在 Firebase。刪除這則公告時，圖片會一併從伺服器移除。 / The picture stays on Firebase until you delete this announcement. Deleting the announcement deletes the picture too.</p>
-        <p id="announcementNotifyHint" class="hidden text-[11px] text-amber-200">你已獲授權。發布公告時，會通知所有已允許通知、並把 App 放在主畫面的用戶，告訴他們是哪一班的新公告。 / You are allowed to alert every home-screen user who turned notifications on. Posting tells them which class has a new announcement.</p>
-        <div class="mt-3">
-          <div id="teacherAnnouncementList" class="space-y-1.5"></div>
-        </div>
-      </div>
-
-      <div class="bg-slate-900 border border-emerald-500/40 rounded-xl p-4 shadow-lg space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <h4 class="text-xs font-black text-emerald-300 uppercase tracking-wider font-pixel"><i class="fa-solid fa-heart-pulse mr-1"></i>自動復活答題 (Auto Revive Quiz)</h4>
-          <span id="reviveQuizBankStatus" class="text-[11px] text-emerald-200 font-mono">請先選擇一個班級。 / Select a class first.</span>
-        </div>
-        <details class="rounded-lg bg-slate-950/70 border border-slate-800 px-3">
-          <summary class="min-h-11 flex items-center cursor-pointer text-[11px] font-bold text-emerald-200">說明 / How this works</summary>
-          <p class="text-[11px] text-slate-400 pb-3 leading-relaxed">這個班的學生被擊敗時，會跳出一題。答對立刻滿血復活。答錯會立刻換下一題，直到今日 3 次用完。每次答對或答錯都用掉 1 次。用完要等老師復活，明天重新計算。這 3 次和題庫跟每日試煉的 10 次金幣題分開，不會共用。Excel：A 題目、B 正確答案、C D E 錯誤答案、F 題型（fill 代表填空）、H 圖片或 PDF 路徑。再上傳會取代這個班的復活題庫。<br>When a student in this class is defeated, one question pops up. A correct answer revives them to full HP. A wrong answer opens another question immediately until today's 3 tries are used. Each right or wrong answer uses 1 try. After 3 answers, wait for the teacher. The count resets tomorrow. These 3 tries and this question bank are separate from the daily trial's 10 coin questions. Excel: A question, B correct answer, C D E wrong answers. A new upload replaces this class's revive questions.</p>
-        </details>
-        <div class="flex flex-wrap items-center gap-2">
-          <button id="btnToggleReviveQuiz" type="button" onclick="toggleClassReviveQuiz()" class="px-3 py-1.5 rounded bg-slate-800 border border-emerald-600 text-emerald-300 text-xs font-bold cursor-pointer active:scale-95">開啟這個班的復活答題 / Turn On</button>
-          <label for="reviveQuizExcelInput" class="cursor-pointer px-3 py-1.5 rounded bg-emerald-950 border border-emerald-600 text-emerald-300 text-xs font-bold hover:bg-emerald-900 transition flex items-center gap-1.5 active:scale-95">
-            <i class="fa-solid fa-file-excel"></i> 上傳復活題庫 / Upload Questions
-          </label>
-          <input id="reviveQuizExcelInput" type="file" accept=".xlsx, .xls, .csv" onchange="handleReviveQuizExcelImport(event)" class="hidden">
-        </div>
-      </div>
-
-      <div class="bg-slate-900 border border-amber-500/40 rounded-xl p-4 shadow-lg space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <h4 class="text-xs font-black text-amber-300 uppercase tracking-wider font-pixel"><i class="fa-solid fa-scroll mr-1"></i>馴獸師每日試煉 (Tamer's Daily Trial)</h4>
-          <span id="dailyTrialBankStatus" class="text-[11px] text-amber-200 font-mono">請先選擇一個班級。 / Select a class first.</span>
-        </div>
-        <details class="rounded-lg bg-slate-950/70 border border-slate-800 px-3">
-          <summary class="min-h-11 flex items-center cursor-pointer text-[11px] font-bold text-amber-200">說明 / How this works</summary>
-          <p class="text-[11px] text-slate-400 pb-3 leading-relaxed">學生還活著時，每天可以答 10 題。答對一題得 20 金幣。答錯不能再答同一題，並用掉 1 次。題目彈出後就不能免費離開，離開也會用掉 1 次。答完一題可以停止，剩下的次數留到今天稍後再答。香港時間午夜 00:00 重新有 10 次。倒下的學生不能參加每日試煉，倒下只使用復活答題的 3 次。這 10 次和題庫跟復活答題分開，不會共用，也不會扣攻擊次數。Excel：A 題目、B 正確答案、C D E 錯誤答案、F 題型（fill 代表填空）、H 圖片或 PDF 路徑。再上傳會取代這個班的試煉題庫。<br>While a student is still alive, they can answer 10 questions a day. A correct answer gives 20 coins. A wrong answer cannot be tried again and uses 1 try. Once a question is open, leaving it also uses 1 try. After each answer they can stop and continue later today. The 10 tries return at 00:00 Hong Kong time. A fainted student cannot take the daily trial. A defeat uses only the revive quiz's 3 answers. These 10 tries and this question bank stay separate from the revive quiz, and they do not spend attack quota. Excel: A question, B correct answer, C D E wrong answers. A new upload replaces this class's trial questions.</p>
-        </details>
-        <div class="flex flex-wrap items-center gap-2">
-          <label for="dailyTrialExcelInput" class="cursor-pointer px-3 py-1.5 rounded bg-amber-950 border border-amber-500 text-amber-200 text-xs font-bold hover:bg-amber-900 transition flex items-center gap-1.5 active:scale-95">
-            <i class="fa-solid fa-file-excel"></i> 上傳每日試煉題庫 / Upload Trial Questions
-          </label>
-          <input id="dailyTrialExcelInput" type="file" accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv" onchange="handleDailyTrialExcelImport(event)" class="hidden">
-        </div>
-      </div>
-
-      <div class="bg-slate-900 border border-violet-500/40 rounded-xl p-4 shadow-lg space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <h4 class="text-xs font-black text-violet-300 uppercase tracking-wider font-pixel"><i class="fa-solid fa-dungeon mr-1"></i>數碼迷宮 (Digital Matrix)</h4>
-          <span id="dungeonBankStatus" class="text-[11px] text-violet-200 font-mono">請先選擇一個班級。 / Select a class first.</span>
-        </div>
-        <details class="rounded-lg bg-slate-950/70 border border-slate-800 px-3">
-          <summary class="min-h-11 flex items-center cursor-pointer text-[11px] font-bold text-violet-200">說明 / How this works</summary>
-          <p class="text-[11px] text-slate-400 pb-3 leading-relaxed">每個班各自一份石碑題庫。先在目前班級選一個班，再上傳 Excel 或 CSV。上傳只會換成這個班的題目，其他班維持自己的檔案。這個班的學生進入迷宮知識測驗時，會看到這份題目；同房的其他班學生看到自己班的題目。A 題目、B 正確答案、C D E 錯誤答案。F 欄填 fill 就是填空題。H 欄如果有圖片或 PDF 路徑，檔案會顯示在題目上面，電腦用滾輪、平板和手機用雙指放大縮小。放大後可以滑動看不同位置。預設是滑動，按下筆或螢光筆才會畫。螢光筆是透明的，字仍然看得到。標記不會儲存；H 欄空白就只顯示題目。填空會忽略多餘空格和逗號。CSV 以 UTF-8 讀取，分數和比較符號會原樣顯示。若之前的題目變成亂碼，請再上傳一次。<br>Each class keeps its own shrine file. Select one class, then upload the Excel or CSV. The upload replaces only that class. Every other class keeps its own file. Students in the selected class see these questions in the dungeon quiz room. A classmate from another class, even in the same room, sees that class's file. Column A is the question, B the correct answer, and C D E the wrong answers. Column F with fill means a fill-in question. Column H is an optional picture or PDF path shown above the question, with mouse-wheel or two-finger zoom, slide to look around, and a temporary pen or transparent highlight. A blank H shows the question only. Fill-in answers ignore extra spaces and commas. CSV is read as UTF-8, so fractions and comparison signs stay as written. If an earlier upload turned the questions into stray symbols, upload the file again.</p>
-        </details>
-        <div class="pair-grid">
-          <button type="button" onclick="grantClassDungeonTickets()" class="pair-btn bg-violet-950 border border-violet-500 text-violet-100 active:scale-95"><span>全班 +1 迷宮券</span><small>Class +1</small></button>
-          <button type="button" onclick="deductClassDungeonTickets()" class="pair-btn bg-slate-950 border border-violet-700 text-violet-200 active:scale-95"><span>全班 -1 迷宮券</span><small>Class −1</small></button>
-          <label for="dungeonExcelInput" class="pair-btn pair-span cursor-pointer bg-violet-950 border border-violet-500 text-violet-100 active:scale-95">
-            <span><i class="fa-solid fa-file-excel"></i> 上傳石碑題庫</span><small>Upload Shrine Questions</small>
-          </label>
-          <input id="dungeonExcelInput" type="file" accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv" onchange="handleDungeonExcelImport(event)" class="hidden">
-        </div>
-      </div>
-
-      <div id="teacherSectionStudents" class="bg-slate-900 border border-slate-800 rounded-2xl p-3 sm:p-5 scroll-mt-36">
-        <div class="border-b border-slate-800 pb-4 space-y-2">
-          <label class="text-xs font-bold text-cyan-400"><i class="fa-solid fa-school mr-1"></i>目前班級 / Current Class</label>
-          <select id="teacherClassFilter" onchange="onClassFilterChange(this.value)" class="min-h-11 w-full bg-slate-950 border border-cyan-500/50 text-sm font-bold rounded-lg px-3 py-2 text-cyan-200 outline-none"></select>
-          <div class="pair-grid">
-            <button onclick="promptCreateClass()" class="pair-btn bg-slate-800 border border-slate-700 text-slate-300 active:scale-95"><span><i class="fa-solid fa-plus"></i> 新增班級</span><small>Add</small></button>
-            <button onclick="promptDeleteCurrentClass()" id="btnDeleteClass" class="pair-btn bg-rose-950 border border-rose-700/60 text-rose-300 active:scale-95"><span><i class="fa-solid fa-trash"></i> 刪除班級</span><small>Delete</small></button>
-            <button onclick="openManageClassStudentsModal()" class="pair-btn bg-cyan-950 border border-cyan-600 text-cyan-300 active:scale-95"><span>管理學生</span><small>Manage</small></button>
-            <label for="excelFileInput" class="pair-btn cursor-pointer bg-emerald-950 border border-emerald-600 text-emerald-300 active:scale-95">
-              <span><i class="fa-solid fa-file-excel"></i> 匯入 Excel</span><small>Import</small>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button onclick="promptCreateClass()" class="min-h-10 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-xs font-bold cursor-pointer active:scale-95"><i class="fa-solid fa-plus mr-1"></i>新增班級</button>
+            <button onclick="promptDeleteCurrentClass()" id="btnDeleteClass" class="min-h-10 px-3 py-1.5 rounded-xl bg-rose-950 hover:bg-rose-900 border border-rose-700/60 text-rose-300 text-xs font-bold cursor-pointer active:scale-95"><i class="fa-solid fa-trash mr-1"></i>刪班</button>
+            <button onclick="openManageClassStudentsModal()" class="min-h-10 px-3 py-1.5 rounded-xl bg-cyan-950 hover:bg-cyan-900 border border-cyan-600 text-cyan-200 text-xs font-bold cursor-pointer active:scale-95"><i class="fa-solid fa-users-gear mr-1"></i>管理學生</button>
+            <label for="excelFileInput" class="min-h-10 px-3 py-1.5 rounded-xl cursor-pointer bg-emerald-950 hover:bg-emerald-900 border border-emerald-600 text-emerald-300 text-xs font-bold flex items-center gap-1 active:scale-95">
+              <i class="fa-solid fa-file-excel"></i> 匯入學生
             </label>
             <input id="excelFileInput" type="file" accept=".xlsx, .xls, .csv" onchange="handleExcelImport(event)" class="hidden">
-            <button onclick="promptRewardAllStudents()" class="pair-btn pair-span bg-gradient-to-r from-cyan-600 to-blue-600 text-white active:scale-95">
-              <span><i class="fa-solid fa-bolt"></i> 全班發放 EXP</span><small>Class EXP</small>
-            </button>
           </div>
         </div>
-        <div class="mt-3">
-          <input id="teacherStudentSearch" type="search" oninput="onTeacherStudentSearch(this.value)" placeholder="搜尋姓名、帳號、學號 / Search name, id, number" class="min-h-11 w-full bg-slate-950 border border-cyan-500/50 rounded-lg px-3 text-sm text-cyan-100 outline-none">
-        </div>
-        <div id="teacherStudentGrid" class="grid grid-cols-1 xl:grid-cols-2 gap-4 mt-5"></div>
+        <div id="teacherStudentGrid" class="grid grid-cols-1 xl:grid-cols-2 gap-3"></div>
       </div>
 
-      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+      <!-- 🎛️ 2. 全班操控、首領夥伴與課堂系統開關（可摺疊三欄整合） -->
+      <details id="teacherSectionClass" open class="bg-gradient-to-r from-slate-900 via-indigo-950/60 to-slate-900 border border-cyan-500/40 rounded-2xl p-3 sm:p-4 shadow-xl scroll-mt-44">
+        <summary class="flex items-center justify-between cursor-pointer select-none list-none pb-2 border-b border-cyan-500/20">
+          <div class="flex items-center gap-2">
+            <i class="fa-solid fa-sliders text-cyan-400"></i>
+            <span class="text-xs sm:text-sm font-black text-cyan-200 uppercase tracking-wider font-pixel">全班獎懲、教師夥伴與課堂管控 / Class & Boss Controls</span>
+          </div>
+          <span class="text-[10px] text-slate-400 font-mono">點擊展開/收合</span>
+        </summary>
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-3 pt-3">
+          <!-- 欄 1: 全班獎勵與扣減 -->
+          <section class="rounded-xl border border-cyan-500/30 bg-slate-950/70 p-3 space-y-2">
+            <div class="text-[11px] font-black uppercase tracking-wider text-cyan-200"><i class="fa-solid fa-people-group mr-1"></i>全班批量操作 / Class Bulk</div>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button onclick="rewardAllAttackQuota(1)" class="pair-btn bg-emerald-950 border border-emerald-600 text-emerald-300"><span>+1 攻擊</span><small>+Attack</small></button>
+              <button onclick="deductAllAttackQuota(1)" class="pair-btn bg-rose-950 border border-rose-600 text-rose-300"><span>-1 攻擊</span><small>-Attack</small></button>
+              <button onclick="rewardAllGachaTickets(1)" class="pair-btn bg-amber-950 border border-amber-600 text-amber-300"><span>+1 抽獎券</span><small>+Gacha</small></button>
+              <button onclick="deductAllGachaTickets(1)" class="pair-btn bg-slate-900 border border-purple-800 text-purple-300"><span>-1 抽獎券</span><small>-Gacha</small></button>
+              <button onclick="teacherPromptClassCoins('reward')" class="pair-btn bg-yellow-950 border border-yellow-500 text-yellow-300"><span>+金幣</span><small>+Coins</small></button>
+              <button onclick="teacherPromptClassCoins('deduct')" class="pair-btn bg-slate-900 border border-yellow-800 text-yellow-500"><span>-金幣</span><small>-Coins</small></button>
+              <button onclick="teacherHealAll()" class="pair-btn bg-emerald-950 border border-emerald-500 text-emerald-300"><span>全班補血</span><small>Restore HP</small></button>
+              <button onclick="promptPenalizeAllHp()" class="pair-btn bg-purple-950 border border-purple-600 text-purple-300"><span>全班扣血</span><small>-HP</small></button>
+            </div>
+          </section>
+
+          <!-- 欄 2: 教師夥伴與首領攻擊 -->
+          <section class="rounded-xl border border-amber-500/40 bg-slate-950/70 p-3 space-y-2.5">
+            <div class="flex items-center gap-3">
+              <div class="w-14 h-14 bg-slate-900 rounded-xl p-1 border border-cyan-400 flex items-center justify-center shrink-0">
+                <img id="tcBossImg" src="" class="max-w-full max-h-full object-contain">
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-[10px] font-bold text-amber-300 font-pixel uppercase">教師夥伴</span>
+                  <span id="tcBossStage" class="text-[9px] px-1.5 py-0.5 rounded bg-cyan-950 border border-cyan-700 text-cyan-300 font-bold">MEGA</span>
+                </div>
+                <h3 id="tcBossName" class="text-sm font-black text-white truncate mt-0.5">WarGreymon (Partner)</h3>
+                <div class="text-xs text-emerald-400 font-mono font-bold" id="tcBossHp">HP: 2000 / 2000</div>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button onclick="teacherCastSkill('single_ult')" class="pair-btn bg-rose-600 border border-rose-400 text-white"><span>點選 1 人</span><small>Target 1</small></button>
+              <button onclick="teacherCastSkill('aoe_ult')" class="pair-btn bg-purple-950 border border-purple-600 text-purple-300"><span>全班必殺</span><small>Full Class</small></button>
+              <button onclick="teacherHealSelf()" class="pair-btn col-span-2 bg-teal-950 border border-teal-500 text-teal-300"><span>回復首領 HP</span><small>Heal Boss</small></button>
+            </div>
+            <p class="text-[10px] text-slate-400">單人攻擊：按「點選 1 人」後直接點上方學生卡片。 / Tap a student card to strike.</p>
+          </section>
+
+          <!-- 欄 3: 系統與課堂權限 -->
+          <section class="rounded-xl border border-slate-700 bg-slate-950/70 p-3 space-y-2">
+            <div class="text-[11px] font-black uppercase tracking-wider text-slate-300"><i class="fa-solid fa-shield-halved mr-1"></i>系統與權限 / System Controls</div>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button id="btnToggleStealthMode" onclick="toggleTeacherStealthMode()" class="pair-btn bg-slate-800 border border-slate-600 text-slate-300 active:scale-95">
+                <span><i class="fa-solid fa-user-ninja"></i> 隱藏模式</span><small id="lblStealthMode">關閉 / Off</small>
+              </button>
+              <button onclick="teacherBroadcastLatestVersion()" class="pair-btn bg-cyan-950 border border-cyan-500 text-cyan-300 active:scale-95" title="強制全班學生瀏覽器重新整理至最新版本">
+                <span><i class="fa-solid fa-cloud-arrow-up"></i> 強制更新 <span class="app-version-badge font-mono">v${CURRENT_APP_VERSION}</span></span><small>Update</small>
+              </button>
+              <button id="btnForceStudentLogout" type="button" onclick="teacherForceLogoutStudents()" class="pair-btn bg-slate-900 border border-rose-400 text-rose-100 active:scale-95">
+                <span><i class="fa-solid fa-door-open"></i> 登出全部學生</span><small>Log out online</small>
+              </button>
+              <button id="btnToggleStudentLogin" type="button" onclick="teacherToggleStudentLoginBan()" class="pair-btn bg-rose-950 border border-rose-500 text-rose-300 active:scale-95">
+                <span id="lblStudentLoginBanTitle"><i class="fa-solid fa-right-to-bracket"></i> 禁止登入</span><small id="lblStudentLoginBan">登入開放 / Open</small>
+              </button>
+              <button id="btnTeacherPasswordChange" type="button" onclick="teacherToggleStudentPasswordChange()" class="hidden pair-btn bg-cyan-950 border border-cyan-400 text-cyan-100 active:scale-95">
+                <span><i class="fa-solid fa-key"></i> 學生改密碼</span><small id="lblTeacherPasswordChange">未開放 / Off</small>
+              </button>
+              <button id="btnTeacherStudentTest" type="button" onclick="switchTeacherSubTab('test')" class="pair-btn col-span-2 bg-violet-950 border border-violet-400 text-violet-100 active:scale-95">
+                <span><i class="fa-solid fa-user-graduate"></i> 切換學生測試帳號</span><small>Test tab</small>
+              </button>
+            </div>
+          </section>
+        </div>
+      </details>
+
+      <!-- 📢 3. 公告中心 & 懸賞目標（並排兩欄，可摺疊） -->
+      <details id="teacherSectionNotice" class="bg-slate-900/90 border border-amber-500/40 rounded-2xl p-3 sm:p-4 shadow-xl scroll-mt-44">
+        <summary class="flex items-center justify-between cursor-pointer select-none list-none">
+          <div class="flex items-center gap-2">
+            <i class="fa-solid fa-bullhorn text-amber-400"></i>
+            <span class="text-xs sm:text-sm font-black text-amber-200 uppercase tracking-wider font-pixel">班級公告 & 懸賞通緝 / Announcements & Bounty</span>
+          </div>
+          <span class="text-[10px] text-slate-400 font-mono">點擊展開/收合</span>
+        </summary>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 pt-3 mt-2 border-t border-slate-800">
+          <!-- 公告中心 -->
+          <div class="bg-slate-950/70 border border-amber-500/40 rounded-xl p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2">
+              <div class="flex items-center gap-2">
+                <i class="fa-solid fa-bullhorn text-amber-400"></i>
+                <h4 class="text-xs font-black text-amber-300 uppercase tracking-wider font-pixel">Class Announcement Center</h4>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="text-xs text-amber-300 font-mono font-bold" id="teacherAnnouncementTargetTag">Target: All Classes</span>
+                <button id="btnNotifyAnnouncement" type="button" onclick="sendAnnouncementHomeAlert()" class="hidden px-2.5 py-1 rounded bg-amber-400 text-slate-950 text-xs font-black cursor-pointer active:scale-95">通知主畫面 / Notify</button>
+                <button onclick="clearCurrentClassAnnouncements()" class="px-2.5 py-1 rounded bg-rose-950 border border-rose-600 text-rose-300 text-xs font-bold hover:bg-rose-900 transition flex items-center gap-1 cursor-pointer active:scale-95">
+                  <i class="fa-solid fa-trash-can"></i> Clear
+                </button>
+              </div>
+            </div>
+            <div class="flex flex-wrap sm:flex-nowrap gap-2 items-center">
+              <input type="text" id="teacherAnnouncementInput" placeholder="輸入公告... / Enter notice..." class="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-200 outline-none focus:border-amber-400">
+              <label for="teacherAnnouncementFile" class="px-3 py-2 rounded-lg bg-slate-900 border border-amber-600 text-amber-200 text-xs font-bold cursor-pointer active:scale-95 shrink-0">
+                <i class="fa-solid fa-image"></i> 圖片
+              </label>
+              <input id="teacherAnnouncementFile" type="file" accept="image/*" onchange="pickAnnouncementPicture(event)" class="hidden">
+              <button onclick="publishTeacherAnnouncement()" class="px-4 py-2 bg-gradient-to-r from-amber-500 to-yellow-500 text-slate-950 font-black rounded-lg text-xs shadow-md transition active:scale-95 flex items-center gap-1.5 cursor-pointer shrink-0">
+                <i class="fa-solid fa-bullhorn"></i> Post
+              </button>
+            </div>
+            <div id="teacherAnnouncementPreview" class="hidden flex items-center gap-3 rounded-xl border border-amber-500/40 bg-slate-900 p-2">
+              <img id="teacherAnnouncementPreviewImg" alt="Selected announcement picture" class="h-16 w-16 rounded-lg object-cover bg-slate-950">
+              <div class="min-w-0 flex-1 text-[11px] text-amber-100">已選圖片。學生可以點開並雙指放大。 / Picture selected.</div>
+              <button type="button" onclick="clearAnnouncementPicture()" class="min-h-11 shrink-0 rounded-lg border border-rose-700 px-3 text-xs font-bold text-rose-300">移除 / Remove</button>
+            </div>
+            <p class="text-[11px] text-slate-400">刪除公告時圖片會一併從伺服器移除。 / Deleting the announcement deletes its picture too.</p>
+            <p id="announcementNotifyHint" class="hidden text-[11px] text-amber-200">你已獲授權，發布公告時會通知已開啟主畫面通知的用戶。</p>
+            <div id="teacherAnnouncementList" class="space-y-1.5 max-h-44 overflow-y-auto custom-scrollbar"></div>
+          </div>
+
+          <!-- 懸賞目標 -->
+          <div class="bg-slate-950/70 border border-rose-500/40 rounded-xl p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2">
+              <div class="flex items-center gap-2">
+                <i class="fa-solid fa-crosshairs text-rose-400 text-base animate-pulse"></i>
+                <h4 class="text-xs font-black text-rose-300 uppercase tracking-wider font-pixel">Class Bounty Target Setup</h4>
+              </div>
+              <span class="text-xs text-rose-400 font-mono font-bold" id="teacherBountyClassTag">Class: All</span>
+            </div>
+            <label class="text-xs text-slate-300 font-bold">選擇懸賞目標學生 (擊殺獎勵: +200 EXP, +80 金幣, +1 抽獎券):</label>
+            <select id="teacherBountyStudentSelect" class="min-h-11 w-full min-w-0 bg-slate-900 border border-rose-500/50 rounded-lg px-3 py-2 text-sm text-rose-200 outline-none"></select>
+            <div class="pair-grid">
+              <button onclick="assignCurrentClassBounty()" class="pair-btn bg-gradient-to-r from-rose-600 to-red-600 text-white active:scale-95">
+                <span><i class="fa-solid fa-skull"></i> 設為懸賞</span><small>Set Bounty</small>
+              </button>
+              <button onclick="clearCurrentClassBounty()" class="pair-btn bg-slate-800 border border-slate-600 text-slate-300 active:scale-95">
+                <span><i class="fa-solid fa-ban"></i> 取消懸賞</span><small>Cancel</small>
+              </button>
+            </div>
+            <div id="teacherCurrentBountyDisplay" class="hidden bg-slate-900 border border-rose-500/40 rounded-xl p-3 flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <div class="w-12 h-12 bg-slate-950 rounded-lg p-1 border border-rose-500/60 flex items-center justify-center shrink-0">
+                  <img id="tcBountyDisplayImg" src="" class="max-w-full max-h-full object-contain">
+                </div>
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span class="text-xs font-bold text-rose-400 font-pixel" id="tcBountyDisplayName"></span>
+                    <span class="text-[9px] px-1.5 py-0.2 rounded bg-rose-950 border border-rose-600 text-rose-300 font-bold uppercase" id="tcBountyDisplayStatus"></span>
+                  </div>
+                  <div class="text-[11px] text-slate-300 font-mono mt-0.5" id="tcBountyDisplayDigi"></div>
+                  <div class="text-[10px] text-emerald-400 font-mono font-bold" id="tcBountyDisplayHp"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <!-- 📚 4. 題庫管理中心（復活答題 · 每日試煉 · 數碼迷宮 三欄整合） -->
+      <details id="teacherSectionBanks" class="bg-slate-900/90 border border-emerald-500/40 rounded-2xl p-3 sm:p-4 shadow-xl scroll-mt-44">
+        <summary class="flex items-center justify-between cursor-pointer select-none list-none">
+          <div class="flex items-center gap-2">
+            <i class="fa-solid fa-book-open text-emerald-400"></i>
+            <span class="text-xs sm:text-sm font-black text-emerald-200 uppercase tracking-wider font-pixel">題庫管理中心（復活答題 · 每日試煉 · 迷宮石碑） / Question Banks</span>
+          </div>
+          <span class="text-[10px] text-slate-400 font-mono">點擊展開/收合</span>
+        </summary>
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-3 pt-3 mt-2 border-t border-slate-800">
+          <div class="bg-slate-950/80 border border-emerald-500/40 rounded-xl p-3.5 space-y-2.5 flex flex-col justify-between">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <h4 class="text-xs font-black text-emerald-300 font-pixel"><i class="fa-solid fa-heart-pulse mr-1"></i>自動復活答題</h4>
+              </div>
+              <div id="reviveQuizBankStatus" class="text-[11px] text-emerald-200 font-mono">請先選擇一個班級。 / Select a class first.</div>
+              <details class="rounded-lg bg-slate-900/80 border border-slate-800 px-2.5">
+                <summary class="min-h-9 flex items-center cursor-pointer text-[11px] font-bold text-emerald-200">說明 / Rules</summary>
+                <p class="text-[11px] text-slate-400 pb-2 leading-relaxed">被擊敗時跳出題目，答對立刻滿血復活，每日 3 次機會。Excel：A 題目、B 正確答案、C-E 錯誤答案、F 題型（fill 填空）、H 圖片/PDF 路徑。</p>
+              </details>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 pt-1">
+              <button id="btnToggleReviveQuiz" type="button" onclick="toggleClassReviveQuiz()" class="flex-1 px-3 py-2 rounded-lg bg-slate-800 border border-emerald-600 text-emerald-300 text-xs font-bold cursor-pointer active:scale-95">開啟復活答題 / Turn On</button>
+              <label for="reviveQuizExcelInput" class="cursor-pointer px-3 py-2 rounded-lg bg-emerald-950 border border-emerald-600 text-emerald-300 text-xs font-bold hover:bg-emerald-900 transition flex items-center gap-1 active:scale-95">
+                <i class="fa-solid fa-file-excel"></i> 上傳題庫
+              </label>
+              <input id="reviveQuizExcelInput" type="file" accept=".xlsx, .xls, .csv" onchange="handleReviveQuizExcelImport(event)" class="hidden">
+            </div>
+          </div>
+
+          <div class="bg-slate-950/80 border border-amber-500/40 rounded-xl p-3.5 space-y-2.5 flex flex-col justify-between">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <h4 class="text-xs font-black text-amber-300 font-pixel"><i class="fa-solid fa-scroll mr-1"></i>馴獸師每日試煉</h4>
+              </div>
+              <div id="dailyTrialBankStatus" class="text-[11px] text-amber-200 font-mono">請先選擇一個班級。 / Select a class first.</div>
+              <details class="rounded-lg bg-slate-900/80 border border-slate-800 px-2.5">
+                <summary class="min-h-9 flex items-center cursor-pointer text-[11px] font-bold text-amber-200">說明 / Rules</summary>
+                <p class="text-[11px] text-slate-400 pb-2 leading-relaxed">活著時每天可答 10 題，每答對 1 題獲得 +30 EXP 與 +25 金幣！香港時間午夜 00:00 重置。Excel 格式與復活題庫相同（A 題目、B 正解、C-E 錯項、F 題型、G 題解、H 圖/PDF）。</p>
+              </details>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 pt-1">
+              <label for="dailyTrialExcelInput" class="w-full justify-center cursor-pointer px-3 py-2 rounded-lg bg-amber-950 border border-amber-500 text-amber-200 text-xs font-bold hover:bg-amber-900 transition flex items-center gap-1.5 active:scale-95">
+                <i class="fa-solid fa-file-excel"></i> 上傳每日試煉題庫 / Upload Trial
+              </label>
+              <input id="dailyTrialExcelInput" type="file" accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv" onchange="handleDailyTrialExcelImport(event)" class="hidden">
+            </div>
+          </div>
+
+          <div class="bg-slate-950/80 border border-violet-500/40 rounded-xl p-3.5 space-y-2.5 flex flex-col justify-between">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <h4 class="text-xs font-black text-violet-300 font-pixel"><i class="fa-solid fa-dungeon mr-1"></i>數碼迷宮石碑</h4>
+              </div>
+              <div id="dungeonBankStatus" class="text-[11px] text-violet-200 font-mono">請先選擇一個班級。 / Select a class first.</div>
+              <details class="rounded-lg bg-slate-900/80 border border-slate-800 px-2.5">
+                <summary class="min-h-9 flex items-center cursor-pointer text-[11px] font-bold text-violet-200">說明 / Rules</summary>
+                <p class="text-[11px] text-slate-400 pb-2 leading-relaxed">各班獨立石碑題庫，選好班級再上傳 Excel/CSV（A 題目、B 正解、C-E 錯項、F fill 填空、H 圖片/PDF）。</p>
+              </details>
+            </div>
+            <div class="grid grid-cols-2 gap-1.5 pt-1">
+              <button type="button" onclick="grantClassDungeonTickets()" class="pair-btn bg-violet-950 border border-violet-500 text-violet-100 active:scale-95"><span>全班 +1 券</span><small>Class +1</small></button>
+              <button type="button" onclick="deductClassDungeonTickets()" class="pair-btn bg-slate-900 border border-violet-700 text-violet-200 active:scale-95"><span>全班 -1 券</span><small>Class −1</small></button>
+              <label for="dungeonExcelInput" class="pair-btn col-span-2 cursor-pointer bg-violet-950 border border-violet-500 text-violet-100 active:scale-95">
+                <span><i class="fa-solid fa-file-excel"></i> 上傳石碑題庫</span><small>Upload Shrine</small>
+              </label>
+              <input id="dungeonExcelInput" type="file" accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv" onchange="handleDungeonExcelImport(event)" class="hidden">
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <!-- 📜 5. 課堂紀錄 -->
+      <div id="teacherSectionLogs" class="bg-slate-900 border border-slate-800 rounded-2xl p-4 scroll-mt-44">
         <div class="flex flex-wrap items-center justify-between border-b border-slate-800 pb-2 mb-3 gap-2">
           <h4 class="text-xs font-bold text-cyan-300 flex items-center"><i class="fa-solid fa-scroll mr-1.5 text-cyan-400"></i>課堂紀錄 / Activity Log</h4>
           <div class="flex items-center gap-2">
@@ -12812,6 +13035,55 @@ function getTeacherTemplate() {
       </section>
     </div>
     <div id="teacherSubViewFaction" class="space-y-6 hidden">
+      <div id="teacherSectionFactions" class="bg-gradient-to-r from-slate-900 via-indigo-950/50 to-slate-900 border-2 border-indigo-500/60 rounded-2xl p-4 sm:p-5 shadow-xl space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2">
+          <div class="flex items-center gap-2">
+            <i class="fa-solid fa-flag text-indigo-400 text-base animate-pulse"></i>
+            <h4 class="text-xs sm:text-sm font-black text-indigo-300 uppercase tracking-wider font-pixel">陣營管理與轉陣審批 / Faction War & Transfer Hub</h4>
+          </div>
+          <span class="text-xs text-indigo-300 font-mono font-bold" id="teacherFactionClassTag">Class: All</span>
+        </div>
+        <div class="flex flex-wrap sm:flex-nowrap gap-2 items-center">
+          <input type="text" id="teacherNewFactionName" placeholder="輸入新陣營名稱... / New faction name..." class="flex-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-200 outline-none focus:border-indigo-400">
+          <button onclick="createNewFaction()" class="px-4 py-2 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-black rounded-lg text-xs shadow-md transition active:scale-95 flex items-center gap-1.5 cursor-pointer shrink-0">
+            <i class="fa-solid fa-plus"></i> 新增陣營 / Add Faction
+          </button>
+        </div>
+        <div class="bg-slate-950/60 p-3 rounded-xl border border-indigo-500/30 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5">
+              <i class="fa-solid fa-wand-magic-sparkles text-amber-400 text-xs"></i>
+              <span class="text-xs font-black text-indigo-200 uppercase font-pixel">陣營指定操控 (Faction Commander)</span>
+            </div>
+            <button onclick="toggleFactionBuffModal()" class="text-[10px] text-amber-300 hover:underline flex items-center gap-1 cursor-pointer">
+              <i class="fa-solid fa-book-open"></i> 查看 Buff/Debuff 完整數值說明
+            </button>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <label class="text-xs font-bold text-slate-300 shrink-0">目標陣營：</label>
+            <select id="teacherTargetFactionSelect" class="flex-1 min-h-11 min-w-[180px] bg-slate-900 border border-indigo-500/60 rounded-lg px-2.5 py-1.5 text-sm text-indigo-200 outline-none">
+              <option value="">-- 請選擇陣營 / Select a faction --</option>
+            </select>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+            <button onclick="teacherRewardFactionPrompt('exp')" class="pair-btn bg-cyan-950 border border-cyan-500 text-cyan-300 active:scale-95"><span>+經驗</span><small>+EXP</small></button>
+            <button onclick="teacherRewardFactionPrompt('ticket')" class="pair-btn bg-purple-950 border border-purple-500 text-purple-300 active:scale-95"><span>+抽獎券</span><small>+Ticket</small></button>
+            <button onclick="teacherRewardFactionPrompt('quota')" class="pair-btn bg-amber-950 border border-amber-500 text-amber-300 active:scale-95"><span>+攻擊次數</span><small>+Attacks</small></button>
+            <button onclick="teacherAttackFactionPrompt()" class="pair-btn bg-rose-950 border border-rose-500 text-rose-300 active:scale-95"><span>攻擊此陣營</span><small>Attack</small></button>
+          </div>
+        </div>
+        <div class="space-y-1.5">
+          <div class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">本班現有陣營 / Active Factions:</div>
+          <div id="teacherFactionList" class="flex flex-wrap gap-2"></div>
+        </div>
+        <div class="border-t border-slate-800 pt-3">
+          <div class="text-[11px] font-bold text-amber-300 uppercase tracking-wider mb-2 flex items-center gap-1.5">
+            <i class="fa-solid fa-envelope-open-text text-amber-400"></i> 待審批轉陣申請 / Pending Transfers (<span id="teacherFactionPendingCount">0</span>)
+          </div>
+          <div id="teacherFactionPendingList" class="space-y-1.5 max-h-36 overflow-y-auto custom-scrollbar"></div>
+        </div>
+      </div>
+
       <div class="bg-gradient-to-r from-slate-900 via-indigo-950/50 to-slate-900 border-2 border-indigo-500/50 rounded-2xl p-5 shadow-xl space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -13260,13 +13532,13 @@ function logout() {
     function stageEvolutionFloor(stage) {
       const key = String(stage || '').toUpperCase();
       const table = {
-        'DIGI-EGG': { exp: 100, traits: 100, dominant: 30 },
-        'FRESH': { exp: 180, traits: 180, dominant: 60 },
-        'IN-TRAINING': { exp: 300, traits: 300, dominant: 90 },
-        'ROOKIE': { exp: 900, traits: 900, dominant: 250 },
-        'CHAMPION': { exp: 2200, traits: 2200, dominant: 600 },
-        'ULTIMATE': { exp: 9000, traits: 9000, dominant: 2500 },
-        'MEGA': { exp: 50000, traits: 20000, dominant: 4500 }
+        'DIGI-EGG': { exp: 150, traits: 150, dominant: 40 },
+        'FRESH': { exp: 400, traits: 400, dominant: 120 },
+        'IN-TRAINING': { exp: 1000, traits: 1000, dominant: 300 },
+        'ROOKIE': { exp: 2800, traits: 2800, dominant: 800 },
+        'CHAMPION': { exp: 7500, traits: 7500, dominant: 2200 },
+        'ULTIMATE': { exp: 20000, traits: 18000, dominant: 5000 },
+        'MEGA': { exp: 60000, traits: 30000, dominant: 8000 }
       };
       return table[key] || null;
     }
@@ -13284,8 +13556,8 @@ function logout() {
       const stage = String(nextStage || '').toUpperCase();
       const exp = Number(st && st.exp) || 0;
       const traits = allocatedTraitTotal(st);
-      if (stage === 'MEGA') return exp >= 9000 && traits >= 9000;
-      if (stage === 'ULTRA') return exp >= 50000 && traits >= 20000;
+      if (stage === 'MEGA') return exp >= 20000 && traits >= 18000;
+      if (stage === 'ULTRA') return exp >= 60000 && traits >= 30000;
       return true;
     }
 
@@ -13338,8 +13610,8 @@ function logout() {
       const ids = legalEvolutionIds(curDigi);
       if (!ids.length) return { exp: 0, traits: 0 };
       const stages = ids.map(id => String((DIGIMON_DB[id] && DIGIMON_DB[id].stage) || '').toUpperCase());
-      if (stages.every(stage => stage === 'ULTRA')) return { exp: 50000, traits: 20000 };
-      if (stages.every(stage => stage === 'MEGA')) return { exp: 9000, traits: 9000 };
+      if (stages.every(stage => stage === 'ULTRA')) return { exp: 60000, traits: 30000 };
+      if (stages.every(stage => stage === 'MEGA')) return { exp: 20000, traits: 18000 };
       return { exp: 0, traits: 0 };
     }
 
@@ -16116,7 +16388,8 @@ function publishEvoEdges() {
     }
 
     const DAILY_TRIAL_QUOTA = 10;
-    const DAILY_TRIAL_COINS = 20;
+    const DAILY_TRIAL_COINS = 25;
+    const DAILY_TRIAL_EXP = 30;
     let dailyTrialCommitDepth = 0;
 
     function trialQuestionKey(question) {
@@ -16239,7 +16512,7 @@ function publishEvoEdges() {
       if (!st || !text) return;
       const state = trialState(st);
       const left = Math.max(0, DAILY_TRIAL_QUOTA - state.used);
-      text.textContent = `每日試煉 Trial：今日還可答 ${left} / ${DAILY_TRIAL_QUOTA} 題。這 10 次只在還活著時用來換金幣，倒下時不會用到。香港時間午夜 00:00 重新計算。 / Trial: ${left} / ${DAILY_TRIAL_QUOTA} left today. These 10 tries are for coins while you are alive. They are not used while you are fainted. Resets at 00:00 Hong Kong time.`;
+      text.textContent = `每日試煉 Trial：今日還可答 ${left} / ${DAILY_TRIAL_QUOTA} 題。每答對 1 題獲得 +${DAILY_TRIAL_EXP} EXP 與 +${DAILY_TRIAL_COINS} 金幣（僅活著時可用）。香港時間午夜 00:00 重新計算。 / Trial: ${left} / ${DAILY_TRIAL_QUOTA} left today. Each correct answer awards +${DAILY_TRIAL_EXP} EXP & +${DAILY_TRIAL_COINS} coins while alive. Resets at 00:00 Hong Kong time.`;
       if (btn) {
         const locked = isStudentBanned(st) || (Number(st.hp) <= 0) || !!st.isFainted;
         btn.disabled = locked;
@@ -16311,7 +16584,7 @@ function publishEvoEdges() {
         const summary = outcome.abandoned
           ? `放棄了這題，用掉 1 次，沒有金幣。今日還可答 ${left} / ${DAILY_TRIAL_QUOTA} 題。 / Given up. 1 try used, no coins. ${left} / ${DAILY_TRIAL_QUOTA} left today.`
           : outcome.correct
-            ? `答對了，獲得 20 金幣。今日還可答 ${left} / ${DAILY_TRIAL_QUOTA} 題。 / Correct. +20 coins. ${left} / ${DAILY_TRIAL_QUOTA} left today.`
+            ? `答對了，獲得 +${DAILY_TRIAL_EXP} EXP 與 +${DAILY_TRIAL_COINS} 金幣。今日還可答 ${left} / ${DAILY_TRIAL_QUOTA} 題。 / Correct. +${DAILY_TRIAL_EXP} EXP & +${DAILY_TRIAL_COINS} coins. ${left} / ${DAILY_TRIAL_QUOTA} left today.`
             : `答錯了，沒有金幣，這題今天不能再答。今日還可答 ${left} / ${DAILY_TRIAL_QUOTA} 題。 / Wrong. No coins, and this question cannot be tried again today. ${left} / ${DAILY_TRIAL_QUOTA} left today.`;
         const reveal = (!outcome.correct && !outcome.abandoned) ? quizRevealHtml(outcome.answer, outcome.explanation) : '';
         resultText.innerHTML = '<p>' + escapeHtml(summary) + '</p>' + reveal;
@@ -16347,8 +16620,8 @@ function publishEvoEdges() {
       }
       if (outcome.correct) {
         playSound('heal');
-        addBattleLog(`[DAILY TRIAL] ${student.name} 答對每日試煉，獲得 20 金幣。今日還可答 ${left} / ${DAILY_TRIAL_QUOTA} 題。 / Correct. +20 coins. Questions left today: ${left} / ${DAILY_TRIAL_QUOTA}.`, 'heal', className);
-        showToast('答對了 / Correct', `獲得 20 金幣。今日還可答 ${left} / ${DAILY_TRIAL_QUOTA} 題。 / You gained 20 coins. Questions left today: ${left} / ${DAILY_TRIAL_QUOTA}.`, 'heal');
+        addBattleLog(`[DAILY TRIAL] ${student.name} 答對每日試煉，獲得 +${DAILY_TRIAL_EXP} EXP 與 +${DAILY_TRIAL_COINS} 金幣。今日還可答 ${left} / ${DAILY_TRIAL_QUOTA} 題。 / Correct. +${DAILY_TRIAL_EXP} EXP & +${DAILY_TRIAL_COINS} coins. Questions left today: ${left} / ${DAILY_TRIAL_QUOTA}.`, 'heal', className);
+        showToast('答對了 / Correct', `獲得 +${DAILY_TRIAL_EXP} EXP 與 +${DAILY_TRIAL_COINS} 金幣。今日還可答 ${left} / ${DAILY_TRIAL_QUOTA} 題。 / You gained +${DAILY_TRIAL_EXP} EXP & +${DAILY_TRIAL_COINS} coins. Questions left today: ${left} / ${DAILY_TRIAL_QUOTA}.`, 'heal');
         noteTrialAnswerStreak(true);
         return;
       }
@@ -16384,7 +16657,11 @@ function publishEvoEdges() {
       cur.dailyTrialUsed = used + 1;
       cur.dailyTrialSeen = seen;
       cur.dailyTrialOpen = null;
-      if (correct) cur.coins = (Number(cur.coins) || 0) + DAILY_TRIAL_COINS;
+      if (correct) {
+        cur.coins = (Number(cur.coins) || 0) + DAILY_TRIAL_COINS;
+        cur.exp = (Number(cur.exp) || 0) + DAILY_TRIAL_EXP;
+        cur.statPool = (Number(cur.statPool) || 0) + DAILY_TRIAL_EXP;
+      }
       return {
         expired: false,
         blocked: false,
@@ -16393,6 +16670,7 @@ function publishEvoEdges() {
         used: used + 1,
         className: open.className || '',
         gained: correct ? DAILY_TRIAL_COINS : 0,
+        gainedExp: correct ? DAILY_TRIAL_EXP : 0,
         answer: open.correctAnswer || '',
         explanation: open.explanation || ''
       };
@@ -16514,7 +16792,11 @@ function publishEvoEdges() {
         else Object.keys(cur.dailyTrialSeen).forEach(key => {
           if (cur.dailyTrialSeen[key]) updates[base + 'dailyTrialSeen/' + key] = true;
         });
-        if (outcome.correct) updates[base + 'coins'] = Number(cur.coins) || 0;
+        if (outcome.correct) {
+          updates[base + 'coins'] = Number(cur.coins) || 0;
+          updates[base + 'exp'] = Number(cur.exp) || 0;
+          updates[base + 'statPool'] = Number(cur.statPool) || 0;
+        }
         return dbRootRef.update(updates).then(() => {
           const norm = rememberDailyTrialStudent(st.id, cur) || st;
           holdStudentWrite(norm, outcome.expired
@@ -18213,33 +18495,39 @@ function publishEvoEdges() {
               <span data-student="${s.id}" data-stat="coins" class="px-1.5 py-0.5 rounded bg-slate-900 border border-yellow-800/60 text-yellow-300 font-mono text-[10px]">幣 ${s.coins || 0}</span>
               <span data-student="${s.id}" data-stat="dungeon" class="px-1.5 py-0.5 rounded bg-slate-900 border border-violet-500/70 text-violet-200 font-mono text-[10px]">迷宮券 ${Math.max(0, Number(s.dungeonTickets) || 0)}</span>
             </div>
-            <div class="text-emerald-300 font-mono text-[11px] mt-1">復活答題 Revive ${reviveQuizLeft(s)} / 3${autoReviveItemCount(s) ? ` · 自動復活核心 Auto Revive x${autoReviveItemCount(s)}` : ''}</div>
-            <div class="text-amber-300 font-mono text-[11px]">每日試煉 Trial ${dailyTrialLeft(s)} / 10</div>
-            <div class="text-orange-300 font-mono text-[11px]">腐敗 Corruption ${Math.max(0, Math.floor(Number(s.penaltyCount) || 0))} / 3</div>
+            <div class="flex flex-wrap items-center gap-x-3 gap-y-0.5 font-mono text-[11px] mt-1">
+              <span class="text-emerald-300">復活 ${reviveQuizLeft(s)}/3${autoReviveItemCount(s) ? ` · 💖x${autoReviveItemCount(s)}` : ''}</span>
+              <span class="text-amber-300">試煉 ${dailyTrialLeft(s)}/10</span>
+              <span class="${Math.max(0, Math.floor(Number(s.penaltyCount) || 0)) >= 2 ? 'text-rose-300 font-black animate-pulse' : 'text-orange-300'}">⚠️ 腐敗 ${Math.max(0, Math.floor(Number(s.penaltyCount) || 0))}/3</span>
+            </div>
           </div>
         </div>
       </div>
 
-      <div class="pair-grid mt-2">
+      <div class="grid grid-cols-4 gap-1.5 mt-2">
         <button onclick="promptRewardStudent('${s.id}')" class="pair-btn bg-cyan-950 border border-cyan-800 text-cyan-300 active:scale-95"><span>+經驗</span><small>+EXP</small></button>
         <button onclick="promptDeductStudentExp('${s.id}')" class="pair-btn bg-slate-900 border border-cyan-900 text-cyan-200 active:scale-95"><span>-經驗</span><small>-EXP</small></button>
         <button onclick="teacherAdjustStudentCoins('${s.id}', 'add')" class="pair-btn bg-yellow-950 border border-yellow-600 text-yellow-300 active:scale-95"><span>+金幣</span><small>+Coins</small></button>
         <button onclick="teacherAdjustStudentCoins('${s.id}', 'deduct')" class="pair-btn bg-slate-900 border border-yellow-800/60 text-yellow-500 active:scale-95"><span>-金幣</span><small>-Coins</small></button>
-        <button onclick="grantAttackQuota('${s.id}', 1)" class="pair-btn bg-amber-950 border border-amber-800 text-amber-300 active:scale-95"><span>+1 攻擊</span><small>+Atk</small></button>
-        <button onclick="deductStudentQuota('${s.id}', 1)" class="pair-btn bg-slate-900 border border-amber-800/60 text-amber-300 active:scale-95" title="扣除 1 次攻擊 / Deduct 1 Attack"><span>-1 攻擊</span><small>-Atk</small></button>
+
+        <button onclick="grantAttackQuota('${s.id}', 1)" class="pair-btn bg-amber-950 border border-amber-800 text-amber-300 active:scale-95"><span>+1 攻</span><small>+Atk</small></button>
+        <button onclick="deductStudentQuota('${s.id}', 1)" class="pair-btn bg-slate-900 border border-amber-800/60 text-amber-300 active:scale-95" title="扣除 1 次攻擊"><span>-1 攻</span><small>-Atk</small></button>
         <button onclick="grantGachaTicket('${s.id}', 1)" class="pair-btn bg-purple-950 border border-purple-800 text-purple-300 active:scale-95"><span>+1 券</span><small>+Ticket</small></button>
-        <button onclick="deductStudentTicket('${s.id}', 1)" class="pair-btn bg-slate-900 border border-purple-800/60 text-purple-300 active:scale-95" title="扣除 1 張抽獎券 / Deduct 1 Ticket"><span>-1 券</span><small>-Ticket</small></button>
-        <button onclick="grantDungeonTicket('${s.id}', 1)" class="pair-btn bg-violet-950 border border-violet-700 text-violet-200 active:scale-95"><span>+1 迷宮券</span><small>+Dungeon</small></button>
-        <button onclick="deductDungeonTicket('${s.id}', 1)" class="pair-btn bg-slate-900 border border-violet-700 text-violet-200 active:scale-95" title="扣除 1 張迷宮券 / Remove 1 dungeon ticket"><span>-1 迷宮券</span><small>-Dungeon</small></button>
-        <button onclick="promptHealStudent('${s.id}')" class="pair-btn bg-emerald-950 border border-emerald-800 text-emerald-300 active:scale-95"><span>+HP</span><small>Restore</small></button>
-        <button onclick="promptPenalizeHp('${s.id}')" class="pair-btn bg-rose-950 border border-rose-700/60 text-rose-300 active:scale-95"><span>-HP</span><small>Deduct</small></button>
-        <button onclick="teacherAddPenalty('${s.id}')" class="pair-btn bg-orange-950 border border-orange-500 text-orange-100 active:scale-95"><span>⚠️ +1 Penalty</span><small>${Math.max(0, Math.floor(Number(s.penaltyCount) || 0))} / 3</small></button>
+        <button onclick="deductStudentTicket('${s.id}', 1)" class="pair-btn bg-slate-900 border border-purple-800/60 text-purple-300 active:scale-95" title="扣除 1 張抽獎券"><span>-1 券</span><small>-Ticket</small></button>
+
+        <button onclick="grantDungeonTicket('${s.id}', 1)" class="pair-btn bg-violet-950 border border-violet-700 text-violet-200 active:scale-95"><span>+迷宮</span><small>+Dung</small></button>
+        <button onclick="deductDungeonTicket('${s.id}', 1)" class="pair-btn bg-slate-900 border border-violet-700 text-violet-200 active:scale-95" title="扣除 1 張迷宮券"><span>-迷宮</span><small>-Dung</small></button>
+        <button onclick="promptHealStudent('${s.id}')" class="pair-btn bg-emerald-950 border border-emerald-800 text-emerald-300 active:scale-95"><span>+HP</span><small>Heal</small></button>
+        <button onclick="promptPenalizeHp('${s.id}')" class="pair-btn bg-rose-950 border border-rose-700/60 text-rose-300 active:scale-95"><span>-HP</span><small>Hit</small></button>
+
+        <button onclick="teacherAddPenalty('${s.id}')" class="pair-btn bg-orange-950 border border-orange-500 text-orange-100 active:scale-95"><span>⚠️ +1 罰</span><small>${Math.max(0, Math.floor(Number(s.penaltyCount) || 0))} / 3</small></button>
+        <button onclick="teacherRemovePenalty('${s.id}')" class="pair-btn bg-slate-900 border border-orange-700/60 text-orange-300 active:scale-95" title="撤銷 1 點腐敗 / Undo 1 penalty"><span>-1 罰</span><small>Undo</small></button>
         ${isDead ? `
           <button onclick="teacherReviveStudent('${s.id}')" class="pair-btn bg-emerald-600 border border-emerald-400 text-slate-950 animate-pulse active:scale-95"><span><i class="fa-solid fa-heart-pulse"></i> 復活</span><small>Revive</small></button>
-          <button onclick="teacherDegradeStudent('${s.id}')" class="pair-btn bg-rose-900 border border-rose-600 text-rose-200 active:scale-95"><span><i class="fa-solid fa-arrow-down"></i> 退化</span><small>De-Evolve</small></button>
+          <button onclick="teacherDegradeStudent('${s.id}')" class="pair-btn bg-rose-900 border border-rose-600 text-rose-200 active:scale-95"><span><i class="fa-solid fa-arrow-down"></i> 退化</span><small>Devolve</small></button>
         ` : `
-          <button onclick="teacherDegradeStudent('${s.id}')" class="pair-btn bg-slate-900 border border-slate-700 text-slate-400 active:scale-95"><span><i class="fa-solid fa-arrow-down"></i> 退化</span><small>De-Evolve</small></button>
-          <button onclick="teacherRebirthStudent('${s.id}')" class="pair-btn bg-slate-900 border border-amber-600/50 text-amber-300 active:scale-95"><span><i class="fa-solid fa-rotate-left"></i> 隨機蛋</span><small>Random Egg</small></button>
+          <button onclick="teacherDegradeStudent('${s.id}')" class="pair-btn bg-slate-900 border border-slate-700 text-slate-400 active:scale-95"><span><i class="fa-solid fa-arrow-down"></i> 退化</span><small>Devolve</small></button>
+          <button onclick="teacherRebirthStudent('${s.id}')" class="pair-btn bg-slate-900 border border-amber-600/50 text-amber-300 active:scale-95"><span><i class="fa-solid fa-rotate-left"></i> 隨機蛋</span><small>Egg</small></button>
         `}
       </div>
     `;
@@ -21277,13 +21565,13 @@ function teacherToggleClassSpy(studentId, event) {
 
             if (!sub.isTimeout) {
               if (sub.rank === 1) {
-                rankRewardBadge = `<span class="px-2 py-0.5 rounded bg-amber-500/20 border border-amber-400 text-amber-300 font-bold text-[10px]">🥇 冠軍 (+2 攻擊)</span>`;
+                rankRewardBadge = `<span class="px-2 py-0.5 rounded bg-amber-500/20 border border-amber-400 text-amber-300 font-bold text-[10px]">🥇 冠軍 (+2攻 +120EXP +40幣)</span>`;
               } else if (sub.rank === 2) {
-                rankRewardBadge = `<span class="px-2 py-0.5 rounded bg-slate-500/20 border border-slate-300 text-slate-200 font-bold text-[10px]">🥈 亞軍 (+1 攻擊)</span>`;
+                rankRewardBadge = `<span class="px-2 py-0.5 rounded bg-slate-500/20 border border-slate-300 text-slate-200 font-bold text-[10px]">🥈 亞軍 (+1攻 +90EXP +30幣)</span>`;
               } else if (sub.rank === 3) {
-                rankRewardBadge = `<span class="px-2 py-0.5 rounded bg-orange-950/40 border border-amber-700 text-amber-500 font-bold text-[10px]">🥉 季軍 (+30 EXP)</span>`;
+                rankRewardBadge = `<span class="px-2 py-0.5 rounded bg-orange-950/40 border border-amber-700 text-amber-500 font-bold text-[10px]">🥉 季軍 (+70EXP +25幣)</span>`;
               } else if (sub.isCorrect) {
-                rankRewardBadge = `<span class="px-1.5 py-0.5 rounded bg-emerald-950/60 border border-emerald-600/50 text-emerald-400 text-[10px] font-bold">✨ 答對 (+10 EXP)</span>`;
+                rankRewardBadge = `<span class="px-1.5 py-0.5 rounded bg-emerald-950/60 border border-emerald-600/50 text-emerald-400 text-[10px] font-bold">✨ 答對 (+40EXP +15幣)</span>`;
               } else {
                 rankRewardBadge = `<span class="text-slate-500 text-[10px]">無獎勵</span>`;
               }
@@ -21683,24 +21971,42 @@ function teacherToggleClassSpy(studentId, event) {
             }
             const quizClass = answerClass;
             const quizExp = (base) => Math.round(base * territoryExpMultiplier(st, territoryContextClass(st, quizClass)));
+            let qExp = 0, qCoins = 0, qAttacks = 0, qTitle = '', qMsg = '', qToastType = 'heal';
             if (finalSub.rank === 1) {
-              grantAttackQuota(st.id, 2);
+              qAttacks = 2; qExp = quizExp(120); qCoins = 40;
+              qTitle = "搶答冠軍！";
+              qMsg = `神速第 1 名答對！榮獲 +2 攻擊、+${qExp} EXP、+${qCoins} 金幣，陣營據點 +50！`;
+              qToastType = "evolution";
               grantTerritoryNodePoints(st, quizClass, 50, 'QUIZ');
-              showToast("搶答冠軍！", "神速第 1 名答對！榮獲 +2 次攻擊次數，陣營據點 +50！", "evolution");
             } else if (finalSub.rank === 2) {
-              grantAttackQuota(st.id, 1);
+              qAttacks = 1; qExp = quizExp(90); qCoins = 30;
+              qTitle = "搶答亞軍！";
+              qMsg = `神速第 2 名答對！榮獲 +1 攻擊、+${qExp} EXP、+${qCoins} 金幣，陣營據點 +50！`;
+              qToastType = "evolution";
               grantTerritoryNodePoints(st, quizClass, 50, 'QUIZ');
-              showToast("搶答亞軍！", "神速第 2 名答對！榮獲 +1 次攻擊次數，陣營據點 +50！", "evolution");
             } else if (finalSub.rank === 3) {
-              const expGain = quizExp(30);
-              rewardStudent(st.id, expGain);
+              qExp = quizExp(70); qCoins = 25;
+              qTitle = "搶答季軍！";
+              qMsg = `第 3 名答對！榮獲 +${qExp} EXP、+${qCoins} 金幣，陣營據點 +50！`;
+              qToastType = "evolution";
               grantTerritoryNodePoints(st, quizClass, 50, 'QUIZ');
-              showToast("搶答季軍！", `第 3 名答對！榮獲 +${expGain} EXP，陣營據點 +50！`, "evolution");
             } else {
-              const expGain = quizExp(10);
-              rewardStudent(st.id, expGain);
-              showToast("回答正確！", `成功答對題目，獎勵 +${expGain} EXP！`, "heal");
+              qExp = quizExp(40); qCoins = 15;
+              qTitle = "回答正確！";
+              qMsg = `成功答對題目，獎勵 +${qExp} EXP 與 +${qCoins} 金幣！`;
+              qToastType = "heal";
             }
+            const quizPatch = {
+              quizRewardId: answerQuizId,
+              exp: (Number(st.exp) || 0) + qExp,
+              statPool: (Number(st.statPool) || 0) + qExp,
+              coins: (Number(st.coins) || 0) + qCoins
+            };
+            if (qAttacks > 0) quizPatch.attackQuota = (Number(st.attackQuota) || 0) + qAttacks;
+            patchStudentAtomic(st.id, quizPatch);
+            reduceStudentPenalty(studentSaveKey(st));
+            addBattleLog(`⚡ [QUIZ REWARD] ${st.name} 搶答答對，獲得 +${qExp} EXP、+${qCoins} 金幣${qAttacks ? `、+${qAttacks} 攻擊` : ''}！`, qToastType === 'evolution' ? 'evolution' : 'heal', st.classId);
+            showToast(qTitle, qMsg, qToastType);
           } else if (finalSub.isTimeout) {
             playSound('faint');
             showToast("逾時 / Time's Up", "回答時間已結束！ / Time is up.", "damage");
@@ -22483,8 +22789,8 @@ function startStudentExamTimer() {
   const scorePct = totalQ > 0 ? Math.round((correctCount / totalQ) * 100) : 0;
   const st = appData.students[currentUser.id];
   const examClass = (activeExamInstance && activeExamInstance.targetClass) || 'ALL';
-  const expReward = Math.round(correctCount * 15 * territoryExpMultiplier(st, territoryContextClass(st, examClass)));
-  const coinReward = correctCount * 2;
+  const expReward = Math.round(correctCount * 40 * territoryExpMultiplier(st, territoryContextClass(st, examClass)));
+  const coinReward = correctCount * 15;
   const submissionData = {
     studentId: currentUser.id,
     studentName: st ? st.name : currentUser.id,
@@ -23156,21 +23462,21 @@ function startStudentExamTimer() {
       const curHp = serverTargetHp == null ? (shownTargetHp != null ? shownTargetHp : (tgtDigi.maxHp || 100)) : serverTargetHp;
       const nextHp = Math.max(0, Math.floor(Number(curHp) || 0) - dmg);
 
-      // 5. 命中獎勵（懸賞目標每次命中額外 +30 EXP）
+      // 5. 命中獎勵（平衡調整：命中基礎 +5 EXP，懸賞目標額外 +15 EXP）
       const activeBountyTargetId = appData.bounties ? (appData.bounties[sanitizeClassKey(targetClass)] || appData.bounties['ALL']) : null;
-      let expGained = 10;
+      let expGained = 5;
       let coinsGained = 0;
       let worldTreeCoins = 0;
       let killExp = 0;
 
       if (activeBountyTargetId === target.id) {
-        expGained += 30; // 懸賞命中獎勵
+        expGained += 15; // 懸賞命中獎勵
       }
 
       // 6. 擊殺判定 (Kill Confirmation)
       let bountyClaimed = false;
       if (nextHp <= 0) {
-        // 計算階級差距經驗 (同級 100, 越一級 150, 越兩級 200, 弱一級 50, 弱兩級 0)
+        // 計算階級差距經驗 (同級 30, 越一級 45, 越兩級 60, 弱一級 10, 弱兩級 0)
         const baseKillExp = calculatePvPBaseKillExp(me.currentDigiId, target.currentDigiId);
         killExp = baseKillExp;
 
@@ -23183,16 +23489,17 @@ function startStudentExamTimer() {
         }
 
         expGained += killExp;
-        coinsGained += 10; // 成功擊殺基礎金幣獎勵
-        if (studentHoldsTerritoryNode(me, targetClass, 'core')) {
+        const baseKillCoins = calculatePvPBaseKillCoins(me.currentDigiId, target.currentDigiId);
+        coinsGained += baseKillCoins; // 依階級差距給金幣（虐殺低兩階以上為 0）
+        if (baseKillCoins > 0 && studentHoldsTerritoryNode(me, targetClass, 'core')) {
           coinsGained += 5;
           worldTreeCoins = 5;
         }
 
-        // 懸賞擊殺特別大獎 (Elimination Bounty: +300 EXP, +1 Ticket, +20 Coins)
+        // 懸賞擊殺特別大獎 (Elimination Bounty: +200 EXP, +1 Ticket, +80 Coins)
         if (activeBountyTargetId === target.id) {
-          expGained += 300;
-          coinsGained += 20;
+          expGained += 200;
+          coinsGained += 80;
           updates[`students/${meKey}/gachaTickets`] = base.tickets + 1;
           bountyClaimed = true;
         }
@@ -23259,7 +23566,7 @@ function startStudentExamTimer() {
       if (bountyClaimed) {
         if (dbRootRef) dbRootRef.child('bounties/' + sanitizeClassKey(targetClass)).remove().catch(() => {});
         if (appData.bounties) delete appData.bounties[sanitizeClassKey(targetClass)];
-        addBattleLog(`🎯🏆 [BOUNTY CLAIMED / 懸賞達成] ${me.name} eliminated Bounty Target [${target.name}]! Awarded +300 EXP, +1 Ticket & +20 Coins!`, "evolution", targetClass);
+        addBattleLog(`🎯🏆 [BOUNTY CLAIMED / 懸賞達成] ${me.name} eliminated Bounty Target [${target.name}]! Awarded +200 EXP, +1 Ticket & +80 Coins!`, "evolution", targetClass);
       }
       if (nextHp <= 0 && !revived && dbRootRef) {
         dbRootRef.child('students/' + targetKey + '/reviveQuizClosed').remove().catch(() => {});
@@ -23363,15 +23670,15 @@ function startStudentExamTimer() {
 
         const actualDamage = updatedTarget._tookDamage || calcDmg;
 
-        // 🎯 命中懸賞目標：每次攻擊立即給予攻擊者 +30 EXP 命中獎勵
+        // 🎯 命中懸賞目標：每次攻擊立即給予攻擊者 +15 EXP 命中獎勵
         if (isTargetingBounty) {
           dbRootRef.child(`students/${studentSaveKey(st)}`).transaction((curSt) => {
             if (!curSt) return curSt;
-            curSt.exp = (curSt.exp || 0) + 30;
-            curSt.statPool = (curSt.statPool || 0) + 30;
+            curSt.exp = (curSt.exp || 0) + 15;
+            curSt.statPool = (curSt.statPool || 0) + 15;
             return curSt;
           });
-          showToast("Bounty Strike!", `Hit Bounty Target! +30 EXP granted!`, "heal");
+          showToast("Bounty Strike!", `Hit Bounty Target! +15 EXP granted!`, "heal");
         }
 
         // 判定是否真正擊殺
@@ -23382,11 +23689,11 @@ function startStudentExamTimer() {
           }
 
           if (isTargetingBounty) {
-            // 🎯 擊殺懸賞目標：發放 300 EXP 與 1 張抽獎券
+            // 🎯 擊殺懸賞目標：發放 200 EXP 與 1 張抽獎券
             dbRootRef.child(`students/${studentSaveKey(st)}`).transaction((curSt) => {
               if (!curSt) return curSt;
-              curSt.exp = (curSt.exp || 0) + 300;
-              curSt.statPool = (curSt.statPool || 0) + 300;
+              curSt.exp = (curSt.exp || 0) + 200;
+              curSt.statPool = (curSt.statPool || 0) + 200;
               curSt.gachaTickets = (curSt.gachaTickets || 0) + 1;
               return curSt;
             });
