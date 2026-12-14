@@ -157,6 +157,20 @@
       .sheet { border-bottom-left-radius: 0; border-bottom-right-radius: 0; max-height: 88dvh; }
       .quiz-wrap { align-items: center !important; padding: 12px 12px 84px !important; }
     }
+    .live2d-source-hidden { display: none !important; }
+    .live2d-rig { position: relative; display: inline-block; width: 100%; height: 100%; aspect-ratio: 1 / 1; pointer-events: none; will-change: transform; }
+    .live2d-portrait { width: 48px; height: 48px; border-radius: 12px; border: 1px solid rgba(34, 211, 238, 0.5); background: #020617; flex-shrink: 0; }
+    .live2d-layer { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; user-select: none; will-change: transform; }
+    .live2d-base { z-index: 1; animation: live2d-base-breathe 3.2s ease-in-out infinite; }
+    .live2d-left { z-index: 2; animation: live2d-left-sway 3.2s ease-in-out -0.18s infinite; }
+    .live2d-right { z-index: 3; animation: live2d-right-sway 3.2s ease-in-out -0.42s infinite; }
+    .live2d-torso { z-index: 4; animation: live2d-torso-breathe 3.2s ease-in-out infinite; }
+    .live2d-head { z-index: 5; animation: live2d-head-idle 3.2s ease-in-out -0.28s infinite; }
+    @keyframes live2d-base-breathe { 0%, 100% { transform: scaleY(1) scaleX(1); } 50% { transform: scaleY(1.016) scaleX(0.992); } }
+    @keyframes live2d-torso-breathe { 0%, 100% { transform: translateY(0%) scaleY(1) scaleX(1); } 50% { transform: translateY(-1.8%) scaleY(1.028) scaleX(0.99); } }
+    @keyframes live2d-head-idle { 0%, 100% { transform: translateY(0%) rotate(-1.3deg); } 50% { transform: translateY(-2.8%) rotate(1.6deg); } }
+    @keyframes live2d-left-sway { 0%, 100% { transform: translateY(0%) rotate(1.4deg); } 50% { transform: translateY(-1.7%) rotate(-3.2deg); } }
+    @keyframes live2d-right-sway { 0%, 100% { transform: translateY(0%) rotate(-1.4deg); } 50% { transform: translateY(-1.7%) rotate(3.2deg); } }
   </style>
 </head>
 <body class="antialiased">
@@ -349,9 +363,9 @@
     }
     function threatOf(room) {
       const count = partySize(room);
-      if (count >= 3) return { hp: 4.4, atk: 3.8 };
-      if (count === 2) return { hp: 2.6, atk: 2.3 };
-      return { hp: 1, atk: 1 };
+      if (count >= 3) return { hp: 2.35, atk: 1.12 };
+      if (count === 2) return { hp: 1.65, atk: 1.05 };
+      return { hp: 0.78, atk: 0.85 };
     }
     let megaRosterCache = null;
     function megaRoster() {
@@ -409,9 +423,46 @@
       img.onerror = null;
       img.style.display = 'none';
     }
+    const DUNGEON_LIVE2D_RIGS = {"agumon":[52.2,91.9,61.9,35,45.1,41.5,62.9],"gabumon":[51.8,97.5,63.6,33.2,44.6,37.4,66.3],"patamon":[53.2,84.2,59.7,37.8,46,40.9,65.4],"biyomon":[50.3,92.8,62.3,34.9,45.1,38.8,61.8],"palmon":[49,98.9,63.7,32.1,43.9,37,61.1],"tentomon":[46.9,98.3,63.8,32.9,44.5,31,62.8],"gomamon":[50,98.3,63.9,33.1,44.6,33.8,66.2],"veemon":[50.1,90,62,36.8,46.3,38.9,61.4],"guilmon":[49.1,89.5,61.2,35.9,45.4,37.5,60.7],"renamon":[49.4,99,63.5,31.7,43.6,32,66.8],"demidevimon":[50.1,70.9,55.7,41.9,47.1,37.5,62.8],"blackagumon":[51.5,83.4,59.3,37.6,45.7,42.8,60.1],"wormmon":[49.4,69.6,55.2,42.3,47.1,37.1,61.8],"salamon":[50,92.8,61.3,33,43.6,32.8,67.2],"monodramon":[50.8,84.6,59.7,37.3,45.7,38.9,62.7],"hagurumon":[49.8,77.2,57.5,39.8,46.5,37.4,62.1],"candlemon":[50,89.5,61,35.6,45.1,39.4,60.6],"hawkmon":[50.3,83.7,59.5,37.8,45.9,38.6,62.1],"greymon":[50.4,91.7,61.8,35.1,45.1,37.9,63],"garurumon":[50.1,81.1,60.7,42.3,49.2,34.4,65.9],"angemon":[51.1,97.2,63,32.3,43.8,40.1,62.1],"birdramon":[48.2,96.9,63.1,32.8,44.2,35.9,60.4],"sunflowmon":[50.1,92.2,62.2,35.3,45.4,35.7,64.6],"kabuterimon":[50,92.2,62.2,35.3,45.4,36.7,63.3],"ikkakumon":[50.1,92.2,62.1,35.1,45.2,35.1,65.2],"exveemon":[48.2,98.6,63.6,32.2,44,35.7,60.6],"airdramon":[53.2,98.9,64.3,33.2,44.9,37.8,68.5],"gargomon":[50.6,96.7,63.1,33.1,44.4,33.4,67.8],"gatomon":[50.3,98.6,63.8,32.6,44.3,35.5,65.1],"kuwagamon":[49.6,78.3,57.9,39.5,46.4,41.8,57.3],"kyubimon":[50,85,60,37.5,45.9,33.4,66.6],"seadramon":[48.8,99.7,64.9,33.7,45.4,39.2,58.3],"tyrannomon":[46.8,98.6,65.4,35.6,46.8,31.7,62],"unimon":[50.4,99.2,64.2,33,44.7,37.6,63.3],"wizardmon":[49.2,93.9,62.7,34.7,45.2,37.3,61.1],"togemon":[50.4,93.6,62.6,34.8,45.2,35.6,65.3],"devimon":[50,100,64,32,44,32,68],"growlmon":[50.2,88.8,61.3,36.7,45.9,39.1,61.3],"stingmon":[49.7,89,60.9,35.7,45.2,40.2,59.2],"gaogamon":[49.7,79.6,59.9,42.1,48.8,35.9,63.4],"ogremon":[49.8,87.7,60.8,36.7,45.7,38.9,60.6],"leomon":[50,99.9,64,32,44,32,68],"devidramon":[55.4,83.4,59.3,37.6,45.7,47.6,63.1],"drimogemon":[48.2,84.1,59.6,37.6,45.9,35.8,60.6],"ankylomon":[49.9,75.2,57,40.7,46.8,37.3,62.5],"icedevimon":[49.9,85.2,59.9,37.2,45.7,43.9,55.8],"metalgreymon":[50,84.2,61.1,40.4,48.2,34.3,65.7],"weregarurumon":[48.1,99.2,64.2,33,44.7,35.5,60.7],"magnaangemon":[50,85.3,61.7,40.4,48.4,34.5,65.5],"garudamon":[50.3,91.4,61.9,35.4,45.3,39,61.6],"lillymon":[50.3,93.3,62.5,34.9,45.2,39.4,61.2],"megakabuterimon":[49.7,91.9,62.7,36.5,46.3,32.1,67.3],"zudomon":[50,84.2,59.8,38,46.2,32.3,67.7],"angewomon":[50.4,79.4,58.4,39.5,46.6,41.7,59.2],"paildramon":[49.9,90.3,63.7,39.7,48.7,33.1,66.6],"megaseadramon":[50.1,92.2,62.1,35.1,45.2,36.8,63.5],"metaltyrannomon":[49.7,92.2,62.1,35.1,45.2,37.5,61.9],"wargrowlmon":[49,83.9,60,38.5,46.5,40.5,57.5],"myotismon":[49,89.7,61,35.3,45,38,60],"skullgreymon":[49.1,89.3,60.9,35.5,45,38.5,59.7],"andromon":[46.4,85.2,59.9,37.2,45.7,39.5,53.3],"ladydevimon":[49.9,84.3,59.5,37.3,45.6,42.5,57.3],"grapleomon":[48.1,85,59.8,37.2,45.6,39.8,56.4],"rizegreymon":[48.2,89.3,61,35.6,45.1,37.3,59.1],"gigaseadramon":[49.9,75.6,57.3,40.9,47,37.4,62.4],"asuramon":[49.6,85,59.8,37.2,45.6,41,58.1],"karatenmon":[50.3,84.8,59.9,37.5,45.9,39.7,61],"wargreymon":[47.4,97.5,63.6,33.2,44.6,34.4,60.3],"metalgarurumon":[52.6,95,64.1,36.3,46.7,36.4,68.9],"seraphimon":[49.6,99.7,64.4,32.8,44.6,38.3,60.8],"ophanimon":[49.3,90,60.6,34.2,44.1,39.1,59.6],"herculeskabuterimon":[50.1,91.7,62.8,37,46.7,32.3,68],"vikemon":[50,88.3,60.8,36.1,45.4,34.8,65.2],"rosemon":[49.2,97.5,63.2,32.4,44,37,61.4],"phoenixmon":[49.9,81.7,58.8,38.3,46,34.5,65.2],"imperialdramon":[50,84.7,60.6,38.9,47,32.9,67.1],"shinegreymon":[50.9,83.9,59.8,38.2,46.3,41.4,60.4],"miragegaogamon":[50.9,87.7,60.9,37,46,38.7,63.1],"gaioumon":[48.3,83,59.3,38,46,37.3,59.4],"victorygreymon":[49.8,85.2,60,37.4,45.9,40.3,59.2],"zeedgarurumon":[50.1,85.2,59.8,37.1,45.6,42.4,57.8],"chaospiedmon":[49.7,95.6,62.3,32.6,43.7,37.4,62],"craniamon":[49.9,83.2,59.1,37.5,45.6,43.4,56.4],"sleipmon":[50.1,85,61.2,39.9,47.9,41,59.2],"duftmon":[51,82.8,59.2,38.1,46,41.5,60.5],"examon":[49.8,70.9,53.7,38.3,44.1,35.3,64.2],"omnimon":[49.9,99.7,64,32.2,44.1,32,67.8],"alphamonouryuken":[50,99.9,64,32,44,32,68],"imperialdramonpaladinmode":[50,88.3,60.8,36.3,45.5,33.6,66.4],"gallantmoncrimsonmode":[50,82.8,59.2,38.1,46,40,60],"susanoomon":[50,85,59.8,37.2,45.6,42.1,57.9],"ganimon":[50,86.6,59.1,34.4,43.6,32.4,67.6],"otamamon":[47.7,96.6,63,32.9,44.2,31.2,64.1],"lilamon":[50.3,91.9,62,35.2,45.2,38.6,62],"megadramon":[50,81.9,59.7,39.7,47.2,35,65],"okuwamon":[50.1,82.8,60.1,39.6,47.3,35.1,65.2],"phantomon":[50,92.2,62.2,35.3,45.4,39.4,60.6],"rapidmon":[49.9,93.3,62.4,34.7,45.1,36.8,62.9],"taomon":[50,98.6,64,33,44.6,35.2,64.8],"lotusmon":[52.8,96.9,62.5,31.7,43.2,36.6,69],"megidramon":[50.4,97.2,63.4,33.1,44.5,38.1,62.8],"piedmon":[51.5,94.2,63,35.1,45.6,41.7,61.4],"plesiomon":[49.9,83.9,60.1,38.6,46.7,35,64.7],"rusttyrannomon":[50.1,98.9,63.8,32.3,44.1,38.6,61.7],"saintgargomon":[49.6,93.6,62.6,34.8,45.2,36.6,62.5],"sakuyamon":[48.8,90.3,60.7,34.1,44,35.9,61.6]};
+    function dungeonLive2dId(name, img) {
+      const candidates = [
+        String(name || '').replace(/\s+/g, '').toLowerCase(),
+        String(img || '').split('/').pop().replace(/\.(png|jpe?g|webp)$/i, '').toLowerCase()
+      ];
+      for (let i = 0; i < candidates.length; i++) {
+        if (candidates[i] && Object.prototype.hasOwnProperty.call(DUNGEON_LIVE2D_RIGS, candidates[i])) return candidates[i];
+      }
+      return '';
+    }
+    function dungeonLive2dFallback(layerImg) {
+      try {
+        const rig = layerImg && layerImg.closest ? layerImg.closest('.live2d-rig') : null;
+        if (!rig) return;
+        rig.style.display = 'none';
+        const forId = rig.getAttribute('data-for-img');
+        const staticImg = (forId && document.getElementById(forId)) || (rig.parentElement && rig.parentElement.querySelector('img.live2d-source-hidden'));
+        if (staticImg) staticImg.classList.remove('live2d-source-hidden');
+      } catch (e) {}
+    }
+    function dungeonLive2dLayers(cleanId) {
+      const p = DUNGEON_LIVE2D_RIGS[cleanId] || [50, 92, 62, 35, 45, 36, 64];
+      const base = './images/live2d/' + cleanId;
+      return '<img src="' + base + '/base.png" class="live2d-layer live2d-base" style="transform-origin:' + p[0] + '% ' + p[1] + '%" draggable="false" alt="" onerror="dungeonLive2dFallback(this)">'
+        + '<img src="' + base + '/left.png" class="live2d-layer live2d-left" style="transform-origin:' + p[5] + '% ' + p[4] + '%" draggable="false" alt="" onerror="dungeonLive2dFallback(this)">'
+        + '<img src="' + base + '/right.png" class="live2d-layer live2d-right" style="transform-origin:' + p[6] + '% ' + p[4] + '%" draggable="false" alt="" onerror="dungeonLive2dFallback(this)">'
+        + '<img src="' + base + '/torso.png" class="live2d-layer live2d-torso" style="transform-origin:' + p[0] + '% ' + p[2] + '%" draggable="false" alt="" onerror="dungeonLive2dFallback(this)">'
+        + '<img src="' + base + '/head.png" class="live2d-layer live2d-head" style="transform-origin:' + p[0] + '% ' + p[3] + '%" draggable="false" alt="" onerror="dungeonLive2dFallback(this)">';
+    }
     function digiImgTag(name, img, className) {
       const sources = digiSources(name, img);
       const first = sources[0] || '';
+      const liveId = dungeonLive2dId(name, img);
+      if (liveId) {
+        return '<span class="inline-flex items-center justify-center relative ' + className + '">'
+          + '<span class="live2d-rig" data-live2d-id="' + liveId + '">' + dungeonLive2dLayers(liveId) + '</span>'
+          + '<img src="' + esc(first) + '" data-fallbacks="' + esc(sources.slice(1).join('|')) + '" alt="' + esc(name || '') + '" class="live2d-source-hidden w-full h-full object-contain" onerror="digiImgError(this)">'
+          + '</span>';
+      }
       return '<img src="' + esc(first) + '" data-fallbacks="' + esc(sources.slice(1).join('|')) + '" alt="' + esc(name || '') + '" class="' + className + '" onerror="digiImgError(this)">';
     }
     function clone(value) { return JSON.parse(JSON.stringify(value)); }
@@ -644,19 +695,35 @@
       }
       return nodes;
     }
+    function squadBaseline(room) {
+      const members = Object.values((room && room.members) || {}).filter(Boolean);
+      if (!members.length) return { baseHp: 400, basePower: 28 };
+      let hpSum = 0;
+      let powSum = 0;
+      members.forEach(m => {
+        hpSum += Math.max(120, Number(m.baseHp || m.maxHp) || 400);
+        powSum += Math.max(12, Number(m.basePower) || 24);
+      });
+      return {
+        baseHp: hpSum / members.length,
+        basePower: powSum / members.length
+      };
+    }
     function foeStats(room, kind) {
-      const floor = Math.max(1, room.floor || 1);
+      const floor = Math.max(1, Math.min(RUN_FLOORS, room.floor || 1));
       const threat = threatOf(room);
+      const base = squadBaseline(room);
+      const prog = 1 + (floor - 1) * 0.085;
       const curves = {
-        combat: { hp: 510 + floor * 108, atk: 72 + floor * 18 },
-        elite: { hp: 1620 + floor * 180, atk: 194 + floor * 30 },
-        mimic: { hp: 760 + floor * 120, atk: 100 + floor * 20 },
-        boss: { hp: 3300 + floor * 140, atk: 220 + floor * 32 }
+        combat: { hpMult: 2.6, atkRate: 0.085 },
+        mimic: { hpMult: 3.2, atkRate: 0.095 },
+        elite: { hpMult: 4.2, atkRate: 0.11 },
+        boss: { hpMult: 6.2, atkRate: 0.095 }
       };
       const row = curves[kind] || curves.combat;
       return {
-        hp: Math.max(1, Math.round(row.hp * threat.hp)),
-        atk: Math.max(1, Math.round(row.atk * threat.atk))
+        hp: Math.max(40, Math.round(base.basePower * row.hpMult * prog * threat.hp)),
+        atk: Math.max(8, Math.round(base.baseHp * row.atkRate * prog * threat.atk))
       };
     }
     function makeCombat(room, kind, preset) {
@@ -742,13 +809,13 @@
       if (!livingMembers(room).length) return markDefeat(room);
       if ((room.floor || 0) >= RUN_FLOORS) return markVictory(room);
       room.floor += 1;
-      room.light = Math.max(0, (room.light || 0) - 10);
+      room.light = Math.max(0, (room.light || 0) - 7);
+      room.corruption = (room.light || 0) <= 0;
       const floats = [];
-      if (room.light <= 0) {
-        room.corruption = true;
+      if (room.corruption) {
         Object.values(room.members).forEach(member => {
           if (member.hp > 0 && !member.fainted) {
-            const dealt = damageMember(member, Math.max(1, Math.round(member.maxHp * 0.05)));
+            const dealt = damageMember(member, Math.max(1, Math.round(member.maxHp * 0.04)));
             floats.push({ text: '黑暗 -' + dealt, who: member.id });
           }
         });
@@ -771,21 +838,21 @@
       const resists = ['Vaccine', 'Virus', 'Data'];
       room.combat.resist = resists[Math.floor(roomRng(room) * resists.length)];
       room.combat.bodies = [];
-      pushFeed(room, '第二階段：' + room.combat.resist + ' 免疫，末日倒數 5 / Phase 2: ' + room.combat.resist + ' immunity, Doom 5');
+      pushFeed(room, '第二階段：' + room.combat.resist + ' 抗性(×0.5)，末日倒數 5 / Phase 2: ' + room.combat.resist + ' resist (×0.5), Doom 5');
     }
     function enemyTurn(room, floats) {
       const foe = room.combat && room.combat.foes && room.combat.foes[0];
       if (!foe || foe.hp <= 0) return;
-      if ((room.light || 0) <= 0) {
-        room.corruption = true;
+      room.corruption = (room.light || 0) <= 0;
+      if (room.corruption) {
         livingMembers(room).forEach(member => {
-          const dealt = damageMember(member, Math.max(1, Math.round(member.maxHp * 0.05)));
+          const dealt = damageMember(member, Math.max(1, Math.round(member.maxHp * 0.04)));
           floats.push({ text: '黑暗 -' + dealt, who: member.id });
         });
       }
       if (!livingMembers(room).length) return;
       const enrage = foe.kind === 'boss' && room.combat.phase === 2;
-      const atk = Math.round(foe.atk * (enrage ? 1.4 : 1));
+      const atk = Math.round(foe.atk * (enrage ? 1.25 : 1));
       const strikeLiving = (raw, label) => {
         livingMembers(room).forEach(member => {
           const hit = typedHit(foe.type, member.type, raw);
@@ -800,7 +867,7 @@
           room.combat.doom -= 1;
           if (room.combat.doom <= 0) {
             livingMembers(room).forEach(member => {
-              const dealt = damageMember(member, Math.max(1, Math.round(member.maxHp * 0.2)));
+              const dealt = damageMember(member, Math.max(1, Math.round(member.maxHp * 0.12)));
               floats.push({ text: '末日 -' + dealt, who: member.id });
             });
             room.combat.doom = 5;
@@ -824,7 +891,7 @@
       Object.values(room.members).forEach(member => {
         member.acted = false;
         if ((member.atkBuffTurns || 0) > 0) member.atkBuffTurns -= 1;
-        if (member.hp > 0 && !member.fainted) member.mp = Math.min(member.maxMp || 0, (member.mp || 0) + 4);
+        if (member.hp > 0 && !member.fainted) member.mp = Math.min(member.maxMp || 0, (member.mp || 0) + 6);
       });
       room.combat.round = (room.combat.round || 1) + 1;
     }
@@ -856,7 +923,7 @@
       if ((member.mp || 0) > member.maxMp) member.mp = member.maxMp;
     }
     function skillMpCost(power) {
-      return Math.max(6, Math.round((Number(power) || 10) / 5));
+      return Math.min(14, Math.max(8, 8 + Math.round((Number(power) || 10) / 40)));
     }
     function normalPower(actor) {
       return Math.max(8, Math.round((actor.basePower || 12) * (actor.atkScale || 1) * 0.62));
@@ -877,22 +944,29 @@
     function mysteryBitGain(floor) {
       return 8 + (Math.max(1, Number(floor) || 1)) * 2;
     }
+    function quizExpGain(floor) {
+      return 38 + Math.max(1, Number(floor) || 1) * 3;
+    }
+    function grantMemberRunExp(room, member, gain) {
+      if (!member || member.hp <= 0 || member.fainted || !(gain > 0)) return 0;
+      member.exp = (member.exp || 0) + gain;
+      let ups = 0;
+      while ((member.level || 1) < 40 && (member.exp || 0) >= (member.expNext || expToNext(member.level || 1))) {
+        member.exp -= member.expNext || expToNext(member.level || 1);
+        member.level = (member.level || 1) + 1;
+        member.expNext = expToNext(member.level);
+        applyRunLevel(member);
+        member.hp = member.maxHp;
+        member.mp = member.maxMp;
+        ups += 1;
+      }
+      if (ups) pushFeed(room, (member.digiName || member.name) + ' 升到 Lv.' + member.level + ' · HP ' + member.maxHp + ' · 攻擊 ×' + Number(member.atkScale || 1).toFixed(2) + ' / reached Lv.' + member.level);
+      return ups;
+    }
     function grantFightExp(room, kind) {
       const gain = fightExpGain(room, kind);
       Object.values(room.members || {}).forEach(member => {
-        if (!member || member.hp <= 0 || member.fainted) return;
-        member.exp = (member.exp || 0) + gain;
-        let ups = 0;
-        while ((member.level || 1) < 40 && (member.exp || 0) >= (member.expNext || expToNext(member.level || 1))) {
-          member.exp -= member.expNext || expToNext(member.level || 1);
-          member.level = (member.level || 1) + 1;
-          member.expNext = expToNext(member.level);
-          applyRunLevel(member);
-          member.hp = member.maxHp;
-          member.mp = member.maxMp;
-          ups += 1;
-        }
-        if (ups) pushFeed(room, (member.digiName || member.name) + ' 升到 Lv.' + member.level + ' · HP ' + member.maxHp + ' · 攻擊 ×' + Number(member.atkScale || 1).toFixed(2) + ' / reached Lv.' + member.level);
+        grantMemberRunExp(room, member, gain);
       });
       pushFeed(room, '戰鬥經驗 +' + gain + ' / Fight EXP +' + gain);
       livingMembers(room).forEach(member => {
@@ -1006,46 +1080,59 @@
       const next = clone(room);
       next.members = roomMembers(next);
       if (next.hostId) next.hostId = String(next.hostId).toLowerCase();
-      const type = action.type;
+      const actorId = action.memberId != null ? String(action.memberId).toLowerCase() : '';
+      const act = Object.assign({}, action, actorId ? { memberId: actorId } : {});
+      if (act.allyId != null) act.allyId = String(act.allyId).toLowerCase();
+      const type = act.type;
       if (type === 'join') {
-        if (next.status !== 'lobby' || !action.member || !action.member.id) return null;
-        const memberId = String(action.member.id).toLowerCase();
-        action.member.id = memberId;
+        if (next.status !== 'lobby' || !act.member || !act.member.id) return null;
+        const memberId = String(act.member.id).toLowerCase();
+        act.member.id = memberId;
         if (memberById(next, memberId)) return next;
         if (Object.keys(next.members).length >= 3) return null;
-        next.members[memberId] = action.member;
+        next.members[memberId] = act.member;
         return next;
       }
       if (type === 'leave') {
-        if (next.status !== 'lobby' || !memberById(next, action.memberId)) return null;
-        if (sameId(next.hostId, action.memberId)) return null;
-        delete next.members[String(action.memberId).toLowerCase()];
+        if (next.status !== 'lobby' || !memberById(next, actorId)) return null;
+        if (sameId(next.hostId, actorId)) return null;
+        delete next.members[actorId];
         return next;
       }
       if (type === 'start') {
-        if (next.status !== 'lobby' || !sameId(action.memberId, next.hostId)) return null;
+        if (next.status !== 'lobby' || !sameId(actorId, next.hostId)) return null;
         if (!Object.keys(next.members).length) return null;
         next.status = 'map';
         next.floor = 1;
         next.light = 100;
+        next.corruption = false;
         next.nodes = rollNodes(next);
         return next;
       }
-      if (type === 'choose') return chooseNode(next, action);
-      if (type === 'answer') return answerRiddle(next, action);
-      if (type === 'closeRiddle') return closeRiddle(next, action);
-      if (type === 'armRiddle') {
-        if (next.status !== 'riddle' || !next.question || next.question.endsAt) return null;
-        if (!action.now) return null;
-        next.question.endsAt = action.now + 20000;
+      if (type === 'takeHost') {
+        if (!memberById(next, actorId) || sameId(next.hostId, actorId)) return null;
+        const staleMs = Math.max(0, (Number(act.now) || Date.now()) - (Number(next.updatedAt) || 0));
+        if (staleMs < 25000 && !act.force) return null;
+        next.hostId = actorId;
+        next.hostName = (next.members[actorId] && next.members[actorId].name) || actorId;
+        pushFeed(next, next.hostName + ' 接管隊長 / took over as host');
         return next;
       }
-      if (type === 'oasis') return resolveOasis(next, action);
-      if (type === 'baby') return resolveBaby(next, action);
+      if (type === 'choose') return chooseNode(next, act);
+      if (type === 'answer') return answerRiddle(next, act);
+      if (type === 'closeRiddle') return closeRiddle(next, act);
+      if (type === 'armRiddle') {
+        if (next.status !== 'riddle' || !next.question || next.question.endsAt) return null;
+        const nowTs = Number(act.now) || Date.now();
+        next.question.endsAt = nowTs + 25000;
+        return next;
+      }
+      if (type === 'oasis') return resolveOasis(next, act);
+      if (type === 'baby') return resolveBaby(next, act);
       if (type === 'buy') {
         if (next.status !== 'event' || !next.event || next.event.kind !== 'merchant') return null;
-        const item = SHOP.find(row => row.id === action.item);
-        const member = next.members[action.memberId];
+        const item = SHOP.find(row => row.id === act.item);
+        const member = next.members[actorId];
         if (!item || !member || (member.bits || 0) < item.price) return null;
         if (item.id !== 'light' && !(member.bag && Object.prototype.hasOwnProperty.call(member.bag, item.id))) return null;
         member.bits -= item.price;
@@ -1056,6 +1143,7 @@
         next.event.bought[member.id] = bought;
         if (item.id === 'light') {
           next.light = Math.min(150, (next.light || 0) + 25);
+          next.corruption = (next.light || 0) <= 0;
           pushFeed(next, member.name + ' 光能電池 +25 / Light Cell +25');
         } else {
           member.bag[item.id] += 1;
@@ -1064,7 +1152,7 @@
         return next;
       }
       if (type === 'leaveNode') {
-        if (next.status !== 'event' || !next.event || !sameId(action.memberId, next.hostId)) return null;
+        if (next.status !== 'event' || !next.event || !sameId(actorId, next.hostId)) return null;
         const eventKind = next.event.kind;
         if (eventKind !== 'merchant' && eventKind !== 'vault' && eventKind !== 'shortcut' && eventKind !== 'cache' && eventKind !== 'supply') return null;
         if (eventKind === 'shortcut') {
@@ -1107,20 +1195,34 @@
         return next;
       }
       if (type === 'bag') {
-        const member = next.members[action.memberId];
-        if (!member || !member.bag || !member.bag.hasOwnProperty(action.item)) return null;
-        member.bag[action.item] += 1;
+        const member = next.members[actorId];
+        if (!member || !member.bag || !member.bag.hasOwnProperty(act.item)) return null;
+        member.bag[act.item] += 1;
         return next;
       }
       if (type === 'light') {
         next.light = Math.min(150, (next.light || 0) + 25);
+        next.corruption = (next.light || 0) <= 0;
         pushFeed(next, '光能電池 +25 / Light Cell +25');
         return next;
       }
-      if (type === 'act') return combatAct(next, action);
+      if (type === 'act') return combatAct(next, act);
       if (type === 'markGranted') {
-        if (!next.result || next.result.granted) return null;
-        next.result.granted = true;
+        if (!next.result) return null;
+        if (actorId) {
+          if (!next.result.claimedBy || typeof next.result.claimedBy !== 'object') next.result.claimedBy = {};
+          next.result.claimedBy[actorId] = true;
+          const allClaimed = Object.keys(next.members || {}).every(id => next.result.claimedBy[id]);
+          if (allClaimed) next.result.granted = true;
+        } else {
+          if (next.result.granted) return null;
+          next.result.granted = true;
+        }
+        return next;
+      }
+      if (type === 'markLogged') {
+        if (!next.result || next.result.logged) return null;
+        next.result.logged = true;
         return next;
       }
       return null;
@@ -1166,7 +1268,7 @@
         });
         room.status = 'riddle';
         room.question = {
-          endsAt: action.now ? action.now + 20000 : 0,
+          endsAt: (Number(action.now) || Date.now()) + 25000,
           by: by,
           cast: node.cast || castOf('shrine')
         };
@@ -1186,6 +1288,7 @@
         }
         if (roll < 0.40) {
           room.light = Math.min(150, (room.light || 0) + 20);
+          room.corruption = (room.light || 0) <= 0;
           room.status = 'event';
           room.event = { kind: 'vault', cast: castOf('vault'), light: 20, art: ROOM_ART.mystery };
           pushFeed(room, 'Salamon 交出光芒 +20 / Salamon shares Light +20');
@@ -1224,30 +1327,35 @@
       return null;
     }
     function grantQuizReward(room, member) {
+      const expGain = quizExpGain(room.floor);
+      grantMemberRunExp(room, member, expGain);
+      healMember(member, member.maxHp * 0.08);
+      member.mp = Math.min(member.maxMp || 0, (member.mp || 0) + 6);
+      const baseNote = '經驗 +' + expGain + ' · HP+8% · MP+6 · ';
       const roll = roomRng(room);
-      if (roll < 0.25) {
+      if (roll < 0.30) {
         const gain = quizBitGain(room.floor);
         giveBits(member, gain);
-        return '數碼碎晶 +' + gain + ' / Digital Bits +' + gain;
+        return baseNote + '數碼碎晶 +' + gain + ' / EXP +' + expGain + ', Bits +' + gain;
       }
-      if (roll < 0.5) {
+      if (roll < 0.55) {
         member.atkBuffTurns = Math.max(member.atkBuffTurns || 0, 3);
-        return '攻擊 +20%，3 回合 / ATK +20% for 3 turns';
+        return baseNote + '攻擊 +20%（3 回合） / EXP +' + expGain + ', ATK +20% (3T)';
       }
-      if (roll < 0.75) {
+      if (roll < 0.78) {
         member.mp = Math.min(member.maxMp || 0, (member.mp || 0) + 14);
-        return 'MP +14';
+        return baseNote + 'MP +14 / EXP +' + expGain + ', MP +20';
       }
       const items = ['smoke', 'shield', 'meat'];
       const item = items[Math.floor(roomRng(room) * items.length)];
       const names = { smoke: '煙霧彈 / Smoke Bomb', shield: '護盾電池 / Shield Battery', meat: '肉塊 / Meat' };
       if (member.bag) member.bag[item] += 1;
-      return names[item];
+      return baseNote + names[item];
     }
     function riddleReady(room) {
       const by = room.question && room.question.by;
-      if (!by) return false;
-      return livingMembers(room).every(member => by[member.id] && by[member.id].answered);
+      if (!by) return true;
+      return livingMembers(room).every(member => !by[member.id] || by[member.id].answered);
     }
     function answerRiddle(room, action) {
       if (room.status !== 'riddle' || !room.question || !room.question.by) return null;
@@ -1289,9 +1397,15 @@
       });
     }
     function closeRiddle(room, action) {
-      if (room.status !== 'riddle' || !room.question || !room.question.by || !sameId(action.memberId, room.hostId)) return null;
-      Object.keys(room.question.by).forEach(id => {
-        const entry = room.question.by[id];
+      if (room.status !== 'riddle' || !room.question) return null;
+      if (!memberById(room, action.memberId) && !sameId(action.memberId, room.hostId)) return null;
+      const nowTs = Number(action.now) || Date.now();
+      const timedOut = !room.question.endsAt || nowTs >= room.question.endsAt;
+      if (!sameId(action.memberId, room.hostId) && !timedOut) return null;
+      const by = room.question.by || {};
+      room.question.by = by;
+      Object.keys(by).forEach(id => {
+        const entry = by[id];
         const member = room.members[id];
         if (!entry || entry.answered || !member || member.hp <= 0 || member.fainted) return;
         entry.answered = true;
@@ -1362,14 +1476,17 @@
     }
     function combatAct(room, action) {
       if (room.status !== 'combat' || !room.combat) return null;
-      const actor = room.members[action.memberId];
+      const expectedTurnId = turnActorId(room);
+      const isHostProxy = action.kind === 'proxyBasic' && sameId(action.memberId, room.hostId) && expectedTurnId && !sameId(expectedTurnId, room.hostId);
+      const actor = isHostProxy ? room.members[expectedTurnId] : room.members[action.memberId];
       if (!actor || actor.fainted || actor.hp <= 0 || actor.acted) return null;
-      if (turnActorId(room) !== actor.id) return null;
+      if (expectedTurnId !== actor.id) return null;
       const foe = room.combat.foes[0];
       if (!foe || foe.hp <= 0) return null;
       const floats = [];
-      const kind = action.kind || 'skill';
+      const kind = isHostProxy ? 'basic' : (action.kind || 'skill');
       if (kind === 'smoke') {
+        if (foe.kind === 'boss') return null;
         if (!actor.bag || actor.bag.smoke < 1) return null;
         actor.bag.smoke -= 1;
         actor.acted = true;
@@ -1450,9 +1567,13 @@
     function strikeFoe(room, actor, foe, power) {
       const buffed = (actor.atkBuffTurns || 0) > 0 || (room.atkBuffTurns || 0) > 0;
       let raw = Math.max(1, Math.round(power * (buffed ? 1.2 : 1) * ((room.focusTurns || 0) > 0 ? 1.25 : 1)));
-      if (room.babyAlly) raw += 12;
-      if (foe.kind === 'boss' && room.combat.phase === 2 && actor.type === room.combat.resist) return { dealt: 0, mult: 0, tag: '' };
+      if (room.babyAlly) raw += Math.max(12, Math.round((actor.basePower || 24) * 0.35));
       const hit = typedHit(actor.type, foe.type, raw);
+      if (foe.kind === 'boss' && room.combat.phase === 2 && canonAttribute(actor.type) === canonAttribute(room.combat.resist)) {
+        hit.dealt = Math.max(1, Math.round(hit.dealt * 0.5));
+        hit.mult = hit.mult * 0.5;
+        hit.tag = '抗性 ×0.5';
+      }
       foe.hp = Math.max(0, foe.hp - hit.dealt);
       return hit;
     }
@@ -1471,11 +1592,14 @@
     let offset = 0;
     let offsetReady = false;
     let joinDraft = '';
+    let fillDraft = '';
     let pendingNode = '';
     let selectedBody = 'left';
     let seenFloat = 0;
     let celebrated = false;
     let grantLock = false;
+    let victoryClaimState = 'idle';
+    let victoryClaimCode = '';
     let leavingClass = false;
     let sawLiveRun = false;
     let defeatLeaveTimer = 0;
@@ -1697,11 +1821,13 @@
       const fill = document.getElementById('quizTimerFill');
       if (!fill || !currentRoom || currentRoom.status !== 'riddle' || !currentRoom.question) return false;
       const ends = currentRoom.question.endsAt || 0;
-      const left = ends ? Math.max(0, ends - syncedNow()) : 20000;
-      const pct = Math.max(0, Math.min(100, Math.round(left / 20000 * 100)));
+      const left = ends ? Math.max(0, ends - syncedNow()) : 25000;
+      const pct = Math.max(0, Math.min(100, Math.round(left / 25000 * 100)));
       fill.style.width = pct + '%';
       const label = document.getElementById('quizTimerLabel');
       if (label) label.textContent = Math.ceil(left / 1000) + 's · 答錯不會倒下。 / A wrong answer does not faint you.';
+      const closeBtn = document.getElementById('btnRiddleTimeoutClose');
+      if (closeBtn) closeBtn.classList.toggle('hidden', left > 0);
       return true;
     }
     function ticketsOf() { return Math.max(0, Number(meStudent && meStudent.dungeonTickets) || 0); }
@@ -1716,40 +1842,61 @@
         });
       });
     }
+    function myGateId() {
+      return String((gate && gate.id) || (meStudent && meStudent.id) || '').toLowerCase();
+    }
     function commit(action) {
       if (!roomCode) return Promise.resolve({ committed: false });
       return transact('systemSettings/labyrinthRooms/' + roomCode, cur => {
-        if (!cur) return;
-        const next = reduce(cur, action);
+        const base = (cur && typeof cur === 'object') ? cur : currentRoom;
+        if (!base || typeof base !== 'object') return;
+        const next = reduce(base, action);
         if (!next) return;
         next.updatedAt = syncedNow();
         return next;
       });
     }
     function addField(id, field, delta) {
-      return transact('students/' + id + '/' + field, cur => Math.max(0, (Number(cur) || 0) + delta));
+      return transact('students/' + String(id || '').toLowerCase() + '/' + field, cur => Math.max(0, (Number(cur) || 0) + delta));
     }
-    function faintClassroom(id, killerName) {
-      return transact('students/' + id, cur => {
-        if (!cur || typeof cur !== 'object') return;
-        const next = Object.assign({}, cur);
-        next.hp = 0;
-        next.isFainted = true;
-        next.killedByName = killerName || 'Digital Matrix';
-        next.killedById = 'dungeon';
-        delete next.reviveQuizPending;
-        delete next.reviveQuizClosed;
-        return next;
-      });
+    async function faintClassroom(id, killerName) {
+      const sid = String(id || '').toLowerCase();
+      if (!sid || !db) return;
+      const patch = {
+        hp: 0,
+        isFainted: true,
+        faintedAt: syncedNow(),
+        killedByName: killerName || 'Digital Matrix',
+        killedById: 'dungeon',
+        reviveQuizPending: null,
+        reviveQuizClosed: null
+      };
+      try {
+        await db.child('students/' + sid).update(patch);
+      } catch (err) {
+        try {
+          await transact('students/' + sid, cur => {
+            if (!cur || typeof cur !== 'object') return;
+            return Object.assign({}, cur, {
+              hp: 0,
+              isFainted: true,
+              faintedAt: syncedNow(),
+              killedByName: killerName || 'Digital Matrix',
+              killedById: 'dungeon'
+            });
+          });
+        } catch (ignore) {}
+      }
     }
     async function payForRoom(code) {
+      const myId = myGateId();
       const updates = {};
       const tickets = ticketsOf();
-      if (tickets < 1 || !code) return false;
-      updates['students/' + gate.id + '/dungeonTickets'] = tickets - 1;
-      updates['students/' + gate.id + '/dungeonRuns'] = (Number(meStudent && meStudent.dungeonRuns) || 0) + 1;
-      updates['students/' + gate.id + '/dungeonPayCode'] = code;
-      updates['systemSettings/labyrinthRooms/' + code + '/paidBy'] = gate.id;
+      if (tickets < 1 || !code || !myId) return false;
+      updates['students/' + myId + '/dungeonTickets'] = tickets - 1;
+      updates['students/' + myId + '/dungeonRuns'] = (Number(meStudent && meStudent.dungeonRuns) || 0) + 1;
+      updates['students/' + myId + '/dungeonPayCode'] = code;
+      updates['systemSettings/labyrinthRooms/' + code + '/paidBy'] = myId;
       await db.update(updates);
       if (meStudent) {
         meStudent.dungeonTickets = tickets - 1;
@@ -1759,13 +1906,14 @@
       return true;
     }
     async function refundRoom(code) {
+      const myId = myGateId();
       const tickets = ticketsOf();
       const runs = Number(meStudent && meStudent.dungeonRuns) || 0;
-      if (!code || runs < 1) return;
+      if (!code || runs < 1 || !myId) return;
       const updates = {};
-      updates['students/' + gate.id + '/dungeonTickets'] = tickets + 1;
-      updates['students/' + gate.id + '/dungeonRuns'] = runs - 1;
-      updates['students/' + gate.id + '/dungeonPayCode'] = null;
+      updates['students/' + myId + '/dungeonTickets'] = tickets + 1;
+      updates['students/' + myId + '/dungeonRuns'] = runs - 1;
+      updates['students/' + myId + '/dungeonPayCode'] = null;
       updates['systemSettings/labyrinthRooms/' + code + '/paidBy'] = null;
       await db.update(updates);
       if (meStudent) {
@@ -1811,16 +1959,14 @@
     async function settleDefeat(room) {
       if (defeatSettleStarted || leavingClass) return;
       defeatSettleStarted = true;
+      const myId = myGateId();
       const killer = (room && room.result && room.result.killer) || 'Digital Matrix';
       rememberDungeonDefeat(killer);
       render();
       try {
-        if (room && sameId(room.hostId, gate && gate.id)) {
-          const ids = Object.keys(room.members || {});
-          for (let i = 0; i < ids.length; i++) await faintClassroom(ids[i], killer);
-          if (!room.result || !room.result.granted) await commit({ type: 'markGranted' });
-        } else {
-          await faintClassroom(gate.id, killer);
+        await faintClassroom(myId, killer);
+        if (room && room.result) {
+          await commit({ type: 'markGranted', memberId: myId });
         }
       } catch (err) {}
       if (meStudent) {
@@ -1845,8 +1991,10 @@
           render();
           return;
         }
+        const myId = myGateId();
         const down = studentIsDown();
-        if (!sawLiveRun && !down && room.result && room.result.granted) {
+        const myHandled = !!(room.result && (room.result.granted || (room.result.claimedBy && room.result.claimedBy[myId])));
+        if (!sawLiveRun && !down && (myHandled || (Date.now() - (Number(room.updatedAt) || 0) > 60000))) {
           clearDungeonRoom();
           render();
           return;
@@ -1854,10 +2002,15 @@
         settleDefeat(room);
         return;
       }
-      if (room.status === 'victory' && !sawLiveRun && room.result && room.result.granted) {
-        clearDungeonRoom();
-        render();
-        return;
+      if (room.status === 'victory') {
+        const myId = myGateId();
+        const alreadyCredited = !!(meStudent && String(meStudent.dungeonRewardCode || '') === String(room.code || ''))
+          || !!(room.result && room.result.claimedBy && room.result.claimedBy[myId]);
+        if (!sawLiveRun && alreadyCredited) {
+          clearDungeonRoom();
+          render();
+          return;
+        }
       }
       render();
       syncGroupDungeonLink(room);
@@ -1874,10 +2027,21 @@
 
     async function openFreshRoom(started) {
       const member = buildMember(meStudent);
-      for (let attempt = 0; attempt < 25; attempt++) {
+      const prevRewardCode = String((meStudent && meStudent.dungeonRewardCode) || '');
+      const nowMs = Date.now();
+      for (let attempt = 0; attempt < 35; attempt++) {
         const code = String(1000 + Math.floor(Math.random() * 9000));
+        if (code === prevRewardCode) continue;
         const room = createRoom(member, code, started);
-        const result = await transact('systemSettings/labyrinthRooms/' + code, cur => cur ? undefined : room);
+        const result = await transact('systemSettings/labyrinthRooms/' + code, cur => {
+          if (cur && typeof cur === 'object') {
+            const age = nowMs - (Number(cur.updatedAt) || 0);
+            const stale = age > 2 * 60 * 60 * 1000;
+            const ended = (cur.status === 'victory' || cur.status === 'defeat') && age > 5 * 60 * 1000;
+            if (!stale && !ended) return;
+          }
+          return room;
+        });
         if (result.committed) {
           listenRoom(code);
           return true;
@@ -1886,29 +2050,40 @@
       return false;
     }
     async function startSolo() {
+      if (studentIsDown()) return toast('你目前已倒下，請先返回課堂復活！ / You are fainted in class. Revive first!');
       if (ticketsOf() < 1) return toast('需要迷宮券。請老師發放。 / Ask your teacher for a dungeon ticket.');
       const opened = await openFreshRoom(true);
-      if (!opened) return toast('房間暫時開不了。 / Could not open a room.');
+      if (!opened) return toast('房間暫時開不了，請再試一次。 / Could not open a room. Please try again.');
       try {
         if (!(await payForRoom(roomCode))) {
           await db.child('systemSettings/labyrinthRooms/' + roomCode).remove();
+          clearDungeonRoom();
+          render();
           toast('需要迷宮券。 / A dungeon ticket is required.');
         }
       } catch (err) {
         try { await db.child('systemSettings/labyrinthRooms/' + roomCode).remove(); } catch (ignore) {}
-        toast('需要迷宮券。 / A dungeon ticket is required.');
+        clearDungeonRoom();
+        render();
+        toast('扣券失敗（請確認沒有倒下或被鎖定）。 / Ticket payment failed.');
       }
     }
     async function createLobby() {
+      if (studentIsDown()) return toast('你目前已倒下，請先返回課堂復活！ / You are fainted in class. Revive first!');
       if (ticketsOf() < 1) return toast('隊長需要一張迷宮券才能開房。 / The host needs a dungeon ticket to open a room.');
       const opened = await openFreshRoom(false);
-      if (!opened) toast('房間暫時開不了。 / Could not open a room.');
+      if (!opened) toast('房間暫時開不了，請再試一次。 / Could not open a room. Please try again.');
     }
     async function startSquad() {
       if (!currentRoom || !isHost(currentRoom)) return;
+      if (studentIsDown()) return toast('你目前已倒下，請先返回課堂復活！ / You are fainted in class. Revive first!');
       if (ticketsOf() < 1) return toast('開始遠征需要迷宮券。 / Starting the expedition spends one dungeon ticket.');
-      if (!(await payForRoom(currentRoom.code))) return toast('需要迷宮券。 / A dungeon ticket is required.');
-      const result = await commit({ type: 'start', memberId: gate.id });
+      try {
+        if (!(await payForRoom(currentRoom.code))) return toast('需要迷宮券。 / A dungeon ticket is required.');
+      } catch (err) {
+        return toast('扣券失敗，請再試一次。 / Ticket payment failed. Try again.');
+      }
+      const result = await commit({ type: 'start', memberId: myGateId() });
       if (!result.committed) {
         await refundRoom(currentRoom.code);
         toast('遠征沒有開始，券已退回。 / The run did not start. The ticket was returned.');
@@ -1988,7 +2163,7 @@
       if (!currentRoom || currentRoom.status !== 'lobby') return;
       const code = roomCode;
       if (isHost(currentRoom)) await db.child('systemSettings/labyrinthRooms/' + code).remove();
-      else await commit({ type: 'leave', memberId: gate.id });
+      else await commit({ type: 'leave', memberId: myGateId() });
       if (code) db.child('systemSettings/labyrinthRooms/' + code).off();
       currentRoom = null;
       roomCode = '';
@@ -1999,55 +2174,80 @@
     async function buyItem(itemId) {
       const item = SHOP.find(row => row.id === itemId);
       if (!item) return;
-      const result = await commit({ type: 'buy', memberId: gate.id, item: item.id });
+      const result = await commit({ type: 'buy', memberId: myGateId(), item: item.id });
       if (!result.committed) toast('數碼碎晶不足。 / Not enough Digital Bits.');
     }
     async function feedOrBuy(paid) {
-      const result = await commit({ type: 'baby', memberId: gate.id, feed: true, paid: !!paid });
+      const result = await commit({ type: 'baby', memberId: myGateId(), feed: true, paid: !!paid });
       if (!result.committed) toast(paid ? '數碼碎晶不足。 / Not enough Digital Bits.' : '背包裡沒有肉。 / There is no meat in the run bag.');
     }
     async function grantIfNeeded() {
       const room = currentRoom;
-      if (grantLock || !room || !room.result || room.result.granted || room.hostId !== gate.id) return;
+      const myId = myGateId();
+      if (grantLock || !room || room.status !== 'victory' || !room.result || room.result.kind !== 'victory' || !myId) return;
+      if (!myMember(room)) return;
+      const code = String(room.code || '');
+      const alreadyClaimed = (victoryClaimCode === code && victoryClaimState === 'claimed')
+        || (meStudent && String(meStudent.dungeonRewardCode || '') === code)
+        || !!(room.result.claimedBy && room.result.claimedBy[myId]);
+      if (alreadyClaimed) {
+        if (victoryClaimState !== 'claimed') {
+          victoryClaimCode = code;
+          victoryClaimState = 'claimed';
+          render();
+        }
+        return;
+      }
       grantLock = true;
-      const payout = {
-        kind: room.result.kind,
-        exp: room.result.exp || 0,
-        coins: room.result.coins || 0,
-        tickets: room.result.tickets || 0,
-        crest: false,
-        killer: room.result.killer || 'Digital Matrix',
-        bossName: room.result.bossName || '',
-        code: room.code,
-        classId: room.classId || firstClass(gate.classId),
-        names: Object.values(room.members || {}).map(member => member.name).join(', '),
-        ids: Object.keys(room.members || {})
-      };
+      victoryClaimCode = code;
+      victoryClaimState = 'claiming';
+      render();
+      const expAdd = Math.min(1000, Math.max(0, Number(room.result.exp) || 1000));
+      const coinsAdd = Math.min(1000, Math.max(0, Number(room.result.coins) || 1000));
+      const ticketsAdd = Math.min(30, Math.max(0, Number(room.result.tickets) || 5));
       try {
-        const flipped = await commit({ type: 'markGranted' });
-        if (!flipped.committed) return;
-        if (payout.kind === 'defeat') return;
-        for (let i = 0; i < payout.ids.length; i++) {
-          const id = payout.ids[i];
-          await transact('students/' + id, cur => {
-            if (!cur || typeof cur !== 'object') return;
-            if (String(cur.dungeonRewardCode || '') === String(room.code || '')) return;
-            cur.dungeonRewardCode = String(room.code || '');
-            if (payout.exp) cur.exp = (Number(cur.exp) || 0) + payout.exp;
-            if (payout.coins) cur.coins = (Number(cur.coins) || 0) + payout.coins;
-            if (payout.tickets) cur.gachaTickets = (Number(cur.gachaTickets) || 0) + payout.tickets;
-            return cur;
-          });
+        const snap = await db.child('students/' + myId).once('value');
+        const cur = (snap && snap.val && snap.val()) || meStudent;
+        if (!cur || typeof cur !== 'object') {
+          victoryClaimState = 'error';
+          render();
+          return;
         }
-        if (payout.kind === 'victory') {
-          await db.child('battleLogs').push().set({
-            timestamp: syncedNow(),
-            time: hkClock(syncedNow()),
-            text: '👑 [DUNGEON] ' + payout.names + ' cleared Floor ' + RUN_FLOORS + ' ' + (payout.bossName || 'Mega') + ' in ROOM_' + payout.code + '. Every participant receives +1000 EXP, +1000 coins, and +5 gacha tickets.',
-            type: 'battle',
-            classTag: payout.classId || 'ALL'
-          });
+        if (String(cur.dungeonRewardCode || '') !== code) {
+          const patch = {
+            dungeonRewardCode: code,
+            exp: (Number(cur.exp) || 0) + expAdd,
+            coins: (Number(cur.coins) || 0) + coinsAdd,
+            gachaTickets: (Number(cur.gachaTickets) || 0) + ticketsAdd
+          };
+          await db.child('students/' + myId).update(patch);
+          if (meStudent) {
+            meStudent.dungeonRewardCode = code;
+            meStudent.exp = patch.exp;
+            meStudent.coins = patch.coins;
+            meStudent.gachaTickets = patch.gachaTickets;
+          }
         }
+        victoryClaimState = 'claimed';
+        await commit({ type: 'markGranted', memberId: myId });
+        if (!room.result.logged && (sameId(room.hostId, myId) || !room.hostId)) {
+          const logFlipped = await commit({ type: 'markLogged' });
+          if (logFlipped.committed) {
+            const names = Object.values(room.members || {}).map(member => member.name).join(', ');
+            await db.child('battleLogs').push().set({
+              timestamp: syncedNow(),
+              time: hkClock(syncedNow()),
+              text: '👑 [DUNGEON] ' + names + ' cleared Floor ' + RUN_FLOORS + ' ' + (room.result.bossName || 'Mega') + ' in ROOM_' + code + '. Every participant receives +' + expAdd + ' EXP, +' + coinsAdd + ' coins, and +' + ticketsAdd + ' gacha tickets.',
+              type: 'battle',
+              classTag: room.classId || firstClass(gate.classId) || 'ALL'
+            });
+          }
+        }
+        render();
+      } catch (err) {
+        victoryClaimState = 'error';
+        render();
+        toast('獎勵領取失敗，請按「重新領取」再試。 / Reward claim failed. Tap Retry.');
       } finally {
         grantLock = false;
       }
@@ -2082,6 +2282,28 @@
       portrait.style.display = sources[0] ? '' : 'none';
       portrait.src = sources[0] || '';
       portrait.alt = digiName || name;
+      const livePortraitId = dungeonLive2dId(digiName, portraitSrc());
+      const pParent = portrait.parentElement;
+      if (pParent) {
+        let pRig = pParent.querySelector('.live2d-rig[data-for-img="portrait"]');
+        if (livePortraitId) {
+          portrait.classList.add('live2d-source-hidden');
+          if (!pRig) {
+            pRig = document.createElement('div');
+            pRig.setAttribute('data-for-img', 'portrait');
+            pParent.insertBefore(pRig, portrait);
+          }
+          pRig.className = 'live2d-rig live2d-portrait';
+          pRig.style.display = '';
+          if (pRig.getAttribute('data-live2d-id') !== livePortraitId) {
+            pRig.setAttribute('data-live2d-id', livePortraitId);
+            pRig.innerHTML = dungeonLive2dLayers(livePortraitId);
+          }
+        } else {
+          portrait.classList.remove('live2d-source-hidden');
+          if (pRig) pRig.remove();
+        }
+      }
       const testBanner = document.getElementById('teacherTestDungeon');
       if (testBanner) {
         let teacherTest = false;
@@ -2142,7 +2364,7 @@
     function roomArtSources(src) {
       const raw = String(src || '').split('?')[0];
       if (raw && !isQuestionArt(raw)) return [bustRoomArt(raw)];
-      const files = ['./images/DungeonQuestion.jpg', './images/DungeonQuestion.png', './images/DungeonMystery.png', './images/DungeonQuiz.png'].map(bustRoomArt);
+      const files = ['./images/DungeonMyster.png', './images/DungeonQuestion.jpg', './images/DungeonQuestion.png', './images/DungeonMystery.png', './images/DungeonQuiz.png'].map(bustRoomArt);
       files.push('embed');
       return files;
     }
@@ -2197,12 +2419,13 @@
         ];
       }
       if (kind === 'riddle') {
+        const qExp = quizExpGain(level);
         return [
           '可能獲得 / Possible reward',
-          '答對才有一份獎勵。答錯或逾時不會倒下。',
-          'A correct answer gets one reward. A wrong or slow answer does not faint you.',
-          '可能是：數碼碎晶 +' + quizBitGain(level) + '、攻擊 +20%（3 回合）、MP +14，或煙霧彈／護盾電池／肉塊。',
-          'One of: Bits +' + quizBitGain(level) + ', ATK +20% for 3 turns, MP +14, or a Smoke Bomb, Shield Battery, or Meat.'
+          '答對：戰鬥經驗 +' + qExp + '、回復 8% HP、MP +6，再抽一份額外獎勵！答錯不會倒下。',
+          'Correct: Run EXP +' + qExp + ', +8% HP, +6 MP, plus a bonus! Wrong answers never faint you.',
+          '額外獎勵：數碼碎晶 +' + quizBitGain(level) + '、攻擊 +20%（3 回合）、MP +14，或煙霧彈／護盾電池／肉塊。',
+          'Bonus: Bits +' + quizBitGain(level) + ', ATK +20% (3T), MP +14, or Smoke Bomb / Shield / Meat.'
         ];
       }
       if (kind === 'oasis') {
@@ -2242,6 +2465,12 @@
     function roomRewardHtml(kind, floor) {
       return roomRewardLines(kind, floor).map(line => esc(line)).join('<br>');
     }
+    function staleHostButton(room) {
+      if (!room || isHost(room) || !myMember(room)) return '';
+      const age = syncedNow() - (Number(room.updatedAt) || 0);
+      if (age < 25000) return '';
+      return '<button type="button" data-act="take-host" class="tap w-full rounded-2xl bg-amber-600 text-slate-950 font-black text-xs px-3">隊長無回應？接管隊長 / Host AFK? Take Over as Host</button>';
+    }
     function renderMap(room) {
       const host = isHost(room);
       const nodes = roomNodes(room);
@@ -2252,7 +2481,7 @@
       const confirm = pendingNode
         ? '<div id="roomConfirm" class="sheet-wrap fixed inset-0 z-40 bg-slate-950/70 flex items-end sm:items-center justify-center p-3"><div class="sheet panel space-y-3">' + roomArtTag((chosen && chosen.art) || ROOM_ART.combat, 'mx-auto') + '<h3 class="font-black">進入這個房間？ / Enter this room?</h3><p class="text-sm text-slate-300">' + esc((chosen && chosen.title) || '') + '</p><div id="roomRewardPreview" class="room-reward">' + roomRewardHtml(chosen && chosen.kind, room.floor) + '</div><div class="grid grid-cols-2 gap-2"><button id="btnConfirmNode" data-act="confirm" class="tap rounded-2xl bg-cyan-600 font-black">確認 / Confirm</button><button data-act="cancel" class="tap rounded-2xl bg-slate-800 font-black">返回 / Back</button></div></div></div>'
         : '';
-      return '<section class="space-y-3"><div class="flex items-center justify-between gap-2"><h2 class="font-black">選擇房間 / Choose a room</h2><span class="text-[11px] text-cyan-200">' + (host ? '你是隊長 / You are the host' : '隊長選擇 / The host chooses') + '</span></div><p class="text-[11px] text-amber-100">先看每個房間可能得到什麼，再決定進入。 / Read what each room can give, then choose.</p><div id="nodeList" class="room-row">' + cards + '</div>' + partyStrip(room) + confirm + '</section>';
+      return '<section class="space-y-3"><div class="flex items-center justify-between gap-2"><h2 class="font-black">選擇房間 / Choose a room</h2><span class="text-[11px] text-cyan-200">' + (host ? '你是隊長 / You are the host' : '隊長選擇 / The host chooses') + '</span></div><p class="text-[11px] text-amber-100">先看每個房間可能得到什麼，再決定進入。 / Read what each room can give, then choose.</p>' + staleHostButton(room) + '<div id="nodeList" class="room-row">' + cards + '</div>' + partyStrip(room) + confirm + '</section>';
     }
     function partyStrip(room) {
       const buff = (room.atkBuffTurns ? ' 攻擊+' + room.atkBuffTurns + ' / ATK+' + room.atkBuffTurns : '') + (room.focusTurns ? ' 專注+' + room.focusTurns + ' / Focus+' + room.focusTurns : '') + (room.babyAlly ? ' 幼獸 / Baby' : '');
@@ -2282,9 +2511,13 @@
     function previewDungeonHit(actor, foe, power, room) {
       const buffed = (actor.atkBuffTurns || 0) > 0 || (room.atkBuffTurns || 0) > 0;
       let raw = Math.max(1, Math.round(power * (buffed ? 1.2 : 1) * ((room.focusTurns || 0) > 0 ? 1.25 : 1)));
-      if (room.babyAlly) raw += 12;
-      if (foe.kind === 'boss' && room.combat && room.combat.phase === 2 && actor.type === room.combat.resist) return { dealt: 0, mult: 0, tag: '免疫' };
+      if (room.babyAlly) raw += Math.max(12, Math.round((actor.basePower || 24) * 0.35));
       const hit = typedHit(actor.type, foe.type, raw);
+      if (foe.kind === 'boss' && room.combat && room.combat.phase === 2 && canonAttribute(actor.type) === canonAttribute(room.combat.resist)) {
+        hit.dealt = Math.max(1, Math.round(hit.dealt * 0.5));
+        hit.mult = hit.mult * 0.5;
+        hit.tag = '抗性 ×0.5';
+      }
       hit.tag = hit.tag || '×1';
       return hit;
     }
@@ -2294,10 +2527,13 @@
       const turnId = turnActorId(room);
       const actor = room.members[turnId];
       const myTurn = !!(me && turnId === me.id);
-      const bodies = room.combat.phase === 1 && foe.kind === 'boss'
+      const bodies = room.combat.phase === 1 && foe.kind === 'boss' && (room.combat.bodies || []).length
         ? '<div class="grid grid-cols-2 gap-2">' + room.combat.bodies.map(body => '<button data-act="body" data-body="' + body.id + '" class="tap rounded-2xl border ' + (selectedBody === body.id ? 'border-amber-300 bg-amber-950' : 'border-slate-700 bg-slate-900') + ' font-black text-sm">' + esc(body.label) + '</button>').join('') + '</div>'
         : '';
-      const resist = room.combat.phase === 2 ? '<p class="text-xs font-bold text-rose-300">第二階段 / Phase 2 · ' + esc(room.combat.resist) + ' 免疫 / immunity · 末日 / Doom ' + room.combat.doom + '/5</p>' : '';
+      const resist = room.combat.phase === 2 ? '<p class="text-xs font-bold text-rose-300">第二階段 / Phase 2 · ' + esc(room.combat.resist) + ' 抗性 ×0.5 / Resist · 末日 / Doom ' + room.combat.doom + '/5</p>' : '';
+      const proxyBtn = (!myTurn && isHost(room) && actor && !sameId(actor.id, me && me.id))
+        ? '<button type="button" data-act="proxy-basic" class="tap rounded-2xl bg-amber-700 hover:bg-amber-600 text-white font-black text-xs px-3 mt-2">隊友無回應？代 ' + esc(actor.name) + ' 普攻 / Auto-Attack for AFK Teammate</button>'
+        : '';
       const skills = myTurn
         ? '<button data-act="basic" class="tap rounded-2xl bg-slate-800 border border-cyan-600 font-black text-sm text-left px-3">普通攻擊 / Normal Attack<span class="block text-[11px] font-bold text-cyan-200">威力 / Power ' + normalPower(me) + ' → 實傷 / Dealt ' + previewDungeonHit(me, foe, normalPower(me), room).dealt + ' · ' + esc(attributeEffectLabel(previewDungeonHit(me, foe, normalPower(me), room).mult)) + ' · MP 0</span></button>' + (me.skills || []).map((skill, index) => {
           const cost = Number(skill.mp) || skillMpCost(skill.power);
@@ -2307,12 +2543,12 @@
           const label = skill.type === 'heal' ? '回復 / Heal ' + power : '威力 / Power ' + power + ' → 實傷 / Dealt ' + shown.dealt + ' · ' + attributeEffectLabel(shown.mult);
           return '<button data-act="skill" data-skill="' + index + '" ' + (ready ? '' : 'disabled') + ' class="tap rounded-2xl font-black text-sm text-left px-3 ' + (ready ? 'bg-cyan-700' : 'bg-slate-800 text-slate-500') + '">' + esc(skill.name) + '<span class="block text-[11px] font-bold">' + esc(label) + ' · MP ' + cost + '</span></button>';
         }).join('')
-        : '<p class="text-sm text-slate-300">' + (me && (me.fainted || me.hp <= 0)
+        : '<div class="sm:col-span-2 space-y-2"><p class="text-sm text-slate-300">' + (me && (me.fainted || me.hp <= 0)
           ? '你已倒下。隊友繼續戰鬥。只有全員倒下才會離開迷宮。休息培養艙可以復活。 / You are down. The squad keeps fighting. The dungeon ends only when every Digimon is down. Rest can revive you.'
-          : ('輪到 ' + esc(actor ? actor.name : '隊友') + '。一次只能有一位行動，而且必須選一個動作。 / It is ' + esc(actor ? actor.name : 'a tamer') + "'s turn. Only one tamer acts, and they must choose a move.")) + '</p>';
+          : ('輪到 ' + esc(actor ? actor.name : '隊友') + '。一次只能有一位行動，而且必須選一個動作。 / It is ' + esc(actor ? actor.name : 'a tamer') + "'s turn. Only one tamer acts, and they must choose a move.")) + '</p>' + proxyBtn + staleHostButton(room) + '</div>';
       const items = [];
       if (myTurn && me && me.bag) {
-        if (me.bag.smoke) items.push('<button data-act="item-smoke" class="tap rounded-xl bg-slate-800 text-xs font-bold px-3">煙霧彈 / Smoke ' + me.bag.smoke + '</button>');
+        if (me.bag.smoke && foe.kind !== 'boss') items.push('<button data-act="item-smoke" class="tap rounded-xl bg-slate-800 text-xs font-bold px-3">煙霧彈 / Smoke ' + me.bag.smoke + '</button>');
         if (me.bag.shield) items.push('<button data-act="item-shield" class="tap rounded-xl bg-slate-800 text-xs font-bold px-3">護盾 / Shield ' + me.bag.shield + '</button>');
         if (me.bag.revive) {
           Object.values(room.members).forEach(member => {
@@ -2326,8 +2562,8 @@
       const sprite = '<div class="w-36 h-36 mx-auto rounded-full bg-slate-950 border-2 border-rose-400 flex items-center justify-center text-4xl relative overflow-hidden shadow-[0_0_24px_rgba(244,63,94,0.35)]"><i class="fa-solid ' + esc(foe.icon || 'fa-paw') + '"></i>' + digiImgTag(foe.name, foe.img, 'absolute inset-0 w-full h-full object-contain bg-slate-950') + '</div>';
       const turnNote = '<p class="text-center text-xs font-black text-cyan-200">協力戰鬥 / Together · 輪到 / Turn: ' + esc(actor ? actor.name : '—') + '</p>';
       const viewer = me || actor;
-      const immune = !!(viewer && room.combat.phase === 2 && viewer.type === room.combat.resist);
-      const matchLine = viewer ? esc(canonAttribute(viewer.type)) + ' → ' + esc(canonAttribute(foe.type)) + ' · ' + esc(immune ? '免疫 Immune ×0' : attributeEffectLabel(attributeDamageMultiplier(viewer.type, foe.type))) : '';
+      const resisted = !!(viewer && foe.kind === 'boss' && room.combat.phase === 2 && canonAttribute(viewer.type) === canonAttribute(room.combat.resist));
+      const matchLine = viewer ? esc(canonAttribute(viewer.type)) + ' → ' + esc(canonAttribute(foe.type)) + ' · ' + esc(resisted ? '首領抗性 Resist ×0.5' : attributeEffectLabel(attributeDamageMultiplier(viewer.type, foe.type))) : '';
       const guide = '<div id="attributePanel" class="rounded-xl border border-amber-400/50 bg-slate-950 p-2 text-[11px] leading-relaxed text-amber-50"><p class="font-black text-amber-200">屬性克制 / Attribute triangle</p><p>疫苗 Vaccine 克 病毒 Virus ×2。病毒 Virus 克 數據 Data ×2。數據 Data 克 疫苗 Vaccine ×2。反過來是劣勢 ×0.5。相同或自由 Same or Free ×1。</p><p id="attributeMatchLine">' + matchLine + '</p></div>';
       return '<section id="combatArena" class="relative space-y-3"><div class="panel space-y-2">' + sprite + '<h2 class="text-center font-black">' + esc(foe.name) + '</h2><p class="text-center text-xs font-mono text-cyan-200">屬性 / Attribute · ' + esc(foe.type || 'Free') + '</p>' + turnNote + hpRow('敵方 / Enemy', foe.hp, foe.maxHp, true) + resist + bodies + '</div>' + guide + '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">' + skills + '</div><div class="flex flex-wrap gap-2">' + items.join('') + '</div>' + partyStrip(room) + '<div class="panel text-[11px] text-cyan-100 space-y-1">' + (room.feed || []).slice(-4).map(line => '<p>' + esc(line) + '</p>').join('') + '</div></section>';
     }
@@ -2623,8 +2859,8 @@
       const pack = room.question || {};
       const mine = pack.by && meStudent ? (pack.by[meStudent.id] || pack.by[String(meStudent.id).toLowerCase()]) : null;
       const ends = pack.endsAt || 0;
-      const left = ends ? Math.max(0, ends - syncedNow()) : 20000;
-      const pct = Math.max(0, Math.min(100, Math.round(left / 20000 * 100)));
+      const left = ends ? Math.max(0, ends - syncedNow()) : 25000;
+      const pct = Math.max(0, Math.min(100, Math.round(left / 25000 * 100)));
       const cast = pack.cast || castOf('shrine');
       const roster = squadOrder(room).map(id => {
         const member = room.members[id];
@@ -2643,11 +2879,12 @@
       } else {
         const fill = String(mine.type || '').toUpperCase() === 'FILL';
         const options = fill
-          ? '<form class="flex gap-2" onsubmit="event.preventDefault()"><input id="dungeonFill" class="flex-1 min-h-12 rounded-2xl bg-slate-950 border border-cyan-400 px-3 text-white" autocomplete="off"><button type="button" data-act="fill" class="min-h-12 px-3 rounded-2xl bg-cyan-500 text-slate-950 font-black">送出 / Submit</button></form>'
+          ? '<form class="flex gap-2" onsubmit="event.preventDefault();document.querySelector(\'[data-act=fill]\')?.click();"><input id="dungeonFill" value="' + esc(fillDraft) + '" placeholder="輸入答案 / Type answer..." class="flex-1 min-h-12 rounded-2xl bg-slate-950 border border-cyan-400 px-3 text-white" autocomplete="off"><button type="button" data-act="fill" class="min-h-12 px-3 rounded-2xl bg-cyan-500 text-slate-950 font-black">送出 / Submit</button></form>'
           : optionList(mine.options).map((option, index) => '<button type="button" data-act="choice" data-index="' + index + '" class="quiz-choice tap rounded-2xl bg-slate-900 border border-cyan-700 text-left px-3 font-bold">' + esc(repairQuestionText(option)) + '</button>').join('');
         body = questionMediaHtml(mine.image) + '<h2 class="text-base font-black leading-snug">' + esc(repairQuestionText(mine.text)) + '</h2><div class="hp-bar"><div id="quizTimerFill" class="hp-fill" style="width:' + pct + '%"></div></div><p id="quizTimerLabel" class="text-[11px] text-slate-400">' + Math.ceil(left / 1000) + 's · 答錯不會倒下。 / A wrong answer does not faint you.</p><div id="quizChoices" class="quiz-choices">' + options + '</div>';
       }
-      return '<section id="riddleBox" class="sheet-wrap quiz-wrap fixed inset-0 z-30 bg-slate-950/80 flex items-center justify-center"><div class="sheet quiz-sheet panel"><div class="quiz-head"><div class="quiz-mark"><i class="fa-solid fa-question"></i></div><div class="min-w-0"><p class="text-xs font-black text-cyan-300">知識測驗 / Quiz</p><p class="text-[11px] text-slate-300 truncate">' + esc(cast.name || 'Quiz') + '</p></div></div>' + body + '<ul class="space-y-1">' + roster + '</ul></div></section>';
+      const timeoutBtn = '<button type="button" id="btnRiddleTimeoutClose" data-act="close-riddle" class="' + (left > 0 ? 'hidden ' : '') + 'tap w-full rounded-2xl bg-amber-500 text-slate-950 font-black text-xs mt-1">時間到，繼續下一層 / Time up — Continue</button>';
+      return '<section id="riddleBox" class="sheet-wrap quiz-wrap fixed inset-0 z-30 bg-slate-950/80 flex items-center justify-center"><div class="sheet quiz-sheet panel"><div class="quiz-head"><div class="quiz-mark"><i class="fa-solid fa-question"></i></div><div class="min-w-0"><p class="text-xs font-black text-cyan-300">知識測驗 / Quiz</p><p class="text-[11px] text-slate-300 truncate">' + esc(cast.name || 'Quiz') + '</p></div></div>' + body + timeoutBtn + '<ul class="space-y-1">' + roster + '</ul></div></section>';
     }
     function castCard(cast) {
       const who = cast || { name: 'Digimon', type: 'Free', img: '', icon: 'fa-paw' };
@@ -2662,40 +2899,50 @@
         const controls = isHost(room)
           ? '<button id="btnOasisHeal" data-act="oasis-heal" class="tap rounded-2xl bg-emerald-600 font-black">回復 40% HP，並復活倒下的數碼獸 / Heal 40% HP and revive fainted Digimon</button><button id="btnOasisFocus" data-act="oasis-focus" class="tap rounded-2xl bg-cyan-700 font-black">專注 2 回合與 6 MP / Focus 2 turns and 6 MP</button>'
           : '<p class="text-sm text-slate-400">隊長正在培養艙做選擇 / The host is choosing.</p>';
-        return '<section class="panel space-y-3">' + roomPicture(event.art || ROOM_ART.oasis, '休息培養艙 / Rest / Incubator') + '<h2 class="font-black text-emerald-300 text-center">休息培養艙 / Rest / Incubator</h2><p class="text-sm text-slate-300 text-center">回復會治療存活的數碼獸，並把倒下的數碼獸復活到 40% HP。只有隊長能選擇。 / Heal restores living Digimon and revives fainted ones to 40% HP. Only the host chooses.</p><div class="grid grid-cols-1 gap-2">' + controls + '</div></section>';
+        return '<section class="panel space-y-3">' + roomPicture(event.art || ROOM_ART.oasis, '休息培養艙 / Rest / Incubator') + '<h2 class="font-black text-emerald-300 text-center">休息培養艙 / Rest / Incubator</h2><p class="text-sm text-slate-300 text-center">回復會治療存活的數碼獸，並把倒下的數碼獸復活到 40% HP。只有隊長能選擇。 / Heal restores living Digimon and revives fainted ones to 40% HP. Only the host chooses.</p><div class="grid grid-cols-1 gap-2">' + controls + staleHostButton(room) + '</div></section>';
       }
       if (event.kind === 'merchant') {
         const bits = me ? (me.bits || 0) : 0;
         const rows = SHOP.map(item => '<button type="button" data-act="buy" data-item="' + item.id + '" ' + (bits < item.price ? 'disabled' : '') + ' class="tap rounded-2xl bg-slate-950 border border-amber-600 text-left px-3"><span class="font-black">' + esc(item.name) + '</span><span class="block text-xs text-amber-200">' + item.price + ' 數碼碎晶 / Bits · 我的 / mine ' + bits + '</span><span class="block text-[11px] text-slate-300 font-medium mt-1">' + esc(item.use || '') + '</span></button>').join('');
         const bag = me && me.bag ? '煙霧 / Smoke ' + me.bag.smoke + ' · 復活 / Revive ' + me.bag.revive + ' · 護盾 / Shield ' + me.bag.shield + ' · 肉 / Meat ' + me.bag.meat : '';
-        const leave = isHost(room) ? '<button id="btnLeaveNode" data-act="leave-node" class="tap w-full rounded-2xl bg-slate-800 font-black">離開商店 / Leave shop</button>' : '<p class="text-sm text-slate-400">用自己的碎晶購買。隊長離開時全隊前進。 / Buy with your own Bits. The host leads the squad on.</p>';
+        const leave = isHost(room) ? '<button id="btnLeaveNode" data-act="leave-node" class="tap w-full rounded-2xl bg-slate-800 font-black">離開商店 / Leave shop</button>' : '<p class="text-sm text-slate-400">用自己的碎晶購買。隊長離開時全隊前進。 / Buy with your own Bits. The host leads the squad on.</p>' + staleHostButton(room);
         return '<section class="panel space-y-3">' + roomPicture(event.art || ROOM_ART.merchant, '數碼商店 / Digital Shop') + who + '<h2 class="font-black text-amber-300 text-center">數碼商店 / Digital Shop</h2><p class="text-xs text-slate-300">每人用自己的數碼碎晶，買到自己的背包。離開迷宮後碎晶和道具會清零。 / Each tamer spends their own Digital Bits and keeps their own items. Bits and items reset when the dungeon ends.</p><p class="text-xs font-mono text-amber-100">' + bag + '</p><div class="grid grid-cols-1 gap-2">' + rows + '</div>' + leave + '</section>';
       }
       if (event.kind === 'baby') {
         const controls = isHost(room)
           ? '<div class="grid grid-cols-1 gap-2"><button id="btnFeedMeat" data-act="baby-feed" class="tap rounded-2xl bg-pink-700 font-black">用背包的肉餵食 / Feed bag meat</button><button data-act="baby-buy" class="tap rounded-2xl bg-amber-700 font-black">花 8 碎晶買肉並餵食 / Buy meat for 8 Bits</button><button id="btnIgnoreBaby" data-act="baby-ignore" class="tap rounded-2xl bg-slate-800 font-black">忽略 / Ignore</button></div>'
-          : '<p class="text-sm text-slate-400">等待隊長決定。 / Waiting for the host.</p>';
+          : '<p class="text-sm text-slate-400">等待隊長決定。 / Waiting for the host.</p>' + staleHostButton(room);
         return '<section class="panel space-y-3">' + art + who + '<h2 class="font-black text-center">受傷的幼年數碼獸 / Wounded Baby</h2><p class="text-sm text-slate-300">餵肉可以讓牠協助這一局的戰鬥。忽略就離開。買肉只用隊長自己的數碼碎晶。 / Feed meat and it helps for this run. Ignore it to leave. Buying meat spends the host\'s own Digital Bits.</p>' + controls + '</section>';
       }
       if (event.kind === 'shortcut') {
-        const follow = isHost(room) ? '<button id="btnLeaveNode" data-act="leave-node" class="tap w-full rounded-2xl bg-cyan-700 font-black">跟著走 / Follow</button>' : '<p class="text-sm text-slate-400">等待隊長。 / Waiting for the host.</p>';
+        const follow = isHost(room) ? '<button id="btnLeaveNode" data-act="leave-node" class="tap w-full rounded-2xl bg-cyan-700 font-black">跟著走 / Follow</button>' : '<p class="text-sm text-slate-400">等待隊長。 / Waiting for the host.</p>' + staleHostButton(room);
         return '<section class="panel space-y-3">' + art + who + '<h2 class="font-black text-cyan-200 text-center">隱藏捷徑 / Hidden Shortcut</h2><p class="text-sm text-slate-300">這條路沒有陷阱。每位存活隊員回復 10% HP、6 MP，並各自找到數碼碎晶。 / This path has no traps. Each living tamer restores 10% HP and 6 MP, and finds their own Digital Bits.</p>' + follow + '</section>';
       }
       if (event.kind === 'supply') {
         const names = { smoke: '煙霧彈 / Smoke Bomb', shield: '護盾電池 / Shield Battery', meat: '肉塊 / Meat', revive: '復活晶片 / Revive Chip' };
-        return '<section class="panel space-y-3">' + art + '<h2 class="font-black text-emerald-200 text-center">謎題補給 / Mystery Supply</h2><p class="text-sm text-slate-300">每位隊員獲得 ' + esc(names[event.item] || event.item) + '。這個道具只在這一局有效。 / Every member receives ' + esc(names[event.item] || event.item) + '. It lasts for this run only.</p>' + (isHost(room) ? '<button id="btnLeaveNode" data-act="leave-node" class="tap w-full rounded-2xl bg-emerald-600 font-black">收下 / Take it</button>' : '<p class="text-sm text-slate-400">等待隊長 / Waiting for the host.</p>') + '</section>';
+        return '<section class="panel space-y-3">' + art + '<h2 class="font-black text-emerald-200 text-center">謎題補給 / Mystery Supply</h2><p class="text-sm text-slate-300">每位隊員獲得 ' + esc(names[event.item] || event.item) + '。這個道具只在這一局有效。 / Every member receives ' + esc(names[event.item] || event.item) + '. It lasts for this run only.</p>' + (isHost(room) ? '<button id="btnLeaveNode" data-act="leave-node" class="tap w-full rounded-2xl bg-emerald-600 font-black">收下 / Take it</button>' : '<p class="text-sm text-slate-400">等待隊長 / Waiting for the host.</p>' + staleHostButton(room)) + '</section>';
       }
       if (event.kind === 'cache') {
-        return '<section class="panel space-y-3">' + art + '<h2 class="font-black text-amber-200 text-center">碎晶儲藏 / Bit Cache</h2><p class="text-sm text-slate-300">每位存活隊員獲得數碼碎晶 +' + (event.bits || 0) + '。這些碎晶只在這一局有效。 / Each living tamer receives Digital Bits +' + (event.bits || 0) + '. They exist only inside this run.</p>' + (isHost(room) ? '<button id="btnLeaveNode" data-act="leave-node" class="tap w-full rounded-2xl bg-amber-500 text-slate-950 font-black">繼續 / Continue</button>' : '<p class="text-sm text-slate-400">等待隊長 / Waiting for the host.</p>') + '</section>';
+        return '<section class="panel space-y-3">' + art + '<h2 class="font-black text-amber-200 text-center">碎晶儲藏 / Bit Cache</h2><p class="text-sm text-slate-300">每位存活隊員獲得數碼碎晶 +' + (event.bits || 0) + '。這些碎晶只在這一局有效。 / Each living tamer receives Digital Bits +' + (event.bits || 0) + '. They exist only inside this run.</p>' + (isHost(room) ? '<button id="btnLeaveNode" data-act="leave-node" class="tap w-full rounded-2xl bg-amber-500 text-slate-950 font-black">繼續 / Continue</button>' : '<p class="text-sm text-slate-400">等待隊長 / Waiting for the host.</p>' + staleHostButton(room)) + '</section>';
       }
-      return '<section class="panel space-y-3">' + art + who + '<h2 class="font-black text-center">光芒碎片 / Light Shard</h2><p class="text-sm">Salamon 交出光芒。光芒 +20。通關獎勵仍然是固定的 1000 EXP、1000 課堂金幣、5 張扭蛋券。 / Salamon shares Light +20. The clear reward stays 1000 EXP, 1000 classroom coins, and 5 gacha tickets.</p>' + (isHost(room) ? '<button id="btnVaultOk" data-act="leave-node" class="tap w-full rounded-2xl bg-amber-500 text-slate-950 font-black">收下 / Continue</button>' : '<p class="text-sm text-slate-400">等待隊長 / Waiting for the host.</p>') + '</section>';
+      return '<section class="panel space-y-3">' + art + who + '<h2 class="font-black text-center">光芒碎片 / Light Shard</h2><p class="text-sm">Salamon 交出光芒。光芒 +20。通關獎勵仍然是固定的 1000 EXP、1000 課堂金幣、5 張扭蛋券。 / Salamon shares Light +20. The clear reward stays 1000 EXP, 1000 classroom coins, and 5 gacha tickets.</p>' + (isHost(room) ? '<button id="btnVaultOk" data-act="leave-node" class="tap w-full rounded-2xl bg-amber-500 text-slate-950 font-black">收下 / Continue</button>' : '<p class="text-sm text-slate-400">等待隊長 / Waiting for the host.</p>' + staleHostButton(room)) + '</section>';
     }
     function renderSettlement(room) {
       const result = room.result || {};
       if (result.kind === 'victory') {
-        return '<section id="victoryModal" class="sheet-wrap fixed inset-0 z-40 bg-slate-950/80 flex items-end sm:items-center justify-center p-3"><div class="sheet panel space-y-3">' + roomPicture(ROOM_ART.boss, '首領傳送門 / Cyber Boss Portal') + '<h2 class="text-2xl font-black text-amber-200">第二十層清除 / Floor 20 clear</h2><p class="text-sm text-slate-200">' + esc(result.bossName || 'Mega') + ' 倒下了。每位參加者都獲得這份課堂獎勵。這一局的數碼碎晶、等級和道具已經清零。 / ' + esc(result.bossName || 'Mega') + ' has fallen. Every participant receives this classroom reward. Digital Bits, run levels, and items are now zero.</p><ul class="text-sm font-mono space-y-1"><li>EXP +' + result.exp + '</li><li>課堂金幣 / Classroom coins +' + result.coins + '</li><li>扭蛋券 / Gacha tickets +' + result.tickets + '</li></ul><a href="index.html" class="tap flex items-center justify-center rounded-2xl bg-cyan-600 font-black">返回課堂 / Return</a></div></section>';
+        const myId = myGateId();
+        const isClaimed = (victoryClaimCode === String(room.code || '') && victoryClaimState === 'claimed')
+          || (meStudent && String(meStudent.dungeonRewardCode || '') === String(room.code || ''))
+          || !!(result.claimedBy && result.claimedBy[myId]);
+        const isError = victoryClaimState === 'error' && !isClaimed;
+        const statusBanner = isClaimed
+          ? '<p class="rounded-xl bg-emerald-950/80 border border-emerald-400/70 px-3 py-2 text-xs font-black text-emerald-200">✅ 獎勵已成功發放到你的課堂帳號！ / Rewards credited to your classroom account!</p>'
+          : (isError
+            ? '<div class="space-y-2"><p class="rounded-xl bg-rose-950/80 border border-rose-400/70 px-3 py-2 text-xs font-black text-rose-200">⚠️ 獎勵同步未完成，請點擊重試。 / Reward sync interrupted — tap Retry.</p><button type="button" data-act="retry-claim" class="tap w-full rounded-2xl bg-amber-500 text-slate-950 font-black text-sm">重新領取獎勵 / Retry Claim</button></div>'
+            : '<p class="rounded-xl bg-cyan-950/80 border border-cyan-400/70 px-3 py-2 text-xs font-black text-cyan-200">⏳ 正在將通關獎勵寫入你的課堂帳號… / Saving rewards to your classroom account…</p>');
+        return '<section id="victoryModal" class="sheet-wrap fixed inset-0 z-40 bg-slate-950/80 flex items-end sm:items-center justify-center p-3"><div class="sheet panel space-y-3">' + roomPicture(ROOM_ART.boss, '首領傳送門 / Cyber Boss Portal') + '<h2 class="text-2xl font-black text-amber-200">第二十層清除 / Floor 20 clear</h2><p class="text-sm text-slate-200">' + esc(result.bossName || 'Mega') + ' 倒下了。每位參加者都獲得這份課堂獎勵。這一局的數碼碎晶、等級和道具已經清零。 / ' + esc(result.bossName || 'Mega') + ' has fallen. Every participant receives this classroom reward. Digital Bits, run levels, and items are now zero.</p><ul class="text-sm font-mono space-y-1"><li>EXP +' + result.exp + '</li><li>課堂金幣 / Classroom coins +' + result.coins + '</li><li>扭蛋券 / Gacha tickets +' + result.tickets + '</li></ul>' + statusBanner + '<button type="button" data-act="return-class" ' + (!isClaimed && !isError ? 'disabled' : '') + ' class="tap w-full flex items-center justify-center rounded-2xl ' + (!isClaimed && !isError ? 'bg-slate-700 text-slate-400' : 'bg-cyan-600 text-white') + ' font-black">返回課堂 / Return to Class</button></div></section>';
       }
-      return '<section id="defeatModal" class="sheet-wrap fixed inset-0 z-40 bg-slate-950/80 flex items-end sm:items-center justify-center p-3"><div class="sheet panel space-y-3"><h2 class="text-2xl font-black text-rose-200">全員倒下 / Squad down</h2><p class="text-sm">到達樓層 / Reached floor ' + result.floor + '/' + RUN_FLOORS + '。' + esc(result.killer || 'Digital Matrix') + ' 讓全隊的數碼獸倒下。數碼碎晶已清零。回到課堂後要用復活問答才能起來。 / That Digimon fainted the whole squad. Digital Bits are cleared. Back in class, the revive quiz is the way back up.</p><a href="index.html" class="tap flex items-center justify-center rounded-2xl bg-slate-700 font-black">離開 / Exit</a></div></section>';
+      return '<section id="defeatModal" class="sheet-wrap fixed inset-0 z-40 bg-slate-950/80 flex items-end sm:items-center justify-center p-3"><div class="sheet panel space-y-3"><h2 class="text-2xl font-black text-rose-200">全員倒下 / Squad down</h2><p class="text-sm">到達樓層 / Reached floor ' + result.floor + '/' + RUN_FLOORS + '。' + esc(result.killer || 'Digital Matrix') + ' 讓全隊的數碼獸倒下。數碼碎晶已清零。回到課堂後要用復活問答才能起來。 / That Digimon fainted the whole squad. Digital Bits are cleared. Back in class, the revive quiz is the way back up.</p><button type="button" data-act="return-class" class="tap w-full flex items-center justify-center rounded-2xl bg-slate-700 font-black">離開 / Exit</button></div></section>';
     }
     function render() {
       if (!gate) return;
@@ -2719,6 +2966,9 @@
       if (room && room.status === 'defeat') html = '<section class="panel space-y-2"><h2 class="font-black text-rose-200">返回課堂 / Returning to class</h2><p class="text-sm">全員倒下。接下來打開課堂的死亡畫面，不會登出。 / The squad is down. The classroom death screen opens next, and you stay signed in.</p></section>';
       const typing = document.activeElement && document.activeElement.id === 'joinCode';
       const draft = typing ? document.activeElement.value : joinDraft;
+      const typingFill = document.activeElement && document.activeElement.id === 'dungeonFill';
+      const curFill = typingFill ? document.activeElement.value : fillDraft;
+      if (!room || room.status !== 'riddle') fillDraft = '';
       app.innerHTML = html;
       mountQuestionMedia(app);
       const input = document.getElementById('joinCode');
@@ -2726,6 +2976,12 @@
         input.value = draft;
         joinDraft = draft;
         if (typing) input.focus();
+      }
+      const fillInput = document.getElementById('dungeonFill');
+      if (fillInput) {
+        fillInput.value = curFill;
+        fillDraft = curFill;
+        if (typingFill) fillInput.focus();
       }
       spawnFloats(room);
       if (window.__DIGI_TEST_DB) window.currentRoom = currentRoom;
@@ -2795,17 +3051,33 @@
         render();
         return;
       }
+      if (act === 'return-class') return returnToClassroom();
+      if (act === 'retry-claim') {
+        victoryClaimState = 'idle';
+        return grantIfNeeded();
+      }
+      if (act === 'take-host') {
+        return commit({ type: 'takeHost', memberId: myGateId(), now: syncedNow() });
+      }
+      if (act === 'proxy-basic') {
+        return commit({ type: 'act', memberId: myGateId(), kind: 'proxyBasic', targetId: selectedBody });
+      }
+      if (act === 'close-riddle') {
+        return commit({ type: 'closeRiddle', memberId: myGateId(), now: syncedNow() });
+      }
       if (act === 'confirm') {
         if (!isHost(currentRoom)) return;
         const nodeId = pendingNode;
         pendingNode = '';
         await whenQuestionsReady();
-        await commit({ type: 'choose', nodeId: nodeId, memberId: gate.id, now: offsetReady ? syncedNow() : 0, bank: questionBank(), banks: banksPayload() });
+        await commit({ type: 'choose', nodeId: nodeId, memberId: myGateId(), now: syncedNow(), bank: questionBank(), banks: banksPayload() });
         return;
       }
       if (act === 'fill') {
         const input = document.getElementById('dungeonFill');
-        return commit({ type: 'answer', memberId: gate.id, choice: input ? input.value : '' });
+        const val = input ? input.value : fillDraft;
+        fillDraft = '';
+        return commit({ type: 'answer', memberId: myGateId(), choice: val });
       }
       if (act === 'choice') {
         const member = myMember(currentRoom);
@@ -2814,37 +3086,47 @@
         const options = optionList(mine && mine.options);
         const index = Number(button.dataset.index);
         const choice = options[index] != null ? options[index] : String(button.textContent || '').trim();
-        return commit({ type: 'answer', memberId: member ? member.id : gate.id, choice: choice });
+        return commit({ type: 'answer', memberId: member ? member.id : myGateId(), choice: choice });
       }
-      if (act === 'oasis-heal') return commit({ type: 'oasis', memberId: gate.id, choice: 'heal' });
-      if (act === 'oasis-focus') return commit({ type: 'oasis', memberId: gate.id, choice: 'focus' });
-      if (act === 'leave-node') return commit({ type: 'leaveNode', memberId: gate.id });
+      if (act === 'oasis-heal') return commit({ type: 'oasis', memberId: myGateId(), choice: 'heal' });
+      if (act === 'oasis-focus') return commit({ type: 'oasis', memberId: myGateId(), choice: 'focus' });
+      if (act === 'leave-node') return commit({ type: 'leaveNode', memberId: myGateId() });
       if (act === 'buy') return buyItem(button.dataset.item);
       if (act === 'baby-feed') return feedOrBuy(false);
       if (act === 'baby-buy') return feedOrBuy(true);
-      if (act === 'baby-ignore') return commit({ type: 'baby', memberId: gate.id, feed: false });
+      if (act === 'baby-ignore') return commit({ type: 'baby', memberId: myGateId(), feed: false });
       if (act === 'body') {
         selectedBody = button.dataset.body;
         render();
         return;
       }
       if (act === 'basic') {
-        return commit({ type: 'act', memberId: gate.id, kind: 'basic', targetId: selectedBody });
+        return commit({ type: 'act', memberId: myGateId(), kind: 'basic', targetId: selectedBody });
       }
       if (act === 'skill') {
-        return commit({ type: 'act', memberId: gate.id, kind: 'skill', skill: Number(button.dataset.skill) || 0, targetId: selectedBody });
+        return commit({ type: 'act', memberId: myGateId(), kind: 'skill', skill: Number(button.dataset.skill) || 0, targetId: selectedBody });
       }
-      if (act === 'item-smoke') return commit({ type: 'act', memberId: gate.id, kind: 'smoke' });
-      if (act === 'item-shield') return commit({ type: 'act', memberId: gate.id, kind: 'shield' });
-      if (act === 'revive') return commit({ type: 'act', memberId: gate.id, kind: 'revive', allyId: button.dataset.ally });
-      if (act === 'sacrifice') return commit({ type: 'act', memberId: gate.id, kind: 'sacrifice', allyId: button.dataset.ally });
+      if (act === 'item-smoke') return commit({ type: 'act', memberId: myGateId(), kind: 'smoke' });
+      if (act === 'item-shield') return commit({ type: 'act', memberId: myGateId(), kind: 'shield' });
+      if (act === 'revive') return commit({ type: 'act', memberId: myGateId(), kind: 'revive', allyId: button.dataset.ally });
+      if (act === 'sacrifice') return commit({ type: 'act', memberId: myGateId(), kind: 'sacrifice', allyId: button.dataset.ally });
     }
 
     async function boot() {
       if (!gate) return;
+      const backBtn = document.getElementById('btnBackClass');
+      if (backBtn) {
+        backBtn.addEventListener('click', event => {
+          if (currentRoom && (currentRoom.status === 'victory' || currentRoom.status === 'defeat')) {
+            event.preventDefault();
+            returnToClassroom();
+          }
+        });
+      }
       document.getElementById('app').addEventListener('click', onAppClick);
       document.getElementById('app').addEventListener('input', event => {
         if (event.target.id === 'joinCode') joinDraft = event.target.value;
+        if (event.target.id === 'dungeonFill') fillDraft = event.target.value;
       });
       db = window.__DIGI_TEST_DB || null;
       if (!db) {
@@ -2931,25 +3213,32 @@
       if (savedRoom) listenRoom(savedRoom);
       else render();
       clockTimer = setInterval(() => {
-        if (!currentRoom || currentRoom.status !== 'riddle') return;
-        if (isHost(currentRoom) && offsetReady) {
+        if (!currentRoom) return;
+        if (currentRoom.status === 'riddle') {
           const question = currentRoom.question;
           if (question && question.by) {
             const pending = Object.keys(question.by).some(id => {
               const member = currentRoom.members[id];
               return member && member.hp > 0 && !member.fainted && question.by[id] && !question.by[id].answered;
             });
-            if (pending && !question.endsAt) {
+            if (pending && !question.endsAt && isHost(currentRoom)) {
               commit({ type: 'armRiddle', now: syncedNow() });
               return;
             }
-            if (pending && syncedNow() >= question.endsAt) {
-              commit({ type: 'closeRiddle', memberId: gate.id });
+            const nowTs = syncedNow();
+            const grace = isHost(currentRoom) ? 0 : 1500;
+            if (pending && question.endsAt && nowTs >= question.endsAt + grace && myMember(currentRoom)) {
+              commit({ type: 'closeRiddle', memberId: myGateId(), now: nowTs });
               return;
             }
           }
+          if (!paintQuizTimer() && !document.getElementById('riddleBox')) render();
+          return;
         }
-        if (!paintQuizTimer() && !document.getElementById('riddleBox')) render();
+        if ((currentRoom.status === 'map' || currentRoom.status === 'event' || currentRoom.status === 'combat') && !isHost(currentRoom) && myMember(currentRoom)) {
+          const age = syncedNow() - (Number(currentRoom.updatedAt) || 0);
+          if (age >= 25000 && !document.querySelector('[data-act="take-host"]')) render();
+        }
       }, 400);
     }
 
