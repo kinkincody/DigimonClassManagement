@@ -374,7 +374,7 @@
       border-color: rgba(244, 114, 182, 0.7);
     }
 
-    /* ✨ Live2D 5-Layer Idle Animation Engine (Rookie+ Digimon) */
+    /* ✨ Live2D 5-Layer Idle Animation Engine (Rookie+ Digimon) + Lite Roster Mode */
     .live2d-source-hidden { display: none !important; }
     .live2d-rig {
       position: relative;
@@ -383,7 +383,6 @@
       height: 100%;
       aspect-ratio: 1 / 1;
       pointer-events: none;
-      will-change: transform;
     }
     .live2d-hero {
       width: 86%;
@@ -392,6 +391,9 @@
       z-index: 10;
       transition: transform 0.3s ease;
       filter: drop-shadow(0 0 14px rgba(56, 189, 248, 0.48));
+    }
+    .live2d-hero .live2d-layer {
+      will-change: transform;
     }
     .group:hover .live2d-hero {
       transform: scale(1.05);
@@ -404,7 +406,6 @@
       object-fit: contain;
       pointer-events: none;
       user-select: none;
-      will-change: transform;
     }
     .live2d-base {
       z-index: 1;
@@ -426,8 +427,41 @@
       z-index: 5;
       animation: live2d-head-idle 3.2s ease-in-out -0.28s infinite;
     }
-    .live2d-paused .live2d-layer {
+    .live2d-lite-idle {
+      animation: live2d-lite-breathe 3.2s ease-in-out infinite;
+      pointer-events: none;
+      user-select: none;
+    }
+    .live2d-paused .live2d-layer,
+    .live2d-paused .live2d-lite-idle,
+    .live2d-lite-idle.live2d-paused {
       animation-play-state: paused !important;
+    }
+    /* Pause all hidden tab/modal animations to save GPU/CPU */
+    .hidden .live2d-layer,
+    .hidden .live2d-lite-idle,
+    .hidden .stage-particle,
+    .hidden .digi-aura-ring-outer,
+    .hidden .digi-aura-ring-inner,
+    .hidden .digi-pedestal,
+    .hidden .animate-pulse,
+    .hidden .animate-bounce,
+    .hidden .bounty-card-glow,
+    .hidden .quiz-active-glow {
+      animation: none !important;
+    }
+    /* Virtualize off-screen cards/rows for instant scroll & modal open */
+    .perf-card {
+      content-visibility: auto;
+      contain-intrinsic-size: auto 150px;
+    }
+    .perf-row {
+      content-visibility: auto;
+      contain-intrinsic-size: auto 68px;
+    }
+    @keyframes live2d-lite-breathe {
+      0%, 100% { transform: translateY(0%) scaleY(1) scaleX(1) rotate(-0.8deg); }
+      50% { transform: translateY(-2.4%) scaleY(1.032) scaleX(0.985) rotate(1.1deg); }
     }
     @keyframes live2d-base-breathe {
       0%, 100% { transform: scaleY(1) scaleX(1); }
@@ -1035,7 +1069,7 @@
   </div>
 
   <!-- Main Top Bar -->
-  <header id="mainHeader" class="bg-slate-900/90 border-b border-cyan-500/30 sticky top-0 z-50 backdrop-blur px-3 sm:px-6 py-2 sm:py-3 flex flex-wrap justify-between items-center gap-2 hidden">
+  <header id="mainHeader" class="bg-slate-900/95 border-b border-cyan-500/30 sticky top-0 z-50 px-3 sm:px-6 py-2 sm:py-3 flex flex-wrap justify-between items-center gap-2 hidden">
     <div class="flex items-center gap-2 min-w-0 max-w-full">
       <div id="headerDigiviceIcon" class="w-9 h-9 shrink-0 rounded-lg bg-cyan-500/20 border border-cyan-400 flex items-center justify-center text-cyan-400 font-pixel text-xs transition-colors">
         D-3
@@ -1877,7 +1911,7 @@
 
   <!-- Gacha Capsule Modal -->
 <!-- 🏬 數碼黑市與道具商店 Modal -->
-<div id="modalShop" class="fixed inset-0 bg-slate-950/90 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden">
+<div id="modalShop" class="fixed inset-0 bg-slate-950/94 z-50 flex items-center justify-center p-4 hidden">
   <div class="bg-slate-900 border-2 border-yellow-500/60 rounded-3xl max-w-3xl w-full max-h-[90vh] flex flex-col p-6 text-slate-200 shadow-2xl relative">
     <div class="flex justify-between items-center border-b border-slate-800 pb-3">
       <div class="flex items-center gap-2.5">
@@ -1928,7 +1962,7 @@
     <div id="bagItemsContainer" class="flex-1 overflow-y-auto custom-scrollbar my-3 space-y-3 pr-1"></div>
   </div>
 </div>
-  <div id="modalGacha" class="fixed inset-0 bg-slate-950/90 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden">
+  <div id="modalGacha" class="fixed inset-0 bg-slate-950/94 z-50 flex items-center justify-center p-4 hidden">
     <div class="bg-slate-900 border-2 border-amber-500/60 rounded-3xl max-w-2xl w-full max-h-[90vh] flex flex-col p-6 text-slate-200 shadow-2xl relative overflow-hidden">
       <div class="flex justify-between items-center border-b border-slate-800 pb-3">
         <div class="flex items-center gap-2.5">
@@ -1987,7 +2021,7 @@
   </div>
 
   <!-- Evolution Tree Modal -->
-  <div id="modalEvoTree" class="fixed inset-0 bg-slate-950/85 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+  <div id="modalEvoTree" class="fixed inset-0 bg-slate-950/92 z-50 flex items-center justify-center p-4 hidden">
     <div class="bg-slate-900 border border-cyan-500/40 rounded-2xl max-w-5xl w-full max-h-[90vh] flex flex-col p-6 text-slate-200 shadow-2xl">
       <div class="flex justify-between items-center border-b border-slate-800 pb-3">
         <div>
@@ -2017,8 +2051,33 @@
     </div>
   </div>
 
+  <!-- 📺 大螢幕投影模式 (Module F: Classroom Projector / TV Mode — Zero Admin/Spy Leakage) -->
+  <div id="modalTeacherProjector" class="hidden fixed inset-0 z-[100020] bg-gradient-to-br from-slate-950 via-indigo-950/90 to-slate-950 flex flex-col p-4 sm:p-6 overflow-hidden">
+    <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-cyan-500/40 shrink-0">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-cyan-500/20 border-2 border-cyan-400 flex items-center justify-center text-cyan-300 text-xl shadow-[0_0_20px_rgba(56,189,248,0.4)]">
+          <i class="fa-solid fa-tv"></i>
+        </div>
+        <div>
+          <h2 id="projectorClassTitle" class="text-lg sm:text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 via-white to-amber-300 tracking-wide">DIGIMON CLASSROOM BOARD</h2>
+          <p id="projectorLiveFeedLine" class="text-xs sm:text-sm text-cyan-200/90 font-bold truncate max-w-[55vw]">🌐 數碼世界大螢幕即時投影中 / Live Classroom Display</p>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <div id="projectorTimerBox" class="hidden px-4 py-1.5 rounded-2xl bg-indigo-950/90 border-2 border-cyan-400 text-cyan-200 font-mono text-2xl sm:text-3xl font-black tracking-widest shadow-lg">03:00</div>
+        <div class="flex rounded-xl bg-slate-900 p-1 border border-slate-700 text-xs font-black">
+          <button type="button" id="btnProjTabWall" onclick="setProjectorView('wall')" class="px-3 py-1.5 rounded-lg bg-cyan-600 text-white cursor-pointer">👥 數碼牆 Wall</button>
+          <button type="button" id="btnProjTabRank" onclick="setProjectorView('rank')" class="px-3 py-1.5 rounded-lg text-slate-300 hover:text-white cursor-pointer">🏆 榮譽榜 Rank</button>
+        </div>
+        <button type="button" onclick="startRandomPicker(false, false)" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-500 text-slate-950 font-black text-xs shadow cursor-pointer active:scale-95">🎲 幸運抽學生 Draw</button>
+        <button type="button" onclick="closeTeacherProjectorModal()" class="px-4 py-2 rounded-xl bg-rose-950 hover:bg-rose-900 border border-rose-500 text-rose-200 font-black text-xs cursor-pointer active:scale-95">✕ 結束投影 Exit</button>
+      </div>
+    </div>
+    <div id="projectorBody" class="flex-1 overflow-y-auto custom-scrollbar pt-4 pb-2"></div>
+  </div>
+
   <!-- 🏅 Achievements Wall Modal (12 Unlockable Badges + Equip) -->
-  <div id="modalAchievements" class="fixed inset-0 bg-slate-950/88 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden">
+  <div id="modalAchievements" class="fixed inset-0 bg-slate-950/92 z-50 flex items-center justify-center p-4 hidden">
     <div class="bg-slate-900 border-2 border-amber-400/60 rounded-3xl max-w-2xl w-full max-h-[86vh] flex flex-col p-5 text-slate-200 shadow-2xl space-y-3">
       <div class="flex justify-between items-center border-b border-slate-800 pb-3">
         <div class="flex items-center gap-2.5">
@@ -2041,7 +2100,7 @@
   </div>
 
   <!-- Class Leaderboard Modal (Upgraded 3-Category Honor Board) -->
-  <div id="modalLeaderboard" class="fixed inset-0 bg-slate-950/85 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+  <div id="modalLeaderboard" class="fixed inset-0 bg-slate-950/92 z-50 flex items-center justify-center p-4 hidden">
     <div class="bg-slate-900 border-2 border-amber-500/50 rounded-3xl max-w-2xl w-full max-h-[85vh] flex flex-col p-5 text-slate-200 shadow-2xl space-y-3">
       <div class="flex justify-between items-center border-b border-slate-800 pb-3">
         <div class="flex items-center gap-2.5">
@@ -2191,7 +2250,7 @@
       </div>
     </div>
   </div>
-  <div id="modalDigiDex" class="fixed inset-0 bg-slate-950/90 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden">
+  <div id="modalDigiDex" class="fixed inset-0 bg-slate-950/94 z-50 flex items-center justify-center p-4 hidden">
     <div class="bg-slate-900 border-2 border-cyan-500/50 rounded-3xl max-w-4xl w-full max-h-[90vh] flex flex-col p-6 text-slate-200 shadow-2xl">
       <div class="flex justify-between items-center border-b border-slate-800 pb-3">
         <div class="flex items-center gap-3">
@@ -3847,16 +3906,17 @@ const DIGIMON_DB = {
       } catch (e) {}
     }
 
-    function buildLive2dLayersHtml(cleanId) {
+    function buildLive2dLayersHtml(cleanId, eager) {
       const p = LIVE2D_RIGS[cleanId] || [50, 92, 62, 35, 45, 36, 64];
       const [cx, footY, torsoY, neckY, shY, shLX, shRX] = p;
       const base = `./images/live2d/${cleanId}`;
+      const loadAttr = eager ? 'decoding="async"' : 'loading="lazy" decoding="async"';
       return [
-        `<img src="${base}/base.png" class="live2d-layer live2d-base" style="transform-origin:${cx}% ${footY}%" draggable="false" alt="" onerror="live2dFallbackToStatic(this)">`,
-        `<img src="${base}/left.png" class="live2d-layer live2d-left" style="transform-origin:${shLX}% ${shY}%" draggable="false" alt="" onerror="live2dFallbackToStatic(this)">`,
-        `<img src="${base}/right.png" class="live2d-layer live2d-right" style="transform-origin:${shRX}% ${shY}%" draggable="false" alt="" onerror="live2dFallbackToStatic(this)">`,
-        `<img src="${base}/torso.png" class="live2d-layer live2d-torso" style="transform-origin:${cx}% ${torsoY}%" draggable="false" alt="" onerror="live2dFallbackToStatic(this)">`,
-        `<img src="${base}/head.png" class="live2d-layer live2d-head" style="transform-origin:${cx}% ${neckY}%" draggable="false" alt="" onerror="live2dFallbackToStatic(this)">`
+        `<img src="${base}/base.png" class="live2d-layer live2d-base" style="transform-origin:${cx}% ${footY}%" ${loadAttr} draggable="false" alt="" onerror="live2dFallbackToStatic(this)">`,
+        `<img src="${base}/left.png" class="live2d-layer live2d-left" style="transform-origin:${shLX}% ${shY}%" ${loadAttr} draggable="false" alt="" onerror="live2dFallbackToStatic(this)">`,
+        `<img src="${base}/right.png" class="live2d-layer live2d-right" style="transform-origin:${shRX}% ${shY}%" ${loadAttr} draggable="false" alt="" onerror="live2dFallbackToStatic(this)">`,
+        `<img src="${base}/torso.png" class="live2d-layer live2d-torso" style="transform-origin:${cx}% ${torsoY}%" ${loadAttr} draggable="false" alt="" onerror="live2dFallbackToStatic(this)">`,
+        `<img src="${base}/head.png" class="live2d-layer live2d-head" style="transform-origin:${cx}% ${neckY}%" ${loadAttr} draggable="false" alt="" onerror="live2dFallbackToStatic(this)">`
       ].join('');
     }
 
@@ -3865,17 +3925,24 @@ const DIGIMON_DB = {
       const sizeClass = o.sizeClass || 'w-full h-full';
       const extraClass = o.extraClass || '';
       const paused = Boolean(o.paused);
+      const useFullRig = o.mode === 'full';
       const d = DIGIMON_DB[digiId] || DIGIMON_DB[String(digiId || '').toLowerCase()] || DIGIMON_DB['digitama1'];
       const cleanId = getLive2dId(digiId);
       const safeName = String(d.name || '').replace(/"/g, '&quot;');
-      if (cleanId) {
+      if (cleanId && useFullRig) {
         return `<div class="live2d-sprite-wrap relative flex items-center justify-center ${sizeClass} ${extraClass}">`
-          + `<div class="live2d-rig${paused ? ' live2d-paused' : ''}" data-live2d-id="${cleanId}">${buildLive2dLayersHtml(cleanId)}</div>`
-          + `<img src="${getDigiImgSrc(digiId)}" onerror="this.onerror=null;this.src='${d.svg}';" class="live2d-source-hidden max-w-full max-h-full object-contain" alt="${safeName}">`
+          + `<div class="live2d-rig${paused ? ' live2d-paused' : ''}" data-live2d-id="${cleanId}">${buildLive2dLayersHtml(cleanId, false)}</div>`
+          + `<img src="${getDigiImgSrc(digiId)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='${d.svg}';" class="live2d-source-hidden max-w-full max-h-full object-contain" alt="${safeName}">`
+          + `</div>`;
+      }
+      if (cleanId) {
+        const p = LIVE2D_RIGS[cleanId] || [50, 92];
+        return `<div class="live2d-sprite-wrap relative flex items-center justify-center ${sizeClass} ${extraClass}">`
+          + `<img src="${getDigiImgSrc(digiId)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='${d.svg}';" class="max-w-full max-h-full object-contain live2d-lite-idle${paused ? ' live2d-paused' : ''}" style="transform-origin:${p[0]}% ${p[1]}%" draggable="false" alt="${safeName}">`
           + `</div>`;
       }
       const staticSize = o.staticClass || 'max-w-full max-h-full';
-      return `<img src="${getDigiImgSrc(digiId)}" onerror="this.onerror=null;this.src='${d.svg}';" class="${staticSize} object-contain ${extraClass}" alt="${safeName}">`;
+      return `<img src="${getDigiImgSrc(digiId)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='${d.svg}';" class="${staticSize} object-contain ${extraClass}" alt="${safeName}">`;
     }
 
     function getDigiImgSrc(digiId) {
@@ -3901,17 +3968,21 @@ const DIGIMON_DB = {
         d.svg
       ].filter(Boolean);
 
-      let fallbackIndex = 0;
-      imgEl.onerror = function() {
-        fallbackIndex++;
-        if (fallbackIndex < fallbackList.length) {
-          this.src = fallbackList[fallbackIndex];
-        } else {
-          this.onerror = null;
-          this.src = d.svg;
-        }
-      };
-      imgEl.src = fallbackList[0];
+      const digiKey = String(digiId || '');
+      if (imgEl.dataset.digiId !== digiKey || !imgEl.getAttribute('src')) {
+        imgEl.dataset.digiId = digiKey;
+        let fallbackIndex = 0;
+        imgEl.onerror = function() {
+          fallbackIndex++;
+          if (fallbackIndex < fallbackList.length) {
+            this.src = fallbackList[fallbackIndex];
+          } else {
+            this.onerror = null;
+            this.src = d.svg;
+          }
+        };
+        imgEl.src = fallbackList[0];
+      }
 
       // Live2D Idle Animation mount for all Rookie+ Digimon across Student / Teacher / Superadmin
       const parent = imgEl.parentElement;
@@ -3935,7 +4006,7 @@ const DIGIMON_DB = {
         rig.style.display = '';
         if (rig.getAttribute('data-live2d-id') !== liveId) {
           rig.setAttribute('data-live2d-id', liveId);
-          rig.innerHTML = buildLive2dLayersHtml(liveId);
+          rig.innerHTML = buildLive2dLayersHtml(liveId, isHero);
         }
       } else {
         imgEl.classList.remove('live2d-source-hidden');
@@ -8071,8 +8142,12 @@ const PASSWORD_KDF_ITERS = 40000;
       if (saveLocalCache.timer) return;
       saveLocalCache.timer = setTimeout(() => {
         saveLocalCache.timer = null;
-        writeLocalCacheNow();
-      }, 800);
+        if (typeof window.requestIdleCallback === 'function') {
+          window.requestIdleCallback(() => writeLocalCacheNow(), { timeout: 1500 });
+        } else {
+          setTimeout(writeLocalCacheNow, 25);
+        }
+      }, 2500);
     }
 
     function flushLocalCache() {
@@ -8102,44 +8177,50 @@ const PASSWORD_KDF_ITERS = 40000;
       const viewRaid = document.getElementById('teacherSubViewRaid');
       const viewShare = document.getElementById('teacherSubViewShare');
 
-      // 重置所有樣式
+      // 重置所有樣式（保留兩行中英對照結構）
+      const tabBase = "w-full py-2 px-1.5 rounded-xl text-[11px] font-black transition cursor-pointer active:scale-95 flex flex-col items-center justify-center gap-0.5 text-center leading-tight";
       [btnMain, btnFaction, btnQuiz, btnExam, btnMsg, btnTest, btnRaid, btnShare].forEach(b => {
-        if (b) b.className = "w-full py-2.5 rounded-lg text-xs font-black transition text-slate-400 hover:text-white cursor-pointer active:scale-95 flex items-center justify-center gap-2 text-center";
+        if (b) b.className = `${tabBase} text-slate-400 hover:text-white${b === btnMsg ? ' relative' : ''}`;
       });
       [viewMain, viewFaction, viewQuiz, viewExam, viewMsg, viewTest, viewRaid, viewShare].forEach(v => {
         if (v) v.classList.add('hidden');
       });
 
       if (tabName === 'main') {
-        if (btnMain) btnMain.className = "w-full py-2.5 rounded-lg text-xs font-black transition bg-cyan-600 text-white cursor-pointer active:scale-95 flex items-center justify-center gap-2 text-center";
+        if (btnMain) btnMain.className = `${tabBase} bg-cyan-600 text-white shadow`;
         if (viewMain) viewMain.classList.remove('hidden');
+        populateTeacherBountySelect();
+        updateClassBanButtonUI();
+        updateAttackBanButtonUI();
+        renderTeacherGrid();
       } else if (tabName === 'faction') {
-        if (btnFaction) btnFaction.className = "w-full py-2.5 rounded-lg text-xs font-black transition bg-gradient-to-r from-indigo-600 to-cyan-600 text-white cursor-pointer active:scale-95 flex items-center justify-center gap-2 text-center";
+        if (btnFaction) btnFaction.className = `${tabBase} bg-gradient-to-r from-indigo-600 to-cyan-600 text-white shadow`;
         if (viewFaction) viewFaction.classList.remove('hidden');
+        renderTeacherFactionPanel();
         renderTeacherTerritory();
       } else if (tabName === 'quiz') {
-        if (btnQuiz) btnQuiz.className = "w-full py-2.5 rounded-lg text-xs font-black transition bg-gradient-to-r from-amber-600 to-yellow-600 text-slate-950 cursor-pointer active:scale-95 flex items-center justify-center gap-2 text-center";
+        if (btnQuiz) btnQuiz.className = `${tabBase} bg-gradient-to-r from-amber-500 to-yellow-500 text-slate-950 shadow`;
         if (viewQuiz) viewQuiz.classList.remove('hidden');
         renderTeacherQuizLiveDashboard();
       } else if (tabName === 'exam') {
-        if (btnExam) btnExam.className = "w-full py-2.5 rounded-lg text-xs font-black transition bg-gradient-to-r from-indigo-600 to-purple-600 text-white cursor-pointer active:scale-95 flex items-center justify-center gap-2 text-center";
+        if (btnExam) btnExam.className = `${tabBase} bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow`;
         if (viewExam) viewExam.classList.remove('hidden');
         renderTeacherExamDashboard();
       } else if (tabName === 'msg') {
-        if (btnMsg) btnMsg.className = "w-full py-2.5 rounded-lg text-xs font-black transition bg-gradient-to-r from-cyan-600 to-blue-600 text-white cursor-pointer active:scale-95 flex items-center justify-center gap-2 text-center";
+        if (btnMsg) btnMsg.className = `${tabBase} bg-gradient-to-r from-cyan-600 to-blue-600 text-white shadow relative`;
         if (viewMsg) viewMsg.classList.remove('hidden');
         chatRenderSignatures.teacherChatMessagesList = '';
         renderTeacherClassChat();
       } else if (tabName === 'test') {
-        if (btnTest) btnTest.className = "w-full py-2.5 rounded-lg text-xs font-black transition bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white cursor-pointer active:scale-95 flex items-center justify-center gap-2 text-center";
+        if (btnTest) btnTest.className = `${tabBase} bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white shadow`;
         if (viewTest) viewTest.classList.remove('hidden');
         paintTeacherTestSetup();
       } else if (tabName === 'raid') {
-        if (btnRaid) btnRaid.className = "w-full py-2.5 rounded-lg text-xs font-black transition bg-gradient-to-r from-rose-600 to-orange-600 text-white cursor-pointer active:scale-95 flex items-center justify-center gap-2 text-center";
+        if (btnRaid) btnRaid.className = `${tabBase} bg-gradient-to-r from-rose-600 to-orange-600 text-white shadow`;
         if (viewRaid) viewRaid.classList.remove('hidden');
         paintTeacherWorldRaid();
       } else if (tabName === 'share') {
-        if (btnShare) btnShare.className = "w-full py-2.5 rounded-lg text-xs font-black transition bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 cursor-pointer active:scale-95 flex items-center justify-center gap-2 text-center";
+        if (btnShare) btnShare.className = `${tabBase} bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 shadow`;
         if (viewShare) viewShare.classList.remove('hidden');
         fillShareClassSelect();
         refreshClassShareWatch();
@@ -10072,16 +10153,25 @@ function claimWorldRaidRewards(raid, forcedStatus) {
 
 function tickWorldRaids() {
   const raids = appData.worldRaids || {};
-  Object.keys(raids).forEach(key => {
-    const raid = raids[key];
-    if (!raid || raid.status === 'closed' || raid.rewardsApplied) return;
-    if (raid.status === 'won' || raid.status === 'lost' || (raid.status === 'live' && ((Number(raid.hp) || 0) <= 0 || syncedNow() >= Number(raid.endsAt || 0)))) {
+  const keys = Object.keys(raids);
+  let hasActiveOrOpen = false;
+  for (let i = 0; i < keys.length; i++) {
+    const raid = raids[keys[i]];
+    if (!raid || raid.status === 'closed') continue;
+    hasActiveOrOpen = true;
+    if (!raid.rewardsApplied && (raid.status === 'won' || raid.status === 'lost' || (raid.status === 'live' && ((Number(raid.hp) || 0) <= 0 || syncedNow() >= Number(raid.endsAt || 0))))) {
       claimWorldRaidRewards(raid);
     }
-  });
-  paintWorldRaidNumbers();
-  paintWorldRaidOverlay();
-  if (currentUser && currentUser.role === 'teacher') paintTeacherWorldRaid();
+  }
+  const modal = document.getElementById('modalWorldRaid');
+  const modalVisible = modal && !modal.classList.contains('hidden');
+  const onTeacherRaidTab = currentUser && currentUser.role === 'teacher' && activeTeacherSubTab === 'raid';
+  if (!hasActiveOrOpen && !modalVisible && !onTeacherRaidTab) return;
+  if (hasActiveOrOpen || modalVisible) {
+    paintWorldRaidNumbers();
+    paintWorldRaidOverlay();
+  }
+  if (onTeacherRaidTab) paintTeacherWorldRaid();
 }
 
 function submitWorldRaidAnswer(text) {
@@ -10240,7 +10330,7 @@ function teacherEndWorldRaid() {
   });
 }
 
-setInterval(() => { try { tickWorldRaids(); } catch (err) {} }, 500);
+setInterval(() => { try { tickWorldRaids(); } catch (err) {} }, 1000);
 
 function territoryContextClass(student, preferred) {
   if (!student) return '';
@@ -13027,6 +13117,9 @@ function toggleFactionBuffModal() {
           });
         }
         tcLogBox.innerHTML = html;
+        if (typeof projectorModalOpen !== 'undefined' && projectorModalOpen && typeof renderTeacherProjector === 'function') {
+          renderTeacherProjector();
+        }
       }
     }
 
@@ -13188,48 +13281,48 @@ function toggleFactionBuffModal() {
 
 function getTeacherTemplate() {
   return `
-    <div class="grid grid-cols-2 lg:grid-cols-4 xl:grid-cols-8 gap-1.5 rounded-xl bg-slate-900 p-1.5 border border-cyan-500/40 shadow-lg">
-      <button id="btnTeacherTabMain" onclick="switchTeacherSubTab('main')" class="w-full py-2.5 rounded-lg text-xs font-black transition bg-cyan-600 text-white cursor-pointer active:scale-95 flex items-center justify-center gap-2 text-center">
-        <i class="fa-solid fa-chalkboard"></i> 課堂主控台 (Dashboard)
+    <!-- 🧭 8 大功能分頁（精簡分組 + 完整中英對照） -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 xl:grid-cols-8 gap-1.5 rounded-2xl bg-slate-900/95 p-1.5 border border-cyan-500/40 shadow-lg">
+      <button id="btnTeacherTabMain" onclick="switchTeacherSubTab('main')" class="w-full py-2 px-1.5 rounded-xl text-[11px] font-black transition bg-cyan-600 text-white cursor-pointer active:scale-95 flex flex-col items-center justify-center gap-0.5 text-center leading-tight">
+        <i class="fa-solid fa-chalkboard text-xs"></i><span>課堂主控</span><span class="text-[9px] opacity-80 font-bold">Dashboard</span>
       </button>
-      <button id="btnTeacherTabFaction" onclick="switchTeacherSubTab('faction')" class="w-full py-2.5 rounded-lg text-xs font-black transition text-slate-400 hover:text-white cursor-pointer active:scale-95 flex items-center justify-center gap-2 text-center">
-        <i class="fa-solid fa-flag text-indigo-300"></i> 陣營據點 (Factions)
+      <button id="btnTeacherTabFaction" onclick="switchTeacherSubTab('faction')" class="w-full py-2 px-1.5 rounded-xl text-[11px] font-black transition text-slate-400 hover:text-white cursor-pointer active:scale-95 flex flex-col items-center justify-center gap-0.5 text-center leading-tight">
+        <i class="fa-solid fa-flag text-indigo-300 text-xs"></i><span>陣營據點</span><span class="text-[9px] opacity-80 font-bold">Factions</span>
       </button>
-      <button id="btnTeacherTabQuiz" onclick="switchTeacherSubTab('quiz')" class="w-full py-2.5 rounded-lg text-xs font-black transition text-slate-400 hover:text-white cursor-pointer active:scale-95 flex items-center justify-center gap-2 text-center">
-        <i class="fa-solid fa-bolt text-amber-400 animate-pulse"></i> 搶答 (Pop-up Quiz)
+      <button id="btnTeacherTabQuiz" onclick="switchTeacherSubTab('quiz')" class="w-full py-2 px-1.5 rounded-xl text-[11px] font-black transition text-slate-400 hover:text-white cursor-pointer active:scale-95 flex flex-col items-center justify-center gap-0.5 text-center leading-tight">
+        <i class="fa-solid fa-bolt text-amber-400 animate-pulse text-xs"></i><span>課堂搶答</span><span class="text-[9px] opacity-80 font-bold">Pop-up Quiz</span>
       </button>
-      <button id="btnTeacherTabExam" onclick="switchTeacherSubTab('exam')" class="w-full py-2.5 rounded-lg text-xs font-black transition text-slate-400 hover:text-white cursor-pointer active:scale-95 flex items-center justify-center gap-2 text-center">
-        <i class="fa-solid fa-file-excel text-emerald-400"></i> 考卷 (Exam Hub)
+      <button id="btnTeacherTabExam" onclick="switchTeacherSubTab('exam')" class="w-full py-2 px-1.5 rounded-xl text-[11px] font-black transition text-slate-400 hover:text-white cursor-pointer active:scale-95 flex flex-col items-center justify-center gap-0.5 text-center leading-tight">
+        <i class="fa-solid fa-file-excel text-emerald-400 text-xs"></i><span>線上考卷</span><span class="text-[9px] opacity-80 font-bold">Exam Hub</span>
       </button>
-      <button id="btnTeacherTabMsg" onclick="switchTeacherSubTab('msg')" class="w-full py-2.5 rounded-lg text-xs font-black transition text-slate-400 hover:text-white cursor-pointer active:scale-95 flex items-center justify-center gap-2 text-center relative">
-        <i class="fa-solid fa-comments text-cyan-400"></i>
-        <span>聊天 (Chat)</span>
-        <span id="teacherTabMsgUnreadBadge" class="hidden px-1.5 py-0.2 text-[10px] bg-rose-600 text-white rounded-full font-mono font-bold">0</span>
+      <button id="btnTeacherTabMsg" onclick="switchTeacherSubTab('msg')" class="w-full py-2 px-1.5 rounded-xl text-[11px] font-black transition text-slate-400 hover:text-white cursor-pointer active:scale-95 flex flex-col items-center justify-center gap-0.5 text-center leading-tight relative">
+        <i class="fa-solid fa-comments text-cyan-400 text-xs"></i><span>班級聊天</span><span class="text-[9px] opacity-80 font-bold">Chat</span>
+        <span id="teacherTabMsgUnreadBadge" class="hidden absolute top-1 right-1 px-1.5 py-0.2 text-[9px] bg-rose-600 text-white rounded-full font-mono font-bold">0</span>
       </button>
-      <button id="btnTeacherTabTest" onclick="switchTeacherSubTab('test')" class="w-full py-2.5 rounded-lg text-xs font-black transition text-slate-400 hover:text-white cursor-pointer active:scale-95 flex items-center justify-center gap-2 text-center">
-        <i class="fa-solid fa-user-graduate text-violet-300"></i> 測試帳號 (Test)
+      <button id="btnTeacherTabRaid" onclick="switchTeacherSubTab('raid')" class="w-full py-2 px-1.5 rounded-xl text-[11px] font-black transition text-slate-400 hover:text-white cursor-pointer active:scale-95 flex flex-col items-center justify-center gap-0.5 text-center leading-tight">
+        <i class="fa-solid fa-skull text-rose-300 text-xs"></i><span>世界首領</span><span class="text-[9px] opacity-80 font-bold">World Raid</span>
       </button>
-      <button id="btnTeacherTabRaid" onclick="switchTeacherSubTab('raid')" class="w-full py-2.5 rounded-lg text-xs font-black transition text-slate-400 hover:text-white cursor-pointer active:scale-95 flex items-center justify-center gap-2 text-center">
-        <i class="fa-solid fa-skull text-rose-300"></i> 世界首領 (World Raid)
+      <button id="btnTeacherTabTest" onclick="switchTeacherSubTab('test')" class="w-full py-2 px-1.5 rounded-xl text-[11px] font-black transition text-slate-400 hover:text-white cursor-pointer active:scale-95 flex flex-col items-center justify-center gap-0.5 text-center leading-tight">
+        <i class="fa-solid fa-user-graduate text-violet-300 text-xs"></i><span>測試帳號</span><span class="text-[9px] opacity-80 font-bold">Test Mode</span>
       </button>
-      <button id="btnTeacherTabShare" onclick="switchTeacherSubTab('share')" class="w-full py-2.5 rounded-lg text-xs font-black transition text-slate-400 hover:text-white cursor-pointer active:scale-95 flex items-center justify-center gap-2 text-center">
-        <i class="fa-solid fa-display text-amber-300"></i> 共享 (Share)
+      <button id="btnTeacherTabShare" onclick="switchTeacherSubTab('share')" class="w-full py-2 px-1.5 rounded-xl text-[11px] font-black transition text-slate-400 hover:text-white cursor-pointer active:scale-95 flex flex-col items-center justify-center gap-0.5 text-center leading-tight">
+        <i class="fa-solid fa-display text-amber-300 text-xs"></i><span>班級共享</span><span class="text-[9px] opacity-80 font-bold">Share</span>
       </button>
     </div>
 
     <div id="teacherSubViewMain" class="space-y-4">
-      <!-- 🧭 整合式頂部課堂控制列：隨時切換班級 + 高頻按鈕 + 快速跳轉 -->
-      <div class="sticky top-[4.5rem] z-40 rounded-2xl border border-cyan-500/50 bg-slate-950/95 backdrop-blur-md p-3 shadow-2xl space-y-2.5">
+      <!-- 🧭 整合式頂部課堂控制列：班級切換 + 高頻按鈕 + 計時器 + 投影模式 -->
+      <div class="sticky top-[4.5rem] z-40 rounded-2xl border border-cyan-500/50 bg-slate-950/98 p-3 shadow-2xl space-y-2.5 relative">
         <div class="flex flex-wrap items-center gap-2">
-          <div class="flex items-center gap-2 flex-1 min-w-[200px]">
+          <div class="flex items-center gap-2 flex-1 min-w-[190px]">
             <label for="teacherClassFilter" class="text-xs font-black text-cyan-300 shrink-0 flex items-center gap-1">
-              <i class="fa-solid fa-school"></i> 班級
+              <i class="fa-solid fa-school"></i> 班級 Class
             </label>
-            <select id="teacherClassFilter" onchange="onClassFilterChange(this.value)" class="min-h-11 flex-1 bg-slate-900 border border-cyan-500/60 text-sm font-bold rounded-xl px-3 py-1.5 text-cyan-100 outline-none focus:border-cyan-300"></select>
+            <select id="teacherClassFilter" onchange="onClassFilterChange(this.value)" class="min-h-10 flex-1 bg-slate-900 border border-cyan-500/60 text-sm font-bold rounded-xl px-3 py-1.5 text-cyan-100 outline-none focus:border-cyan-300"></select>
           </div>
           <div class="flex flex-wrap items-center gap-1.5">
             <div class="relative min-h-10 px-3 py-1.5 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-500 text-slate-950 font-black text-xs flex items-center gap-1.5 overflow-hidden select-none shadow cursor-pointer active:scale-95">
-              <span class="pointer-events-none"><i class="fa-solid fa-dice"></i> 幸運抽學生</span>
+              <span class="pointer-events-none"><i class="fa-solid fa-dice"></i> 抽學生 Draw</span>
               <button onclick="startRandomPicker(false, false)" class="absolute top-0 left-0 w-1/2 h-full opacity-0 cursor-pointer z-10" title="公平抽選 / Fair Draw"></button>
               <button onclick="startRandomPicker(true, false)" class="absolute top-0 right-0 w-1/2 h-full opacity-0 cursor-pointer z-10" title="收藏優先 / Favorite Draw"></button>
             </div>
@@ -13237,45 +13330,138 @@ function getTeacherTemplate() {
               <i class="fa-solid fa-bolt"></i> 全班 +EXP
             </button>
             <button onclick="teacherPromptCoinsByClassNumber()" class="min-h-10 px-3 py-1.5 rounded-xl bg-yellow-950 hover:bg-yellow-900 border border-amber-400 text-amber-200 font-bold text-xs cursor-pointer active:scale-95 flex items-center gap-1">
-              <i class="fa-solid fa-coins"></i> 學號 +金幣
+              <i class="fa-solid fa-coins"></i> 學號 +幣
             </button>
-            <button id="btnToggleClassBan" onclick="toggleCurrentClassBan()" class="min-h-10 px-3 py-1.5 rounded-xl bg-rose-950 hover:bg-rose-900 border border-rose-500 text-rose-200 font-bold text-xs cursor-pointer active:scale-95 flex items-center gap-1">
+            <button id="btnTeacherTimerToggle" type="button" onclick="toggleTeacherTimerPopover()" class="min-h-10 px-3 py-1.5 rounded-xl bg-indigo-950 hover:bg-indigo-900 border border-indigo-400 text-indigo-100 font-bold text-xs cursor-pointer active:scale-95 flex items-center gap-1.5">
+              <i class="fa-solid fa-stopwatch text-cyan-300"></i> <span>計時 Timer</span>
+              <span id="teacherTimerMiniBadge" class="hidden px-1.5 py-0.5 rounded-md bg-cyan-500 text-slate-950 font-mono text-[10px] font-black">00:00</span>
+            </button>
+            <button id="btnOpenProjector" type="button" onclick="openTeacherProjectorModal()" class="min-h-10 px-3 py-1.5 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-black text-xs shadow cursor-pointer active:scale-95 flex items-center gap-1">
+              <i class="fa-solid fa-tv"></i> 投影 TV
+            </button>
+            <button id="btnToggleClassBan" onclick="toggleCurrentClassBan()" class="min-h-10 px-2.5 py-1.5 rounded-xl bg-rose-950 hover:bg-rose-900 border border-rose-500 text-rose-200 font-bold text-xs cursor-pointer active:scale-95 flex items-center gap-1">
               <i class="fa-solid fa-lock"></i> <span>鎖班</span> <small id="lblToggleClassBan" class="opacity-80 font-mono">Lock</small>
             </button>
-            <button id="btnToggleAttackBan" type="button" onclick="toggleCurrentClassAttackBan()" class="min-h-10 px-3 py-1.5 rounded-xl bg-rose-950 hover:bg-rose-900 border border-rose-500 text-rose-200 font-bold text-xs cursor-pointer active:scale-95 flex items-center gap-1">
+            <button id="btnToggleAttackBan" type="button" onclick="toggleCurrentClassAttackBan()" class="min-h-10 px-2.5 py-1.5 rounded-xl bg-rose-950 hover:bg-rose-900 border border-rose-500 text-rose-200 font-bold text-xs cursor-pointer active:scale-95 flex items-center gap-1">
               <span id="lblAttackBanTitle"><i class="fa-solid fa-hand-fist"></i> 禁攻</span> <small id="lblToggleAttackBan" class="opacity-80 font-mono">開放</small>
             </button>
           </div>
         </div>
+
+        <!-- ⏱️ 課堂倒數計時器浮動工具 (Module G: Classroom Timer Popover) -->
+        <div id="teacherTimerPopover" class="hidden rounded-2xl border-2 border-indigo-400/70 bg-slate-900/98 p-3.5 shadow-2xl space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <i class="fa-solid fa-stopwatch text-cyan-300 text-base"></i>
+              <span class="text-xs font-black text-cyan-200">課堂倒數計時器 / Classroom Timer</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="setTeacherTimerPreset(60)" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-cyan-900 border border-slate-700 text-[11px] font-bold text-cyan-200 cursor-pointer">1m</button>
+              <button type="button" onclick="setTeacherTimerPreset(180)" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-cyan-900 border border-slate-700 text-[11px] font-bold text-cyan-200 cursor-pointer">3m</button>
+              <button type="button" onclick="setTeacherTimerPreset(300)" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-cyan-900 border border-slate-700 text-[11px] font-bold text-cyan-200 cursor-pointer">5m</button>
+              <button type="button" onclick="setTeacherTimerPreset(600)" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-cyan-900 border border-slate-700 text-[11px] font-bold text-cyan-200 cursor-pointer">10m</button>
+              <button type="button" onclick="toggleTeacherTimerPopover(false)" class="px-2 py-1 rounded-lg bg-slate-800 text-slate-400 hover:text-white text-xs cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div id="teacherTimerDisplay" class="font-mono text-3xl sm:text-4xl font-black text-cyan-300 tracking-wider">03:00</div>
+            <div class="flex items-center gap-1.5 text-xs">
+              <input id="teacherTimerCustomMin" type="number" min="0" max="90" value="3" class="w-14 bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-center font-mono text-white outline-none focus:border-cyan-400" title="分鐘 Minutes">
+              <span class="text-slate-400 font-bold">分 m</span>
+              <input id="teacherTimerCustomSec" type="number" min="0" max="59" value="0" class="w-14 bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-center font-mono text-white outline-none focus:border-cyan-400" title="秒 Seconds">
+              <span class="text-slate-400 font-bold">秒 s</span>
+              <button type="button" onclick="applyTeacherTimerCustom()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-bold cursor-pointer">設定 Set</button>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button id="btnTeacherTimerStartPause" type="button" onclick="toggleTeacherTimerRun()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs cursor-pointer active:scale-95">▶ 開始 Start</button>
+              <button type="button" onclick="resetTeacherTimer()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-bold text-xs cursor-pointer active:scale-95">↺ 重設 Reset</button>
+            </div>
+          </div>
+          <div class="w-full bg-slate-950 rounded-full h-2 border border-slate-800 overflow-hidden">
+            <div id="teacherTimerProgressBar" class="bg-gradient-to-r from-cyan-400 via-emerald-400 to-amber-400 h-full rounded-full transition-all duration-300" style="width: 100%"></div>
+          </div>
+        </div>
+
         <div class="flex flex-wrap items-center gap-1.5 pt-1 border-t border-slate-800/80 text-[11px]">
-          <span class="text-slate-500 font-bold mr-1">快速跳轉:</span>
-          <button type="button" onclick="const e=document.getElementById('teacherSectionStudents');if(e)e.scrollIntoView({behavior:'smooth',block:'start'})" class="px-2.5 py-1 rounded-lg bg-amber-950/80 border border-amber-500/60 text-amber-200 font-bold cursor-pointer hover:bg-amber-900">👥 學生名冊</button>
-          <button type="button" onclick="const e=document.getElementById('teacherSectionClass');if(e){e.open=true;e.scrollIntoView({behavior:'smooth',block:'start'})}" class="px-2.5 py-1 rounded-lg bg-cyan-950/80 border border-cyan-500/60 text-cyan-200 font-bold cursor-pointer hover:bg-cyan-900">🎛️ 全班與首領操控</button>
-          <button type="button" onclick="const e=document.getElementById('teacherSectionNotice');if(e){e.open=true;e.scrollIntoView({behavior:'smooth',block:'start'})}" class="px-2.5 py-1 rounded-lg bg-rose-950/80 border border-rose-500/60 text-rose-200 font-bold cursor-pointer hover:bg-rose-900">📢 公告與懸賞</button>
-          <button type="button" onclick="const e=document.getElementById('teacherSectionBanks');if(e){e.open=true;e.scrollIntoView({behavior:'smooth',block:'start'})}" class="px-2.5 py-1 rounded-lg bg-emerald-950/80 border border-emerald-500/60 text-emerald-200 font-bold cursor-pointer hover:bg-emerald-900">📚 題庫中心</button>
-          <button type="button" onclick="const e=document.getElementById('teacherSectionLogs');if(e)e.scrollIntoView({behavior:'smooth',block:'start'})" class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-600 text-slate-200 font-bold cursor-pointer hover:bg-slate-700">📜 課堂紀錄</button>
-          <button type="button" onclick="switchTeacherSubTab('faction')" class="px-2.5 py-1 rounded-lg bg-indigo-950/80 border border-indigo-400/60 text-indigo-200 font-bold cursor-pointer hover:bg-indigo-900">🚩 陣營管理</button>
+          <span class="text-slate-500 font-bold mr-1">快速跳轉 Jump:</span>
+          <button type="button" onclick="const e=document.getElementById('teacherSectionStudents');if(e)e.scrollIntoView({behavior:'smooth',block:'start'})" class="px-2.5 py-1 rounded-lg bg-amber-950/80 border border-amber-500/60 text-amber-200 font-bold cursor-pointer hover:bg-amber-900">👥 學生名冊 Roster</button>
+          <button type="button" onclick="const e=document.getElementById('teacherSectionClass');if(e){e.open=true;e.scrollIntoView({behavior:'smooth',block:'start'})}" class="px-2.5 py-1 rounded-lg bg-cyan-950/80 border border-cyan-500/60 text-cyan-200 font-bold cursor-pointer hover:bg-cyan-900">🎛️ 全班與首領 Controls</button>
+          <button type="button" onclick="const e=document.getElementById('teacherSectionNotice');if(e){e.open=true;e.scrollIntoView({behavior:'smooth',block:'start'})}" class="px-2.5 py-1 rounded-lg bg-rose-950/80 border border-rose-500/60 text-rose-200 font-bold cursor-pointer hover:bg-rose-900">📢 公告懸賞 Notice</button>
+          <button type="button" onclick="const e=document.getElementById('teacherSectionBanks');if(e){e.open=true;e.scrollIntoView({behavior:'smooth',block:'start'})}" class="px-2.5 py-1 rounded-lg bg-emerald-950/80 border border-emerald-500/60 text-emerald-200 font-bold cursor-pointer hover:bg-emerald-900">📚 題庫中心 Banks</button>
+          <button type="button" onclick="const e=document.getElementById('teacherSectionLogs');if(e)e.scrollIntoView({behavior:'smooth',block:'start'})" class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-600 text-slate-200 font-bold cursor-pointer hover:bg-slate-700">📜 課堂紀錄 Logs</button>
         </div>
       </div>
 
-      <!-- 👥 1. 學生名冊置頂（上課最常用，免捲動直達） -->
+      <!-- 📊 0. 全班即時數據儀表板 + 異常警示條 (Module A: Class KPI Bar) -->
+      <div id="teacherClassKpiBar" class="grid grid-cols-2 lg:grid-cols-4 gap-2.5"></div>
+
+      <!-- 👥 1. 學生名冊置頂（篩選 · 排序 · 精簡/完整檢視 · 多選批量） -->
       <div id="teacherSectionStudents" class="bg-slate-900 border border-slate-700/80 rounded-2xl p-3 sm:p-4 shadow-xl scroll-mt-44 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
-          <div class="flex items-center gap-2 flex-1 min-w-[220px]">
+          <div class="flex items-center gap-2 flex-1 min-w-[200px]">
             <i class="fa-solid fa-magnifying-glass text-cyan-400 text-xs"></i>
-            <input id="teacherStudentSearch" type="search" oninput="onTeacherStudentSearch(this.value)" placeholder="搜尋學生姓名、帳號、學號... / Search name, id, number" class="min-h-10 flex-1 bg-slate-950 border border-cyan-500/50 rounded-xl px-3 text-xs sm:text-sm text-cyan-100 outline-none focus:border-cyan-300">
+            <input id="teacherStudentSearch" type="search" oninput="onTeacherStudentSearch(this.value)" placeholder="搜尋姓名、帳號、學號... / Search name, ID, no." class="min-h-10 flex-1 bg-slate-950 border border-cyan-500/50 rounded-xl px-3 text-xs sm:text-sm text-cyan-100 outline-none focus:border-cyan-300">
           </div>
           <div class="flex flex-wrap items-center gap-1.5">
-            <button onclick="promptCreateClass()" class="min-h-10 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-xs font-bold cursor-pointer active:scale-95"><i class="fa-solid fa-plus mr-1"></i>新增班級</button>
-            <button onclick="promptDeleteCurrentClass()" id="btnDeleteClass" class="min-h-10 px-3 py-1.5 rounded-xl bg-rose-950 hover:bg-rose-900 border border-rose-700/60 text-rose-300 text-xs font-bold cursor-pointer active:scale-95"><i class="fa-solid fa-trash mr-1"></i>刪班</button>
-            <button onclick="openManageClassStudentsModal()" class="min-h-10 px-3 py-1.5 rounded-xl bg-cyan-950 hover:bg-cyan-900 border border-cyan-600 text-cyan-200 text-xs font-bold cursor-pointer active:scale-95"><i class="fa-solid fa-users-gear mr-1"></i>管理學生</button>
-            <label for="excelFileInput" class="min-h-10 px-3 py-1.5 rounded-xl cursor-pointer bg-emerald-950 hover:bg-emerald-900 border border-emerald-600 text-emerald-300 text-xs font-bold flex items-center gap-1 active:scale-95">
-              <i class="fa-solid fa-file-excel"></i> 匯入學生
+            <select id="teacherSortSelect" onchange="onTeacherSortChange(this.value)" class="min-h-10 bg-slate-950 border border-slate-700 text-xs font-bold rounded-xl px-2.5 py-1.5 text-slate-200 outline-none focus:border-cyan-400" title="排序方式 / Sort Students">
+              <option value="number">排序: 學號 / Class No.</option>
+              <option value="exp">排序: EXP 高→低</option>
+              <option value="stage">排序: 進化階段 / Stage</option>
+              <option value="coins">排序: 金幣 / Coins</option>
+              <option value="penalty">排序: 腐敗點 / Penalty</option>
+            </select>
+            <button id="btnTeacherViewMode" type="button" onclick="toggleTeacherViewMode()" class="min-h-10 px-3 py-1.5 rounded-xl bg-cyan-950 hover:bg-cyan-900 border border-cyan-500/70 text-cyan-200 text-xs font-bold cursor-pointer active:scale-95 flex items-center gap-1" title="切換精簡或完整卡片 / Toggle Compact or Full View">
+              <i class="fa-solid fa-table-cells"></i> <span id="lblTeacherViewMode">精簡 Compact</span>
+            </button>
+            <button id="btnTeacherBatchMode" type="button" onclick="toggleTeacherBatchMode()" class="min-h-10 px-3 py-1.5 rounded-xl bg-indigo-950 hover:bg-indigo-900 border border-indigo-500/70 text-indigo-200 text-xs font-bold cursor-pointer active:scale-95 flex items-center gap-1">
+              <i class="fa-solid fa-list-check"></i> <span id="lblTeacherBatchMode">多選批量 Batch</span>
+            </button>
+            <button onclick="promptCreateClass()" class="min-h-10 px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-xs font-bold cursor-pointer active:scale-95"><i class="fa-solid fa-plus mr-1"></i>增班</button>
+            <button onclick="promptDeleteCurrentClass()" id="btnDeleteClass" class="min-h-10 px-2.5 py-1.5 rounded-xl bg-rose-950 hover:bg-rose-900 border border-rose-700/60 text-rose-300 text-xs font-bold cursor-pointer active:scale-95"><i class="fa-solid fa-trash mr-1"></i>刪班</button>
+            <button onclick="openManageClassStudentsModal()" class="min-h-10 px-2.5 py-1.5 rounded-xl bg-cyan-950 hover:bg-cyan-900 border border-cyan-600 text-cyan-200 text-xs font-bold cursor-pointer active:scale-95"><i class="fa-solid fa-users-gear mr-1"></i>管學生</button>
+            <label for="excelFileInput" class="min-h-10 px-2.5 py-1.5 rounded-xl cursor-pointer bg-emerald-950 hover:bg-emerald-900 border border-emerald-600 text-emerald-300 text-xs font-bold flex items-center gap-1 active:scale-95">
+              <i class="fa-solid fa-file-excel"></i> 匯入
             </label>
             <input id="excelFileInput" type="file" accept=".xlsx, .xls, .csv" onchange="handleExcelImport(event)" class="hidden">
           </div>
         </div>
-        <div id="teacherStudentGrid" class="grid grid-cols-1 xl:grid-cols-2 gap-3"></div>
+
+        <!-- 🏷️ 快速篩選膠囊 (Module B: Quick Filter Chips) -->
+        <div id="teacherQuickFilters" class="flex flex-wrap items-center gap-1.5 text-[11px]">
+          <button type="button" data-tc-filter="all" onclick="setTeacherQuickFilter('all')" class="px-2.5 py-1 rounded-full bg-cyan-600 text-white font-black cursor-pointer active:scale-95">全部 All</button>
+          <button type="button" data-tc-filter="fainted" onclick="setTeacherQuickFilter('fainted')" class="px-2.5 py-1 rounded-full bg-slate-950 border border-slate-700 text-slate-300 hover:text-rose-200 font-bold cursor-pointer active:scale-95">💀 已倒下 Fainted</button>
+          <button type="button" data-tc-filter="penalty" onclick="setTeacherQuickFilter('penalty')" class="px-2.5 py-1 rounded-full bg-slate-950 border border-slate-700 text-slate-300 hover:text-orange-200 font-bold cursor-pointer active:scale-95">⚠️ 腐敗警示 Penalty</button>
+          <button type="button" data-tc-filter="starred" onclick="setTeacherQuickFilter('starred')" class="px-2.5 py-1 rounded-full bg-slate-950 border border-slate-700 text-slate-300 hover:text-amber-200 font-bold cursor-pointer active:scale-95">⭐ 收藏 Starred</button>
+          <button type="button" data-tc-filter="notrial" onclick="setTeacherQuickFilter('notrial')" class="px-2.5 py-1 rounded-full bg-slate-950 border border-slate-700 text-slate-300 hover:text-yellow-200 font-bold cursor-pointer active:scale-95">📜 未做試煉 No Trial</button>
+          <button type="button" data-tc-filter="nofaction" onclick="setTeacherQuickFilter('nofaction')" class="px-2.5 py-1 rounded-full bg-slate-950 border border-slate-700 text-slate-300 hover:text-indigo-200 font-bold cursor-pointer active:scale-95">🛡️ 無陣營 No Faction</button>
+        </div>
+
+        <div id="teacherStudentGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3"></div>
+      </div>
+
+      <!-- ☑️ 浮動多選批量操作列 (Module D: Sticky Bottom Batch Action Bar) -->
+      <div id="teacherBatchActionBar" class="hidden fixed bottom-3 left-1/2 -translate-x-1/2 z-[60] w-[96vw] max-w-4xl rounded-2xl border-2 border-cyan-400/80 bg-slate-950/98 p-3 shadow-2xl shadow-cyan-500/20 space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-2.5 py-1 rounded-xl bg-cyan-500/20 border border-cyan-400 text-cyan-200 font-black">
+              ☑️ 已選 <span id="teacherBatchSelectedCount" class="font-mono text-amber-300">0</span> 人 / Selected
+            </span>
+            <button type="button" onclick="teacherBatchSelectAllVisible()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-bold cursor-pointer">全選顯示 All</button>
+            <select id="teacherBatchFactionPicker" onchange="teacherBatchSelectByFaction(this.value);this.value='';" class="bg-slate-900 border border-indigo-500/60 rounded-lg px-2 py-1 text-indigo-200 font-bold outline-none">
+              <option value="">＋ 選取陣營 / By Faction…</option>
+            </select>
+            <button type="button" onclick="teacherBatchClearSelection()" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-400 hover:text-white font-bold cursor-pointer">清空 Clear</button>
+          </div>
+          <button type="button" onclick="toggleTeacherBatchMode(false)" class="px-2.5 py-1 rounded-lg bg-rose-950 border border-rose-600/70 text-rose-200 font-bold cursor-pointer">結束多選 Exit</button>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5 text-xs">
+          <button type="button" onclick="teacherBatchRunAction('exp')" class="px-3 py-1.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-black cursor-pointer active:scale-95">⚡ +EXP</button>
+          <button type="button" onclick="teacherBatchRunAction('coins')" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black cursor-pointer active:scale-95">🪙 +金幣 Coins</button>
+          <button type="button" onclick="teacherBatchRunAction('ticket')" class="px-3 py-1.5 rounded-xl bg-purple-700 hover:bg-purple-600 text-white font-black cursor-pointer active:scale-95">🎟️ +1 抽獎券</button>
+          <button type="button" onclick="teacherBatchRunAction('dungeon')" class="px-3 py-1.5 rounded-xl bg-violet-700 hover:bg-violet-600 text-white font-black cursor-pointer active:scale-95">🏰 +1 迷宮券</button>
+          <button type="button" onclick="teacherBatchRunAction('heal_revive')" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black cursor-pointer active:scale-95">💚 補滿/復活 Heal</button>
+          <button type="button" onclick="teacherBatchRunAction('penalty')" class="px-3 py-1.5 rounded-xl bg-orange-700 hover:bg-orange-600 text-white font-black cursor-pointer active:scale-95">⚠️ +1 腐敗點</button>
+        </div>
       </div>
 
       <!-- 🎛️ 2. 全班操控、首領夥伴與課堂系統開關（可摺疊三欄整合） -->
@@ -13457,10 +13643,11 @@ function getTeacherTemplate() {
                 <p class="text-[11px] text-slate-400 pb-2 leading-relaxed">被擊敗時跳出題目，答對立刻滿血復活，每日 3 次機會。Excel：A 題目、B 正確答案、C-E 錯誤答案、F 題型（fill 填空）、H 圖片/PDF 路徑。</p>
               </details>
             </div>
-            <div class="flex flex-wrap items-center gap-2 pt-1">
-              <button id="btnToggleReviveQuiz" type="button" onclick="toggleClassReviveQuiz()" class="flex-1 px-3 py-2 rounded-lg bg-slate-800 border border-emerald-600 text-emerald-300 text-xs font-bold cursor-pointer active:scale-95">開啟復活答題 / Turn On</button>
-              <label for="reviveQuizExcelInput" class="cursor-pointer px-3 py-2 rounded-lg bg-emerald-950 border border-emerald-600 text-emerald-300 text-xs font-bold hover:bg-emerald-900 transition flex items-center gap-1 active:scale-95">
-                <i class="fa-solid fa-file-excel"></i> 上傳題庫
+            <div class="flex flex-wrap items-center gap-1.5 pt-1">
+              <button id="btnToggleReviveQuiz" type="button" onclick="toggleClassReviveQuiz()" class="flex-1 px-2.5 py-2 rounded-lg bg-slate-800 border border-emerald-600 text-emerald-300 text-xs font-bold cursor-pointer active:scale-95">開啟復活答題 / Turn On</button>
+              <button type="button" onclick="downloadQuizExcelTemplate('revive')" class="px-2.5 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-emerald-500/60 text-emerald-200 text-xs font-bold cursor-pointer active:scale-95" title="下載復活答題 Excel 範本 / Download Template"><i class="fa-solid fa-file-arrow-down"></i> 範本</button>
+              <label for="reviveQuizExcelInput" class="cursor-pointer px-2.5 py-2 rounded-lg bg-emerald-950 border border-emerald-600 text-emerald-300 text-xs font-bold hover:bg-emerald-900 transition flex items-center gap-1 active:scale-95">
+                <i class="fa-solid fa-file-excel"></i> 上傳
               </label>
               <input id="reviveQuizExcelInput" type="file" accept=".xlsx, .xls, .csv" onchange="handleReviveQuizExcelImport(event)" class="hidden">
             </div>
@@ -13477,9 +13664,10 @@ function getTeacherTemplate() {
                 <p class="text-[11px] text-slate-400 pb-2 leading-relaxed">活著時每天可答 10 題，每答對 1 題獲得 +30 EXP 與 +25 金幣！香港時間午夜 00:00 重置。Excel 格式與復活題庫相同（A 題目、B 正解、C-E 錯項、F 題型、G 題解、H 圖/PDF）。</p>
               </details>
             </div>
-            <div class="flex flex-wrap items-center gap-2 pt-1">
-              <label for="dailyTrialExcelInput" class="w-full justify-center cursor-pointer px-3 py-2 rounded-lg bg-amber-950 border border-amber-500 text-amber-200 text-xs font-bold hover:bg-amber-900 transition flex items-center gap-1.5 active:scale-95">
-                <i class="fa-solid fa-file-excel"></i> 上傳每日試煉題庫 / Upload Trial
+            <div class="flex flex-wrap items-center gap-1.5 pt-1">
+              <button type="button" onclick="downloadQuizExcelTemplate('trial')" class="px-3 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-amber-500/60 text-amber-200 text-xs font-bold cursor-pointer active:scale-95" title="下載每日試煉 Excel 範本 / Download Template"><i class="fa-solid fa-file-arrow-down mr-1"></i>下載範本</button>
+              <label for="dailyTrialExcelInput" class="flex-1 justify-center cursor-pointer px-3 py-2 rounded-lg bg-amber-950 border border-amber-500 text-amber-200 text-xs font-bold hover:bg-amber-900 transition flex items-center gap-1.5 active:scale-95">
+                <i class="fa-solid fa-file-excel"></i> 上傳題庫 / Upload
               </label>
               <input id="dailyTrialExcelInput" type="file" accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv" onchange="handleDailyTrialExcelImport(event)" class="hidden">
             </div>
@@ -13499,8 +13687,9 @@ function getTeacherTemplate() {
             <div class="grid grid-cols-2 gap-1.5 pt-1">
               <button type="button" onclick="grantClassDungeonTickets()" class="pair-btn bg-violet-950 border border-violet-500 text-violet-100 active:scale-95"><span>全班 +1 券</span><small>Class +1</small></button>
               <button type="button" onclick="deductClassDungeonTickets()" class="pair-btn bg-slate-900 border border-violet-700 text-violet-200 active:scale-95"><span>全班 -1 券</span><small>Class −1</small></button>
-              <label for="dungeonExcelInput" class="pair-btn col-span-2 cursor-pointer bg-violet-950 border border-violet-500 text-violet-100 active:scale-95">
-                <span><i class="fa-solid fa-file-excel"></i> 上傳石碑題庫</span><small>Upload Shrine</small>
+              <button type="button" onclick="downloadQuizExcelTemplate('dungeon')" class="pair-btn bg-slate-900 border border-violet-500/60 text-violet-200 active:scale-95"><span><i class="fa-solid fa-file-arrow-down"></i> 下載範本</span><small>Template</small></button>
+              <label for="dungeonExcelInput" class="pair-btn cursor-pointer bg-violet-950 border border-violet-500 text-violet-100 active:scale-95">
+                <span><i class="fa-solid fa-file-excel"></i> 上傳題庫</span><small>Upload</small>
               </label>
               <input id="dungeonExcelInput" type="file" accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv" onchange="handleDungeonExcelImport(event)" class="hidden">
             </div>
@@ -14324,24 +14513,32 @@ function logout() {
   } else if (currentUser.role === 'teacher') {
     if (teacherControlsBusy()) {
       updateTeacherBossHeader();
-      paintTeacherLiveStats();
-      paintTeacherWorldRaid();
+      if (activeTeacherSubTab === 'main') paintTeacherLiveStats();
+      if (activeTeacherSubTab === 'raid') paintTeacherWorldRaid();
       updateStudentLoginBanButtonUI();
       scheduleRefreshCurrentView();
     } else {
       updateTeacherBossHeader();
       populateClassDropdown();
-      populateTeacherBountySelect();
-      updateClassBanButtonUI();
-      updateAttackBanButtonUI();
       updateStudentLoginBanButtonUI();
-      renderTeacherFactionPanel();
-      renderTeacherTerritory();
-      renderTeacherGrid();
-      paintTeacherWorldRaid();
+      if (activeTeacherSubTab === 'main') {
+        populateTeacherBountySelect();
+        updateClassBanButtonUI();
+        updateAttackBanButtonUI();
+        renderTeacherGrid();
+      } else if (activeTeacherSubTab === 'faction') {
+        renderTeacherFactionPanel();
+        renderTeacherTerritory();
+      } else if (activeTeacherSubTab === 'quiz') {
+        renderTeacherQuizLiveDashboard();
+      } else if (activeTeacherSubTab === 'exam') {
+        renderTeacherExamDashboard();
+      } else if (activeTeacherSubTab === 'raid') {
+        paintTeacherWorldRaid();
+      }
+      if (projectorModalOpen && activeTeacherSubTab !== 'main') renderTeacherProjector();
       const mgrModal = document.getElementById('modalClassStudentsManager');
       if (mgrModal && !mgrModal.classList.contains('hidden')) renderManagerStudentsList();
-      if (activeTeacherSubTab === 'quiz') renderTeacherQuizLiveDashboard();
     }
   } else if (currentUser.role === 'superadmin') {
     renderSuperAdminDashboard();
@@ -15308,12 +15505,10 @@ function logout() {
     }
 
     function paintLiveTickerOnce() {
+      if (!currentUser || currentUser.role !== 'student') return;
       const el = document.getElementById('stLiveTickerText');
       if (!el || !liveTickerFeed.length) return;
-      el.classList.remove('ticker-item-enter');
-      void el.offsetWidth;
       el.textContent = liveTickerFeed[liveTickerIdx % liveTickerFeed.length];
-      el.classList.add('ticker-item-enter');
     }
 
     function toggleStudentLiveTicker() {
@@ -15669,6 +15864,7 @@ function logout() {
       const boss = appData.teachers[studentTargetTeacherId] || Object.values(appData.teachers || {})[0];
       const bossClass = parseStudentClasses(st.classId)[0] || 'ALL';
 
+      const skillHtml = [];
       skills.forEach((sk, idx) => {
         const isHeal = sk.type === "heal";
         const btnColor = isHeal ? "from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500" : "from-rose-600 to-red-600 hover:from-rose-500 hover:to-red-500";
@@ -15676,7 +15872,7 @@ function logout() {
         const preview = !isHeal && boss ? previewTypedDamage(st, boss, bossClass, sk.power || 20, 'boss') : null;
         const powerLabel = preview ? `${sk.power} → ${preview.damage} DMG · ${preview.note}` : `${sk.power} ${isHeal ? 'HEAL' : 'DMG'}`;
 
-        grid.innerHTML += `
+        skillHtml.push(`
           <div class="bg-slate-950/80 p-2 rounded-xl border border-slate-800 flex flex-col justify-between">
             <div>
               <div class="flex justify-between items-center text-xs gap-2">
@@ -15694,8 +15890,9 @@ function logout() {
               </button>
             </div>
           </div>
-        `;
+        `);
       });
+      grid.innerHTML = skillHtml.join('');
     }
 
     function toggleItemBag(forceOpen) {
@@ -16883,11 +17080,16 @@ else if (mode === 'pvp') {
       });
 
       const sortedClasses = Array.from(allClassesSet).sort();
-      sel.innerHTML = '<option value="ALL">All Classes (View All Students)</option>';
-      sortedClasses.forEach(c => {
-        const displayName = appData.classes[c]?.name || c;
-        sel.innerHTML += `<option value="${c}">${displayName}</option>`;
-      });
+      const classOptSig = sortedClasses.map(c => c + ':' + (appData.classes[c]?.name || c)).join('|');
+      if (sel.dataset.sig !== classOptSig) {
+        sel.dataset.sig = classOptSig;
+        const optChunks = ['<option value="ALL">All Classes (View All Students)</option>'];
+        sortedClasses.forEach(c => {
+          const displayName = appData.classes[c]?.name || c;
+          optChunks.push(`<option value="${c}">${displayName}</option>`);
+        });
+        sel.innerHTML = optChunks.join('');
+      }
 
       if (sortedClasses.some(c => c.toLowerCase() === selectedTeacherClass.toLowerCase()) || selectedTeacherClass === 'ALL') {
         const match = sortedClasses.find(c => c.toLowerCase() === selectedTeacherClass.toLowerCase());
@@ -16914,14 +17116,20 @@ else if (mode === 'pvp') {
     
     function onClassFilterChange(val) {
       selectedTeacherClass = val;
+      if (typeof teacherBatchSelected !== 'undefined') teacherBatchSelected.clear();
+      if (typeof updateTeacherBatchBar === 'function') updateTeacherBatchBar();
       resetPickerRoundPool();
-      populateTeacherBountySelect();
+      if (activeTeacherSubTab === 'main') {
+        populateTeacherBountySelect();
+        renderTeacherGrid();
+      }
+      if (activeTeacherSubTab === 'faction') {
+        renderTeacherFactionPanel();
+        renderTeacherTerritory();
+      }
       updateClassBanButtonUI();
       updateAttackBanButtonUI();
       updateStudentLoginBanButtonUI();
-      renderTeacherFactionPanel(); // 👈 補上這一行，讓切換班別時即時更新陣營面板
-      renderTeacherTerritory();
-      renderTeacherGrid();
       renderBattleLogs();
       renderAnnouncementsUI();
       renderBountyUI();
@@ -16939,7 +17147,7 @@ else if (mode === 'pvp') {
         renderTeacherQuizLiveDashboard();
       }
       teacherRaidPaintKey = '';
-      paintTeacherWorldRaid();
+      if (activeTeacherSubTab === 'raid') paintTeacherWorldRaid();
     }
 
 
@@ -19962,10 +20170,566 @@ function publishEvoEdges() {
     }
 
     let teacherStudentQuery = '';
+    let teacherQuickFilter = 'all';
+    let teacherSortBy = 'number';
+    let teacherCompactMode = (function() {
+      try { return localStorage.getItem('DIGIMON_TC_VIEW_MODE_V1') !== 'full'; } catch (e) { return true; }
+    })();
+    let teacherBatchMode = false;
+    let teacherBatchSelected = new Set();
+    let lastTeacherVisibleIds = [];
 
     function onTeacherStudentSearch(value) {
       teacherStudentQuery = String(value || '').trim().toLowerCase();
       renderTeacherGrid();
+    }
+
+    function setTeacherQuickFilter(filterKey) {
+      teacherQuickFilter = (teacherQuickFilter === filterKey && filterKey !== 'all') ? 'all' : filterKey;
+      syncTeacherQuickFilterUI();
+      renderTeacherGrid();
+    }
+
+    function syncTeacherQuickFilterUI() {
+      document.querySelectorAll('[data-tc-filter]').forEach(btn => {
+        const active = btn.getAttribute('data-tc-filter') === teacherQuickFilter;
+        btn.className = active
+          ? 'px-2.5 py-1 rounded-full bg-cyan-600 text-white font-black cursor-pointer active:scale-95 shadow'
+          : 'px-2.5 py-1 rounded-full bg-slate-950 border border-slate-700 text-slate-300 hover:text-white font-bold cursor-pointer active:scale-95';
+      });
+    }
+
+    function onTeacherSortChange(val) {
+      teacherSortBy = val || 'number';
+      renderTeacherGrid();
+    }
+
+    function toggleTeacherViewMode() {
+      teacherCompactMode = !teacherCompactMode;
+      try { localStorage.setItem('DIGIMON_TC_VIEW_MODE_V1', teacherCompactMode ? 'compact' : 'full'); } catch (e) {}
+      syncTeacherViewModeUI();
+      const grid = document.getElementById('teacherStudentGrid');
+      if (grid) grid.dataset.sig = '';
+      renderTeacherGrid();
+    }
+
+    function syncTeacherViewModeUI() {
+      const lbl = document.getElementById('lblTeacherViewMode');
+      const grid = document.getElementById('teacherStudentGrid');
+      if (lbl) lbl.textContent = teacherCompactMode ? '精簡 Compact' : '完整 Full';
+      if (grid) {
+        grid.className = teacherCompactMode
+          ? 'grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3'
+          : 'grid grid-cols-1 xl:grid-cols-2 gap-3';
+      }
+    }
+
+    // ========================================================
+    // 📊 MODULE A: Class Live KPI Dashboard Bar
+    // ========================================================
+    function renderTeacherClassKpi(myStudents) {
+      const bar = document.getElementById('teacherClassKpiBar');
+      if (!bar) return;
+      const total = myStudents.length;
+      if (!total) {
+        bar.innerHTML = '';
+        return;
+      }
+      let fainted = 0;
+      let penWarn = 0;
+      let penAny = 0;
+      let trialDoneCount = 0;
+      let trialAnyCount = 0;
+      const stages = { baby: 0, rookie: 0, champ: 0, ult: 0, mega: 0 };
+
+      myStudents.forEach(s => {
+        const isDead = s.isFainted || (s.hp !== undefined && s.hp <= 0);
+        if (isDead) fainted++;
+        const p = Math.max(0, Math.floor(Number(s.penaltyCount) || 0));
+        if (p >= 2) penWarn++;
+        if (p >= 1) penAny++;
+        const left = dailyTrialLeft(s);
+        if (left < 10) trialAnyCount++;
+        if (left === 0) trialDoneCount++;
+        const rk = digimonStageRank(s.currentDigiId);
+        if (rk <= 2) stages.baby++;
+        else if (rk === 3) stages.rookie++;
+        else if (rk === 4) stages.champ++;
+        else if (rk === 5) stages.ult++;
+        else stages.mega++;
+      });
+
+      const alive = total - fainted;
+      const trialPct = Math.round((trialAnyCount / total) * 100);
+      const kpiSig = [total, alive, fainted, penWarn, penAny, trialAnyCount, trialDoneCount, stages.baby, stages.rookie, stages.champ, stages.ult, stages.mega].join('|');
+      if (bar.dataset.sig === kpiSig) return;
+      bar.dataset.sig = kpiSig;
+      bar.innerHTML = `
+        <button type="button" onclick="setTeacherQuickFilter('fainted')" class="text-left rounded-2xl border ${fainted > 0 ? 'border-rose-500/70 bg-rose-950/35 hover:border-rose-400' : 'border-emerald-500/40 bg-slate-900/90 hover:border-emerald-400'} p-3 shadow cursor-pointer transition active:scale-[0.99]">
+          <div class="text-[10px] font-bold text-slate-400 uppercase flex items-center justify-between">
+            <span>存活 / 倒下 Alive · Down</span><i class="fa-solid fa-heart-pulse ${fainted > 0 ? 'text-rose-400 animate-pulse' : 'text-emerald-400'}"></i>
+          </div>
+          <div class="mt-1 flex items-baseline gap-2">
+            <span class="text-xl font-black text-emerald-300 font-mono">${alive}</span>
+            <span class="text-xs text-slate-400">/</span>
+            <span class="text-lg font-black ${fainted > 0 ? 'text-rose-400' : 'text-slate-500'} font-mono">${fainted} 💀</span>
+          </div>
+          <div class="text-[10px] text-slate-400 mt-0.5">${fainted > 0 ? '點擊篩出待復活學生 / Tap to filter fainted' : '全員健康存活！ / All healthy!'}</div>
+        </button>
+
+        <button type="button" onclick="setTeacherQuickFilter('penalty')" class="text-left rounded-2xl border ${penWarn > 0 ? 'border-orange-500/80 bg-orange-950/35 hover:border-orange-400' : 'border-slate-700/80 bg-slate-900/90 hover:border-orange-400/60'} p-3 shadow cursor-pointer transition active:scale-[0.99]">
+          <div class="text-[10px] font-bold text-slate-400 uppercase flex items-center justify-between">
+            <span>腐敗預警 Penalty Alert</span><i class="fa-solid fa-triangle-exclamation ${penWarn > 0 ? 'text-orange-400 animate-pulse' : 'text-slate-500'}"></i>
+          </div>
+          <div class="mt-1 flex items-baseline gap-2">
+            <span class="text-xl font-black ${penWarn > 0 ? 'text-rose-400' : 'text-orange-300'} font-mono">${penWarn}</span>
+            <span class="text-[11px] text-slate-400 font-bold">危急 (2/3) · 共 ${penAny} 人</span>
+          </div>
+          <div class="text-[10px] text-slate-400 mt-0.5">點擊篩出有腐敗點學生 / Filter penalized</div>
+        </button>
+
+        <button type="button" onclick="setTeacherQuickFilter('notrial')" class="text-left rounded-2xl border border-amber-500/45 bg-slate-900/90 hover:border-amber-400 p-3 shadow cursor-pointer transition active:scale-[0.99]">
+          <div class="text-[10px] font-bold text-slate-400 uppercase flex items-center justify-between">
+            <span>今日試煉 Daily Trial</span><i class="fa-solid fa-scroll text-amber-400"></i>
+          </div>
+          <div class="mt-1 flex items-baseline justify-between gap-2">
+            <span class="text-xl font-black text-amber-300 font-mono">${trialAnyCount}/${total}</span>
+            <span class="text-[10px] font-mono text-emerald-300 font-bold">滿 10 題: ${trialDoneCount} 人</span>
+          </div>
+          <div class="w-full bg-slate-950 rounded-full h-1.5 mt-1.5 border border-slate-800 overflow-hidden">
+            <div class="bg-gradient-to-r from-amber-400 to-emerald-400 h-full rounded-full transition-all" style="width:${trialPct}%"></div>
+          </div>
+        </button>
+
+        <div class="rounded-2xl border border-cyan-500/40 bg-slate-900/90 p-3 shadow">
+          <div class="text-[10px] font-bold text-slate-400 uppercase flex items-center justify-between">
+            <span>階段分佈 Stage Mix (${total}人)</span><i class="fa-solid fa-dragon text-cyan-400"></i>
+          </div>
+          <div class="flex flex-wrap gap-1 mt-1.5 text-[10px] font-mono font-bold">
+            <span class="px-1.5 py-0.5 rounded bg-slate-950 border border-slate-700 text-slate-300">幼/蛋 ${stages.baby}</span>
+            <span class="px-1.5 py-0.5 rounded bg-cyan-950/80 border border-cyan-700 text-cyan-200">成長 ${stages.rookie}</span>
+            <span class="px-1.5 py-0.5 rounded bg-emerald-950/80 border border-emerald-700 text-emerald-200">成熟 ${stages.champ}</span>
+            <span class="px-1.5 py-0.5 rounded bg-purple-950/80 border border-purple-700 text-purple-200">完全 ${stages.ult}</span>
+            <span class="px-1.5 py-0.5 rounded bg-amber-950/80 border border-amber-500 text-amber-200">究極+ ${stages.mega}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    // ========================================================
+    // ☑️ MODULE D: Teacher Batch Select & Multi-Action Bar
+    // ========================================================
+    function toggleTeacherBatchMode(forceState) {
+      teacherBatchMode = typeof forceState === 'boolean' ? forceState : !teacherBatchMode;
+      if (!teacherBatchMode) teacherBatchSelected.clear();
+      const btn = document.getElementById('btnTeacherBatchMode');
+      const lbl = document.getElementById('lblTeacherBatchMode');
+      if (btn) {
+        btn.className = teacherBatchMode
+          ? 'min-h-10 px-3 py-1.5 rounded-xl bg-cyan-500 text-slate-950 border border-cyan-300 text-xs font-black cursor-pointer active:scale-95 flex items-center gap-1 shadow'
+          : 'min-h-10 px-3 py-1.5 rounded-xl bg-indigo-950 hover:bg-indigo-900 border border-indigo-500/70 text-indigo-200 text-xs font-bold cursor-pointer active:scale-95 flex items-center gap-1';
+      }
+      if (lbl) lbl.textContent = teacherBatchMode ? '多選中 ON' : '多選批量 Batch';
+      updateTeacherBatchBar();
+      const grid = document.getElementById('teacherStudentGrid');
+      if (grid) grid.dataset.sig = '';
+      renderTeacherGrid();
+    }
+
+    function toggleTeacherBatchStudent(studentId, event) {
+      if (event) event.stopPropagation();
+      if (teacherBatchSelected.has(studentId)) teacherBatchSelected.delete(studentId);
+      else teacherBatchSelected.add(studentId);
+      updateTeacherBatchBar();
+      const grid = document.getElementById('teacherStudentGrid');
+      if (grid) grid.dataset.sig = '';
+      renderTeacherGrid();
+    }
+
+    function teacherBatchSelectAllVisible() {
+      lastTeacherVisibleIds.forEach(id => teacherBatchSelected.add(id));
+      updateTeacherBatchBar();
+      const grid = document.getElementById('teacherStudentGrid');
+      if (grid) grid.dataset.sig = '';
+      renderTeacherGrid();
+    }
+
+    function teacherBatchSelectByFaction(factionId) {
+      if (!factionId) return;
+      Object.values(appData.students || {}).filter(s => studentIsInClass(s, selectedTeacherClass)).forEach(s => {
+        const fac = getStudentFactionInClass(s, selectedTeacherClass);
+        if (factionId === '__NONE__' ? !fac.factionId : fac.factionId === factionId) {
+          teacherBatchSelected.add(s.id);
+        }
+      });
+      updateTeacherBatchBar();
+      const grid = document.getElementById('teacherStudentGrid');
+      if (grid) grid.dataset.sig = '';
+      renderTeacherGrid();
+    }
+
+    function teacherBatchClearSelection() {
+      teacherBatchSelected.clear();
+      updateTeacherBatchBar();
+      const grid = document.getElementById('teacherStudentGrid');
+      if (grid) grid.dataset.sig = '';
+      renderTeacherGrid();
+    }
+
+    function updateTeacherBatchBar() {
+      const bar = document.getElementById('teacherBatchActionBar');
+      const countEl = document.getElementById('teacherBatchSelectedCount');
+      const facSel = document.getElementById('teacherBatchFactionPicker');
+      if (countEl) countEl.textContent = String(teacherBatchSelected.size);
+      if (bar) bar.classList.toggle('hidden', !teacherBatchMode);
+      if (facSel && teacherBatchMode) {
+        const facs = getFactionsForClass(selectedTeacherClass);
+        let opts = '<option value="">＋ 選取陣營 / By Faction…</option><option value="__NONE__">🛡️ 無陣營 / No Faction</option>';
+        facs.forEach(f => { opts += `<option value="${escapeHtml(f.id)}">🚩 ${escapeHtml(f.name)}</option>`; });
+        facSel.innerHTML = opts;
+      }
+    }
+
+    async function teacherBatchRunAction(kind) {
+      if (!currentUser || (currentUser.role !== 'teacher' && currentUser.role !== 'superadmin') || !dbRootRef) return;
+      const targets = Array.from(teacherBatchSelected).map(id => appData.students[id]).filter(Boolean);
+      if (!targets.length) {
+        showToast('尚未選取學生 / None Selected', '請先勾選至少一位學生！ / Please select at least one student!', 'info');
+        return;
+      }
+      let amount = 0;
+      if (kind === 'exp') {
+        const raw = prompt(`【批量加經驗 / Batch +EXP】發放給已選 ${targets.length} 位學生多少 EXP？`, '100');
+        if (raw === null) return;
+        amount = parseInt(raw, 10);
+        if (!Number.isFinite(amount) || amount <= 0) return;
+      } else if (kind === 'coins') {
+        const raw = prompt(`【批量加金幣 / Batch +Coins】發放給已選 ${targets.length} 位學生多少金幣？`, '30');
+        if (raw === null) return;
+        amount = parseInt(raw, 10);
+        if (!Number.isFinite(amount) || amount <= 0) return;
+      } else if (kind === 'penalty') {
+        if (!confirm(`確定要為已選的 ${targets.length} 位學生各加 +1 腐敗點數？（累計達 3 點將自動觸發退化）\nAdd +1 penalty point to ${targets.length} selected students?`)) return;
+      }
+
+      await ensurePlaySession();
+      if (kind === 'penalty') {
+        for (const s of targets) {
+          await teacherAddPenalty(s.id);
+        }
+        teacherBatchClearSelection();
+        return;
+      }
+
+      const updates = {};
+      const nowMs = syncedNow();
+      targets.forEach(s => {
+        const key = studentSaveKey(s);
+        const digi = DIGIMON_DB[s.currentDigiId] || DIGIMON_DB['digitama1'];
+        if (kind === 'exp') {
+          const nextExp = (Number(s.exp) || 0) + amount;
+          const nextPool = (Number(s.statPool) || 0) + Math.round(amount * 0.5);
+          updates[`students/${key}/exp`] = nextExp;
+          updates[`students/${key}/statPool`] = nextPool;
+          s.exp = nextExp;
+          s.statPool = nextPool;
+        } else if (kind === 'coins') {
+          const nextCoins = (Number(s.coins) || 0) + amount;
+          updates[`students/${key}/coins`] = nextCoins;
+          s.coins = nextCoins;
+        } else if (kind === 'ticket') {
+          const nextT = (Number(s.gachaTickets) || 0) + 1;
+          updates[`students/${key}/gachaTickets`] = nextT;
+          s.gachaTickets = nextT;
+        } else if (kind === 'dungeon') {
+          const nextD = Math.max(0, Number(s.dungeonTickets) || 0) + 1;
+          updates[`students/${key}/dungeonTickets`] = nextD;
+          s.dungeonTickets = nextD;
+        } else if (kind === 'heal_revive') {
+          updates[`students/${key}/hp`] = digi.maxHp;
+          updates[`students/${key}/isFainted`] = false;
+          updates[`students/${key}/faintedAt`] = 0;
+          updates[`students/${key}/reviveProtectUntil`] = nowMs + REVIVE_PROTECT_MS;
+          s.hp = digi.maxHp;
+          s.isFainted = false;
+          s.faintedAt = 0;
+          s.reviveProtectUntil = nowMs + REVIVE_PROTECT_MS;
+        }
+      });
+
+      try {
+        await dbRootRef.update(updates);
+        saveLocalCache();
+        playSound('heal');
+        const namesPreview = targets.slice(0, 4).map(s => s.name).join('、') + (targets.length > 4 ? ` 等 ${targets.length} 人` : '');
+        const actionDesc = {
+          exp: `+${amount} EXP`,
+          coins: `+${amount} Coins`,
+          ticket: '+1 抽獎券',
+          dungeon: '+1 迷宮券',
+          heal_revive: '補滿 HP / 復活'
+        }[kind] || kind;
+        addBattleLog(`☑️ [BATCH / 批量] 老師對 ${namesPreview} 執行：${actionDesc}`, 'heal', selectedTeacherClass);
+        showToast('批量操作完成 / Batch Done', `已對 ${targets.length} 位學生套用 ${actionDesc}！`, 'evolution');
+        teacherBatchClearSelection();
+      } catch (err) {
+        showToast('批量操作失敗 / Batch Error', String(err && err.message || err), 'damage');
+      }
+    }
+
+    // ========================================================
+    // ⏱️ MODULE G: Classroom Countdown Timer (Synced w/ Projector)
+    // ========================================================
+    let teacherTimerTotalSec = 180;
+    let teacherTimerRemainSec = 180;
+    let teacherTimerRunning = false;
+    let teacherTimerHandle = null;
+
+    function formatTimerMMSS(sec) {
+      const s = Math.max(0, Math.floor(Number(sec) || 0));
+      const mm = String(Math.floor(s / 60)).padStart(2, '0');
+      const ss = String(s % 60).padStart(2, '0');
+      return `${mm}:${ss}`;
+    }
+
+    function toggleTeacherTimerPopover(forceOpen) {
+      const pop = document.getElementById('teacherTimerPopover');
+      if (!pop) return;
+      const show = typeof forceOpen === 'boolean' ? forceOpen : pop.classList.contains('hidden');
+      pop.classList.toggle('hidden', !show);
+      paintTeacherTimerUI();
+    }
+
+    function setTeacherTimerPreset(seconds) {
+      stopTeacherTimerInterval();
+      teacherTimerTotalSec = Math.max(5, Number(seconds) || 60);
+      teacherTimerRemainSec = teacherTimerTotalSec;
+      const minEl = document.getElementById('teacherTimerCustomMin');
+      const secEl = document.getElementById('teacherTimerCustomSec');
+      if (minEl) minEl.value = String(Math.floor(teacherTimerTotalSec / 60));
+      if (secEl) secEl.value = String(teacherTimerTotalSec % 60);
+      paintTeacherTimerUI();
+      playSound('click');
+    }
+
+    function applyTeacherTimerCustom() {
+      const m = Math.max(0, parseInt(document.getElementById('teacherTimerCustomMin')?.value, 10) || 0);
+      const s = Math.max(0, Math.min(59, parseInt(document.getElementById('teacherTimerCustomSec')?.value, 10) || 0));
+      const total = Math.max(5, m * 60 + s);
+      setTeacherTimerPreset(total);
+    }
+
+    function stopTeacherTimerInterval() {
+      teacherTimerRunning = false;
+      if (teacherTimerHandle) {
+        clearInterval(teacherTimerHandle);
+        teacherTimerHandle = null;
+      }
+    }
+
+    function toggleTeacherTimerRun() {
+      if (teacherTimerRunning) {
+        stopTeacherTimerInterval();
+        paintTeacherTimerUI();
+        return;
+      }
+      if (teacherTimerRemainSec <= 0) teacherTimerRemainSec = teacherTimerTotalSec;
+      teacherTimerRunning = true;
+      playSound('click');
+      paintTeacherTimerUI();
+      teacherTimerHandle = setInterval(() => {
+        teacherTimerRemainSec = Math.max(0, teacherTimerRemainSec - 1);
+        paintTeacherTimerUI();
+        if (teacherTimerRemainSec <= 0) {
+          stopTeacherTimerInterval();
+          paintTeacherTimerUI();
+          playSound('evolve');
+          showToast('⏰ 時間到！ / Time is Up!', '課堂倒數計時結束！ / Classroom countdown finished!', 'evolution');
+        }
+      }, 1000);
+    }
+
+    function resetTeacherTimer() {
+      stopTeacherTimerInterval();
+      teacherTimerRemainSec = teacherTimerTotalSec;
+      paintTeacherTimerUI();
+    }
+
+    function paintTeacherTimerUI() {
+      const text = formatTimerMMSS(teacherTimerRemainSec);
+      const urgent = teacherTimerRemainSec > 0 && teacherTimerRemainSec <= 10;
+      const done = teacherTimerRemainSec <= 0;
+      const pct = teacherTimerTotalSec > 0 ? Math.max(0, Math.min(100, Math.round((teacherTimerRemainSec / teacherTimerTotalSec) * 100))) : 0;
+
+      const disp = document.getElementById('teacherTimerDisplay');
+      if (disp) {
+        disp.textContent = text;
+        disp.className = `font-mono text-3xl sm:text-4xl font-black tracking-wider ${done || urgent ? 'text-rose-400 animate-pulse' : 'text-cyan-300'}`;
+      }
+      const bar = document.getElementById('teacherTimerProgressBar');
+      if (bar) {
+        bar.style.width = `${pct}%`;
+        bar.className = `${urgent || done ? 'bg-rose-500' : 'bg-gradient-to-r from-cyan-400 via-emerald-400 to-amber-400'} h-full rounded-full transition-all duration-300`;
+      }
+      const btn = document.getElementById('btnTeacherTimerStartPause');
+      if (btn) {
+        btn.textContent = teacherTimerRunning ? '⏸ 暫停 Pause' : '▶ 開始 Start';
+        btn.className = teacherTimerRunning
+          ? 'px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs cursor-pointer active:scale-95'
+          : 'px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs cursor-pointer active:scale-95';
+      }
+      const mini = document.getElementById('teacherTimerMiniBadge');
+      if (mini) {
+        const showMini = teacherTimerRunning || (teacherTimerRemainSec < teacherTimerTotalSec);
+        mini.classList.toggle('hidden', !showMini);
+        mini.textContent = text;
+        mini.className = `${showMini ? '' : 'hidden '}px-1.5 py-0.5 rounded-md font-mono text-[10px] font-black ${urgent || done ? 'bg-rose-500 text-white animate-pulse' : 'bg-cyan-400 text-slate-950'}`;
+      }
+      const projTimer = document.getElementById('projectorTimerBox');
+      if (projTimer) {
+        const showProj = teacherTimerRunning || (teacherTimerRemainSec < teacherTimerTotalSec);
+        projTimer.classList.toggle('hidden', !showProj);
+        projTimer.textContent = `⏱️ ${text}`;
+        projTimer.className = `${showProj ? '' : 'hidden '}px-4 py-1.5 rounded-2xl border-2 font-mono text-2xl sm:text-3xl font-black tracking-widest shadow-lg ${urgent || done ? 'bg-rose-950 border-rose-400 text-rose-200 animate-pulse' : 'bg-indigo-950/90 border-cyan-400 text-cyan-200'}`;
+      }
+    }
+
+    // ========================================================
+    // 📺 MODULE F: Classroom Projector / TV Mode (Zero Admin/Spy Leakage)
+    // ========================================================
+    let projectorModalOpen = false;
+    let projectorActiveView = 'wall';
+
+    function openTeacherProjectorModal() {
+      const modal = document.getElementById('modalTeacherProjector');
+      if (!modal) return;
+      projectorModalOpen = true;
+      modal.classList.remove('hidden');
+      renderTeacherProjector();
+      paintTeacherTimerUI();
+      playSound('theme');
+    }
+
+    function closeTeacherProjectorModal() {
+      const modal = document.getElementById('modalTeacherProjector');
+      if (modal) modal.classList.add('hidden');
+      projectorModalOpen = false;
+    }
+
+    function setProjectorView(mode) {
+      projectorActiveView = mode === 'rank' ? 'rank' : 'wall';
+      const bW = document.getElementById('btnProjTabWall');
+      const bR = document.getElementById('btnProjTabRank');
+      if (bW) bW.className = projectorActiveView === 'wall' ? 'px-3 py-1.5 rounded-lg bg-cyan-600 text-white cursor-pointer' : 'px-3 py-1.5 rounded-lg text-slate-300 hover:text-white cursor-pointer';
+      if (bR) bR.className = projectorActiveView === 'rank' ? 'px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950 cursor-pointer' : 'px-3 py-1.5 rounded-lg text-slate-300 hover:text-white cursor-pointer';
+      renderTeacherProjector();
+    }
+
+    function renderTeacherProjector() {
+      if (!projectorModalOpen) return;
+      const body = document.getElementById('projectorBody');
+      const title = document.getElementById('projectorClassTitle');
+      const feedLine = document.getElementById('projectorLiveFeedLine');
+      if (!body) return;
+
+      const clsName = selectedTeacherClass === 'ALL' ? '全校 All Classes' : selectedTeacherClass;
+      if (title) title.textContent = `📺 ${clsName} · 數碼暴龍課堂大螢幕 / Classroom Board`;
+      const recentLog = (appData.battleLogs || []).find(l => selectedTeacherClass === 'ALL' || !l.classTag || l.classTag === 'ALL' || String(l.classTag).toLowerCase().includes(String(selectedTeacherClass).toLowerCase()));
+      if (feedLine) feedLine.textContent = recentLog ? `🔴 [${recentLog.time || ''}] ${recentLog.text}` : '🌐 數碼世界即時連線中 / Digital World Live';
+
+      const students = Object.values(appData.students || {})
+        .filter(s => studentIsInClass(s, selectedTeacherClass) && !String(s.id || '').toLowerCase().startsWith('test-'));
+
+      if (!students.length) {
+        body.innerHTML = '<div class="py-20 text-center text-slate-400 text-lg font-bold">目前班級尚無學生資料 / No students in this class</div>';
+        return;
+      }
+
+      if (projectorActiveView === 'rank') {
+        const ranked = students.slice().sort((a, b) => (digimonStageRank(b.currentDigiId) - digimonStageRank(a.currentDigiId)) || ((b.exp || 0) - (a.exp || 0)));
+        body.innerHTML = `
+          <div class="max-w-5xl mx-auto space-y-3">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              ${ranked.slice(0, 3).map((s, i) => {
+                const digi = DIGIMON_DB[s.currentDigiId] || DIGIMON_DB['digitama1'];
+                const medals = ['🥇 冠軍 #1', '🥈 亞軍 #2', '🥉 季軍 #3'];
+                const rings = ['border-amber-400 bg-amber-950/30', 'border-slate-300 bg-slate-900/80', 'border-orange-500 bg-orange-950/25'];
+                return `
+                  <div class="rounded-3xl border-2 ${rings[i]} p-5 flex flex-col items-center text-center shadow-2xl">
+                    <span class="text-sm font-black text-amber-300">${medals[i]}</span>
+                    <div class="w-28 h-28 my-2 flex items-center justify-center">${renderDigiSpriteHtml(s.currentDigiId, { mode: 'full', paused: Boolean(s.isFainted || Number(s.hp) <= 0) })}</div>
+                    <div class="text-xl font-black text-white">${escapeHtml(s.name)}</div>
+                    <div class="text-xs text-cyan-300 font-bold mt-0.5">${digi.name} · ${digi.stageName}</div>
+                    <div class="text-lg font-black text-amber-300 font-mono mt-2">${s.exp || 0} EXP</div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 pt-2">
+              ${ranked.slice(3).map((s, idx) => {
+                const digi = DIGIMON_DB[s.currentDigiId] || DIGIMON_DB['digitama1'];
+                return `
+                  <div class="perf-row rounded-2xl bg-slate-900/90 border border-slate-700/80 p-3 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3 min-w-0">
+                      <span class="font-pixel text-sm font-black text-amber-400 w-8 text-center shrink-0">#${idx + 4}</span>
+                      <div class="w-12 h-12 shrink-0 flex items-center justify-center">${renderDigiSpriteHtml(s.currentDigiId, { paused: Boolean(s.isFainted || Number(s.hp) <= 0) })}</div>
+                      <div class="min-w-0">
+                        <div class="font-black text-base text-white truncate">${escapeHtml(s.name)}</div>
+                        <div class="text-xs text-cyan-300 truncate">${digi.name} · ${digi.stageName}</div>
+                      </div>
+                    </div>
+                    <div class="font-mono font-black text-amber-300 text-sm shrink-0">${s.exp || 0} EXP</div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      // Wall view (clean, zero admin buttons, ZERO spy marks!)
+      const ordered = students.slice().sort((a, b) => {
+        const na = studentClassNumber(a, selectedTeacherClass);
+        const nb = studentClassNumber(b, selectedTeacherClass);
+        if (na != null && nb != null && na !== nb) return na - nb;
+        return String(a.name || '').localeCompare(String(b.name || ''));
+      });
+      body.innerHTML = `
+        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6 gap-3">
+          ${ordered.map(s => {
+            const digi = DIGIMON_DB[s.currentDigiId] || DIGIMON_DB['digitama1'];
+            const isDead = s.isFainted || (s.hp !== undefined && s.hp <= 0);
+            const hpPct = Math.max(0, Math.min(100, Math.round(((Number(s.hp) || 0) / (digi.maxHp || 100)) * 100)));
+            const req = getEvolutionRequirements(digi, s);
+            const expPct = req.isMax ? 100 : Math.max(0, Math.min(100, Math.round(((Number(s.exp) || 0) / Math.max(1, req.nextExp || 1)) * 100)));
+            const fac = getStudentFactionInClass(s, selectedTeacherClass);
+            const classNo = studentClassNumber(s, selectedTeacherClass);
+            return `
+              <div class="perf-card rounded-2xl border-2 ${isDead ? 'border-rose-700/70 bg-rose-950/20 opacity-75' : (req.canEvolve ? 'border-amber-400 bg-amber-950/20 shadow-lg shadow-amber-500/20' : 'border-cyan-500/35 bg-slate-900/90')} p-3 flex flex-col items-center text-center shadow-lg">
+                <div class="w-full flex items-center justify-between text-[10px] font-mono">
+                  <span class="px-1.5 py-0.5 rounded bg-slate-950 text-cyan-300 font-bold">${classNo != null ? '#' + classNo : ''}</span>
+                  <span class="px-1.5 py-0.5 rounded ${isDead ? 'bg-rose-900 text-rose-200' : 'bg-cyan-950 text-cyan-200'} font-bold">${isDead ? '💀' : digi.stageName}</span>
+                </div>
+                <div class="w-20 h-20 my-1.5 flex items-center justify-center">
+                  ${renderDigiSpriteHtml(s.currentDigiId, { extraClass: isDead ? 'grayscale opacity-50' : '', paused: isDead })}
+                </div>
+                <div class="font-black text-sm text-white truncate w-full">${escapeHtml(s.name)}</div>
+                <div class="text-[11px] text-cyan-300 font-bold truncate w-full">${digi.name}</div>
+                ${fac.factionName ? `<span class="text-[9px] px-1.5 py-0.2 rounded-full bg-indigo-950 border border-indigo-500/60 text-indigo-200 mt-0.5 truncate max-w-full">${escapeHtml(fac.factionName)}</span>` : ''}
+                <div class="w-full mt-2 space-y-1">
+                  <div class="w-full bg-slate-950 rounded-full h-1.5 overflow-hidden"><div class="bg-emerald-400 h-full" style="width:${hpPct}%"></div></div>
+                  <div class="w-full bg-slate-950 rounded-full h-1.5 overflow-hidden"><div class="bg-cyan-400 h-full" style="width:${expPct}%"></div></div>
+                </div>
+                <div class="w-full flex justify-between text-[10px] font-mono text-slate-300 mt-1">
+                  <span class="text-amber-300 font-bold">${s.exp || 0} EXP</span>
+                  <span class="text-yellow-300">🪙${s.coins || 0}</span>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
     }
 
     function teacherStudentMatchesQuery(student, query) {
@@ -19976,117 +20740,127 @@ function publishEvoEdges() {
     }
 
     function renderTeacherGrid() {
-  
   const container = document.getElementById('teacherStudentGrid');
   if (!container || !currentUser) return;
 
   const myStudents = Object.values(appData.students || {}).filter(s => studentIsInClass(s, selectedTeacherClass));
+  renderTeacherClassKpi(myStudents);
+  syncTeacherViewModeUI();
+  syncTeacherQuickFilterUI();
+  if (projectorModalOpen) renderTeacherProjector();
 
   if (myStudents.length === 0) {
+    lastTeacherVisibleIds = [];
     container.dataset.sig = 'empty';
     container.innerHTML = '<div class="col-span-full py-8 text-center text-slate-500 text-xs">No students in this class. Click "Manage Students in Class" or import an Excel file.</div>';
     return;
   }
 
   const query = teacherStudentQuery;
-  const visibleStudents = query ? myStudents.filter(s => teacherStudentMatchesQuery(s, query)) : myStudents;
+  let visibleStudents = myStudents.filter(s => {
+    if (query && !teacherStudentMatchesQuery(s, query)) return false;
+    if (teacherQuickFilter === 'fainted') return s.isFainted || (s.hp !== undefined && s.hp <= 0);
+    if (teacherQuickFilter === 'penalty') return Math.max(0, Math.floor(Number(s.penaltyCount) || 0)) >= 1;
+    if (teacherQuickFilter === 'starred') return !!s.isStarred;
+    if (teacherQuickFilter === 'notrial') return dailyTrialLeft(s) >= 10;
+    if (teacherQuickFilter === 'nofaction') return !getStudentFactionInClass(s, selectedTeacherClass).factionId;
+    return true;
+  });
+
+  visibleStudents = visibleStudents.slice().sort((a, b) => {
+    if (teacherSortBy === 'exp') return (Number(b.exp) || 0) - (Number(a.exp) || 0);
+    if (teacherSortBy === 'stage') return (digimonStageRank(b.currentDigiId) - digimonStageRank(a.currentDigiId)) || ((Number(b.exp) || 0) - (Number(a.exp) || 0));
+    if (teacherSortBy === 'coins') return (Number(b.coins) || 0) - (Number(a.coins) || 0);
+    if (teacherSortBy === 'penalty') return (Math.floor(Number(b.penaltyCount) || 0) - Math.floor(Number(a.penaltyCount) || 0));
+    const na = studentClassNumber(a, selectedTeacherClass);
+    const nb = studentClassNumber(b, selectedTeacherClass);
+    if (na != null && nb != null && na !== nb) return na - nb;
+    return String(a.username || a.id || '').localeCompare(String(b.username || b.id || ''));
+  });
+
+  lastTeacherVisibleIds = visibleStudents.map(s => s.id);
   const currentBountyId = appData.bounties ? appData.bounties[sanitizeClassKey(selectedTeacherClass)] : null;
-  const gridSig = selectedTeacherClass + '|' + (query || '') + '|' + (currentBountyId || '') + '|' + visibleStudents.map(s => teacherCardSignature(s, currentBountyId)).join(';');
+  const batchSig = teacherBatchMode ? ('B1:' + Array.from(teacherBatchSelected).sort().join(',')) : 'B0';
+  const gridSig = [selectedTeacherClass, query || '', teacherQuickFilter, teacherSortBy, teacherCompactMode ? 'C' : 'F', batchSig, currentBountyId || '', visibleStudents.map(s => teacherCardSignature(s, currentBountyId)).join(';')].join('|');
   if (container.dataset.sig === gridSig) return;
   container.dataset.sig = gridSig;
   container.innerHTML = '';
   if (!visibleStudents.length) {
-    container.innerHTML = '<div class="col-span-full py-8 text-center text-slate-400 text-sm">沒有符合搜尋的學生。清空搜尋即可看到全班。 / No students match this search. Clear the search to see the class.</div>';
+    container.innerHTML = '<div class="col-span-full py-8 text-center text-slate-400 text-sm">沒有符合條件的學生。點擊「全部 All」或清空搜尋即可檢視全班。 / No students match this filter.</div>';
     return;
   }
   const currentFactions = getFactionsForClass(selectedTeacherClass);
+  const studentIndexMap = new Map();
+  myStudents.forEach((st, i) => studentIndexMap.set(st.id, i + 1));
+  const frag = document.createDocumentFragment();
 
   visibleStudents.forEach((s) => {
-    const studentIndex = myStudents.indexOf(s) + 1;
+    const studentIndex = studentIndexMap.get(s.id) || 1;
     const digi = DIGIMON_DB[s.currentDigiId] || DIGIMON_DB['digitama1'];
     const card = document.createElement('div');
     const isDead = s.isFainted || (s.hp !== undefined && s.hp <= 0);
     const isBountyTarget = currentBountyId === s.id;
     const isIndividualBanned = !!s.isBanned;
-    
-    card.className = `bg-slate-950 border-2 min-w-0 ${isBountyTarget ? 'border-rose-500 shadow-lg shadow-rose-900/40 bg-rose-950/20' : (isDead ? 'border-rose-900 bg-rose-950/10' : 'border-slate-800')} rounded-xl p-3 sm:p-4 flex flex-col justify-between relative overflow-hidden`;
-    const markDot = s.isStarred ? '.' : '';
+    const isSelected = teacherBatchMode && teacherBatchSelected.has(s.id);
+    const penVal = Math.max(0, Math.floor(Number(s.penaltyCount) || 0));
 
-    // 取得該學生在老師目前選定班級 (selectedTeacherClass) 的獨立專屬陣營
+    card.className = `perf-card bg-slate-950 border-2 min-w-0 ${isSelected ? 'border-cyan-400 bg-cyan-950/30 shadow-lg shadow-cyan-500/20' : (isBountyTarget ? 'border-rose-500 shadow-lg shadow-rose-900/40 bg-rose-950/20' : (isDead ? 'border-rose-900 bg-rose-950/10' : 'border-slate-800'))} rounded-xl p-3 flex flex-col justify-between relative overflow-hidden transition`;
+    const markDot = s.isStarred ? ' ⭐' : '';
+
     const currentStudentFaction = getStudentFactionInClass(s, selectedTeacherClass);
     const spyHere = selectedTeacherClass === 'ALL'
       ? parseStudentClasses(s.classId).some(c => studentIsClassSpy(s, c))
       : studentIsClassSpy(s, selectedTeacherClass);
     const classNo = studentClassNumber(s, selectedTeacherClass);
 
-    // 生成該學生在當前班別的陣營切換選項
     let factionOptionsHtml = '<option value="">No Faction</option>';
     currentFactions.forEach(f => {
       factionOptionsHtml += `<option value="${f.id}" ${currentStudentFaction.factionId === f.id ? 'selected' : ''}>${f.name}</option>`;
     });
 
-    card.innerHTML = `
-      <div>
-        <div class="flex flex-wrap justify-between items-start mb-1 gap-2">
-          <div class="flex items-start gap-2 basis-full sm:basis-auto sm:flex-1 min-w-0">
-            <span class="font-pixel text-[11px] px-2 py-0.5 rounded bg-cyan-950 border border-cyan-500/60 text-cyan-300 font-bold shadow shrink-0 mt-0.5">
-              #${studentIndex}
-            </span>
-            <span onclick="toggleStudentStarMark('${s.id}', event)" class="font-bold ${isBountyTarget ? 'text-rose-400 font-black' : (isDead ? 'text-rose-400' : 'text-cyan-300')} text-sm leading-snug cursor-pointer select-none break-words" title="點一下加入或取消收藏 / Click to toggle favorite">
-              ${s.name}${markDot} ${s.hasShield ? '🛡️' : ''} ${isBountyTarget ? '🎯' : ''} ${isIndividualBanned ? '🔒[BANNED]' : ''}
-            </span>
-          </div>
-          
-          <div class="flex flex-wrap items-center gap-1.5">
-            <button onclick="toggleStudentBan('${s.id}', event)" class="p-1.5 rounded-lg ${isIndividualBanned ? 'bg-amber-600 text-slate-950 font-black' : 'bg-slate-900 text-rose-400 hover:bg-rose-950 border border-rose-600/50'} text-xs transition cursor-pointer active:scale-90" title="${isIndividualBanned ? '解鎖學生 / Unlock Student' : '鎖定唯讀 / Ban Student (Read-Only)'}">
-              <i class="fa-solid ${isIndividualBanned ? 'fa-lock-open' : 'fa-ban'}"></i>
-            </button>
-            <button onclick="downloadStudentCard('${s.id}')" class="p-1.5 rounded-lg bg-slate-900 hover:bg-cyan-950 border border-cyan-500/40 text-cyan-300 hover:text-cyan-100 text-xs transition cursor-pointer active:scale-90" title="匯出卡片 / Export Card">
-              <i class="fa-solid fa-id-card"></i>
-            </button>
-            <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-900 border border-cyan-500/40 text-cyan-300 font-bold">
-              ID: ${s.username || s.id}${classNo != null ? ` · 學號 No.${classNo}` : ''}
-            </span>
-            <span class="text-[10px] px-2 py-0.5 rounded ${isDead ? 'bg-rose-950 text-rose-300 border border-rose-600 font-bold' : 'bg-slate-900 border border-slate-700 text-slate-400'}">
-              ${isDead ? '已倒下 / FAINTED' : digi.stageName}
-            </span>
-          </div>
-        </div>
+    const extraActionsHtml = `
+      <div class="grid grid-cols-4 gap-1.5 mt-1.5">
+        <button onclick="promptDeductStudentExp('${s.id}')" class="pair-btn bg-slate-900 border border-cyan-900 text-cyan-200 active:scale-95"><span>-經驗</span><small>-EXP</small></button>
+        <button onclick="teacherAdjustStudentCoins('${s.id}', 'deduct')" class="pair-btn bg-slate-900 border border-yellow-800/60 text-yellow-500 active:scale-95"><span>-金幣</span><small>-Coins</small></button>
+        <button onclick="grantAttackQuota('${s.id}', 1)" class="pair-btn bg-amber-950 border border-amber-800 text-amber-300 active:scale-95"><span>+1 攻</span><small>+Atk</small></button>
+        <button onclick="deductStudentQuota('${s.id}', 1)" class="pair-btn bg-slate-900 border border-amber-800/60 text-amber-300 active:scale-95"><span>-1 攻</span><small>-Atk</small></button>
 
-        <div class="flex flex-wrap items-center justify-between gap-2 text-[10px] text-slate-500 mb-1.5">
-          <span>Classes: <span class="text-cyan-300 font-mono">${formatStudentClassesDisplay(s)}</span></span>
-          <div class="flex items-center gap-1">
-            <span class="text-indigo-400 font-bold">Faction:</span>
-            <select onchange="teacherAssignStudentFaction('${s.id}', this.value)" class="min-h-11 bg-slate-900 border border-indigo-500/50 text-base rounded-lg px-2 py-1 text-indigo-200 outline-none">
-              ${factionOptionsHtml}
-            </select>
-          </div>
-        </div>
+        <button onclick="grantGachaTicket('${s.id}', 1)" class="pair-btn bg-purple-950 border border-purple-800 text-purple-300 active:scale-95"><span>+1 券</span><small>+Ticket</small></button>
+        <button onclick="deductStudentTicket('${s.id}', 1)" class="pair-btn bg-slate-900 border border-purple-800/60 text-purple-300 active:scale-95"><span>-1 券</span><small>-Ticket</small></button>
+        <button onclick="grantDungeonTicket('${s.id}', 1)" class="pair-btn bg-violet-950 border border-violet-700 text-violet-200 active:scale-95"><span>+迷宮</span><small>+Dung</small></button>
+        <button onclick="deductDungeonTicket('${s.id}', 1)" class="pair-btn bg-slate-900 border border-violet-700 text-violet-200 active:scale-95"><span>-迷宮</span><small>-Dung</small></button>
 
-        <div class="flex items-center gap-3 my-2">
-          <div onclick="teacherToggleClassSpy('${s.id}', event)" title="點擊這隻數碼暴龍，指定或取消本班間諜。只有該學生自己看得到圖示，不會寫入紀錄。 / Click this Digimon to set or clear the class spy. Only that student sees the icon. No log." class="w-12 h-12 bg-slate-900 rounded-lg p-1 border ${spyHere ? 'border-violet-400' : 'border-slate-800'} flex items-center justify-center shrink-0 cursor-pointer relative">
-            ${renderDigiSpriteHtml(s.currentDigiId, { extraClass: isDead ? 'opacity-40 grayscale' : '', paused: isDead })}
-            ${spyHere ? '<span class="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-violet-600 border border-violet-200 text-white flex items-center justify-center"><i class="fa-solid fa-user-secret text-[8px]"></i></span>' : ''}
-          </div>
-          <div class="text-xs min-w-0">
-            <div class="font-bold text-slate-200">${digi.name}</div>
-            <div class="flex flex-wrap gap-1 mt-1">
-              <span data-student="${s.id}" data-stat="hp" class="px-1.5 py-0.5 rounded bg-slate-900 border border-emerald-800/60 text-emerald-300 font-mono text-[10px]">HP ${s.hp || 0}/${digi.maxHp}</span>
-              <span data-student="${s.id}" data-stat="exp" class="px-1.5 py-0.5 rounded bg-slate-900 border border-slate-700 text-slate-300 font-mono text-[10px]">EXP ${s.exp || 0}</span>
-              <span data-student="${s.id}" data-stat="quota" class="px-1.5 py-0.5 rounded bg-slate-900 border border-amber-800/60 text-amber-300 font-mono text-[10px]">攻擊 ${s.attackQuota || 0}</span>
-              <span data-student="${s.id}" data-stat="tickets" class="px-1.5 py-0.5 rounded bg-slate-900 border border-purple-800/60 text-purple-300 font-mono text-[10px]">券 ${s.gachaTickets || 0}</span>
-              <span data-student="${s.id}" data-stat="coins" class="px-1.5 py-0.5 rounded bg-slate-900 border border-yellow-800/60 text-yellow-300 font-mono text-[10px]">幣 ${s.coins || 0}</span>
-              <span data-student="${s.id}" data-stat="dungeon" class="px-1.5 py-0.5 rounded bg-slate-900 border border-violet-500/70 text-violet-200 font-mono text-[10px]">迷宮券 ${Math.max(0, Number(s.dungeonTickets) || 0)}</span>
-            </div>
-            <div class="flex flex-wrap items-center gap-x-3 gap-y-0.5 font-mono text-[11px] mt-1">
-              <span class="text-emerald-300">復活 ${reviveQuizLeft(s)}/3${autoReviveItemCount(s) ? ` · 💖x${autoReviveItemCount(s)}` : ''}</span>
-              <span class="text-amber-300">試煉 ${dailyTrialLeft(s)}/10</span>
-              <span class="${Math.max(0, Math.floor(Number(s.penaltyCount) || 0)) >= 2 ? 'text-rose-300 font-black animate-pulse' : 'text-orange-300'}">⚠️ 腐敗 ${Math.max(0, Math.floor(Number(s.penaltyCount) || 0))}/3</span>
-            </div>
-          </div>
-        </div>
+        <button onclick="promptPenalizeHp('${s.id}')" class="pair-btn bg-rose-950 border border-rose-700/60 text-rose-300 active:scale-95"><span>-HP</span><small>Hit</small></button>
+        <button onclick="teacherRemovePenalty('${s.id}')" class="pair-btn bg-slate-900 border border-orange-700/60 text-orange-300 active:scale-95"><span>-1 罰</span><small>Undo</small></button>
+        <button onclick="teacherDegradeStudent('${s.id}')" class="pair-btn bg-rose-950/60 border border-rose-800 text-rose-300 active:scale-95"><span><i class="fa-solid fa-arrow-down"></i> 退化</span><small>Devolve</small></button>
+        <button onclick="teacherRebirthStudent('${s.id}')" class="pair-btn bg-slate-900 border border-amber-600/50 text-amber-300 active:scale-95"><span><i class="fa-solid fa-rotate-left"></i> 隨機蛋</span><small>Egg</small></button>
       </div>
+    `;
 
+    const primaryActionsHtml = teacherCompactMode ? `
+      <div class="grid grid-cols-4 gap-1.5 mt-2">
+        <button onclick="promptRewardStudent('${s.id}')" class="pair-btn bg-cyan-950 border border-cyan-700 text-cyan-200 active:scale-95"><span>+經驗</span><small>+EXP</small></button>
+        <button onclick="teacherAdjustStudentCoins('${s.id}', 'add')" class="pair-btn bg-yellow-950 border border-yellow-600 text-yellow-300 active:scale-95"><span>+金幣</span><small>+Coins</small></button>
+        <button onclick="teacherAddPenalty('${s.id}')" class="pair-btn bg-orange-950 border border-orange-500 text-orange-100 active:scale-95"><span>⚠️ +1 罰</span><small>${penVal}/3</small></button>
+        ${isDead
+          ? `<button onclick="teacherReviveStudent('${s.id}')" class="pair-btn bg-emerald-600 border border-emerald-400 text-slate-950 animate-pulse active:scale-95"><span><i class="fa-solid fa-heart-pulse"></i> 復活</span><small>Revive</small></button>`
+          : `<button onclick="promptHealStudent('${s.id}')" class="pair-btn bg-emerald-950 border border-emerald-700 text-emerald-300 active:scale-95"><span>+HP</span><small>Heal</small></button>`
+        }
+      </div>
+      <details class="mt-2 rounded-lg bg-slate-900/70 border border-slate-800 px-2 py-1">
+        <summary class="text-[10px] font-bold text-slate-400 hover:text-cyan-200 cursor-pointer select-none flex items-center justify-between">
+          <span>⋯ 更多操作 / More Actions (券 · 扣分 · 退化 · 陣營)</span>
+          <i class="fa-solid fa-chevron-down text-[9px]"></i>
+        </summary>
+        <div class="pt-2 pb-1 space-y-2">
+          <div class="flex items-center justify-between gap-2 text-[10px]">
+            <span class="text-indigo-300 font-bold">陣營 Faction:</span>
+            <select onchange="teacherAssignStudentFaction('${s.id}', this.value)" class="flex-1 bg-slate-950 border border-indigo-500/50 text-xs rounded-lg px-2 py-1 text-indigo-200 outline-none">${factionOptionsHtml}</select>
+          </div>
+          ${extraActionsHtml}
+        </div>
+      </details>
+    ` : `
       <div class="grid grid-cols-4 gap-1.5 mt-2">
         <button onclick="promptRewardStudent('${s.id}')" class="pair-btn bg-cyan-950 border border-cyan-800 text-cyan-300 active:scale-95"><span>+經驗</span><small>+EXP</small></button>
         <button onclick="promptDeductStudentExp('${s.id}')" class="pair-btn bg-slate-900 border border-cyan-900 text-cyan-200 active:scale-95"><span>-經驗</span><small>-EXP</small></button>
@@ -20094,17 +20868,17 @@ function publishEvoEdges() {
         <button onclick="teacherAdjustStudentCoins('${s.id}', 'deduct')" class="pair-btn bg-slate-900 border border-yellow-800/60 text-yellow-500 active:scale-95"><span>-金幣</span><small>-Coins</small></button>
 
         <button onclick="grantAttackQuota('${s.id}', 1)" class="pair-btn bg-amber-950 border border-amber-800 text-amber-300 active:scale-95"><span>+1 攻</span><small>+Atk</small></button>
-        <button onclick="deductStudentQuota('${s.id}', 1)" class="pair-btn bg-slate-900 border border-amber-800/60 text-amber-300 active:scale-95" title="扣除 1 次攻擊"><span>-1 攻</span><small>-Atk</small></button>
+        <button onclick="deductStudentQuota('${s.id}', 1)" class="pair-btn bg-slate-900 border border-amber-800/60 text-amber-300 active:scale-95"><span>-1 攻</span><small>-Atk</small></button>
         <button onclick="grantGachaTicket('${s.id}', 1)" class="pair-btn bg-purple-950 border border-purple-800 text-purple-300 active:scale-95"><span>+1 券</span><small>+Ticket</small></button>
-        <button onclick="deductStudentTicket('${s.id}', 1)" class="pair-btn bg-slate-900 border border-purple-800/60 text-purple-300 active:scale-95" title="扣除 1 張抽獎券"><span>-1 券</span><small>-Ticket</small></button>
+        <button onclick="deductStudentTicket('${s.id}', 1)" class="pair-btn bg-slate-900 border border-purple-800/60 text-purple-300 active:scale-95"><span>-1 券</span><small>-Ticket</small></button>
 
         <button onclick="grantDungeonTicket('${s.id}', 1)" class="pair-btn bg-violet-950 border border-violet-700 text-violet-200 active:scale-95"><span>+迷宮</span><small>+Dung</small></button>
-        <button onclick="deductDungeonTicket('${s.id}', 1)" class="pair-btn bg-slate-900 border border-violet-700 text-violet-200 active:scale-95" title="扣除 1 張迷宮券"><span>-迷宮</span><small>-Dung</small></button>
+        <button onclick="deductDungeonTicket('${s.id}', 1)" class="pair-btn bg-slate-900 border border-violet-700 text-violet-200 active:scale-95"><span>-迷宮</span><small>-Dung</small></button>
         <button onclick="promptHealStudent('${s.id}')" class="pair-btn bg-emerald-950 border border-emerald-800 text-emerald-300 active:scale-95"><span>+HP</span><small>Heal</small></button>
         <button onclick="promptPenalizeHp('${s.id}')" class="pair-btn bg-rose-950 border border-rose-700/60 text-rose-300 active:scale-95"><span>-HP</span><small>Hit</small></button>
 
-        <button onclick="teacherAddPenalty('${s.id}')" class="pair-btn bg-orange-950 border border-orange-500 text-orange-100 active:scale-95"><span>⚠️ +1 罰</span><small>${Math.max(0, Math.floor(Number(s.penaltyCount) || 0))} / 3</small></button>
-        <button onclick="teacherRemovePenalty('${s.id}')" class="pair-btn bg-slate-900 border border-orange-700/60 text-orange-300 active:scale-95" title="撤銷 1 點腐敗 / Undo 1 penalty"><span>-1 罰</span><small>Undo</small></button>
+        <button onclick="teacherAddPenalty('${s.id}')" class="pair-btn bg-orange-950 border border-orange-500 text-orange-100 active:scale-95"><span>⚠️ +1 罰</span><small>${penVal} / 3</small></button>
+        <button onclick="teacherRemovePenalty('${s.id}')" class="pair-btn bg-slate-900 border border-orange-700/60 text-orange-300 active:scale-95"><span>-1 罰</span><small>Undo</small></button>
         ${isDead ? `
           <button onclick="teacherReviveStudent('${s.id}')" class="pair-btn bg-emerald-600 border border-emerald-400 text-slate-950 animate-pulse active:scale-95"><span><i class="fa-solid fa-heart-pulse"></i> 復活</span><small>Revive</small></button>
           <button onclick="teacherDegradeStudent('${s.id}')" class="pair-btn bg-rose-900 border border-rose-600 text-rose-200 active:scale-95"><span><i class="fa-solid fa-arrow-down"></i> 退化</span><small>Devolve</small></button>
@@ -20114,8 +20888,74 @@ function publishEvoEdges() {
         `}
       </div>
     `;
-    container.appendChild(card);
+
+    card.innerHTML = `
+      <div>
+        <div class="flex flex-wrap justify-between items-start mb-1 gap-1.5">
+          <div class="flex items-center gap-1.5 min-w-0 flex-1">
+            ${teacherBatchMode ? `<input type="checkbox" ${isSelected ? 'checked' : ''} onclick="toggleTeacherBatchStudent('${s.id}', event)" class="w-4 h-4 rounded accent-cyan-400 cursor-pointer shrink-0">` : ''}
+            <span class="font-pixel text-[10px] px-1.5 py-0.5 rounded bg-cyan-950 border border-cyan-500/60 text-cyan-300 font-bold shrink-0">
+              ${classNo != null ? 'No.' + classNo : '#' + studentIndex}
+            </span>
+            <span onclick="${teacherBatchMode ? `toggleTeacherBatchStudent('${s.id}', event)` : `toggleStudentStarMark('${s.id}', event)`}" class="font-bold ${isBountyTarget ? 'text-rose-400 font-black' : (isDead ? 'text-rose-400' : 'text-cyan-300')} text-sm leading-snug cursor-pointer select-none truncate" title="${teacherBatchMode ? '點選勾選此學生 / Toggle select' : '點一下加入或取消收藏 / Click to toggle favorite'}">
+              ${s.name}${markDot} ${s.hasShield ? '🛡️' : ''} ${isBountyTarget ? '🎯' : ''} ${isIndividualBanned ? '🔒' : ''}
+            </span>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button onclick="toggleStudentBan('${s.id}', event)" class="p-1.5 rounded-lg ${isIndividualBanned ? 'bg-amber-600 text-slate-950 font-black' : 'bg-slate-900 text-rose-400 hover:bg-rose-950 border border-rose-600/50'} text-[11px] transition cursor-pointer active:scale-90" title="${isIndividualBanned ? '解鎖學生 / Unlock' : '鎖定唯讀 / Ban'}">
+              <i class="fa-solid ${isIndividualBanned ? 'fa-lock-open' : 'fa-ban'}"></i>
+            </button>
+            <button onclick="downloadStudentCard('${s.id}')" class="p-1.5 rounded-lg bg-slate-900 hover:bg-cyan-950 border border-cyan-500/40 text-cyan-300 text-[11px] transition cursor-pointer active:scale-90" title="匯出卡片 / Card">
+              <i class="fa-solid fa-id-card"></i>
+            </button>
+            <span class="text-[10px] px-1.5 py-0.5 rounded ${isDead ? 'bg-rose-950 text-rose-300 border border-rose-600 font-bold' : 'bg-slate-900 border border-slate-700 text-slate-300'}">
+              ${isDead ? '倒下' : digi.stageName}
+            </span>
+          </div>
+        </div>
+
+        ${teacherCompactMode ? '' : `
+          <div class="flex flex-wrap items-center justify-between gap-2 text-[10px] text-slate-500 mb-1.5">
+            <span>ID: <span class="text-cyan-300 font-mono">${s.username || s.id}</span> · ${formatStudentClassesDisplay(s)}</span>
+            <div class="flex items-center gap-1">
+              <span class="text-indigo-400 font-bold">Faction:</span>
+              <select onchange="teacherAssignStudentFaction('${s.id}', this.value)" class="min-h-9 bg-slate-900 border border-indigo-500/50 text-xs rounded-lg px-2 py-1 text-indigo-200 outline-none">${factionOptionsHtml}</select>
+            </div>
+          </div>
+        `}
+
+        <div class="flex items-center gap-2.5 my-1.5">
+          <div onclick="teacherToggleClassSpy('${s.id}', event)" title="點擊指定/取消本班間諜 / Click to toggle class spy" class="w-12 h-12 bg-slate-900 rounded-lg p-1 border ${spyHere ? 'border-violet-400' : 'border-slate-800'} flex items-center justify-center shrink-0 cursor-pointer relative">
+            ${renderDigiSpriteHtml(s.currentDigiId, { extraClass: isDead ? 'opacity-40 grayscale' : '', paused: isDead })}
+            ${spyHere ? '<span class="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-violet-600 border border-violet-200 text-white flex items-center justify-center"><i class="fa-solid fa-user-secret text-[8px]"></i></span>' : ''}
+          </div>
+          <div class="text-xs min-w-0 flex-1">
+            <div class="flex items-center justify-between gap-1">
+              <span class="font-bold text-slate-200 truncate">${digi.name}</span>
+              ${currentStudentFaction.factionName ? `<span class="text-[9px] px-1.5 py-0.2 rounded-full bg-indigo-950 border border-indigo-500/60 text-indigo-200 truncate max-w-[90px]">${escapeHtml(currentStudentFaction.factionName)}</span>` : ''}
+            </div>
+            <div class="flex flex-wrap gap-1 mt-1">
+              <span data-student="${s.id}" data-stat="hp" class="px-1.5 py-0.5 rounded bg-slate-900 border border-emerald-800/60 text-emerald-300 font-mono text-[10px]">HP ${s.hp || 0}/${digi.maxHp}</span>
+              <span data-student="${s.id}" data-stat="exp" class="px-1.5 py-0.5 rounded bg-slate-900 border border-slate-700 text-slate-300 font-mono text-[10px]">EXP ${s.exp || 0}</span>
+              <span data-student="${s.id}" data-stat="coins" class="px-1.5 py-0.5 rounded bg-slate-900 border border-yellow-800/60 text-yellow-300 font-mono text-[10px]">幣 ${s.coins || 0}</span>
+              <span data-student="${s.id}" data-stat="quota" class="px-1.5 py-0.5 rounded bg-slate-900 border border-amber-800/60 text-amber-300 font-mono text-[10px]">攻 ${s.attackQuota || 0}</span>
+              <span data-student="${s.id}" data-stat="tickets" class="px-1.5 py-0.5 rounded bg-slate-900 border border-purple-800/60 text-purple-300 font-mono text-[10px]">券 ${s.gachaTickets || 0}</span>
+              <span data-student="${s.id}" data-stat="dungeon" class="px-1.5 py-0.5 rounded bg-slate-900 border border-violet-500/70 text-violet-200 font-mono text-[10px]">迷 ${Math.max(0, Number(s.dungeonTickets) || 0)}</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 font-mono text-[10px] mt-1">
+              <span class="text-emerald-300">復活 ${reviveQuizLeft(s)}/3${autoReviveItemCount(s) ? `·💖` : ''}</span>
+              <span class="text-amber-300">試煉 ${dailyTrialLeft(s)}/10</span>
+              <span class="${penVal >= 2 ? 'text-rose-300 font-black animate-pulse' : 'text-orange-300'}">⚠️ 罰 ${penVal}/3</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      ${primaryActionsHtml}
+    `;
+    frag.appendChild(card);
   });
+  container.appendChild(frag);
 }
     // ==========================================
 // 👨‍🏫 老師單獨增減特定學生數碼幣
@@ -21191,10 +22031,11 @@ function teacherToggleClassSpy(studentId, event) {
       dropBox.innerHTML = '';
 
       const totalWeight = Object.values(ITEMS_DB).reduce((acc, cur) => acc + cur.weight, 0);
+      const dropChunks = [];
       Object.values(ITEMS_DB).forEach(item => {
         if (!item.weight) return;
         const pct = ((item.weight / totalWeight) * 100).toFixed(1);
-        dropBox.innerHTML += `
+        dropChunks.push(`
           <div class="flex items-center justify-between p-2 rounded-xl bg-slate-900 border border-slate-800">
             <div class="flex items-center gap-2">
               <span class="text-base">${item.icon}</span>
@@ -21208,8 +22049,9 @@ function teacherToggleClassSpy(studentId, event) {
               <span class="text-[11px] font-mono text-amber-300 font-bold ml-1">${pct}%</span>
             </div>
           </div>
-        `;
+        `);
       });
+      dropBox.innerHTML = dropChunks.join('');
     }
 
     function pickRandomGachaItem() {
@@ -21325,13 +22167,14 @@ function teacherToggleClassSpy(studentId, event) {
       document.getElementById('dexProgressInfo').textContent = `已解鎖 / Unlocked: ${unlockedCount} / ${totalMons} (${pct}%)`;
 
       const list = Object.values(DIGIMON_DB).filter(d => currentDexFilter === 'ALL' || d.stage === currentDexFilter);
+      const dexFrag = document.createDocumentFragment();
 
       list.forEach(d => {
         const isUnlocked = !!studentUnlocked[d.id];
         const card = document.createElement('div');
         
         if (isUnlocked) {
-          card.className = "bg-slate-950 border border-cyan-500/40 rounded-xl p-3 flex flex-col items-center text-center shadow";
+          card.className = "perf-card bg-slate-950 border border-cyan-500/40 rounded-xl p-3 flex flex-col items-center text-center shadow";
           card.innerHTML = `
             <div class="w-16 h-16 bg-slate-900 rounded-lg p-1 border border-slate-800 flex items-center justify-center mb-1">
               ${renderDigiSpriteHtml(d.id)}
@@ -21341,7 +22184,7 @@ function teacherToggleClassSpy(studentId, event) {
             <div class="text-[9px] text-slate-400 mt-1 line-clamp-2">${d.title}</div>
           `;
         } else {
-          card.className = "bg-slate-950/60 border border-slate-800 rounded-xl p-3 flex flex-col items-center text-center opacity-40";
+          card.className = "perf-card bg-slate-950/60 border border-slate-800 rounded-xl p-3 flex flex-col items-center text-center opacity-40";
           card.innerHTML = `
             <div class="w-16 h-16 bg-slate-900 rounded-lg p-1 border border-slate-800 flex items-center justify-center mb-1 text-slate-600 text-2xl">
               <i class="fa-solid fa-question"></i>
@@ -21351,8 +22194,9 @@ function teacherToggleClassSpy(studentId, event) {
             <div class="text-[9px] text-slate-600 mt-1">未解鎖 / Undiscovered</div>
           `;
         }
-        grid.appendChild(card);
+        dexFrag.appendChild(card);
       });
+      grid.appendChild(dexFrag);
     }
 
     let selectedStudentIds = new Set();
@@ -21432,10 +22276,11 @@ function teacherToggleClassSpy(studentId, event) {
       tcBox.innerHTML = '';
       stBox.innerHTML = '';
 
+      const tcChunks = [];
       Object.values(appData.teachers || {}).forEach(t => {
         const digi = DIGIMON_DB[t.partnerDigiId] || DIGIMON_DB['wargreymon'];
-        tcBox.innerHTML += `
-          <div class="p-3.5 bg-slate-950 border border-slate-800 rounded-xl text-xs flex flex-col gap-2 shadow">
+        tcChunks.push(`
+          <div class="perf-card p-3.5 bg-slate-950 border border-slate-800 rounded-xl text-xs flex flex-col gap-2 shadow">
             <div class="flex justify-between items-center gap-3">
             <div class="flex items-center gap-3 min-w-0 flex-1">
               <div class="w-11 h-11 bg-slate-900 rounded-lg p-1 border border-slate-800 flex items-center justify-center shrink-0">
@@ -21461,8 +22306,9 @@ function teacherToggleClassSpy(studentId, event) {
             </div>
             ${adminPasswordButton('teachers', t.id)}
           </div>
-        `;
+        `);
       });
+      tcBox.innerHTML = tcChunks.join('');
 
       const studentsList = Object.values(appData.students || {});
       const selectAllCheckbox = document.getElementById('chkSelectAllStudents');
@@ -21480,11 +22326,12 @@ function teacherToggleClassSpy(studentId, event) {
         return;
       }
 
+      const stFrag = document.createDocumentFragment();
       studentsList.forEach(s => {
         const digi = DIGIMON_DB[s.currentDigiId] || DIGIMON_DB['digitama1'];
         const isChecked = selectedStudentIds.has(s.id);
         const card = document.createElement('div');
-        card.className = `p-3.5 bg-slate-950 border ${isChecked ? 'border-cyan-400 bg-cyan-950/20' : 'border-slate-800'} rounded-xl text-xs flex flex-col justify-between gap-2.5 transition`;
+        card.className = `perf-card p-3.5 bg-slate-950 border ${isChecked ? 'border-cyan-400 bg-cyan-950/20' : 'border-slate-800'} rounded-xl text-xs flex flex-col justify-between gap-2.5 transition`;
         card.innerHTML = `
           <div>
             <div class="flex items-center justify-between">
@@ -21518,8 +22365,9 @@ function teacherToggleClassSpy(studentId, event) {
             </div>
           </div>
         `;
-        stBox.appendChild(card);
+        stFrag.appendChild(card);
       });
+      stBox.appendChild(stFrag);
       renderClassMessageAccessPanel();
       renderGroupChatManagerPanel();
       renderAnnouncementNotifierPanel();
@@ -21562,10 +22410,10 @@ function teacherToggleClassSpy(studentId, event) {
       document.getElementById('modalTcTechPower').value = "120";
 
       const sel = document.getElementById('modalTcDigiSelect');
-      sel.innerHTML = '';
-      Object.values(DIGIMON_DB).filter(d => d.stage === 'MEGA' || d.stage === 'ULTRA').forEach(d => {
-        sel.innerHTML += `<option value="${d.id}">${d.name} (${d.stageName})</option>`;
-      });
+      sel.innerHTML = Object.values(DIGIMON_DB)
+        .filter(d => d.stage === 'MEGA' || d.stage === 'ULTRA')
+        .map(d => `<option value="${d.id}">${d.name} (${d.stageName})</option>`)
+        .join('');
       document.getElementById('modalTeacherEdit').classList.remove('hidden');
     }
 
@@ -21584,11 +22432,10 @@ function teacherToggleClassSpy(studentId, event) {
       document.getElementById('modalTcTechPower').value = tc.techPower || 120;
 
       const sel = document.getElementById('modalTcDigiSelect');
-      sel.innerHTML = '';
-      Object.values(DIGIMON_DB).filter(d => d.stage === 'MEGA' || d.stage === 'ULTRA').forEach(d => {
-        const isSelected = d.id === tc.partnerDigiId ? 'selected' : '';
-        sel.innerHTML += `<option value="${d.id}" ${isSelected}>${d.name} (${d.stageName})</option>`;
-      });
+      sel.innerHTML = Object.values(DIGIMON_DB)
+        .filter(d => d.stage === 'MEGA' || d.stage === 'ULTRA')
+        .map(d => `<option value="${d.id}" ${d.id === tc.partnerDigiId ? 'selected' : ''}>${d.name} (${d.stageName})</option>`)
+        .join('');
       document.getElementById('modalTeacherEdit').classList.remove('hidden');
     }
 
@@ -21706,14 +22553,22 @@ function teacherToggleClassSpy(studentId, event) {
 
     let activeLeaderboardTab = 'power';
     let activeLeaderboardScope = 'class';
+    let leaderboardShowAll = false;
 
     function setLeaderboardTab(tab) {
       activeLeaderboardTab = tab || 'power';
+      leaderboardShowAll = false;
       renderLeaderboard();
     }
 
     function setLeaderboardScope(scope) {
       activeLeaderboardScope = scope || 'class';
+      leaderboardShowAll = false;
+      renderLeaderboard();
+    }
+
+    function showAllLeaderboardRows() {
+      leaderboardShowAll = true;
       renderLeaderboard();
     }
 
@@ -21721,15 +22576,33 @@ function teacherToggleClassSpy(studentId, event) {
       const modal = document.getElementById('modalLeaderboard');
       const isHidden = modal.classList.toggle('hidden');
       if (!isHidden) {
+        leaderboardShowAll = false;
         if (currentUser && currentUser.role !== 'student') activeLeaderboardScope = 'all';
         renderLeaderboard();
       }
     }
 
+    function fastLeaderboardBadge(s, digi, isMe, dexCount) {
+      if (isMe) {
+        const achList = computeStudentAchievements(s, digi).filter(a => a.unlocked);
+        const eqBadgeId = getEquippedBadgeId(s.id);
+        return (eqBadgeId && achList.find(a => a.id === eqBadgeId)) || achList[achList.length - 1] || null;
+      }
+      const rk = STAGE_ORDER[digi.stage] || 0;
+      if (rk >= 7) return { icon: '👑', title: '傳奇超究極' };
+      if (rk >= 6) return { icon: '🐉', title: '究極之翼' };
+      if ((Number(s.rebirthCount) || 0) >= 1) return { icon: '♻️', title: '輪迴轉生' };
+      if (dexCount >= 20) return { icon: '📚', title: '數碼博士' };
+      if (rk >= 5) return { icon: '⚡', title: '完全覺醒' };
+      if ((Number(s.coins) || 0) >= 200) return { icon: '💰', title: '金幣富翁' };
+      if (rk >= 4) return { icon: '🛡️', title: '成熟戰士' };
+      if (rk >= 3) return { icon: '🌱', title: '破殼啟程' };
+      return null;
+    }
+
     function renderLeaderboard() {
       const list = document.getElementById('leaderboardList');
       if (!list) return;
-      list.innerHTML = '';
 
       document.querySelectorAll('[data-lb-tab]').forEach(btn => {
         const on = btn.getAttribute('data-lb-tab') === activeLeaderboardTab;
@@ -21757,7 +22630,13 @@ function teacherToggleClassSpy(studentId, event) {
         }
       }
 
-      const dexCountOf = (s) => Object.values(s.unlockedDex || {}).filter(Boolean).length || 1;
+      const dexCounts = new Map();
+      const dexCountOf = (s) => {
+        if (dexCounts.has(s.id)) return dexCounts.get(s.id);
+        const cnt = s.unlockedDex ? Object.values(s.unlockedDex).filter(Boolean).length || 1 : 1;
+        dexCounts.set(s.id, cnt);
+        return cnt;
+      };
       if (activeLeaderboardTab === 'dex') {
         arr.sort((a, b) => (dexCountOf(b) - dexCountOf(a)) || ((b.exp || 0) - (a.exp || 0)));
       } else if (activeLeaderboardTab === 'coins') {
@@ -21772,15 +22651,18 @@ function teacherToggleClassSpy(studentId, event) {
       }
 
       const totalDex = Object.keys(DIGIMON_DB || {}).length || 1;
-      arr.forEach((s, idx) => {
+      const limit = leaderboardShowAll ? arr.length : Math.min(arr.length, 50);
+      const myIdx = (currentUser && currentUser.role === 'student')
+        ? arr.findIndex(s => String(s.id) === String(currentUser.id))
+        : -1;
+
+      const buildRowHtml = (s, idx) => {
         const digi = DIGIMON_DB[s.currentDigiId] || DIGIMON_DB['digitama1'];
         const isMe = currentUser && currentUser.role === 'student' && String(currentUser.id) === String(s.id);
         const medal = idx === 0 ? '🥇' : (idx === 1 ? '🥈' : (idx === 2 ? '🥉' : `#${idx + 1}`));
         const dexCount = dexCountOf(s);
         const titleInfo = computeTamerTitle(s, digi, dexCount);
-        const achList = computeStudentAchievements(s, digi).filter(a => a.unlocked);
-        const eqBadgeId = isMe ? getEquippedBadgeId(s.id) : '';
-        const topBadge = (eqBadgeId && achList.find(a => a.id === eqBadgeId)) || achList[achList.length - 1] || null;
+        const topBadge = fastLeaderboardBadge(s, digi, isMe, dexCount);
         const badgeSpan = topBadge ? `<span title="${topBadge.title}" class="text-sm leading-none">${topBadge.icon}</span>` : '';
         let statHtml = `<div class="font-black text-amber-300 font-mono">${s.exp || 0} EXP</div><div class="text-[10px] text-cyan-300 font-mono">${digi.stageName}</div>`;
         if (activeLeaderboardTab === 'dex') {
@@ -21789,11 +22671,11 @@ function teacherToggleClassSpy(studentId, event) {
           const rb = Number(s.rebirthCount) || 0;
           statHtml = `<div class="font-black text-yellow-300 font-mono">${s.coins || 0} Coins</div><div class="text-[10px] text-purple-300 font-mono">${rb > 0 ? `轉生 Rebirth x${rb}` : '勤學儲蓄 / Saved'}</div>`;
         }
-        list.innerHTML += `
-          <div class="p-3 ${isMe ? 'bg-cyan-950/50 border-cyan-400 shadow-md shadow-cyan-500/20' : 'bg-slate-950 border-slate-800'} border rounded-2xl flex justify-between items-center gap-3 text-xs">
+        return `
+          <div class="perf-row p-3 ${isMe ? 'bg-cyan-950/50 border-cyan-400 shadow-md shadow-cyan-500/20' : 'bg-slate-950 border-slate-800'} border rounded-2xl flex justify-between items-center gap-3 text-xs">
             <div class="flex items-center gap-3 min-w-0">
               <span class="w-8 text-center font-pixel ${idx < 3 ? 'text-lg' : 'text-amber-400 text-xs'} font-bold shrink-0">${medal}</span>
-              ${renderDigiSpriteHtml(s.currentDigiId, { sizeClass: 'w-10 h-10 shrink-0', staticClass: 'w-10 h-10 shrink-0', paused: Boolean(s.isFainted || Number(s.hp) <= 0) })}
+              ${renderDigiSpriteHtml(s.currentDigiId, { mode: idx < 3 ? 'full' : 'lite', sizeClass: 'w-10 h-10 shrink-0', staticClass: 'w-10 h-10 shrink-0', paused: Boolean(s.isFainted || Number(s.hp) <= 0) })}
               <div class="min-w-0">
                 <div class="font-bold text-slate-100 flex items-center flex-wrap gap-1.5">
                   ${badgeSpan}
@@ -21810,18 +22692,31 @@ function teacherToggleClassSpy(studentId, event) {
             <div class="text-right shrink-0">${statHtml}</div>
           </div>
         `;
-      });
+      };
+
+      const rows = [];
+      for (let i = 0; i < limit; i++) {
+        rows.push(buildRowHtml(arr[i], i));
+      }
+      if (!leaderboardShowAll && myIdx >= limit) {
+        rows.push('<div class="text-center text-[10px] text-cyan-300 font-bold py-1">── 你的目前名次 / Your Rank ──</div>');
+        rows.push(buildRowHtml(arr[myIdx], myIdx));
+      }
+      if (!leaderboardShowAll && arr.length > limit) {
+        rows.push(`<button type="button" onclick="showAllLeaderboardRows()" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-cyan-500/40 text-cyan-300 font-bold text-xs cursor-pointer active:scale-95">顯示全部 ${arr.length} 位馴獸師 / Show All ${arr.length} Tamers</button>`);
+      }
+      list.innerHTML = rows.join('');
     }
 
     function toggleEvolutionTreeModal() {
-      document.getElementById('modalEvoTree').classList.toggle('hidden');
-      renderEvoTreeTab('ROOKIE');
+      const modal = document.getElementById('modalEvoTree');
+      const isHidden = modal.classList.toggle('hidden');
+      if (!isHidden) renderEvoTreeTab('ROOKIE');
     }
 
     function renderEvoTreeTab(stage) {
       const container = document.getElementById('evoTreeContainer');
       if (!container) return;
-      container.innerHTML = '';
 
       document.querySelectorAll('[data-evo-stage]').forEach(el => {
         el.className = el.getAttribute('data-evo-stage') === stage
@@ -21835,6 +22730,7 @@ function teacherToggleClassSpy(studentId, event) {
         return;
       }
 
+      const chunks = [];
       list.forEach(d => {
         const matrix = EVOLUTION_MATRIX[d.id] || { courage: 'Max Form', friendship: 'Max Form', discipline: 'Max Form', wisdom: 'Max Form' };
         const mainIds = [matrix.courage, matrix.friendship, matrix.discipline, matrix.wisdom];
@@ -21855,8 +22751,8 @@ function teacherToggleClassSpy(studentId, event) {
           if (!next || evolutionStageRank(next.stage) !== curRank + 1) return '—';
           return next.name;
         };
-        container.innerHTML += `
-          <div class="p-4 bg-slate-950 border border-slate-800 rounded-xl flex items-center gap-4 text-xs">
+        chunks.push(`
+          <div class="perf-card p-4 bg-slate-950 border border-slate-800 rounded-xl flex items-center gap-4 text-xs">
             ${renderDigiSpriteHtml(d.id, { sizeClass: 'w-14 h-14 shrink-0', staticClass: 'w-14 h-14 shrink-0' })}
             <div class="flex-1">
               <div class="font-bold text-cyan-300 text-sm">${d.name} (${d.stageName})</div>
@@ -21870,8 +22766,9 @@ function teacherToggleClassSpy(studentId, event) {
               ${extraLine}
             </div>
           </div>
-        `;
+        `);
       });
+      container.innerHTML = chunks.join('');
     }
 
     let importedQuizBank = [];
@@ -21887,7 +22784,13 @@ function teacherToggleClassSpy(studentId, event) {
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
 
-    function downloadQuizExcelTemplate() {
+    function downloadQuizExcelTemplate(bankKind = 'popup') {
+      const bankMeta = {
+        popup: { file: 'PopUp_Quiz_Template', sheet: '搶答題庫 Quiz', tip: 'Pop-up Quiz 搶答管理中心' },
+        revive: { file: 'ReviveQuiz_Template', sheet: '復活題庫 Revive', tip: '自動復活答題題庫' },
+        trial: { file: 'DailyTrial_Template', sheet: '每日試煉 Trial', tip: '馴獸師每日試煉題庫' },
+        dungeon: { file: 'DungeonShrine_Template', sheet: '迷宮石碑 Shrine', tip: '數碼迷宮石碑題庫' }
+      }[bankKind] || { file: 'PopUp_Quiz_Template', sheet: '搶答題庫 Quiz', tip: 'Pop-up Quiz 搶答管理中心' };
       const quizRows = [
         [
           '題目 (Question)',
@@ -21949,8 +22852,8 @@ function teacherToggleClassSpy(studentId, event) {
       if (typeof XLSX === 'undefined') {
         const csvCell = (val) => '"' + String(val == null ? '' : val).replace(/"/g, '""') + '"';
         const csv = '\uFEFF' + quizRows.map(row => row.map(csvCell).join(',')).join('\r\n');
-        triggerTemplateFileDownload(new Blob([csv], { type: 'text/csv;charset=utf-8;' }), 'PopUp_Quiz_Template.csv');
-        showToast("已下載範本 / Template Downloaded", "Excel 工具未載入，已改為下載 CSV 範本（可用 Excel 開啟並直接匯入）。 / Downloaded CSV template (openable in Excel and directly importable).", "evolution");
+        triggerTemplateFileDownload(new Blob([csv], { type: 'text/csv;charset=utf-8;' }), `${bankMeta.file}.csv`);
+        showToast("已下載範本 / Template Downloaded", `Excel 工具未載入，已改為下載 ${bankMeta.file}.csv（可用 Excel 開啟並直接匯入${bankMeta.tip}）。`, "evolution");
         return;
       }
 
@@ -21967,7 +22870,7 @@ function teacherToggleClassSpy(studentId, event) {
           { wch: 44 },
           { wch: 36 }
         ];
-        XLSX.utils.book_append_sheet(wb, quizSheet, '題庫 Quiz');
+        XLSX.utils.book_append_sheet(wb, quizSheet, bankMeta.sheet);
 
         const guideSheet = XLSX.utils.aoa_to_sheet(guideRows);
         guideSheet['!cols'] = [
@@ -21980,8 +22883,8 @@ function teacherToggleClassSpy(studentId, event) {
 
         const wbOut = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
         const blob = new Blob([wbOut], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
-        triggerTemplateFileDownload(blob, 'PopUp_Quiz_Template.xlsx');
-        showToast("已下載範本 / Template Downloaded", "已下載 PopUp_Quiz_Template.xlsx，填寫後可直接匯入題庫！ / Downloaded PopUp_Quiz_Template.xlsx. Fill it in and import directly!", "evolution");
+        triggerTemplateFileDownload(blob, `${bankMeta.file}.xlsx`);
+        showToast("已下載範本 / Template Downloaded", `已下載 ${bankMeta.file}.xlsx，填寫後可直接匯入${bankMeta.tip}！ / Downloaded ${bankMeta.file}.xlsx!`, "evolution");
       } catch (err) {
         alert("範本下載失敗 / Template Download Error: " + (err && err.message ? err.message : err));
       }
