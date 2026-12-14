@@ -13323,8 +13323,8 @@ function getTeacherTemplate() {
           <div class="flex flex-wrap items-center gap-1.5">
             <div class="relative min-h-10 px-3 py-1.5 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-500 text-slate-950 font-black text-xs flex items-center gap-1.5 overflow-hidden select-none shadow cursor-pointer active:scale-95">
               <span class="pointer-events-none"><i class="fa-solid fa-dice"></i> 抽學生 Draw</span>
-              <button onclick="startRandomPicker(false, false)" class="absolute top-0 left-0 w-1/2 h-full opacity-0 cursor-pointer z-10" title="公平抽選 / Fair Draw"></button>
-              <button onclick="startRandomPicker(true, false)" class="absolute top-0 right-0 w-1/2 h-full opacity-0 cursor-pointer z-10" title="收藏優先 / Favorite Draw"></button>
+              <button onclick="startRandomPicker(false, false)" class="absolute top-0 left-0 w-1/2 h-full opacity-0 cursor-pointer z-10"></button>
+              <button onclick="startRandomPicker(true, false)" class="absolute top-0 right-0 w-1/2 h-full opacity-0 cursor-pointer z-10"></button>
             </div>
             <button onclick="promptRewardAllStudents()" class="min-h-10 px-3 py-1.5 rounded-xl bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white font-black text-xs shadow cursor-pointer active:scale-95 flex items-center gap-1">
               <i class="fa-solid fa-bolt"></i> 全班 +EXP
@@ -13431,7 +13431,6 @@ function getTeacherTemplate() {
           <button type="button" data-tc-filter="all" onclick="setTeacherQuickFilter('all')" class="px-2.5 py-1 rounded-full bg-cyan-600 text-white font-black cursor-pointer active:scale-95">全部 All</button>
           <button type="button" data-tc-filter="fainted" onclick="setTeacherQuickFilter('fainted')" class="px-2.5 py-1 rounded-full bg-slate-950 border border-slate-700 text-slate-300 hover:text-rose-200 font-bold cursor-pointer active:scale-95">💀 已倒下 Fainted</button>
           <button type="button" data-tc-filter="penalty" onclick="setTeacherQuickFilter('penalty')" class="px-2.5 py-1 rounded-full bg-slate-950 border border-slate-700 text-slate-300 hover:text-orange-200 font-bold cursor-pointer active:scale-95">⚠️ 腐敗警示 Penalty</button>
-          <button type="button" data-tc-filter="starred" onclick="setTeacherQuickFilter('starred')" class="px-2.5 py-1 rounded-full bg-slate-950 border border-slate-700 text-slate-300 hover:text-amber-200 font-bold cursor-pointer active:scale-95">⭐ 收藏 Starred</button>
           <button type="button" data-tc-filter="notrial" onclick="setTeacherQuickFilter('notrial')" class="px-2.5 py-1 rounded-full bg-slate-950 border border-slate-700 text-slate-300 hover:text-yellow-200 font-bold cursor-pointer active:scale-95">📜 未做試煉 No Trial</button>
           <button type="button" data-tc-filter="nofaction" onclick="setTeacherQuickFilter('nofaction')" class="px-2.5 py-1 rounded-full bg-slate-950 border border-slate-700 text-slate-300 hover:text-indigo-200 font-bold cursor-pointer active:scale-95">🛡️ 無陣營 No Faction</button>
         </div>
@@ -20805,7 +20804,7 @@ function publishEvoEdges() {
     const penVal = Math.max(0, Math.floor(Number(s.penaltyCount) || 0));
 
     card.className = `perf-card bg-slate-950 border-2 min-w-0 ${isSelected ? 'border-cyan-400 bg-cyan-950/30 shadow-lg shadow-cyan-500/20' : (isBountyTarget ? 'border-rose-500 shadow-lg shadow-rose-900/40 bg-rose-950/20' : (isDead ? 'border-rose-900 bg-rose-950/10' : 'border-slate-800'))} rounded-xl p-3 flex flex-col justify-between relative overflow-hidden transition`;
-    const markDot = s.isStarred ? ' ⭐' : '';
+    const markDot = s.isStarred ? '.' : '';
 
     const currentStudentFaction = getStudentFactionInClass(s, selectedTeacherClass);
     const spyHere = selectedTeacherClass === 'ALL'
@@ -20897,7 +20896,7 @@ function publishEvoEdges() {
             <span class="font-pixel text-[10px] px-1.5 py-0.5 rounded bg-cyan-950 border border-cyan-500/60 text-cyan-300 font-bold shrink-0">
               ${classNo != null ? 'No.' + classNo : '#' + studentIndex}
             </span>
-            <span onclick="${teacherBatchMode ? `toggleTeacherBatchStudent('${s.id}', event)` : `toggleStudentStarMark('${s.id}', event)`}" class="font-bold ${isBountyTarget ? 'text-rose-400 font-black' : (isDead ? 'text-rose-400' : 'text-cyan-300')} text-sm leading-snug cursor-pointer select-none truncate" title="${teacherBatchMode ? '點選勾選此學生 / Toggle select' : '點一下加入或取消收藏 / Click to toggle favorite'}">
+            <span onclick="${teacherBatchMode ? `toggleTeacherBatchStudent('${s.id}', event)` : `toggleStudentStarMark('${s.id}', event)`}" class="font-bold ${isBountyTarget ? 'text-rose-400 font-black' : (isDead ? 'text-rose-400' : 'text-cyan-300')} text-sm leading-snug cursor-pointer select-none truncate"${teacherBatchMode ? ' title="點選勾選此學生 / Toggle select"' : ''}>
               ${s.name}${markDot} ${s.hasShield ? '🛡️' : ''} ${isBountyTarget ? '🎯' : ''} ${isIndividualBanned ? '🔒' : ''}
             </span>
           </div>
@@ -21914,7 +21913,7 @@ function teacherToggleClassSpy(studentId, event) {
         if (candidatePool.length === 0) {
           pickedStudentsPool.starred.clear();
           candidatePool = starredStudents;
-          showToast("Fair Draw Reset", "All starred students picked once. Pool reset!", "info");
+          showToast("Fair Draw Reset", "All students picked once. Pool reset!", "info");
         }
       } else {
         candidatePool = allClassStudents.filter(s => !pickedStudentsPool.all.has(s.id));
