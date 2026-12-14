@@ -280,6 +280,99 @@
       opacity: 0.75;
       user-select: none;
     }
+
+    /* ✨ 學生端暴龍機舞台視覺升級 (Digivice Stage, Auras, Petting & Floating Rewards) */
+    .digivice-grid-bg {
+      background-image:
+        linear-gradient(rgba(56, 189, 248, 0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56, 189, 248, 0.06) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    @keyframes digi-float {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-7px) scale(1.02); }
+    }
+    @keyframes digi-hop {
+      0% { transform: translateY(0) scale(1, 1); }
+      20% { transform: translateY(5px) scale(1.12, 0.88); }
+      55% { transform: translateY(-20px) scale(0.94, 1.08); }
+      80% { transform: translateY(2px) scale(1.04, 0.96); }
+      100% { transform: translateY(0) scale(1, 1); }
+    }
+    @keyframes ring-spin-slow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes ring-spin-reverse {
+      from { transform: rotate(360deg); }
+      to { transform: rotate(0deg); }
+    }
+    @keyframes float-reward-up {
+      0% { opacity: 0; transform: translate(-50%, 8px) scale(0.85); }
+      18% { opacity: 1; transform: translate(-50%, -8px) scale(1.08); }
+      80% { opacity: 1; transform: translate(-50%, -44px) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -68px) scale(0.95); }
+    }
+    @keyframes speech-pop {
+      0% { opacity: 0; transform: translate(-50%, 8px) scale(0.9); }
+      100% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    }
+    .digi-partner-idle { animation: digi-float 3.2s ease-in-out infinite; }
+    .digi-partner-hop { animation: digi-hop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) !important; }
+    .digi-speech-bubble {
+      animation: speech-pop 0.25s ease-out forwards;
+    }
+    .floating-reward-pop {
+      position: absolute;
+      left: 50%;
+      top: 42%;
+      z-index: 40;
+      pointer-events: none;
+      white-space: nowrap;
+      animation: float-reward-up 1.45s ease-out forwards;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
+    }
+    .digi-aura-ring-outer, .digi-aura-ring-inner {
+      position: absolute;
+      border-radius: 9999px;
+      pointer-events: none;
+      transition: all 0.5s ease;
+    }
+    .digi-aura-ring-outer {
+      width: 224px;
+      height: 224px;
+      border: 2px dashed rgba(56, 189, 248, 0.35);
+      animation: ring-spin-slow 22s linear infinite;
+    }
+    .digi-aura-ring-inner {
+      width: 184px;
+      height: 184px;
+      border: 2px solid rgba(56, 189, 248, 0.22);
+      animation: ring-spin-reverse 15s linear infinite;
+    }
+    #studentDigiviceCard[data-attr="vaccine"] .digi-aura-ring-outer { border-color: rgba(56, 189, 248, 0.55); box-shadow: 0 0 28px rgba(56, 189, 248, 0.22); }
+    #studentDigiviceCard[data-attr="vaccine"] .digi-aura-ring-inner { border-color: rgba(125, 211, 252, 0.35); }
+    #studentDigiviceCard[data-attr="virus"] .digi-aura-ring-outer { border-color: rgba(192, 132, 252, 0.6); box-shadow: 0 0 30px rgba(168, 85, 247, 0.28); }
+    #studentDigiviceCard[data-attr="virus"] .digi-aura-ring-inner { border-color: rgba(244, 114, 182, 0.38); }
+    #studentDigiviceCard[data-attr="data"] .digi-aura-ring-outer { border-color: rgba(52, 211, 153, 0.58); box-shadow: 0 0 28px rgba(16, 185, 129, 0.24); }
+    #studentDigiviceCard[data-attr="data"] .digi-aura-ring-inner { border-color: rgba(45, 212, 191, 0.36); }
+    #studentDigiviceCard[data-attr="free"] .digi-aura-ring-outer { border-color: rgba(251, 191, 36, 0.58); box-shadow: 0 0 28px rgba(245, 158, 11, 0.24); }
+    #studentDigiviceCard[data-attr="free"] .digi-aura-ring-inner { border-color: rgba(253, 224, 71, 0.38); }
+    #studentDigiviceCard[data-stage-rank="0"] .digi-aura-ring-outer,
+    #studentDigiviceCard[data-stage-rank="1"] .digi-aura-ring-outer,
+    #studentDigiviceCard[data-stage-rank="2"] .digi-aura-ring-outer { opacity: 0.45; }
+    #studentDigiviceCard[data-stage-rank="5"] .digi-aura-ring-outer,
+    #studentDigiviceCard[data-stage-rank="6"] .digi-aura-ring-outer { border-width: 3px; opacity: 0.95; }
+    #studentDigiviceCard[data-stage-rank="7"] .digi-aura-ring-outer {
+      border-width: 3px;
+      border-color: rgba(250, 204, 21, 0.9);
+      box-shadow: 0 0 42px rgba(250, 204, 21, 0.45), inset 0 0 26px rgba(192, 132, 252, 0.35);
+      opacity: 1;
+    }
+    #studentDigiviceCard[data-stage-rank="7"] .digi-aura-ring-inner {
+      border-width: 2px;
+      border-color: rgba(244, 114, 182, 0.7);
+    }
   </style>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen scanlines relative overflow-x-hidden">
@@ -896,28 +989,52 @@
       </div>
       <div id="studentTerritoryRoot" class="space-y-3"></div>
       </div>
-      <div id="studentSubViewClass" class="space-y-6">
+      <div id="studentSubViewClass" class="space-y-4">
 
-      <!-- 📢 學生專屬置頂公告欄 -->
-      <div id="studentAnnouncementBox" class="bg-gradient-to-r from-slate-900 via-amber-950/40 to-slate-900 border border-amber-500/50 rounded-2xl p-4 shadow-xl space-y-2.5">
-        <div class="flex items-center justify-between border-b border-amber-500/30 pb-2">
-          <div class="flex items-center gap-2">
-            <i class="fa-solid fa-bullhorn text-amber-400 text-base animate-bounce"></i>
-            <h4 class="text-xs font-black text-amber-300 uppercase tracking-widest font-pixel">Class Announcements 班級公告</h4>
-          </div>
-          <span id="studentAnnouncementClassTag" class="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-950 border border-amber-600 text-amber-300 font-bold">Class Notice</span>
+      <!-- 🎮 1. 頂部遊戲狀態 HUD（稱號、金幣、抽獎券、攻擊、防禦保護一眼看清） -->
+      <div id="studentHudBar" class="rounded-2xl bg-gradient-to-r from-slate-900 via-slate-900/95 to-indigo-950/70 border border-cyan-500/40 px-3.5 py-2.5 shadow-xl flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="stTamerTitleBadge" class="text-[11px] font-black px-2.5 py-1 rounded-full bg-gradient-to-r from-cyan-950 to-indigo-950 border border-cyan-400/60 text-cyan-200 flex items-center gap-1.5 shadow">
+            <i class="fa-solid fa-star text-amber-300"></i> 見習馴獸師
+          </span>
+          <span id="stHudProtectBadge" class="hidden text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-950/90 border border-emerald-400/70 text-emerald-200 flex items-center gap-1"></span>
         </div>
-        <div id="studentAnnouncementsFeed" class="space-y-2">
-          <div class="text-xs text-slate-400 italic">No class announcements right now. / 目前無班級公告。</div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span id="stCoinsBadge" class="text-xs font-black px-2.5 py-1 rounded-xl bg-yellow-950/90 text-yellow-200 border border-yellow-500/60 flex items-center gap-1 shadow-sm">
+            <i class="fa-solid fa-coins text-amber-400"></i> <span id="stCoinsCount">0</span> 金幣
+          </span>
+          <span id="stGachaTicketsBadge" class="text-xs font-black px-2.5 py-1 rounded-xl bg-purple-950/90 text-purple-200 border border-purple-500/60 flex items-center gap-1 shadow-sm">
+            <i class="fa-solid fa-ticket text-purple-300"></i> Tickets: 0
+          </span>
+          <span id="stAttackQuotaBadge" class="text-xs font-black px-2.5 py-1 rounded-xl bg-amber-950/90 text-amber-200 border border-amber-500/60 flex items-center gap-1 shadow-sm">
+            <i class="fa-solid fa-bolt text-amber-400"></i> Attacks: 0
+          </span>
         </div>
       </div>
 
-      <!-- 🎯 學生端：醒目懸賞通緝海報 (WANTED BOUNTY TARGET) -->
+      <!-- 📢 2. 精簡可收合班級公告橫幅（有公告自動展開，無公告不佔版面） -->
+      <details id="studentAnnouncementBox" class="bg-gradient-to-r from-slate-900 via-amber-950/35 to-slate-900 border border-amber-500/45 rounded-2xl px-4 py-2.5 shadow-lg">
+        <summary onclick="this.parentElement.dataset.userToggled='1'" class="flex items-center justify-between gap-2 cursor-pointer select-none list-none">
+          <div class="flex items-center gap-2 min-w-0">
+            <i class="fa-solid fa-bullhorn text-amber-400 text-sm"></i>
+            <h4 class="text-xs font-black text-amber-300 uppercase tracking-wider font-pixel truncate">班級公告 / Announcements</h4>
+            <span id="studentAnnouncementCountBadge" class="hidden px-2 py-0.5 rounded-full bg-amber-500 text-slate-950 text-[10px] font-black font-mono">0</span>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <span id="studentAnnouncementClassTag" class="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-950 border border-amber-600/70 text-amber-300 font-bold">Class Notice</span>
+            <span class="text-[10px] text-slate-400">展開/收合</span>
+          </div>
+        </summary>
+        <div id="studentAnnouncementsFeed" class="space-y-2 mt-2.5 pt-2.5 border-t border-amber-500/20">
+          <div class="text-xs text-slate-400 italic">No class announcements right now. / 目前無班級公告。</div>
+        </div>
+      </details>
+
+      <!-- 🎯 3. 醒目懸賞通緝海報（有懸賞時才顯示） -->
       <div id="studentBountyBanner" class="hidden bg-gradient-to-r from-rose-950 via-slate-900 to-amber-950 border-2 border-rose-500 rounded-2xl p-4 shadow-2xl bounty-card-glow relative overflow-hidden transition-all duration-300">
         <div class="absolute -right-6 -bottom-6 text-rose-500/10 text-9xl font-black select-none pointer-events-none">
           <i class="fa-solid fa-crosshairs"></i>
         </div>
-        
         <div class="flex flex-wrap items-center justify-between gap-4 relative z-10">
           <div class="flex items-center gap-4">
             <div class="relative w-16 h-16 bg-slate-950 rounded-2xl p-1 border-2 border-rose-500 shadow-lg flex items-center justify-center shrink-0">
@@ -926,7 +1043,6 @@
                 TARGET
               </span>
             </div>
-            
             <div>
               <div class="flex items-center gap-2">
                 <span class="px-2 py-0.5 rounded bg-rose-900/80 border border-rose-500 text-rose-200 font-pixel text-[9px] font-black uppercase tracking-widest animate-bounce">
@@ -938,7 +1054,6 @@
                 <span id="stBountyStudentName" class="text-rose-400">Target Student</span>
                 <span class="text-slate-400 text-xs font-normal font-mono" id="stBountyDigiName">(Digimon)</span>
               </h3>
-              
               <div class="flex items-center gap-3 mt-1.5">
                 <div class="w-36 bg-slate-950 rounded-full h-2 p-0.5 border border-slate-800">
                   <div id="stBountyHpBar" class="bg-gradient-to-r from-rose-500 to-amber-500 h-full rounded-full transition-all duration-300" style="width: 100%"></div>
@@ -947,7 +1062,6 @@
               </div>
             </div>
           </div>
-
           <div class="flex flex-col sm:items-end justify-center">
             <div class="text-[10px] text-amber-300 font-pixel uppercase tracking-widest flex items-center gap-1.5">
               <i class="fa-solid fa-trophy text-amber-400 animate-pulse"></i> Elimination Bounty 擊殺懸賞獎勵:
@@ -963,140 +1077,160 @@
                 <i class="fa-solid fa-ticket text-purple-400"></i> +1 Ticket 抽獎券
               </span>
             </div>
-            <p class="text-[10px] text-cyan-300 font-bold mt-1">★ +30 EXP on every hit! / 每次命中即獎勵 +30 EXP！</p>
+            <p class="text-[10px] text-cyan-300 font-bold mt-1">★ +15 EXP on every hit! / 每次命中即獎勵 +15 EXP！</p>
           </div>
         </div>
       </div>
 
-      <!-- Target Teacher Boss Bar -->
-      <div class="bg-gradient-to-r from-slate-900 via-indigo-950/70 to-slate-900 border border-amber-500/40 rounded-2xl p-4 shadow-lg flex flex-wrap items-center justify-between gap-4">
-        <div class="flex items-center gap-3 min-w-0 flex-1">
-          <div class="w-14 h-14 bg-slate-950 rounded-xl p-1 border border-amber-400 flex items-center justify-center shrink-0">
-            <img id="stBossImg" src="" class="max-w-full max-h-full object-contain">
-          </div>
-          <div class="flex-1 min-w-0">
-            <div class="flex flex-wrap items-center gap-2">
-              <span class="text-[10px] font-bold text-amber-300 uppercase leading-snug">Teacher Partner Boss 老師夥伴首領</span>
-              <span id="stBossStageBadge" class="text-[9px] px-1.5 py-0.2 rounded bg-cyan-950 border border-cyan-600 text-cyan-300 font-bold">MEGA</span>
-            </div>
-            <h3 id="stBossName" class="text-sm font-black text-white truncate">WarGreymon</h3>
-            <div class="w-full bg-slate-950 rounded-full h-2.5 p-0.5 border border-slate-800 mt-1">
-              <div id="stBossHpBar" class="bg-gradient-to-r from-rose-500 to-amber-500 h-full rounded-full transition-all duration-300" style="width: 100%"></div>
-            </div>
-            <div class="text-[10px] text-emerald-400 font-mono font-bold mt-0.5" id="stBossHpText">HP: 2000 / 2000</div>
-            <div class="text-[10px] text-amber-100/80 mt-0.5">每 10 分鐘自動回滿。攻擊老師會受到 1000 HP 反擊。 / Regenerates every 10 minutes. Attacking the teacher counters you for 1000 HP.</div>
-            <div id="stBossAttribute" class="text-[11px] leading-relaxed text-amber-100 mt-1"></div>
-          </div>
-        </div>
+      <!-- 🌟 4. 主角舞台：沉浸式數碼暴龍機 + 狀態與今日冒險任務 -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4" id="studentMainInteractContainer">
+        <!-- 左側（7欄）：數碼暴龍機互動舞台 -->
+        <div id="studentDigiviceCard" data-attr="free" data-stage-rank="0" class="lg:col-span-7 digi-card digivice-grid-bg skin-classic rounded-3xl p-4 sm:p-5 relative overflow-hidden flex flex-col items-center justify-between min-h-[480px] transition-all duration-500">
+          <!-- 飄浮得分特效層 -->
+          <div id="stFloatingEffectsLayer" class="absolute inset-0 pointer-events-none z-40 overflow-hidden"></div>
 
-        <div class="flex items-center gap-2">
-          <label class="text-xs font-bold text-amber-300 flex items-center gap-1.5">
-            <i class="fa-solid fa-crosshairs"></i> Target Teacher 目標老師:
-          </label>
-          <select id="stTeacherBossSelect" onchange="onStudentSelectTeacherBoss(this.value)" class="bg-slate-950 border border-amber-500/60 text-xs font-bold rounded-lg px-3 py-1.5 text-amber-200 outline-none">
-          </select>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-6" id="studentMainInteractContainer">
-        <div id="studentDigiviceCard" class="md:col-span-2 digi-card skin-classic rounded-2xl p-6 relative overflow-hidden flex flex-col items-center justify-center min-h-[460px] transition-all duration-500">
-          <div id="stShieldBanner" class="hidden absolute top-3 left-1/2 -translate-x-1/2 z-20 px-3 py-1 bg-cyan-500/20 border border-cyan-400 rounded-full text-[11px] text-cyan-300 font-bold flex items-center gap-1.5 backdrop-blur shadow-lg animate-pulse">
-            <i class="fa-solid fa-shield-halved text-cyan-400"></i> Aegis Shield Active 聖盾防禦中 (最多 10 次 / up to 10)
+          <div id="stShieldBanner" class="hidden absolute top-3 left-1/2 -translate-x-1/2 z-20 px-3 py-1 bg-cyan-500/25 border border-cyan-300 rounded-full text-[11px] text-cyan-200 font-bold flex items-center gap-1.5 backdrop-blur shadow-lg animate-pulse">
+            <i class="fa-solid fa-shield-halved text-cyan-300"></i> Aegis Shield Active 聖盾防禦中
           </div>
 
-          <div class="w-full flex flex-wrap justify-between items-center gap-2 z-10 mb-4">
-            <div class="flex items-center gap-2">
-              <span id="stStageBadge" class="font-pixel text-[10px] px-2.5 py-1 rounded bg-cyan-950 border border-cyan-500/50 text-cyan-300">
+          <!-- 舞台頂列 -->
+          <div class="w-full flex flex-wrap justify-between items-center gap-2 z-10">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span id="stStageBadge" class="font-pixel text-[10px] px-2.5 py-1 rounded-lg bg-cyan-950/90 border border-cyan-400/60 text-cyan-200 shadow">
                 STAGE: DIGI-EGG
               </span>
-              <span id="stFaintBadge" class="hidden font-pixel text-[10px] px-2.5 py-1 rounded bg-rose-950 border border-rose-500 text-rose-300 animate-pulse">
+              <span id="stFaintBadge" class="hidden font-pixel text-[10px] px-2.5 py-1 rounded-lg bg-rose-950 border border-rose-500 text-rose-300 animate-pulse">
                 STATUS: FAINTED 倒下
               </span>
             </div>
-            <div class="flex flex-wrap items-center justify-end gap-2">
-              <button onclick="downloadStudentCard(currentUser.id)" class="text-xs font-bold px-3 py-1 rounded bg-cyan-950 border border-cyan-600 hover:bg-cyan-900 text-cyan-300 shadow flex items-center gap-1 cursor-pointer active:scale-95" title="Export Digital Tamer Card Image 匯出馴獸師證">
-                <i class="fa-solid fa-id-card"></i> ID Card 馴獸師證
-              </button>
-              <span id="stGachaTicketsBadge" class="text-xs font-bold px-2.5 py-1 rounded bg-amber-950 text-amber-300 border border-amber-500/50 flex items-center gap-1">
-                <i class="fa-solid fa-ticket"></i> Tickets 抽獎券: 0
-              </span>
-<span id="stCoinsBadge" class="text-xs font-bold px-2.5 py-1 rounded bg-yellow-950 text-yellow-300 border border-yellow-500/50 flex items-center gap-1">
-  <i class="fa-solid fa-coins text-amber-400"></i> <span id="stCoinsCount">0</span> 金幣
-</span>
-<button onclick="toggleShopModal()" class="text-xs font-bold px-3 py-1 rounded bg-gradient-to-r from-yellow-500 to-amber-600 hover:from-yellow-400 hover:to-amber-500 text-slate-950 shadow-md flex items-center gap-1 cursor-pointer active:scale-95">
-  <i class="fa-solid fa-store"></i> 數碼商店
-</button>
-
-              <button id="btnOpenGacha" onclick="openGachaModal()" class="text-xs font-bold px-3 py-1 rounded bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 shadow-md flex items-center gap-1 cursor-pointer active:scale-95">
-                <i class="fa-solid fa-gift"></i> Gacha 抽獎
+            <div class="flex items-center gap-1.5">
+              <span id="stSkinBadge" class="text-[10px] text-slate-300 font-mono bg-slate-950/70 px-2 py-1 rounded-lg border border-slate-700/80">Skin: Classic</span>
+              <button type="button" onclick="toggleStudentAttrGuide()" class="text-[10px] font-bold px-2.5 py-1 rounded-lg bg-amber-950/80 hover:bg-amber-900 border border-amber-500/50 text-amber-200 cursor-pointer active:scale-95">
+                <i class="fa-solid fa-circle-info mr-1"></i>屬性克制
               </button>
             </div>
           </div>
 
-          <div class="relative my-3 z-10 flex flex-col items-center">
-            <div id="digiImageContainer" class="w-52 h-52 flex items-center justify-center relative">
-              <img id="stDigiImage" src="" alt="Digimon" class="max-w-full max-h-full object-contain animate-glow transition-all duration-500">
-              <span id="stSpyMark" class="hidden absolute top-1 right-1 z-30 pointer-events-none w-7 h-7 rounded-full bg-slate-950/90 border border-violet-400/80 text-violet-200 items-center justify-center shadow-lg" title="Spy / 間諜">
+          <!-- 可收合屬性克制說明 -->
+          <div id="stAttributeGuide" class="hidden w-full text-left z-10 mt-2"></div>
+
+          <!-- 互動夥伴展示台 -->
+          <div class="relative my-3 z-10 flex flex-col items-center w-full">
+            <!-- 夥伴互動對白氣泡 -->
+            <div id="stPartnerSpeech" class="hidden digi-speech-bubble absolute -top-3 left-1/2 -translate-x-1/2 z-30 max-w-[92%] sm:max-w-sm px-3.5 py-2 rounded-2xl bg-slate-950/95 border-2 border-cyan-400/80 text-xs font-bold text-cyan-100 shadow-2xl text-center leading-snug"></div>
+
+            <div id="digiImageContainer" onclick="petStudentDigimon()" title="點一下和你的數碼暴龍互動！ / Tap to interact with your Digimon!" class="w-56 h-56 flex items-center justify-center relative cursor-pointer group select-none">
+              <div class="digi-aura-ring-outer"></div>
+              <div class="digi-aura-ring-inner"></div>
+              <div class="w-44 h-44 rounded-full bg-radial from-cyan-400/10 to-transparent absolute pointer-events-none"></div>
+              <img id="stDigiImage" src="" alt="Digimon" class="max-w-[82%] max-h-[82%] object-contain animate-glow digi-partner-idle transition-transform duration-300 group-hover:scale-105 relative z-10">
+              <span id="stSpyMark" class="hidden absolute top-2 right-2 z-30 pointer-events-none w-7 h-7 rounded-full bg-slate-950/90 border border-violet-400/80 text-violet-200 items-center justify-center shadow-lg" title="Spy / 間諜">
                 <i class="fa-solid fa-user-secret text-xs"></i>
               </span>
-              <div id="stFaintOverlay" class="hidden absolute inset-0 bg-rose-950/70 backdrop-blur-[2px] rounded-2xl flex flex-col items-center justify-center text-rose-300">
+              <span class="absolute bottom-1 px-2 py-0.5 rounded-full bg-slate-950/75 border border-cyan-500/40 text-[9px] text-cyan-200/90 font-bold opacity-80 group-hover:opacity-100 transition z-20 pointer-events-none">
+                ✨ 點擊互動 / Tap Partner
+              </span>
+              <div id="stFaintOverlay" class="hidden absolute inset-0 bg-rose-950/75 backdrop-blur-[2px] rounded-2xl flex flex-col items-center justify-center text-rose-300 z-30">
                 <i class="fa-solid fa-skull-crossbones text-4xl animate-bounce mb-2"></i>
                 <span class="font-pixel text-[10px] tracking-wider">FAINTED IN BATTLE 戰鬥倒下</span>
-                <span class="text-[9px] text-slate-300 mt-1">Awaiting Teacher Revival / 等待老師復活</span>
+                <span class="text-[9px] text-slate-300 mt-1">Awaiting Revival / 等待復活</span>
               </div>
             </div>
-            <h2 id="stDigiName" class="text-2xl font-black tracking-wider text-cyan-200 mt-3 drop-shadow flex items-center gap-2">
+
+            <h2 id="stDigiName" class="text-2xl sm:text-3xl font-black tracking-wider text-cyan-100 mt-1 drop-shadow flex items-center justify-center flex-wrap gap-2">
               <span>Digitama</span>
-              <span id="stTypeTag" class="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700 font-mono">Free</span>
+              <span id="stTypeTag" class="text-[10px] px-2.5 py-0.5 rounded-full bg-slate-900/90 text-slate-200 border border-slate-600 font-mono">Free</span>
             </h2>
-            <p id="stDigiTitle" class="text-xs text-slate-400 mt-1">A mysterious egg full of potential</p>
+            <p id="stDigiTitle" class="text-xs text-slate-300/80 mt-0.5 text-center">A mysterious egg full of potential</p>
           </div>
 
-          <div class="z-10 mt-2 flex flex-col items-center gap-2.5 w-full max-w-md">
-            <button id="btnEvolve" onclick="triggerEvolution()" class="hidden w-full py-2.5 rounded-full font-bold text-sm bg-gradient-to-r from-amber-500 to-rose-500 hover:from-amber-400 hover:to-rose-400 text-slate-950 shadow-lg shadow-amber-500/30 animate-bounce cursor-pointer active:scale-95">
-              <i class="fa-solid fa-bolt mr-1"></i> Digivolution Ready! Click to EVOLVE / 進化就緒！點擊進化
+          <!-- 進化 / 轉生 / 戰鬥技能區 -->
+          <div class="z-10 flex flex-col items-center gap-2.5 w-full max-w-lg">
+            <button id="btnEvolve" onclick="triggerEvolution()" class="hidden w-full py-3 rounded-2xl font-black text-sm bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500 hover:from-amber-300 hover:to-rose-400 text-slate-950 shadow-xl shadow-amber-500/40 animate-bounce cursor-pointer active:scale-95 border-2 border-yellow-200">
+              <i class="fa-solid fa-bolt mr-1"></i> ✨ 進化就緒！立即進化 / EVOLVE NOW!
             </button>
-            <button id="btnMegaRebirth" onclick="openMegaRebirthPrompt()" class="hidden w-full py-2.5 rounded-full font-black text-sm bg-gradient-to-r from-purple-600 via-pink-600 to-amber-500 hover:from-purple-500 hover:to-amber-400 text-white shadow-xl shadow-purple-500/40 animate-pulse cursor-pointer active:scale-95 border-2 border-amber-300">
+            <button id="btnMegaRebirth" onclick="openMegaRebirthPrompt()" class="hidden w-full py-2.5 rounded-2xl font-black text-sm bg-gradient-to-r from-purple-600 via-pink-600 to-amber-500 hover:from-purple-500 hover:to-amber-400 text-white shadow-xl shadow-purple-500/40 animate-pulse cursor-pointer active:scale-95 border-2 border-amber-300">
               <i class="fa-solid fa-egg mr-1 text-amber-300"></i> ✨ 超究極轉生 / Ultra Rebirth — 30 抽獎券 & 永久 +10% 攻擊力
             </button>
-            
-            <div id="stAttributeGuide" class="w-full text-left"></div>
-            <p id="studentAttackBanNotice" class="hidden w-full rounded-xl border border-rose-500/60 bg-rose-950/70 px-3 py-2 text-[11px] leading-relaxed text-rose-100">攻擊已關閉。回復、商店、答題、聊天、迷宮、每日試煉和其他功能仍然可用。 / Attacks are off. Healing, the shop, quizzes, chat, the dungeon, the daily trial, and other functions still work.</p>
-            <div id="stSkillsGrid" class="grid grid-cols-2 gap-2 w-full"></div>
-            <div class="w-full space-y-1.5">
-              <div class="flex flex-col sm:flex-row items-stretch gap-2">
-                <select id="dailyTrialClassSelect" class="hidden w-full sm:w-auto bg-slate-950 border border-amber-500/50 text-[11px] font-bold rounded-lg px-2 py-2 min-h-[44px] text-amber-200 outline-none"></select>
-                <button id="btnDailyTrial" type="button" onclick="openDailyTrial()" class="flex-1 w-full min-h-[48px] py-2.5 px-3 rounded-full font-black text-xs leading-tight bg-gradient-to-r from-amber-600 to-yellow-500 hover:from-amber-500 hover:to-yellow-400 text-slate-950 shadow-lg cursor-pointer active:scale-95">
-                  <i class="fa-solid fa-scroll mr-1"></i> 馴獸師每日試煉 / Tamer's Daily Trial
-                </button>
-              </div>
-              <p id="dailyTrialQuotaText" class="text-[10px] text-center text-amber-200/90">每日試煉 Trial：今日還可答 10 / 10 題。答對每題 +30 EXP 與 +25 金幣，不計復活答題的 3 次。香港時間午夜 00:00 重新計算。 / Trial: 10 / 10 left today. Each correct answer awards +30 EXP & +25 coins. Resets at 00:00 Hong Kong time.</p>
-            </div>
 
-            <div class="flex items-center justify-between w-full px-2 text-xs">
-              <span id="stSkinBadge" class="text-slate-400 font-mono text-[10px]">
-                Skin: Classic Cyan
-              </span>
-              <span id="stAttackQuotaBadge" class="text-amber-300 font-bold bg-amber-950/90 px-3 py-1 rounded border border-amber-600/50">
-                <i class="fa-solid fa-bolt mr-1"></i> Attacks 攻擊次數: 0
-              </span>
+            <p id="studentAttackBanNotice" class="hidden w-full rounded-xl border border-rose-500/60 bg-rose-950/70 px-3 py-2 text-[11px] leading-relaxed text-rose-100">攻擊已關閉。回復、商店、答題、聊天、迷宮、每日試煉和其他功能仍然可用。 / Attacks are off. Other functions still work.</p>
+            <div id="stSkillsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2 w-full"></div>
+
+            <!-- 快捷功能列 (Game Quick Dock) -->
+            <div class="grid grid-cols-3 sm:grid-cols-6 gap-1.5 w-full pt-2 border-t border-cyan-500/20">
+              <button type="button" onclick="toggleShopModal()" class="min-h-12 py-1.5 px-2 rounded-xl bg-gradient-to-b from-yellow-500 to-amber-600 hover:from-yellow-400 hover:to-amber-500 text-slate-950 font-black text-[11px] shadow flex flex-col items-center justify-center gap-0.5 cursor-pointer active:scale-95">
+                <i class="fa-solid fa-store text-sm"></i><span>商店</span>
+              </button>
+              <button type="button" id="btnOpenGacha" onclick="openGachaModal()" class="min-h-12 py-1.5 px-2 rounded-xl bg-gradient-to-b from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-slate-950 font-black text-[11px] shadow flex flex-col items-center justify-center gap-0.5 cursor-pointer active:scale-95">
+                <i class="fa-solid fa-gift text-sm"></i><span>抽獎</span>
+              </button>
+              <button type="button" id="btnOpenItemBag" onclick="toggleItemBag()" class="min-h-12 py-1.5 px-2 rounded-xl bg-amber-950/90 hover:bg-amber-900 border border-amber-500/70 text-amber-100 font-black text-[11px] shadow flex flex-col items-center justify-center gap-0.5 cursor-pointer active:scale-95 relative">
+                <i class="fa-solid fa-box-open text-sm text-amber-300"></i><span>背包</span>
+                <span id="stBagCount" class="absolute -top-1.5 -right-1.5 min-w-5 h-5 px-1 rounded-full bg-amber-400 text-slate-950 text-[10px] font-mono font-black flex items-center justify-center shadow">0</span>
+              </button>
+              <button type="button" onclick="toggleLeaderboardModal()" class="min-h-12 py-1.5 px-2 rounded-xl bg-indigo-950/90 hover:bg-indigo-900 border border-indigo-400/70 text-indigo-100 font-black text-[11px] shadow flex flex-col items-center justify-center gap-0.5 cursor-pointer active:scale-95">
+                <i class="fa-solid fa-trophy text-sm text-amber-300"></i><span>榮譽榜</span>
+              </button>
+              <button type="button" onclick="toggleEvolutionTreeModal()" class="min-h-12 py-1.5 px-2 rounded-xl bg-cyan-950/90 hover:bg-cyan-900 border border-cyan-500/60 text-cyan-200 font-black text-[11px] shadow flex flex-col items-center justify-center gap-0.5 cursor-pointer active:scale-95">
+                <i class="fa-solid fa-sitemap text-sm text-cyan-300"></i><span>進化樹</span>
+              </button>
+              <button type="button" onclick="toggleDexModal()" class="min-h-12 py-1.5 px-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-amber-500/50 text-amber-200 font-black text-[11px] shadow flex flex-col items-center justify-center gap-0.5 cursor-pointer active:scale-95 relative">
+                <i class="fa-solid fa-book-open text-sm text-amber-300"></i><span>圖鑑</span>
+                <span id="stDexMiniCount" class="text-[9px] font-mono text-amber-300/90 leading-none">0</span>
+              </button>
             </div>
           </div>
         </div>
 
-        <!-- Right Stats & Inventory Panel -->
-        <div id="stRightControlPanel" class="bg-slate-900 border border-slate-800 rounded-2xl p-6 flex flex-col justify-between space-y-4">
-          <div>
-            <h3 class="text-base font-bold text-slate-200 border-b border-slate-800 pb-3 flex items-center justify-between">
-              <span><i class="fa-solid fa-chart-simple text-cyan-400 mr-2"></i>Tamer Status 馴獸師狀態</span>
-              <span id="stOwnerName" class="text-xs font-normal text-slate-400">Student: --</span>
-            </h3>
+        <!-- 右側（5欄）：今日冒險任務 + 狀態、進化進度與特質矩陣 -->
+        <div id="stRightControlPanel" class="lg:col-span-5 bg-slate-900/95 border border-slate-700/80 rounded-3xl p-4 sm:p-5 flex flex-col justify-between space-y-4 shadow-xl">
+          <div class="space-y-4">
+            <!-- 馴獸師檔案列 + 圖鑑收集率 -->
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+              <div>
+                <h3 class="text-sm font-black text-white flex items-center gap-1.5">
+                  <i class="fa-solid fa-id-badge text-cyan-400"></i>
+                  <span id="stOwnerName">Student: --</span>
+                </h3>
+                <div class="flex items-center gap-2 mt-1">
+                  <span class="text-[10px] text-amber-300 font-bold">📖 圖鑑進度:</span>
+                  <div class="w-24 bg-slate-950 rounded-full h-1.5 border border-slate-800 overflow-hidden">
+                    <div id="stDexProgressBar" class="bg-gradient-to-r from-amber-400 to-yellow-300 h-full rounded-full transition-all duration-500" style="width: 2%"></div>
+                  </div>
+                  <span id="stDexProgressText" class="text-[10px] font-mono text-amber-200 font-bold">1 / 80</span>
+                </div>
+              </div>
+              <button type="button" onclick="downloadStudentCard(currentUser.id)" class="text-[11px] font-bold px-2.5 py-1.5 rounded-xl bg-cyan-950 hover:bg-cyan-900 border border-cyan-500/60 text-cyan-200 shadow flex items-center gap-1 cursor-pointer active:scale-95" title="匯出馴獸師證">
+                <i class="fa-solid fa-id-card"></i> 馴獸師證
+              </button>
+            </div>
+
+            <!-- 腐敗/退化警示區 -->
+            <div id="stDevoStatus" class="space-y-1.5"></div>
+
+            <!-- 🔥 今日冒險任務卡 (Daily Quests Card) -->
+            <div id="stDailyQuestCard" class="rounded-2xl bg-gradient-to-br from-amber-950/60 via-slate-950 to-orange-950/40 border border-amber-500/50 p-3.5 space-y-2.5 shadow-inner">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5">
+                  <i class="fa-solid fa-scroll text-amber-400"></i>
+                  <span class="text-xs font-black text-amber-200 tracking-wide">今日冒險任務 · 每日試煉</span>
+                </div>
+                <span id="stTrialStreakBadge" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-orange-950 border border-orange-500/70 text-orange-200">🔥 連對 0/5</span>
+              </div>
+              <div id="stDailyTrialPips" class="grid grid-cols-10 gap-1"></div>
+              <div class="flex flex-col sm:flex-row items-stretch gap-2">
+                <select id="dailyTrialClassSelect" class="hidden w-full sm:w-auto bg-slate-950 border border-amber-500/50 text-[11px] font-bold rounded-xl px-2 py-2 min-h-[42px] text-amber-200 outline-none"></select>
+                <button id="btnDailyTrial" type="button" onclick="openDailyTrial()" class="flex-1 w-full min-h-[44px] py-2 px-3 rounded-xl font-black text-xs leading-tight bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 hover:from-amber-300 hover:to-yellow-300 text-slate-950 shadow-lg shadow-amber-500/20 cursor-pointer active:scale-95 flex items-center justify-center gap-1.5">
+                  <i class="fa-solid fa-play"></i> 挑戰每日試煉（+30 EXP · +25 幣）
+                </button>
+              </div>
+              <p id="dailyTrialQuotaText" class="text-[10px] text-amber-200/80 leading-relaxed">每日試煉 Trial：今日還可答 10 / 10 題。香港時間午夜 00:00 重置。</p>
+            </div>
 
             <!-- HP Progress Bar -->
-            <div id="stDevoStatus" class="mt-3 space-y-1.5"></div>
-            <div class="mt-4 space-y-1.5">
+            <div class="space-y-1">
               <div class="flex justify-between text-xs font-bold">
-                <span class="text-emerald-400"><i class="fa-solid fa-heart mr-1"></i>Health Points 生命值 (HP)</span>
+                <span class="text-emerald-400"><i class="fa-solid fa-heart mr-1"></i>生命值 (HP)</span>
                 <span id="stHpText" class="text-emerald-400 font-pixel text-[11px]">100 / 100</span>
               </div>
               <div class="w-full bg-slate-950 rounded-full h-3 p-0.5 border border-slate-800">
@@ -1104,30 +1238,30 @@
               </div>
             </div>
 
-            <!-- EXP Progress Bar -->
-            <div class="mt-4 space-y-1.5">
+            <!-- EXP Progress Bar + 3-Condition Checklist -->
+            <div class="space-y-1.5">
               <div class="flex justify-between text-xs font-bold">
-                <span class="text-cyan-400"><i class="fa-solid fa-bolt mr-1"></i>Evolution Progress 進化經驗 (EXP)</span>
-                <span id="stExpText" class="text-cyan-400 font-pixel text-[11px]">0 / 100</span>
+                <span class="text-cyan-400"><i class="fa-solid fa-bolt mr-1"></i>進化經驗 (EXP)</span>
+                <span id="stExpText" class="text-cyan-400 font-pixel text-[11px]">0 / 150</span>
               </div>
               <div class="w-full bg-slate-950 rounded-full h-3 p-0.5 border border-slate-800">
-                <div id="stExpBar" class="bg-gradient-to-r from-cyan-500 to-blue-500 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+                <div id="stExpBar" class="bg-gradient-to-r from-cyan-500 via-sky-400 to-blue-500 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
               </div>
               <p id="stNextEvolveNotice" class="text-[11px] text-slate-400 text-left mt-1">-- EXP needed for next evolution</p>
             </div>
 
-<!-- 4 Traits Allocation by Student -->
-            <div class="mt-4 space-y-2">
-              <div class="flex justify-between items-center">
-                <p class="text-xs font-bold text-slate-300 uppercase tracking-wider">Trait Matrix 特質數值</p>
-                <span id="stAvailableTraitBadge" class="text-[10px] text-amber-300 font-bold bg-amber-950 px-2 py-0.5 rounded border border-amber-700">Points 剩餘點數: 0</span>
+            <!-- 4 Traits Allocation by Student -->
+            <div class="space-y-2 pt-2 border-t border-slate-800">
+              <div class="flex justify-between items-center gap-2">
+                <p class="text-xs font-black text-slate-200 uppercase tracking-wider">特質矩陣 / Traits</p>
+                <span id="stAvailableTraitBadge" class="text-[10px] text-amber-300 font-bold bg-amber-950 px-2.5 py-0.5 rounded-full border border-amber-600">剩餘可分配: 0 pts</span>
               </div>
-              
+
               <div>
                 <div class="flex justify-between items-center text-xs mb-0.5">
-                  <span class="text-rose-400"><i class="fa-solid fa-fire mr-1"></i> Courage 勇氣</span>
+                  <span class="text-rose-400 font-bold"><i class="fa-solid fa-fire mr-1"></i>勇氣 Courage</span>
                   <div class="flex items-center gap-1">
-                    <span id="stValCourage" class="font-bold text-slate-300 mr-1 text-xs">0</span>
+                    <span id="stValCourage" class="font-bold text-slate-200 mr-1 text-xs font-mono">0</span>
                     <button onclick="allocateTrait('courage', 10)" class="btn-trait px-2 py-0.5 rounded bg-rose-950 border border-rose-600 text-rose-300 text-[10px] hover:bg-rose-800 font-bold cursor-pointer active:scale-90">+10</button>
                     <button onclick="allocateTrait('courage', 100)" class="btn-trait px-2 py-0.5 rounded bg-rose-950 border border-rose-600 text-rose-300 text-[10px] hover:bg-rose-800 font-bold cursor-pointer active:scale-90">+100</button>
                     <button onclick="allocateTrait('courage', 'all')" class="btn-trait px-2 py-0.5 rounded bg-rose-600 border border-rose-400 text-white text-[10px] hover:bg-rose-500 font-black cursor-pointer active:scale-90">all</button>
@@ -1140,9 +1274,9 @@
 
               <div>
                 <div class="flex justify-between items-center text-xs mb-0.5">
-                  <span class="text-emerald-400"><i class="fa-solid fa-handshake-angle mr-1"></i> Friendship 友情</span>
+                  <span class="text-emerald-400 font-bold"><i class="fa-solid fa-handshake-angle mr-1"></i>友情 Friendship</span>
                   <div class="flex items-center gap-1">
-                    <span id="stValLove" class="font-bold text-slate-300 mr-1 text-xs">0</span>
+                    <span id="stValLove" class="font-bold text-slate-200 mr-1 text-xs font-mono">0</span>
                     <button onclick="allocateTrait('love', 10)" class="btn-trait px-2 py-0.5 rounded bg-emerald-950 border border-emerald-600 text-emerald-300 text-[10px] hover:bg-emerald-800 font-bold cursor-pointer active:scale-90">+10</button>
                     <button onclick="allocateTrait('love', 100)" class="btn-trait px-2 py-0.5 rounded bg-emerald-950 border border-emerald-600 text-emerald-300 text-[10px] hover:bg-emerald-800 font-bold cursor-pointer active:scale-90">+100</button>
                     <button onclick="allocateTrait('love', 'all')" class="btn-trait px-2 py-0.5 rounded bg-emerald-600 border border-emerald-400 text-white text-[10px] hover:bg-emerald-500 font-black cursor-pointer active:scale-90">all</button>
@@ -1155,9 +1289,9 @@
 
               <div>
                 <div class="flex justify-between items-center text-xs mb-0.5">
-                  <span class="text-amber-400"><i class="fa-solid fa-shield-halved mr-1"></i> Discipline 紀律</span>
+                  <span class="text-amber-400 font-bold"><i class="fa-solid fa-shield-halved mr-1"></i>紀律 Discipline</span>
                   <div class="flex items-center gap-1">
-                    <span id="stValDiscipline" class="font-bold text-slate-300 mr-1 text-xs">0</span>
+                    <span id="stValDiscipline" class="font-bold text-slate-200 mr-1 text-xs font-mono">0</span>
                     <button onclick="allocateTrait('discipline', 10)" class="btn-trait px-2 py-0.5 rounded bg-amber-950 border border-amber-600 text-amber-300 text-[10px] hover:bg-amber-800 font-bold cursor-pointer active:scale-90">+10</button>
                     <button onclick="allocateTrait('discipline', 100)" class="btn-trait px-2 py-0.5 rounded bg-amber-950 border border-amber-600 text-amber-300 text-[10px] hover:bg-amber-800 font-bold cursor-pointer active:scale-90">+100</button>
                     <button onclick="allocateTrait('discipline', 'all')" class="btn-trait px-2 py-0.5 rounded bg-amber-600 border border-amber-400 text-slate-950 text-[10px] hover:bg-amber-500 font-black cursor-pointer active:scale-90">all</button>
@@ -1170,9 +1304,9 @@
 
               <div>
                 <div class="flex justify-between items-center text-xs mb-0.5">
-                  <span class="text-blue-400"><i class="fa-solid fa-brain mr-1"></i> Wisdom 智慧</span>
+                  <span class="text-blue-400 font-bold"><i class="fa-solid fa-brain mr-1"></i>智慧 Wisdom</span>
                   <div class="flex items-center gap-1">
-                    <span id="stValWisdom" class="font-bold text-slate-300 mr-1 text-xs">0</span>
+                    <span id="stValWisdom" class="font-bold text-slate-200 mr-1 text-xs font-mono">0</span>
                     <button onclick="allocateTrait('wisdom', 10)" class="btn-trait px-2 py-0.5 rounded bg-blue-950 border border-blue-600 text-blue-300 text-[10px] hover:bg-blue-800 font-bold cursor-pointer active:scale-90">+10</button>
                     <button onclick="allocateTrait('wisdom', 100)" class="btn-trait px-2 py-0.5 rounded bg-blue-950 border border-blue-600 text-blue-300 text-[10px] hover:bg-blue-800 font-bold cursor-pointer active:scale-90">+100</button>
                     <button onclick="allocateTrait('wisdom', 'all')" class="btn-trait px-2 py-0.5 rounded bg-blue-600 border border-blue-400 text-white text-[10px] hover:bg-blue-500 font-black cursor-pointer active:scale-90">all</button>
@@ -1184,30 +1318,42 @@
               </div>
             </div>
           </div>
-
-          <div class="border-t border-slate-800 pt-3">
-            <div class="flex flex-col sm:flex-row gap-2">
-              <button type="button" id="btnOpenItemBag" onclick="toggleItemBag()" class="flex-1 min-h-11 px-3 py-2 rounded-xl bg-amber-950 border border-amber-500 text-amber-100 text-xs font-black text-left cursor-pointer active:scale-95">
-                <i class="fa-solid fa-box-open mr-1.5"></i>道具背包 / Item Bag
-                <span id="stBagCount" class="ml-1 font-mono text-amber-300">0</span>
-              </button>
-              <button type="button" onclick="openGachaModal()" class="min-h-11 px-3 py-2 rounded-xl bg-slate-800 border border-cyan-500/30 text-[11px] text-cyan-300 font-bold cursor-pointer active:scale-95">獲取道具 / Get Items</button>
-            </div>
-          </div>
-
-          <div class="pt-2 border-t border-slate-800 flex gap-2">
-            <button onclick="toggleEvolutionTreeModal()" class="flex-1 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-cyan-300 font-bold border border-cyan-500/20 cursor-pointer active:scale-95">
-              <i class="fa-solid fa-sitemap mr-1"></i> Evo Tree 進化樹
-            </button>
-            <button onclick="toggleDexModal()" class="flex-1 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-amber-300 font-bold border border-amber-500/20 cursor-pointer active:scale-95">
-              <i class="fa-solid fa-book-open mr-1"></i> Digi-Dex 圖鑑
-            </button>
-          </div>
         </div>
       </div>
-      <!-- Class Battle Log Feed -->
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
-        <div class="flex items-center justify-between border-b border-slate-800 pb-2 mb-3">
+
+      <!-- 👹 5. 精簡版老師夥伴首領卡（不搶走主角風采，一眼看血條與目標老師） -->
+      <div class="bg-gradient-to-r from-slate-900 via-indigo-950/60 to-slate-900 border border-amber-500/40 rounded-2xl p-3.5 shadow-lg flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0 flex-1">
+          <div class="w-12 h-12 bg-slate-950 rounded-xl p-1 border border-amber-400 flex items-center justify-center shrink-0">
+            <img id="stBossImg" src="" class="max-w-full max-h-full object-contain">
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="text-[10px] font-bold text-amber-300 uppercase">老師首領 Boss</span>
+              <span id="stBossStageBadge" class="text-[9px] px-1.5 py-0.2 rounded bg-cyan-950 border border-cyan-600 text-cyan-300 font-bold">MEGA</span>
+              <span id="stBossName" class="text-xs font-black text-white truncate">WarGreymon</span>
+              <span class="text-[10px] text-emerald-400 font-mono font-bold ml-auto" id="stBossHpText">HP: 2000 / 2000</span>
+            </div>
+            <div class="w-full bg-slate-950 rounded-full h-2 p-0.5 border border-slate-800 mt-1">
+              <div id="stBossHpBar" class="bg-gradient-to-r from-rose-500 to-amber-500 h-full rounded-full transition-all duration-300" style="width: 100%"></div>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-1 mt-1 text-[10px] text-slate-400">
+              <span>每 10 分鐘自動回滿 · 攻擊首領受 1000 HP 反擊</span>
+              <div id="stBossAttribute" class="text-[10px] text-amber-200/90"></div>
+            </div>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <label class="text-[11px] font-bold text-amber-300 flex items-center gap-1">
+            <i class="fa-solid fa-crosshairs"></i> 目標:
+          </label>
+          <select id="stTeacherBossSelect" onchange="onStudentSelectTeacherBoss(this.value)" class="bg-slate-950 border border-amber-500/60 text-xs font-bold rounded-xl px-2.5 py-1.5 text-amber-200 outline-none"></select>
+        </div>
+      </div>
+
+      <!-- 📜 6. 戰報日誌 -->
+      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4">
+        <div class="flex flex-wrap items-center justify-between border-b border-slate-800 pb-2 mb-3 gap-2">
           <h4 class="text-xs font-bold text-cyan-300 flex items-center">
             <i class="fa-solid fa-scroll mr-1.5 text-cyan-400"></i>Battle Logs 戰報日誌 (Max 50)
           </h4>
@@ -1562,20 +1708,35 @@
     </div>
   </div>
 
-  <!-- Class Leaderboard Modal -->
+  <!-- Class Leaderboard Modal (Upgraded 3-Category Honor Board) -->
   <div id="modalLeaderboard" class="fixed inset-0 bg-slate-950/85 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
-    <div class="bg-slate-900 border border-amber-500/40 rounded-2xl max-w-2xl w-full max-h-[85vh] flex flex-col p-6 text-slate-200 shadow-2xl">
+    <div class="bg-slate-900 border-2 border-amber-500/50 rounded-3xl max-w-2xl w-full max-h-[85vh] flex flex-col p-5 text-slate-200 shadow-2xl space-y-3">
       <div class="flex justify-between items-center border-b border-slate-800 pb-3">
-        <div class="flex items-center gap-2">
-          <i class="fa-solid fa-trophy text-amber-400 text-xl"></i>
-          <h3 class="font-bold text-lg text-amber-300">Classroom Honor Leaderboard</h3>
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-amber-500/20 border border-amber-400 flex items-center justify-center text-amber-300 text-lg">
+            <i class="fa-solid fa-trophy"></i>
+          </div>
+          <div>
+            <h3 class="font-black text-base text-amber-300">班級榮譽榜 / Honor Leaderboard</h3>
+            <p class="text-[11px] text-slate-400">不只比戰力，收集圖鑑與勤學儲幣一樣可以上榜！</p>
+          </div>
         </div>
         <button onclick="toggleLeaderboardModal()" class="text-slate-400 hover:text-white text-lg cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
       </div>
-      <p class="text-xs text-slate-400 my-2">Rankings are calculated dynamically based on Stage and Total EXP.</p>
-      <div class="flex-1 overflow-y-auto custom-scrollbar my-2 space-y-2 pr-1" id="leaderboardList"></div>
-      <div class="pt-3 border-t border-slate-800 flex justify-end">
-        <button onclick="toggleLeaderboardModal()" class="px-4 py-1.5 rounded bg-slate-800 hover:bg-slate-700 text-xs font-bold cursor-pointer active:scale-95">Close</button>
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div id="leaderboardCategoryTabs" class="flex flex-wrap gap-1.5">
+          <button type="button" data-lb-tab="power" onclick="setLeaderboardTab('power')" class="px-3 py-1.5 rounded-xl bg-amber-500 text-slate-950 font-black text-xs cursor-pointer active:scale-95">🏆 進化戰力</button>
+          <button type="button" data-lb-tab="dex" onclick="setLeaderboardTab('dex')" class="px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-slate-300 font-bold text-xs cursor-pointer active:scale-95">📖 圖鑑收藏</button>
+          <button type="button" data-lb-tab="coins" onclick="setLeaderboardTab('coins')" class="px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-slate-300 font-bold text-xs cursor-pointer active:scale-95">🪙 富豪轉生</button>
+        </div>
+        <div id="leaderboardScopeTabs" class="flex gap-1">
+          <button type="button" data-lb-scope="class" onclick="setLeaderboardScope('class')" class="px-2.5 py-1 rounded-lg bg-cyan-600 text-white font-bold text-[11px] cursor-pointer active:scale-95">本班</button>
+          <button type="button" data-lb-scope="all" onclick="setLeaderboardScope('all')" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 font-bold text-[11px] cursor-pointer active:scale-95">全校</button>
+        </div>
+      </div>
+      <div class="flex-1 overflow-y-auto custom-scrollbar space-y-2 pr-1" id="leaderboardList"></div>
+      <div class="pt-2 border-t border-slate-800 flex justify-end">
+        <button onclick="toggleLeaderboardModal()" class="px-4 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold cursor-pointer active:scale-95">關閉 / Close</button>
       </div>
     </div>
   </div>
@@ -11387,6 +11548,15 @@ function rejectFactionRequest(reqKey) {
 
         combinedAnnouncements.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
         const pinnedTop3 = combinedAnnouncements.slice(0, 3);
+        const annBox = document.getElementById('studentAnnouncementBox');
+        const annBadge = document.getElementById('studentAnnouncementCountBadge');
+        if (annBadge) {
+          annBadge.textContent = String(combinedAnnouncements.length);
+          annBadge.classList.toggle('hidden', combinedAnnouncements.length === 0);
+        }
+        if (annBox && annBox.tagName === 'DETAILS' && !annBox.dataset.userToggled) {
+          annBox.open = pinnedTop3.length > 0;
+        }
         stContainer.replaceChildren();
 
         if (pinnedTop3.length === 0) {
@@ -13878,8 +14048,8 @@ function logout() {
         shieldBanner.innerHTML = `<i class="fa-solid fa-shield-halved text-cyan-400"></i> 聖盾防禦中 / Shield · 剩餘 ${shieldLeft} / ${SHIELD_CHARGE_CAP} 次 · ${shieldLeft} of ${SHIELD_CHARGE_CAP} left`;
       } else if (shieldBanner) shieldBanner.classList.add('hidden');
 
-      digiviceCardElem.className = `md:col-span-2 digi-card ${st.skinId || 'skin-classic'} rounded-2xl p-6 relative overflow-hidden flex flex-col items-center justify-center min-h-[460px] transition-all duration-500`;
-      
+      digiviceCardElem.className = `lg:col-span-7 digi-card digivice-grid-bg ${st.skinId || 'skin-classic'} rounded-3xl p-4 sm:p-5 relative overflow-hidden flex flex-col items-center justify-between min-h-[480px] transition-all duration-500`;
+
       const skinNames = {
         'skin-classic': 'Classic Cyan',
         'skin-d3_courage': 'Flame Red D-3',
@@ -13887,8 +14057,8 @@ function logout() {
         'skin-d_power_gold': 'Sacred Gold D-Power'
       };
       document.getElementById('stSkinBadge').textContent = `Skin: ${skinNames[st.skinId] || 'Classic'}`;
-      document.getElementById('stAttackQuotaBadge').innerHTML = `<i class="fa-solid fa-bolt mr-1"></i> Attacks Left: ${st.attackQuota || 0}`;
-      document.getElementById('stGachaTicketsBadge').innerHTML = `<i class="fa-solid fa-ticket mr-1"></i> Tickets: ${st.gachaTickets || 0}`;
+      document.getElementById('stAttackQuotaBadge').innerHTML = `<i class="fa-solid fa-bolt text-amber-400"></i> 攻擊 ${st.attackQuota || 0}`;
+      document.getElementById('stGachaTicketsBadge').innerHTML = `<i class="fa-solid fa-ticket text-purple-300"></i> 抽獎券 ${st.gachaTickets || 0}`;
 
       const gachaModalTickets = document.getElementById('gachaAvailableTickets');
       if (gachaModalTickets) gachaModalTickets.textContent = st.gachaTickets || 0;
@@ -13965,6 +14135,134 @@ function logout() {
 
       renderStudentSkills(digi, st);
       renderStudentInventory();
+      updateStudentDigiviceAtmosphere(st, digi, req);
+    }
+
+    let partnerSpeechTimer = null;
+
+    function toggleStudentAttrGuide() {
+      const guide = document.getElementById('stAttributeGuide');
+      if (guide) guide.classList.toggle('hidden');
+    }
+
+    function spawnFloatingReward(text, colorClass = 'text-amber-300') {
+      const layer = document.getElementById('stFloatingEffectsLayer');
+      if (!layer || !text) return;
+      const el = document.createElement('div');
+      el.className = `floating-reward-pop font-black text-sm sm:text-base px-3 py-1 rounded-full bg-slate-950/85 border border-white/15 shadow-xl ${colorClass}`;
+      el.textContent = text;
+      const jitterX = Math.round((Math.random() - 0.5) * 70);
+      el.style.marginLeft = jitterX + 'px';
+      layer.appendChild(el);
+      setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); }, 1500);
+    }
+
+    function computeTamerTitle(st, digi, dexCount) {
+      const rank = digimonStageRank(digi && digi.id);
+      const rebirths = Math.max(0, Number(st && st.rebirthCount) || 0);
+      if (rebirths >= 2) return { icon: 'fa-crown', label: `轉生宗師 Lv.${rebirths}`, color: 'text-yellow-200 border-yellow-400/80 from-amber-900 to-purple-950' };
+      if (rebirths >= 1) return { icon: 'fa-crown', label: '轉生傳說馴獸師', color: 'text-amber-200 border-amber-400/80 from-amber-950 to-fuchsia-950' };
+      if (rank >= 7) return { icon: 'fa-sun', label: '超究極皇者', color: 'text-yellow-200 border-yellow-400/80 from-amber-950 to-rose-950' };
+      if (rank >= 6) return { icon: 'fa-dragon', label: '究極皇家騎士', color: 'text-amber-200 border-amber-400/70 from-indigo-950 to-amber-950' };
+      if (rank >= 5) return { icon: 'fa-gem', label: '完全體菁英', color: 'text-purple-200 border-purple-400/70 from-indigo-950 to-purple-950' };
+      if (rank >= 4) return { icon: 'fa-fire', label: '成熟期勇者', color: 'text-rose-200 border-rose-400/70 from-slate-900 to-rose-950' };
+      if (rank >= 3 || dexCount >= 8) return { icon: 'fa-bolt', label: '成長馴獸師', color: 'text-cyan-200 border-cyan-400/70 from-cyan-950 to-indigo-950' };
+      if (rank >= 1) return { icon: 'fa-seedling', label: '初心者馴獸師', color: 'text-emerald-200 border-emerald-400/70 from-slate-900 to-emerald-950' };
+      return { icon: 'fa-star', label: '見習馴獸師', color: 'text-cyan-200 border-cyan-400/60 from-cyan-950 to-indigo-950' };
+    }
+
+    function updateStudentDigiviceAtmosphere(st, digi, req) {
+      if (!st || !digi) return;
+      const card = document.getElementById('studentDigiviceCard');
+      if (card) {
+        const attrKey = String(digi.type || 'Free').toLowerCase();
+        const attrNorm = ['vaccine', 'virus', 'data'].includes(attrKey) ? attrKey : 'free';
+        card.setAttribute('data-attr', attrNorm);
+        card.setAttribute('data-stage-rank', String(digimonStageRank(digi.id)));
+      }
+
+      const totalDex = Object.keys(DIGIMON_DB || {}).length || 1;
+      const unlockedCount = Object.values(st.unlockedDex || {}).filter(Boolean).length || 1;
+      const dexPct = Math.max(2, Math.min(100, Math.round((unlockedCount / totalDex) * 100)));
+      const dexText = document.getElementById('stDexProgressText');
+      const dexBar = document.getElementById('stDexProgressBar');
+      const dexMini = document.getElementById('stDexMiniCount');
+      if (dexText) dexText.textContent = `${unlockedCount} / ${totalDex}`;
+      if (dexBar) dexBar.style.width = `${dexPct}%`;
+      if (dexMini) dexMini.textContent = `${unlockedCount}/${totalDex}`;
+
+      const titleBadge = document.getElementById('stTamerTitleBadge');
+      if (titleBadge) {
+        const t = computeTamerTitle(st, digi, unlockedCount);
+        titleBadge.className = `text-[11px] font-black px-2.5 py-1 rounded-full bg-gradient-to-r ${t.color} border flex items-center gap-1.5 shadow`;
+        titleBadge.innerHTML = `<i class="fa-solid ${t.icon} text-amber-300"></i> ${t.label}`;
+      }
+
+      const protectBadge = document.getElementById('stHudProtectBadge');
+      if (protectBadge) {
+        const shieldCount = readShieldCharges(st);
+        if (studentHasHolyBarrier(st)) {
+          protectBadge.className = 'text-[11px] font-bold px-2.5 py-1 rounded-full bg-sky-950/90 border border-sky-400/80 text-sky-200 flex items-center gap-1';
+          protectBadge.innerHTML = '<i class="fa-solid fa-dove"></i> 神聖屏障生效中';
+        } else if (studentHasReviveProtect(st)) {
+          protectBadge.className = 'text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-950/90 border border-emerald-400/80 text-emerald-200 flex items-center gap-1';
+          protectBadge.innerHTML = `<i class="fa-solid fa-dove"></i> 復活保護 ${reviveProtectRemainLabel(st)}`;
+        } else if (shieldCount > 0) {
+          protectBadge.className = 'text-[11px] font-bold px-2.5 py-1 rounded-full bg-cyan-950/90 border border-cyan-400/80 text-cyan-200 flex items-center gap-1';
+          protectBadge.innerHTML = `<i class="fa-solid fa-shield-halved"></i> 聖盾 x${shieldCount}`;
+        } else {
+          protectBadge.className = 'hidden';
+        }
+      }
+
+      const traitBadge = document.getElementById('stAvailableTraitBadge');
+      if (traitBadge) {
+        const hasPool = Number(st.statPool || 0) > 0;
+        traitBadge.className = hasPool
+          ? 'text-[10px] text-slate-950 font-black bg-amber-400 px-2.5 py-0.5 rounded-full border border-yellow-200 animate-pulse shadow'
+          : 'text-[10px] text-amber-300 font-bold bg-amber-950 px-2.5 py-0.5 rounded-full border border-amber-700';
+      }
+    }
+
+    function petStudentDigimon() {
+      if (!currentUser || currentUser.role !== 'student') return;
+      const st = appData.students[currentUser.id];
+      if (!st || !(Number(st.hp) > 0) || st.isFainted) return;
+      const img = document.getElementById('stDigiImage');
+      const bubble = document.getElementById('stPartnerSpeech');
+      if (img) {
+        img.classList.remove('digi-partner-hop');
+        void img.offsetWidth;
+        img.classList.add('digi-partner-hop');
+        setTimeout(() => img.classList.remove('digi-partner-hop'), 600);
+      }
+      playSound('heal');
+      const digi = DIGIMON_DB[st.currentDigiId] || DIGIMON_DB['digitama1'];
+      const req = getEvolutionRequirements(digi, st);
+      const maxHp = digi.maxHp || 100;
+      const hpRatio = (Number(st.hp) || 0) / maxHp;
+      const trialLeft = dailyTrialLeft(st);
+      const pool = Math.max(0, Number(st.statPool) || 0);
+      const penalty = Math.max(0, Math.floor(Number(st.penaltyCount) || 0));
+
+      const lines = [];
+      if (req.canEvolve) lines.push(`⚡ 能量滿出來了！快點「立即進化」，我要變成更強的形態！`);
+      if (pool > 0) lines.push(`✨ 你還有 ${pool} 點特質沒分配喔，幫我加點吧！`);
+      if (hpRatio < 0.45) lines.push(`🧪 嗚…我現在剩 ${st.hp} HP，可以去商店買瓶藥水幫我補血嗎？`);
+      if (penalty >= 2) lines.push(`⚠️ 腐敗點數 ${penalty}/3 了！快連續答對每日試煉或努力表現消除它！`);
+      if (trialLeft > 0) lines.push(`📜 今天還有 ${trialLeft} 題每日試煉！答對每題 +${DAILY_TRIAL_EXP} EXP 和 +${DAILY_TRIAL_COINS} 金幣喔！`);
+      if (studentHasReviveProtect(st)) lines.push(`🕊️ 我們有復活保護罩，先安心答題存經驗變強吧！`);
+      lines.push(`🔥 嗨 ${st.name}！今天也一起答題變強，朝著究極體邁進吧！`);
+      lines.push(`💪 ${digi.name} 狀態絕佳！記得留意老師的 Pop-up Quiz 搶答喔！`);
+      lines.push(`🎒 存夠金幣可以去商店買數碼肉、聖盾或帥氣的暴龍機塗裝！`);
+
+      const line = lines[Math.floor(Math.random() * Math.min(lines.length, 3))];
+      if (bubble) {
+        bubble.textContent = line;
+        bubble.classList.remove('hidden');
+        clearTimeout(partnerSpeechTimer);
+        partnerSpeechTimer = setTimeout(() => bubble.classList.add('hidden'), 4200);
+      }
     }
 
     function allocateTrait(trait, amount) {
@@ -14011,6 +14309,8 @@ function logout() {
             st.statPool = updated.statPool;
             st[trait] = updated[trait];
             playSound('heal');
+            const traitLabels = { courage: '🔥 勇氣', love: '🐺 友情', discipline: '🛡️ 紀律', wisdom: '🧠 智慧' };
+            spawnFloatingReward(`+${actualAdd} ${traitLabels[trait] || trait}`, 'text-cyan-300');
             showToast("特質分配成功", `成功為 ${trait.toUpperCase()} 增加了 +${actualAdd} 點！`, "heal");
             updateStudentUI();
           } else {
@@ -14478,6 +14778,7 @@ function openMegaRebirthPrompt() {
       })).then(saved => {
         if (!saved) return;
         Object.assign(st, patch);
+        spawnFloatingReward(`${itemInfo.icon || '✨'} ${resultText}`, 'text-emerald-300');
         addBattleLog(`🎒 [ITEM USED] ${st.name} consumed [${itemInfo.name}]: ${resultText}`, "heal", st.classId);
         showToast("Item Consumed!", `${itemInfo.name}: ${resultText}`, "heal");
         updateStudentUI();
@@ -16656,11 +16957,37 @@ function publishEvoEdges() {
       if (!st || !text) return;
       const state = trialState(st);
       const left = Math.max(0, DAILY_TRIAL_QUOTA - state.used);
-      text.textContent = `每日試煉 Trial：今日還可答 ${left} / ${DAILY_TRIAL_QUOTA} 題。每答對 1 題獲得 +${DAILY_TRIAL_EXP} EXP 與 +${DAILY_TRIAL_COINS} 金幣（僅活著時可用）。香港時間午夜 00:00 重新計算。 / Trial: ${left} / ${DAILY_TRIAL_QUOTA} left today. Each correct answer awards +${DAILY_TRIAL_EXP} EXP & +${DAILY_TRIAL_COINS} coins while alive. Resets at 00:00 Hong Kong time.`;
+      const used = Math.min(DAILY_TRIAL_QUOTA, Math.max(0, Number(state.used) || 0));
+      text.textContent = left > 0
+        ? `今日進度 ${used} / ${DAILY_TRIAL_QUOTA} 題（還可答 ${left} 題）· 香港時間 00:00 重置`
+        : `✅ 今日 10 題試煉已全數完成！香港時間午夜 00:00 重新開放。`;
+
+      const pips = document.getElementById('stDailyTrialPips');
+      if (pips) {
+        let html = '';
+        for (let i = 0; i < DAILY_TRIAL_QUOTA; i++) {
+          const done = i < used;
+          html += `<div class="h-2.5 rounded-full transition-all duration-300 ${done ? 'bg-gradient-to-r from-amber-400 to-yellow-300 shadow-[0_0_8px_rgba(251,191,36,0.7)]' : 'bg-slate-800 border border-slate-700'}"></div>`;
+        }
+        pips.innerHTML = html;
+      }
+
+      const streakBadge = document.getElementById('stTrialStreakBadge');
+      if (streakBadge) {
+        const streak = Math.max(0, Math.min(5, Math.floor(Number(st.trialCorrectStreak) || 0)));
+        streakBadge.textContent = `🔥 連對 ${streak}/5`;
+        streakBadge.className = streak >= 3
+          ? 'text-[10px] font-mono font-black px-2 py-0.5 rounded-full bg-orange-500 text-slate-950 shadow animate-pulse'
+          : 'text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-orange-950 border border-orange-500/70 text-orange-200';
+      }
+
       if (btn) {
-        const locked = isStudentBanned(st) || (Number(st.hp) <= 0) || !!st.isFainted;
+        const locked = isStudentBanned(st) || (Number(st.hp) <= 0) || !!st.isFainted || left <= 0;
         btn.disabled = locked;
         btn.classList.toggle('opacity-50', locked);
+        btn.innerHTML = left > 0
+          ? `<i class="fa-solid fa-play"></i> 挑戰每日試煉（+${DAILY_TRIAL_EXP} EXP · +${DAILY_TRIAL_COINS} 幣）`
+          : `<i class="fa-solid fa-circle-check"></i> 今日試煉已完成 (10/10)`;
       }
       if (!sel) return;
       const classes = dailyTrialClassesFor(st);
@@ -16764,6 +17091,7 @@ function publishEvoEdges() {
       }
       if (outcome.correct) {
         playSound('heal');
+        spawnFloatingReward(`+${DAILY_TRIAL_EXP} EXP · +${DAILY_TRIAL_COINS} 金幣`, 'text-yellow-300');
         addBattleLog(`[DAILY TRIAL] ${student.name} 答對每日試煉，獲得 +${DAILY_TRIAL_EXP} EXP 與 +${DAILY_TRIAL_COINS} 金幣。今日還可答 ${left} / ${DAILY_TRIAL_QUOTA} 題。 / Correct. +${DAILY_TRIAL_EXP} EXP & +${DAILY_TRIAL_COINS} coins. Questions left today: ${left} / ${DAILY_TRIAL_QUOTA}.`, 'heal', className);
         showToast('答對了 / Correct', `獲得 +${DAILY_TRIAL_EXP} EXP 與 +${DAILY_TRIAL_COINS} 金幣。今日還可答 ${left} / ${DAILY_TRIAL_QUOTA} 題。 / You gained +${DAILY_TRIAL_EXP} EXP & +${DAILY_TRIAL_COINS} coins. Questions left today: ${left} / ${DAILY_TRIAL_QUOTA}.`, 'heal');
         noteTrialAnswerStreak(true);
@@ -20265,30 +20593,105 @@ function teacherToggleClassSpy(studentId, event) {
       document.getElementById('modalAccountCredentials').classList.add('hidden');
     }
 
+    let activeLeaderboardTab = 'power';
+    let activeLeaderboardScope = 'class';
+
+    function setLeaderboardTab(tab) {
+      activeLeaderboardTab = tab || 'power';
+      renderLeaderboard();
+    }
+
+    function setLeaderboardScope(scope) {
+      activeLeaderboardScope = scope || 'class';
+      renderLeaderboard();
+    }
+
     function toggleLeaderboardModal() {
       const modal = document.getElementById('modalLeaderboard');
       const isHidden = modal.classList.toggle('hidden');
-      if (!isHidden) renderLeaderboard();
+      if (!isHidden) {
+        if (currentUser && currentUser.role !== 'student') activeLeaderboardScope = 'all';
+        renderLeaderboard();
+      }
     }
 
     function renderLeaderboard() {
       const list = document.getElementById('leaderboardList');
       if (!list) return;
       list.innerHTML = '';
-      const arr = Object.values(appData.students || {}).sort((a, b) => (b.exp || 0) - (a.exp || 0));
+
+      document.querySelectorAll('[data-lb-tab]').forEach(btn => {
+        const on = btn.getAttribute('data-lb-tab') === activeLeaderboardTab;
+        btn.className = on
+          ? 'px-3 py-1.5 rounded-xl bg-amber-500 text-slate-950 font-black text-xs cursor-pointer active:scale-95 shadow'
+          : 'px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-slate-300 hover:text-white font-bold text-xs cursor-pointer active:scale-95';
+      });
+      document.querySelectorAll('[data-lb-scope]').forEach(btn => {
+        const on = btn.getAttribute('data-lb-scope') === activeLeaderboardScope;
+        btn.className = on
+          ? 'px-2.5 py-1 rounded-lg bg-cyan-600 text-white font-bold text-[11px] cursor-pointer active:scale-95'
+          : 'px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 hover:text-white font-bold text-[11px] cursor-pointer active:scale-95';
+      });
+
+      let arr = Object.values(appData.students || {}).filter(s => s && !String(s.id || '').toLowerCase().startsWith('test-'));
+      if (activeLeaderboardScope === 'class' && currentUser) {
+        let myClasses = [];
+        if (currentUser.role === 'student' && appData.students[currentUser.id]) {
+          myClasses = parseStudentClasses(appData.students[currentUser.id].classId);
+        } else if (currentUser.role === 'teacher' && selectedTeacherClass && selectedTeacherClass !== 'ALL') {
+          myClasses = [selectedTeacherClass];
+        }
+        if (myClasses.length > 0) {
+          arr = arr.filter(s => myClasses.some(c => studentIsInClass(s, c)));
+        }
+      }
+
+      const dexCountOf = (s) => Object.values(s.unlockedDex || {}).filter(Boolean).length || 1;
+      if (activeLeaderboardTab === 'dex') {
+        arr.sort((a, b) => (dexCountOf(b) - dexCountOf(a)) || ((b.exp || 0) - (a.exp || 0)));
+      } else if (activeLeaderboardTab === 'coins') {
+        arr.sort((a, b) => ((b.coins || 0) - (a.coins || 0)) || ((b.rebirthCount || 0) - (a.rebirthCount || 0)));
+      } else {
+        arr.sort((a, b) => (digimonStageRank(b.currentDigiId) - digimonStageRank(a.currentDigiId)) || ((b.exp || 0) - (a.exp || 0)));
+      }
+
+      if (arr.length === 0) {
+        list.innerHTML = '<div class="p-6 text-center text-xs text-slate-500 italic">目前尚無排名資料。 / No students found.</div>';
+        return;
+      }
+
+      const totalDex = Object.keys(DIGIMON_DB || {}).length || 1;
       arr.forEach((s, idx) => {
         const digi = DIGIMON_DB[s.currentDigiId] || DIGIMON_DB['digitama1'];
+        const isMe = currentUser && currentUser.role === 'student' && String(currentUser.id) === String(s.id);
+        const medal = idx === 0 ? '🥇' : (idx === 1 ? '🥈' : (idx === 2 ? '🥉' : `#${idx + 1}`));
+        const dexCount = dexCountOf(s);
+        const titleInfo = computeTamerTitle(s, digi, dexCount);
+        let statHtml = `<div class="font-black text-amber-300 font-mono">${s.exp || 0} EXP</div><div class="text-[10px] text-cyan-300 font-mono">${digi.stageName}</div>`;
+        if (activeLeaderboardTab === 'dex') {
+          statHtml = `<div class="font-black text-amber-300 font-mono">${dexCount} / ${totalDex}</div><div class="text-[10px] text-emerald-300 font-mono">圖鑑收集</div>`;
+        } else if (activeLeaderboardTab === 'coins') {
+          const rb = Number(s.rebirthCount) || 0;
+          statHtml = `<div class="font-black text-yellow-300 font-mono">${s.coins || 0} 金幣</div><div class="text-[10px] text-purple-300 font-mono">${rb > 0 ? `轉生 x${rb}` : '勤學儲蓄'}</div>`;
+        }
         list.innerHTML += `
-          <div class="p-3 bg-slate-950 border border-slate-800 rounded-xl flex justify-between items-center text-xs">
-            <div class="flex items-center gap-3">
-              <span class="font-pixel text-amber-400 font-bold">#${idx + 1}</span>
-              <img src="${getDigiImgSrc(s.currentDigiId)}" onerror="this.onerror=null;this.src='${digi.svg}';" class="w-8 h-8 object-contain">
-              <div>
-                <div class="font-bold text-slate-200">${s.name} (${formatStudentClassesDisplay(s)})</div>
-                <div class="text-[11px] text-cyan-400">${digi.name} · ${digi.stageName}</div>
+          <div class="p-3 ${isMe ? 'bg-cyan-950/50 border-cyan-400 shadow-md shadow-cyan-500/20' : 'bg-slate-950 border-slate-800'} border rounded-2xl flex justify-between items-center gap-3 text-xs">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="w-8 text-center font-pixel ${idx < 3 ? 'text-lg' : 'text-amber-400 text-xs'} font-bold shrink-0">${medal}</span>
+              <img src="${getDigiImgSrc(s.currentDigiId)}" onerror="this.onerror=null;this.src='${digi.svg}';" class="w-10 h-10 object-contain shrink-0">
+              <div class="min-w-0">
+                <div class="font-bold text-slate-100 flex items-center flex-wrap gap-1.5">
+                  <span class="truncate">${escapeHtml(s.name)}</span>
+                  ${isMe ? '<span class="px-1.5 py-0.2 rounded bg-cyan-500 text-slate-950 text-[9px] font-black">YOU</span>' : ''}
+                  <span class="text-[10px] font-normal text-slate-400">(${escapeHtml(formatStudentClassesDisplay(s))})</span>
+                </div>
+                <div class="text-[11px] text-cyan-300 flex items-center flex-wrap gap-1.5 mt-0.5">
+                  <span>${digi.name}</span>
+                  <span class="text-[9px] px-1.5 py-0.2 rounded-full bg-slate-900 border border-slate-700 text-amber-200">${titleInfo.label}</span>
+                </div>
               </div>
             </div>
-            <div class="font-bold text-amber-300 font-mono">${s.exp || 0} EXP</div>
+            <div class="text-right shrink-0">${statHtml}</div>
           </div>
         `;
       });
@@ -22149,6 +22552,7 @@ function teacherToggleClassSpy(studentId, event) {
             if (qAttacks > 0) quizPatch.attackQuota = (Number(st.attackQuota) || 0) + qAttacks;
             patchStudentAtomic(st.id, quizPatch);
             reduceStudentPenalty(studentSaveKey(st));
+            spawnFloatingReward(`+${qExp} EXP · +${qCoins} 金幣${qAttacks ? ` · +${qAttacks} 攻` : ''}`, 'text-amber-300');
             addBattleLog(`⚡ [QUIZ REWARD] ${st.name} 搶答答對，獲得 +${qExp} EXP、+${qCoins} 金幣${qAttacks ? `、+${qAttacks} 攻擊` : ''}！`, qToastType === 'evolution' ? 'evolution' : 'heal', st.classId);
             showToast(qTitle, qMsg, qToastType);
           } else if (finalSub.isTimeout) {
