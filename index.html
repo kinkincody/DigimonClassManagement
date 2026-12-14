@@ -449,6 +449,185 @@
       0%, 100% { transform: translateY(0%) rotate(-1.4deg); }
       50% { transform: translateY(-1.7%) rotate(3.2deg); }
     }
+
+    /* 🌟 Modules A–G: Dynamic Digital World Stage, Particles, Silhouette, Pet Bond, Skill VFX & Ticker */
+    #stStageBackdrop {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      transition: background 0.6s ease;
+    }
+    #studentDigiviceCard[data-stage-theme="cyber"] #stStageBackdrop {
+      background:
+        radial-gradient(circle at 50% 42%, rgba(56, 189, 248, 0.24), transparent 58%),
+        linear-gradient(180deg, rgba(8, 20, 46, 0.92) 0%, rgba(4, 12, 30, 0.95) 62%, rgba(6, 35, 68, 0.92) 100%);
+    }
+    #studentDigiviceCard[data-stage-theme="island"] #stStageBackdrop {
+      background:
+        radial-gradient(circle at 50% 34%, rgba(52, 211, 153, 0.26), transparent 56%),
+        radial-gradient(circle at 20% 80%, rgba(16, 185, 129, 0.22), transparent 45%),
+        linear-gradient(180deg, rgba(6, 32, 38, 0.92) 0%, rgba(5, 42, 36, 0.9) 55%, rgba(4, 24, 28, 0.96) 100%);
+    }
+    #studentDigiviceCard[data-stage-theme="volcano"] #stStageBackdrop {
+      background:
+        radial-gradient(circle at 50% 78%, rgba(249, 115, 22, 0.34), transparent 54%),
+        radial-gradient(circle at 50% 30%, rgba(239, 68, 68, 0.22), transparent 58%),
+        linear-gradient(180deg, rgba(34, 10, 18, 0.94) 0%, rgba(50, 14, 16, 0.9) 55%, rgba(28, 10, 10, 0.96) 100%);
+    }
+    #studentDigiviceCard[data-stage-theme="sacred"] #stStageBackdrop {
+      background:
+        radial-gradient(circle at 50% 35%, rgba(250, 204, 21, 0.24), transparent 54%),
+        radial-gradient(circle at 80% 20%, rgba(192, 132, 252, 0.28), transparent 48%),
+        linear-gradient(180deg, rgba(22, 14, 54, 0.94) 0%, rgba(18, 22, 58, 0.92) 60%, rgba(14, 10, 38, 0.96) 100%);
+    }
+    .stage-particle {
+      position: absolute;
+      border-radius: 9999px;
+      pointer-events: none;
+      opacity: 0;
+      animation: stage-particle-rise var(--dur, 6s) linear var(--delay, 0s) infinite;
+    }
+    @keyframes stage-particle-rise {
+      0% { transform: translateY(20px) translateX(0px) scale(0.5); opacity: 0; }
+      18% { opacity: 0.85; }
+      82% { opacity: 0.65; }
+      100% { transform: translateY(-280px) translateX(var(--drift, 14px)) scale(1.15); opacity: 0; }
+    }
+    .digi-pedestal {
+      position: absolute;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 164px;
+      height: 30px;
+      border-radius: 9999px;
+      background: radial-gradient(ellipse at center, rgba(56, 189, 248, 0.42) 0%, rgba(56, 189, 248, 0.14) 55%, transparent 76%);
+      border: 1px solid rgba(125, 211, 252, 0.42);
+      box-shadow: 0 0 22px rgba(56, 189, 248, 0.35), inset 0 0 12px rgba(56, 189, 248, 0.3);
+      pointer-events: none;
+      z-index: 2;
+      animation: pedestal-pulse 3.2s ease-in-out infinite;
+    }
+    @keyframes pedestal-pulse {
+      0%, 100% { transform: translateX(-50%) scaleX(1); opacity: 0.85; }
+      50% { transform: translateX(-50%) scaleX(1.06); opacity: 1; }
+    }
+    .evo-silhouette-img {
+      filter: brightness(0) invert(0.08) drop-shadow(0 0 7px rgba(56, 189, 248, 0.85));
+      transition: transform 0.35s ease, filter 0.35s ease;
+    }
+    .evo-silhouette-ready {
+      filter: brightness(0) invert(0.12) drop-shadow(0 0 11px rgba(250, 204, 21, 0.98));
+      animation: digi-float 2.2s ease-in-out infinite;
+    }
+    .evo-silhouette-discovered {
+      filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.65));
+    }
+    .pet-burst-particle {
+      position: absolute;
+      left: 50%;
+      top: 46%;
+      pointer-events: none;
+      z-index: 45;
+      font-size: 16px;
+      animation: pet-burst-fly 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.7);
+    }
+    @keyframes pet-burst-fly {
+      0% { transform: translate(-50%, -50%) scale(0.4); opacity: 1; }
+      75% { opacity: 0.95; }
+      100% { transform: translate(calc(-50% + var(--bx, 0px)), calc(-50% + var(--by, -70px))) scale(1.25) rotate(var(--br, 15deg)); opacity: 0; }
+    }
+    .stage-shake {
+      animation: digi-stage-shake 0.42s cubic-bezier(.36,.07,.19,.97) both;
+    }
+    @keyframes digi-stage-shake {
+      10%, 90% { transform: translate3d(-2px, 0, 0); }
+      20%, 80% { transform: translate3d(4px, 0, 0); }
+      30%, 50%, 70% { transform: translate3d(-5px, -1px, 0); }
+      40%, 60% { transform: translate3d(5px, 1px, 0); }
+    }
+    .vfx-ring-burst {
+      position: absolute;
+      left: 50%;
+      top: 48%;
+      width: 64px;
+      height: 64px;
+      border-radius: 9999px;
+      border: 4px solid currentColor;
+      transform: translate(-50%, -50%) scale(0.3);
+      opacity: 0.95;
+      pointer-events: none;
+      animation: vfx-ring-expand 0.72s cubic-bezier(0.12, 0.85, 0.25, 1) forwards;
+    }
+    @keyframes vfx-ring-expand {
+      0% { transform: translate(-50%, -50%) scale(0.3); opacity: 1; }
+      100% { transform: translate(-50%, -50%) scale(4.2); opacity: 0; }
+    }
+    .vfx-slash-beam {
+      position: absolute;
+      left: 50%;
+      top: 46%;
+      width: 280px;
+      height: 10px;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, transparent, #fff, currentColor, transparent);
+      box-shadow: 0 0 24px currentColor;
+      transform: translate(-50%, -50%) rotate(-24deg) scaleX(0.1);
+      pointer-events: none;
+      animation: vfx-slash-strike 0.55s ease-out forwards;
+    }
+    @keyframes vfx-slash-strike {
+      0% { transform: translate(-50%, -50%) rotate(-24deg) scaleX(0.1); opacity: 1; }
+      45% { transform: translate(-50%, -50%) rotate(-24deg) scaleX(1.25); opacity: 1; }
+      100% { transform: translate(-50%, -50%) rotate(-24deg) scaleX(1.5); opacity: 0; }
+    }
+    .vfx-banner-pop {
+      position: absolute;
+      left: 50%;
+      top: 22%;
+      transform: translate(-50%, 0) scale(0.7);
+      padding: 6px 14px;
+      border-radius: 9999px;
+      font-weight: 900;
+      font-size: 13px;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+      pointer-events: none;
+      z-index: 50;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
+      animation: vfx-banner-rise 1.05s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes vfx-banner-rise {
+      0% { transform: translate(-50%, 10px) scale(0.75); opacity: 0; }
+      20% { transform: translate(-50%, 0px) scale(1.06); opacity: 1; }
+      80% { transform: translate(-50%, -12px) scale(1); opacity: 1; }
+      100% { transform: translate(-50%, -26px) scale(0.95); opacity: 0; }
+    }
+    .ticker-item-enter {
+      animation: ticker-fade-in 0.38s ease-out;
+    }
+    @keyframes ticker-fade-in {
+      0% { opacity: 0; transform: translateY(6px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    .digi-tactile-btn {
+      position: relative;
+      overflow: hidden;
+    }
+    .digi-tactile-btn::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.2) 50%, transparent 70%);
+      transform: translateX(-120%);
+      transition: transform 0.55s ease;
+      pointer-events: none;
+    }
+    .digi-tactile-btn:hover::after {
+      transform: translateX(120%);
+    }
   </style>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen scanlines relative overflow-x-hidden">
@@ -1067,12 +1246,15 @@
       </div>
       <div id="studentSubViewClass" class="space-y-4">
 
-      <!-- 🎮 1. 頂部遊戲狀態 HUD（稱號、金幣、抽獎券、攻擊、防禦保護一眼看清） -->
+      <!-- 🎮 1. 頂部遊戲狀態 HUD（稱號、成就徽章、金幣、抽獎券、攻擊、防禦保護一眼看清） -->
       <div id="studentHudBar" class="rounded-2xl bg-gradient-to-r from-slate-900 via-slate-900/95 to-indigo-950/70 border border-cyan-500/40 px-3.5 py-2.5 shadow-xl flex flex-wrap items-center justify-between gap-2">
-        <div class="flex flex-wrap items-center gap-2">
+        <div class="flex flex-wrap items-center gap-1.5">
           <span id="stTamerTitleBadge" class="text-[11px] font-black px-2.5 py-1 rounded-full bg-gradient-to-r from-cyan-950 to-indigo-950 border border-cyan-400/60 text-cyan-200 flex items-center gap-1.5 shadow">
             <i class="fa-solid fa-star text-amber-300"></i> 見習馴獸師 / Trainee
           </span>
+          <button type="button" id="stEquippedBadgePill" onclick="toggleAchievementsModal()" class="digi-tactile-btn text-[11px] font-black px-2.5 py-1 rounded-full bg-gradient-to-r from-amber-950 to-yellow-950 border border-amber-400/70 text-amber-200 hover:border-amber-300 flex items-center gap-1 shadow cursor-pointer active:scale-95" title="查看與裝備成就徽章 / View & Equip Achievement Badges">
+            <span>🏅</span><span id="stEquippedBadgeLabel">成就 Badges</span><span id="stAchMiniCount" class="text-[10px] font-mono px-1.5 py-0.2 rounded-full bg-amber-500/25 text-amber-300">0/12</span>
+          </button>
           <span id="stHudProtectBadge" class="hidden text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-950/90 border border-emerald-400/70 text-emerald-200 flex items-center gap-1"></span>
         </div>
         <div class="flex flex-wrap items-center gap-1.5">
@@ -1086,6 +1268,17 @@
             <i class="fa-solid fa-bolt text-amber-400"></i> 攻擊 Atk: 0
           </span>
         </div>
+      </div>
+
+      <!-- 📡 1B. 課堂實況霓虹跑馬燈 (Live Digital World Ticker) -->
+      <div id="studentLiveTicker" class="rounded-xl bg-gradient-to-r from-cyan-950/75 via-slate-900/95 to-indigo-950/75 border border-cyan-500/35 px-3 py-1.5 shadow flex items-center justify-between gap-2 text-[11px]">
+        <div class="flex items-center gap-2 min-w-0 flex-1">
+          <span class="px-1.5 py-0.5 rounded-md bg-rose-600/90 text-white font-pixel text-[8px] font-black tracking-wider shrink-0 flex items-center gap-1">
+            <span class="w-1.5 h-1.5 rounded-full bg-white animate-ping"></span>LIVE
+          </span>
+          <span id="stLiveTickerText" class="text-cyan-100 font-bold truncate">🌐 歡迎進入數碼世界！完成每日試煉與搶答一起變強吧！ / Welcome to the Digital World!</span>
+        </div>
+        <button type="button" onclick="toggleStudentLiveTicker()" id="btnToggleLiveTicker" class="text-[10px] text-slate-400 hover:text-cyan-200 font-bold shrink-0 cursor-pointer px-1.5 py-0.5 rounded bg-slate-950/60 border border-slate-700/70">收合 Hide</button>
       </div>
 
       <!-- 📢 2. 精簡可收合班級公告橫幅（有公告自動展開，無公告不佔版面） -->
@@ -1161,7 +1354,11 @@
       <!-- 🌟 4. 主角舞台：沉浸式數碼暴龍機 + 狀態與今日冒險任務 -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-4" id="studentMainInteractContainer">
         <!-- 左側（7欄）：數碼暴龍機互動舞台 -->
-        <div id="studentDigiviceCard" data-attr="free" data-stage-rank="0" class="lg:col-span-7 digi-card digivice-grid-bg skin-classic rounded-3xl p-4 sm:p-5 relative overflow-hidden flex flex-col items-center justify-between min-h-[480px] transition-all duration-500">
+        <div id="studentDigiviceCard" data-attr="free" data-stage-rank="0" data-stage-theme="cyber" class="lg:col-span-7 digi-card digivice-grid-bg skin-classic rounded-3xl p-4 sm:p-5 relative overflow-hidden flex flex-col items-center justify-between min-h-[480px] transition-all duration-500">
+          <!-- 🌌 動態場景背景 + 漂浮粒子 + 技能 VFX 層 -->
+          <div id="stStageBackdrop"></div>
+          <div id="stStageParticles" class="absolute inset-0 pointer-events-none z-[1] overflow-hidden"></div>
+          <div id="stSkillVfxLayer" class="absolute inset-0 pointer-events-none z-40 overflow-hidden"></div>
           <!-- 飄浮得分特效層 -->
           <div id="stFloatingEffectsLayer" class="absolute inset-0 pointer-events-none z-40 overflow-hidden"></div>
 
@@ -1169,21 +1366,31 @@
             <i class="fa-solid fa-shield-halved text-cyan-300"></i> Aegis Shield Active 聖盾防禦中
           </div>
 
-          <!-- 舞台頂列 -->
-          <div class="w-full flex flex-wrap justify-between items-center gap-2 z-10">
-            <div class="flex flex-wrap items-center gap-1.5">
-              <span id="stStageBadge" class="font-pixel text-[10px] px-2.5 py-1 rounded-lg bg-cyan-950/90 border border-cyan-400/60 text-cyan-200 shadow">
-                STAGE: DIGI-EGG
-              </span>
-              <span id="stFaintBadge" class="hidden font-pixel text-[10px] px-2.5 py-1 rounded-lg bg-rose-950 border border-rose-500 text-rose-300 animate-pulse">
-                STATUS: FAINTED 倒下
-              </span>
+          <!-- 舞台頂列 + 場景主題切換 -->
+          <div class="w-full space-y-1.5 z-10">
+            <div class="w-full flex flex-wrap justify-between items-center gap-2">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span id="stStageBadge" class="font-pixel text-[10px] px-2.5 py-1 rounded-lg bg-cyan-950/90 border border-cyan-400/60 text-cyan-200 shadow">
+                  STAGE: DIGI-EGG
+                </span>
+                <span id="stFaintBadge" class="hidden font-pixel text-[10px] px-2.5 py-1 rounded-lg bg-rose-950 border border-rose-500 text-rose-300 animate-pulse">
+                  STATUS: FAINTED 倒下
+                </span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span id="stSkinBadge" class="text-[10px] text-slate-300 font-mono bg-slate-950/70 px-2 py-1 rounded-lg border border-slate-700/80">塗裝 Skin: Classic</span>
+                <button type="button" onclick="toggleStudentAttrGuide()" class="text-[10px] font-bold px-2.5 py-1 rounded-lg bg-amber-950/80 hover:bg-amber-900 border border-amber-500/50 text-amber-200 cursor-pointer active:scale-95">
+                  <i class="fa-solid fa-circle-info mr-1"></i>屬性 Types
+                </button>
+              </div>
             </div>
-            <div class="flex items-center gap-1.5">
-              <span id="stSkinBadge" class="text-[10px] text-slate-300 font-mono bg-slate-950/70 px-2 py-1 rounded-lg border border-slate-700/80">塗裝 Skin: Classic</span>
-              <button type="button" onclick="toggleStudentAttrGuide()" class="text-[10px] font-bold px-2.5 py-1 rounded-lg bg-amber-950/80 hover:bg-amber-900 border border-amber-500/50 text-amber-200 cursor-pointer active:scale-95">
-                <i class="fa-solid fa-circle-info mr-1"></i>屬性 Types
-              </button>
+            <!-- 4 款動態場景背景切換器 -->
+            <div id="stStageThemeBar" class="flex flex-wrap items-center gap-1 text-[10px]">
+              <span class="text-slate-400 font-bold mr-0.5">場景 Scene:</span>
+              <button type="button" data-stage-theme-btn="cyber" onclick="setStudentStageTheme('cyber')" class="px-2 py-0.5 rounded-full bg-cyan-500/30 border border-cyan-400 text-cyan-100 font-bold cursor-pointer active:scale-95">🌐 賽博 Cyber</button>
+              <button type="button" data-stage-theme-btn="island" onclick="setStudentStageTheme('island')" class="px-2 py-0.5 rounded-full bg-slate-950/70 border border-slate-700 text-slate-300 hover:text-emerald-200 font-bold cursor-pointer active:scale-95">🌿 檔案島 Island</button>
+              <button type="button" data-stage-theme-btn="volcano" onclick="setStudentStageTheme('volcano')" class="px-2 py-0.5 rounded-full bg-slate-950/70 border border-slate-700 text-slate-300 hover:text-orange-200 font-bold cursor-pointer active:scale-95">🌋 火山 Volcano</button>
+              <button type="button" data-stage-theme-btn="sacred" onclick="setStudentStageTheme('sacred')" class="px-2 py-0.5 rounded-full bg-slate-950/70 border border-slate-700 text-slate-300 hover:text-amber-200 font-bold cursor-pointer active:scale-95">✨ 星空 Sacred</button>
             </div>
           </div>
 
@@ -1198,13 +1405,16 @@
             <div id="digiImageContainer" onclick="petStudentDigimon()" title="點一下和你的數碼暴龍互動！ / Tap to interact with your Digimon!" class="w-56 h-56 flex items-center justify-center relative cursor-pointer group select-none">
               <div class="digi-aura-ring-outer"></div>
               <div class="digi-aura-ring-inner"></div>
+              <div id="stStagePedestal" class="digi-pedestal"></div>
+              <div id="stPetBurstLayer" class="absolute inset-0 pointer-events-none z-30 overflow-visible"></div>
               <div class="w-44 h-44 rounded-full bg-radial from-cyan-400/10 to-transparent absolute pointer-events-none"></div>
               <img id="stDigiImage" src="" alt="Digimon" class="max-w-[82%] max-h-[82%] object-contain animate-glow digi-partner-idle transition-transform duration-300 group-hover:scale-105 relative z-10">
+              <span id="stMoodBadge" class="absolute top-1 left-1 z-20 px-2 py-0.5 rounded-full bg-slate-950/85 border border-cyan-400/60 text-[10px] font-black text-cyan-100 shadow pointer-events-none">😊 活力 Ready</span>
               <span id="stSpyMark" class="hidden absolute top-2 right-2 z-30 pointer-events-none w-7 h-7 rounded-full bg-slate-950/90 border border-violet-400/80 text-violet-200 items-center justify-center shadow-lg" title="Spy / 間諜">
                 <i class="fa-solid fa-user-secret text-xs"></i>
               </span>
               <span class="absolute bottom-1 px-2 py-0.5 rounded-full bg-slate-950/75 border border-cyan-500/40 text-[9px] text-cyan-200/90 font-bold opacity-80 group-hover:opacity-100 transition z-20 pointer-events-none">
-                ✨ 點擊互動 / Tap Partner
+                💖 點擊摸頭互動 / Tap to Pet
               </span>
               <div id="stFaintOverlay" class="hidden absolute inset-0 bg-rose-950/75 backdrop-blur-[2px] rounded-2xl flex flex-col items-center justify-center text-rose-300 z-30">
                 <i class="fa-solid fa-skull-crossbones text-4xl animate-bounce mb-2"></i>
@@ -1218,14 +1428,22 @@
               <span id="stTypeTag" class="text-[10px] px-2.5 py-0.5 rounded-full bg-slate-900/90 text-slate-200 border border-slate-600 font-mono">Free</span>
             </h2>
             <p id="stDigiTitle" class="text-xs text-slate-300/80 mt-0.5 text-center">A mysterious egg full of potential</p>
+            <!-- 💖 夥伴今日羈絆條 (Tamagotchi Bond Meter) -->
+            <div id="stBondMeter" class="mt-2 flex items-center gap-2 px-3 py-1 rounded-full bg-slate-950/75 border border-pink-500/40 text-[10px] shadow">
+              <span class="text-pink-300 font-black">💖 羈絆 Bond</span>
+              <div class="w-20 bg-slate-900 rounded-full h-1.5 border border-pink-500/30 overflow-hidden">
+                <div id="stBondBar" class="bg-gradient-to-r from-pink-500 via-rose-400 to-amber-300 h-full rounded-full transition-all duration-300" style="width: 15%"></div>
+              </div>
+              <span id="stBondLabel" class="font-mono font-bold text-pink-200">初遇 New</span>
+            </div>
           </div>
 
           <!-- 進化 / 轉生 / 戰鬥技能區 -->
           <div class="z-10 flex flex-col items-center gap-2.5 w-full max-w-lg">
-            <button id="btnEvolve" onclick="triggerEvolution()" class="hidden w-full py-3 rounded-2xl font-black text-sm bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500 hover:from-amber-300 hover:to-rose-400 text-slate-950 shadow-xl shadow-amber-500/40 animate-bounce cursor-pointer active:scale-95 border-2 border-yellow-200">
+            <button id="btnEvolve" onclick="triggerEvolution()" class="digi-tactile-btn hidden w-full py-3 rounded-2xl font-black text-sm bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500 hover:from-amber-300 hover:to-rose-400 text-slate-950 shadow-xl shadow-amber-500/40 animate-bounce cursor-pointer active:scale-95 border-2 border-yellow-200">
               <i class="fa-solid fa-bolt mr-1"></i> ✨ 進化就緒！立即進化 / EVOLVE NOW!
             </button>
-            <button id="btnMegaRebirth" onclick="openMegaRebirthPrompt()" class="hidden w-full py-2.5 rounded-2xl font-black text-sm bg-gradient-to-r from-purple-600 via-pink-600 to-amber-500 hover:from-purple-500 hover:to-amber-400 text-white shadow-xl shadow-purple-500/40 animate-pulse cursor-pointer active:scale-95 border-2 border-amber-300">
+            <button id="btnMegaRebirth" onclick="openMegaRebirthPrompt()" class="digi-tactile-btn hidden w-full py-2.5 rounded-2xl font-black text-sm bg-gradient-to-r from-purple-600 via-pink-600 to-amber-500 hover:from-purple-500 hover:to-amber-400 text-white shadow-xl shadow-purple-500/40 animate-pulse cursor-pointer active:scale-95 border-2 border-amber-300">
               <i class="fa-solid fa-egg mr-1 text-amber-300"></i> ✨ 超究極轉生 / Ultra Rebirth — 30 抽獎券 & 永久 +10% 攻擊力
             </button>
 
@@ -1234,23 +1452,23 @@
 
             <!-- 快捷功能列 (Game Quick Dock) -->
             <div class="grid grid-cols-3 sm:grid-cols-6 gap-1.5 w-full pt-2 border-t border-cyan-500/20">
-              <button type="button" onclick="toggleShopModal()" class="min-h-12 py-1.5 px-1.5 rounded-xl bg-gradient-to-b from-yellow-500 to-amber-600 hover:from-yellow-400 hover:to-amber-500 text-slate-950 font-black text-[10px] leading-tight shadow flex flex-col items-center justify-center gap-0.5 cursor-pointer active:scale-95">
+              <button type="button" onclick="playSound('click');toggleShopModal()" class="digi-tactile-btn min-h-12 py-1.5 px-1.5 rounded-xl bg-gradient-to-b from-yellow-500 to-amber-600 hover:from-yellow-400 hover:to-amber-500 text-slate-950 font-black text-[10px] leading-tight shadow flex flex-col items-center justify-center gap-0.5 cursor-pointer active:scale-95">
                 <i class="fa-solid fa-store text-sm"></i><span>商店</span><span class="text-[9px] font-bold opacity-85">Shop</span>
               </button>
-              <button type="button" id="btnOpenGacha" onclick="openGachaModal()" class="min-h-12 py-1.5 px-1.5 rounded-xl bg-gradient-to-b from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-slate-950 font-black text-[10px] leading-tight shadow flex flex-col items-center justify-center gap-0.5 cursor-pointer active:scale-95">
+              <button type="button" id="btnOpenGacha" onclick="playSound('click');openGachaModal()" class="digi-tactile-btn min-h-12 py-1.5 px-1.5 rounded-xl bg-gradient-to-b from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-slate-950 font-black text-[10px] leading-tight shadow flex flex-col items-center justify-center gap-0.5 cursor-pointer active:scale-95">
                 <i class="fa-solid fa-gift text-sm"></i><span>抽獎</span><span class="text-[9px] font-bold opacity-85">Gacha</span>
               </button>
-              <button type="button" id="btnOpenItemBag" onclick="toggleItemBag()" class="min-h-12 py-1.5 px-1.5 rounded-xl bg-amber-950/90 hover:bg-amber-900 border border-amber-500/70 text-amber-100 font-black text-[10px] leading-tight shadow flex flex-col items-center justify-center gap-0.5 cursor-pointer active:scale-95 relative">
+              <button type="button" id="btnOpenItemBag" onclick="playSound('click');toggleItemBag()" class="digi-tactile-btn min-h-12 py-1.5 px-1.5 rounded-xl bg-amber-950/90 hover:bg-amber-900 border border-amber-500/70 text-amber-100 font-black text-[10px] leading-tight shadow flex flex-col items-center justify-center gap-0.5 cursor-pointer active:scale-95 relative">
                 <i class="fa-solid fa-box-open text-sm text-amber-300"></i><span>背包</span><span class="text-[9px] font-bold text-amber-300/80">Bag</span>
                 <span id="stBagCount" class="absolute -top-1.5 -right-1.5 min-w-5 h-5 px-1 rounded-full bg-amber-400 text-slate-950 text-[10px] font-mono font-black flex items-center justify-center shadow">0</span>
               </button>
-              <button type="button" onclick="toggleLeaderboardModal()" class="min-h-12 py-1.5 px-1.5 rounded-xl bg-indigo-950/90 hover:bg-indigo-900 border border-indigo-400/70 text-indigo-100 font-black text-[10px] leading-tight shadow flex flex-col items-center justify-center gap-0.5 cursor-pointer active:scale-95">
+              <button type="button" onclick="playSound('click');toggleLeaderboardModal()" class="digi-tactile-btn min-h-12 py-1.5 px-1.5 rounded-xl bg-indigo-950/90 hover:bg-indigo-900 border border-indigo-400/70 text-indigo-100 font-black text-[10px] leading-tight shadow flex flex-col items-center justify-center gap-0.5 cursor-pointer active:scale-95">
                 <i class="fa-solid fa-trophy text-sm text-amber-300"></i><span>榮譽榜</span><span class="text-[9px] font-bold text-indigo-300/80">Rank</span>
               </button>
-              <button type="button" onclick="toggleEvolutionTreeModal()" class="min-h-12 py-1.5 px-1.5 rounded-xl bg-cyan-950/90 hover:bg-cyan-900 border border-cyan-500/60 text-cyan-200 font-black text-[10px] leading-tight shadow flex flex-col items-center justify-center gap-0.5 cursor-pointer active:scale-95">
+              <button type="button" onclick="playSound('click');toggleEvolutionTreeModal()" class="digi-tactile-btn min-h-12 py-1.5 px-1.5 rounded-xl bg-cyan-950/90 hover:bg-cyan-900 border border-cyan-500/60 text-cyan-200 font-black text-[10px] leading-tight shadow flex flex-col items-center justify-center gap-0.5 cursor-pointer active:scale-95">
                 <i class="fa-solid fa-sitemap text-sm text-cyan-300"></i><span>進化樹</span><span class="text-[9px] font-bold text-cyan-300/80">Evo</span>
               </button>
-              <button type="button" onclick="toggleDexModal()" class="min-h-12 py-1.5 px-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-amber-500/50 text-amber-200 font-black text-[10px] leading-tight shadow flex flex-col items-center justify-center gap-0.5 cursor-pointer active:scale-95 relative">
+              <button type="button" onclick="playSound('click');toggleDexModal()" class="digi-tactile-btn min-h-12 py-1.5 px-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-amber-500/50 text-amber-200 font-black text-[10px] leading-tight shadow flex flex-col items-center justify-center gap-0.5 cursor-pointer active:scale-95 relative">
                 <i class="fa-solid fa-book-open text-sm text-amber-300"></i><span>圖鑑 Dex</span>
                 <span id="stDexMiniCount" class="text-[9px] font-mono text-amber-300/90 leading-none">0</span>
               </button>
@@ -1314,7 +1532,7 @@
               </div>
             </div>
 
-            <!-- EXP Progress Bar + 3-Condition Checklist -->
+            <!-- EXP Progress Bar + Next Evolution Silhouette Teaser + 3-Condition Checklist -->
             <div class="space-y-1.5">
               <div class="flex justify-between text-xs font-bold">
                 <span class="text-cyan-400"><i class="fa-solid fa-bolt mr-1"></i>進化經驗 (EXP)</span>
@@ -1322,6 +1540,21 @@
               </div>
               <div class="w-full bg-slate-950 rounded-full h-3 p-0.5 border border-slate-800">
                 <div id="stExpBar" class="bg-gradient-to-r from-cyan-500 via-sky-400 to-blue-500 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+              </div>
+              <!-- 🔮 進化預告神秘剪影卡 (Next Form Silhouette Teaser) -->
+              <div id="stEvoPreviewCard" class="rounded-2xl bg-gradient-to-r from-slate-950 via-cyan-950/40 to-slate-950 border border-cyan-500/35 p-2.5 flex items-center gap-3 shadow-inner">
+                <div class="w-14 h-14 rounded-xl bg-slate-900/90 border border-cyan-400/40 flex items-center justify-center shrink-0 relative overflow-hidden">
+                  <img id="stEvoPreviewImg" src="" alt="Next Evolution Silhouette" class="w-12 h-12 object-contain evo-silhouette-img">
+                  <span id="stEvoPreviewQMark" class="absolute bottom-0.5 right-1 text-[9px] font-pixel text-cyan-300 font-black">???</span>
+                </div>
+                <div class="min-w-0 flex-1 text-[11px] leading-snug">
+                  <div class="flex items-center flex-wrap gap-1.5">
+                    <span class="text-[10px] font-black text-cyan-300 uppercase">下階預告 / Next Form</span>
+                    <span id="stEvoPreviewRouteBadge" class="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-rose-950/90 border border-rose-500/60 text-rose-200">🔥 勇氣路線 Courage</span>
+                  </div>
+                  <div id="stEvoPreviewName" class="font-black text-white text-xs mt-0.5 truncate">神秘形態 / Mystery Form ???</div>
+                  <div id="stEvoPreviewHint" class="text-[10px] text-slate-400 mt-0.5">加點下方最高特質可切換預告路線！ / Allocate traits below to shift branch!</div>
+                </div>
               </div>
               <p id="stNextEvolveNotice" class="text-[11px] text-slate-400 text-left mt-1">-- EXP needed for next evolution</p>
             </div>
@@ -1780,6 +2013,29 @@
       <div class="mt-4 pt-3 border-t border-slate-800 flex justify-between items-center text-xs text-slate-400">
         <span>★ 提示 / Tip: 最高的特質將決定對應的進化路線！ / The dominant trait unlocks its matching evolution branch!</span>
         <button onclick="toggleEvolutionTreeModal()" class="px-4 py-1.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold cursor-pointer active:scale-95">關閉 / Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 🏅 Achievements Wall Modal (12 Unlockable Badges + Equip) -->
+  <div id="modalAchievements" class="fixed inset-0 bg-slate-950/88 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-slate-900 border-2 border-amber-400/60 rounded-3xl max-w-2xl w-full max-h-[86vh] flex flex-col p-5 text-slate-200 shadow-2xl space-y-3">
+      <div class="flex justify-between items-center border-b border-slate-800 pb-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-400 flex items-center justify-center text-amber-300 text-lg">
+            <i class="fa-solid fa-medal"></i>
+          </div>
+          <div>
+            <h3 class="font-black text-base text-amber-300">馴獸師成就徽章牆 / Achievement Badges</h3>
+            <p id="achModalProgressText" class="text-[11px] text-slate-400">已解鎖 / Unlocked: 0 / 12 · 點選已解鎖徽章即可裝備於頂列與榮譽榜！</p>
+          </div>
+        </div>
+        <button type="button" onclick="toggleAchievementsModal()" class="text-slate-400 hover:text-white text-lg cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div id="achievementsGrid" class="flex-1 overflow-y-auto custom-scrollbar grid grid-cols-1 sm:grid-cols-2 gap-2.5 pr-1"></div>
+      <div class="pt-2 border-t border-slate-800 flex justify-between items-center text-[11px] text-slate-400">
+        <span>✨ 持續答題、進化、收圖鑑與通關迷宮即可自動解鎖！ / Unlock automatically as you grow!</span>
+        <button type="button" onclick="toggleAchievementsModal()" class="px-4 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 cursor-pointer active:scale-95">關閉 / Close</button>
       </div>
     </div>
   </div>
@@ -2312,6 +2568,84 @@
             gain.connect(ctx.destination);
             osc.start(now + i * 0.1);
             osc.stop(now + i * 0.1 + 0.12);
+          });
+        } else if (type === 'click') {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(740, now);
+          osc.frequency.exponentialRampToValueAtTime(1180, now + 0.05);
+          gain.gain.setValueAtTime(0.09, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.06);
+        } else if (type === 'pet') {
+          [659.25, 880, 1174.66].forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, now + i * 0.055);
+            gain.gain.setValueAtTime(0.16, now + i * 0.055);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.055 + 0.16);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + i * 0.055);
+            osc.stop(now + i * 0.055 + 0.16);
+          });
+        } else if (type === 'vfxAttack') {
+          [520, 260, 110].forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(freq, now + i * 0.05);
+            osc.frequency.exponentialRampToValueAtTime(Math.max(45, freq * 0.45), now + i * 0.05 + 0.14);
+            gain.gain.setValueAtTime(0.22, now + i * 0.05);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.05 + 0.15);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + i * 0.05);
+            osc.stop(now + i * 0.05 + 0.15);
+          });
+        } else if (type === 'vfxShield') {
+          [330, 493.88, 659.25, 987.77].forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now + i * 0.05);
+            gain.gain.setValueAtTime(0.18, now + i * 0.05);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.05 + 0.24);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + i * 0.05);
+            osc.stop(now + i * 0.05 + 0.24);
+          });
+        } else if (type === 'achievement') {
+          [523.25, 659.25, 783.99, 1046.5, 1318.51].forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'square';
+            osc.frequency.setValueAtTime(freq, now + i * 0.07);
+            gain.gain.setValueAtTime(0.14, now + i * 0.07);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.07 + 0.26);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + i * 0.07);
+            osc.stop(now + i * 0.07 + 0.26);
+          });
+        } else if (type === 'theme') {
+          [440, 659.25].forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now + i * 0.06);
+            gain.gain.setValueAtTime(0.13, now + i * 0.06);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.06 + 0.14);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + i * 0.06);
+            osc.stop(now + i * 0.06 + 0.14);
           });
         }
       } catch(e) {
@@ -12644,6 +12978,9 @@ function toggleFactionBuffModal() {
           });
         }
         stLogBox.innerHTML = html;
+        if (typeof updateStudentLiveTicker === 'function') {
+          updateStudentLiveTicker(filteredLogs);
+        }
       }
 
       // 老師端過濾判斷
@@ -14496,6 +14833,496 @@ function logout() {
           ? 'text-[10px] text-slate-950 font-black bg-amber-400 px-2.5 py-0.5 rounded-full border border-yellow-200 animate-pulse shadow'
           : 'text-[10px] text-amber-300 font-bold bg-amber-950 px-2.5 py-0.5 rounded-full border border-amber-700';
       }
+
+      // Modules A + B + C + E live sync
+      initStudentStageTheme();
+      renderEvoPreviewSilhouette(st, digi, req);
+      renderStudentMoodAndBond(st, digi, req);
+      renderStudentEquippedBadge(st, digi);
+    }
+
+    // ========================================================
+    // 🌌 MODULE A: Dynamic Digital World Stage Themes & Particles
+    // ========================================================
+    let activeStageTheme = '';
+    const STAGE_THEME_PARTICLES = {
+      cyber: { colors: ['#38bdf8', '#22d3ee', '#818cf8', '#e0f2fe'], sizes: [3, 4, 6] },
+      island: { colors: ['#34d399', '#6ee7b7', '#fde68a', '#a7f3d0'], sizes: [4, 5, 7] },
+      volcano: { colors: ['#f97316', '#fb7185', '#facc15', '#fdba74'], sizes: [3, 5, 7] },
+      sacred: { colors: ['#fde047', '#c084fc', '#f5d0fe', '#ffffff'], sizes: [3, 4, 6] }
+    };
+
+    function initStudentStageTheme() {
+      const card = document.getElementById('studentDigiviceCard');
+      if (!card) return;
+      let saved = 'cyber';
+      try { saved = localStorage.getItem('DIGIMON_STAGE_THEME_V1') || 'cyber'; } catch (e) {}
+      if (!STAGE_THEME_PARTICLES[saved]) saved = 'cyber';
+      card.setAttribute('data-stage-theme', saved);
+      if (activeStageTheme !== saved) {
+        activeStageTheme = saved;
+        populateStageParticles(saved);
+        syncStageThemeButtons(saved);
+      }
+    }
+
+    function setStudentStageTheme(themeKey) {
+      const key = STAGE_THEME_PARTICLES[themeKey] ? themeKey : 'cyber';
+      try { localStorage.setItem('DIGIMON_STAGE_THEME_V1', key); } catch (e) {}
+      const card = document.getElementById('studentDigiviceCard');
+      if (card) card.setAttribute('data-stage-theme', key);
+      activeStageTheme = key;
+      populateStageParticles(key);
+      syncStageThemeButtons(key);
+      playSound('theme');
+    }
+
+    function syncStageThemeButtons(activeKey) {
+      const activeStyles = {
+        cyber: 'px-2 py-0.5 rounded-full bg-cyan-500/35 border border-cyan-400 text-cyan-100 font-bold cursor-pointer active:scale-95',
+        island: 'px-2 py-0.5 rounded-full bg-emerald-500/35 border border-emerald-400 text-emerald-100 font-bold cursor-pointer active:scale-95',
+        volcano: 'px-2 py-0.5 rounded-full bg-orange-500/35 border border-orange-400 text-orange-100 font-bold cursor-pointer active:scale-95',
+        sacred: 'px-2 py-0.5 rounded-full bg-purple-500/35 border border-amber-300 text-amber-100 font-bold cursor-pointer active:scale-95'
+      };
+      const idle = 'px-2 py-0.5 rounded-full bg-slate-950/70 border border-slate-700 text-slate-300 hover:text-white font-bold cursor-pointer active:scale-95';
+      document.querySelectorAll('[data-stage-theme-btn]').forEach(btn => {
+        const k = btn.getAttribute('data-stage-theme-btn');
+        btn.className = (k === activeKey) ? (activeStyles[k] || activeStyles.cyber) : idle;
+      });
+    }
+
+    function populateStageParticles(themeKey) {
+      const box = document.getElementById('stStageParticles');
+      if (!box) return;
+      const cfg = STAGE_THEME_PARTICLES[themeKey] || STAGE_THEME_PARTICLES.cyber;
+      let html = '';
+      for (let i = 0; i < 16; i++) {
+        const left = Math.round(((i * 37 + 11) % 92) + 4);
+        const bottom = Math.round((i * 19) % 35);
+        const size = cfg.sizes[i % cfg.sizes.length];
+        const col = cfg.colors[i % cfg.colors.length];
+        const dur = (4.2 + (i % 5) * 1.1).toFixed(1);
+        const delay = (-1 * (i * 0.65)).toFixed(2);
+        const drift = ((i % 2 === 0 ? 1 : -1) * (8 + (i % 4) * 6));
+        html += `<span class="stage-particle" style="left:${left}%;bottom:${bottom}%;width:${size}px;height:${size}px;background:${col};box-shadow:0 0 ${size * 2}px ${col};--dur:${dur}s;--delay:${delay}s;--drift:${drift}px;"></span>`;
+      }
+      box.innerHTML = html;
+    }
+
+    // ========================================================
+    // 🔮 MODULE B: Next-Evolution Silhouette Teaser Card
+    // ========================================================
+    let lastPreviewKey = '';
+    function predictNextEvolutionInfo(curDigi, st) {
+      if (!curDigi || !st) return null;
+      const legal = legalEvolutionIds(curDigi);
+      if (!legal.length) return { isMax: true };
+      const branch = EVOLUTION_MATRIX[curDigi.id] || {};
+      const c = Number(st.courage) || 0;
+      const l = Number(st.love) || 0;
+      const d = Number(st.discipline) || 0;
+      const w = Number(st.wisdom) || 0;
+      const activeCount = [c, l, d, w].filter(v => v >= 10).length;
+      const maxVal = Math.max(c, l, d, w);
+      let route = { key: 'courage', label: '🔥 勇氣路線 / Courage', cls: 'bg-rose-950/90 border-rose-500/70 text-rose-200' };
+      let targetId = branch.courage;
+      if (l === maxVal && l > c) {
+        route = { key: 'friendship', label: '🐺 友情路線 / Friendship', cls: 'bg-emerald-950/90 border-emerald-500/70 text-emerald-200' };
+        targetId = branch.friendship || branch.courage;
+      } else if (d === maxVal && d > c) {
+        route = { key: 'discipline', label: '🛡️ 紀律路線 / Discipline', cls: 'bg-amber-950/90 border-amber-500/70 text-amber-200' };
+        targetId = branch.discipline || branch.courage;
+      } else if (w === maxVal && w > c) {
+        route = { key: 'wisdom', label: '🧠 智慧路線 / Wisdom', cls: 'bg-blue-950/90 border-blue-500/70 text-blue-200' };
+        targetId = branch.wisdom || branch.courage;
+      }
+      if (!legal.includes(targetId)) targetId = legal[0];
+      const nextDigi = DIGIMON_DB[targetId] || null;
+      return { isMax: false, nextDigi, route, isMultiBranch: activeCount >= 3 };
+    }
+
+    function renderEvoPreviewSilhouette(st, digi, req) {
+      const card = document.getElementById('stEvoPreviewCard');
+      const img = document.getElementById('stEvoPreviewImg');
+      const qMark = document.getElementById('stEvoPreviewQMark');
+      const routeBadge = document.getElementById('stEvoPreviewRouteBadge');
+      const nameEl = document.getElementById('stEvoPreviewName');
+      const hintEl = document.getElementById('stEvoPreviewHint');
+      if (!card || !img || !nameEl) return;
+
+      const info = predictNextEvolutionInfo(digi, st);
+      if (!info || info.isMax || !info.nextDigi) {
+        img.src = getDigiImgSrc(digi.id);
+        img.className = 'w-12 h-12 object-contain evo-silhouette-discovered';
+        if (qMark) qMark.textContent = 'MAX';
+        if (routeBadge) {
+          routeBadge.className = 'text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-amber-950/90 border border-amber-400/70 text-amber-200';
+          routeBadge.textContent = '👑 最高形態 / MAX ULTRA';
+        }
+        nameEl.textContent = `${digi.name} · 巔峰傳說 / Apex Form`;
+        if (hintEl) hintEl.textContent = '可於左側進行「超究極轉生」獲得永久攻擊力加成！ / Ready for Ultra Rebirth!';
+        return;
+      }
+
+      const next = info.nextDigi;
+      const unlocked = !!(st.unlockedDex && st.unlockedDex[next.id]);
+      const src = getDigiImgSrc(next.id);
+      if (img.getAttribute('data-preview-id') !== next.id) {
+        img.setAttribute('data-preview-id', next.id);
+        img.onerror = function() { this.onerror = null; this.src = next.svg; };
+        img.src = src;
+      }
+      img.className = unlocked
+        ? 'w-12 h-12 object-contain evo-silhouette-discovered'
+        : `w-12 h-12 object-contain ${req && req.canEvolve ? 'evo-silhouette-ready' : 'evo-silhouette-img'}`;
+
+      if (qMark) qMark.textContent = unlocked ? 'DEX' : '???';
+      if (routeBadge) {
+        routeBadge.className = `text-[9px] font-bold px-1.5 py-0.5 rounded-full border ${info.route.cls}`;
+        routeBadge.textContent = info.isMultiBranch ? '🌈 均衡隨機 / Balanced Mix' : info.route.label;
+      }
+      const nextKey = `${next.id}|${info.route.key}`;
+      if (lastPreviewKey && lastPreviewKey !== nextKey) {
+        card.classList.add('ring-2', 'ring-cyan-400');
+        setTimeout(() => card.classList.remove('ring-2', 'ring-cyan-400'), 700);
+      }
+      lastPreviewKey = nextKey;
+
+      if (req && req.canEvolve) {
+        nameEl.textContent = unlocked ? `✨ 進化就緒 → ${next.name}! / Ready!` : `✨ 進化就緒！神秘${next.stageName}形態 / Ready to Evolve!`;
+        if (hintEl) hintEl.textContent = '快點左側金色「立即進化」按鈕解鎖新形態！ / Tap EVOLVE NOW on the left!';
+      } else {
+        nameEl.textContent = unlocked
+          ? `${next.name} (${next.stageName}) · 已收錄 / Discovered`
+          : `神秘 ${next.stageName} 形態 ??? / Mystery ${next.stageName}`;
+        if (hintEl) {
+          hintEl.textContent = info.isMultiBranch
+            ? '3 項特質皆 ≥ 10，進化時將從多元分支隨機解鎖！ / Balanced traits unlock surprise branches!'
+            : '調整下方最高特質可即時切換進化分支！ / Boost your top trait below to steer evolution!';
+        }
+      }
+    }
+
+    // ========================================================
+    // 💖 MODULE C: Virtual Pet Bond, Mood & Heart Bursts
+    // ========================================================
+    function hktBondDateKey() {
+      try {
+        return new Date(syncedNow()).toLocaleDateString('en-CA', { timeZone: 'Asia/Hong_Kong' });
+      } catch (e) {
+        return new Date().toISOString().slice(0, 10);
+      }
+    }
+    function getStudentBondPoints(stId) {
+      if (!stId) return 15;
+      try {
+        const key = `DIGIMON_BOND_${String(stId).toLowerCase()}_${hktBondDateKey()}`;
+        const raw = Number(localStorage.getItem(key));
+        return Number.isFinite(raw) ? Math.max(0, Math.min(100, raw)) : 15;
+      } catch (e) { return 15; }
+    }
+    function bondTierInfo(pts) {
+      if (pts >= 95) return { label: '靈魂共鳴 / Soul Sync', pct: 100 };
+      if (pts >= 75) return { label: '最佳拍檔 / Best Buds', pct: pts };
+      if (pts >= 50) return { label: '親密夥伴 / Close', pct: pts };
+      if (pts >= 28) return { label: '熟悉 / Friendly', pct: pts };
+      return { label: '初遇 / New', pct: Math.max(10, pts) };
+    }
+    function addStudentBond(stId, delta) {
+      if (!stId) return 15;
+      const before = getStudentBondPoints(stId);
+      const after = Math.max(0, Math.min(100, before + delta));
+      try {
+        const key = `DIGIMON_BOND_${String(stId).toLowerCase()}_${hktBondDateKey()}`;
+        localStorage.setItem(key, String(after));
+      } catch (e) {}
+      if (bondTierInfo(before).label !== bondTierInfo(after).label) {
+        spawnFloatingReward(`💖 羈絆提升！${bondTierInfo(after).label}`, 'text-pink-300');
+        playSound('achievement');
+      }
+      return after;
+    }
+    function spawnPetBurstParticles() {
+      const layer = document.getElementById('stPetBurstLayer');
+      if (!layer) return;
+      const icons = ['💖', '✨', '⭐', '💛', '💫', '💕', '⚡'];
+      for (let i = 0; i < 7; i++) {
+        const el = document.createElement('span');
+        el.className = 'pet-burst-particle';
+        el.textContent = icons[i % icons.length];
+        const angle = (-150 + i * 22 + (Math.random() * 14 - 7)) * (Math.PI / 180);
+        const dist = 54 + Math.random() * 38;
+        const bx = Math.round(Math.cos(angle) * dist);
+        const by = Math.round(Math.sin(angle) * dist) - 18;
+        const br = Math.round(Math.random() * 44 - 22);
+        el.style.setProperty('--bx', bx + 'px');
+        el.style.setProperty('--by', by + 'px');
+        el.style.setProperty('--br', br + 'deg');
+        layer.appendChild(el);
+        setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); }, 980);
+      }
+    }
+    function renderStudentMoodAndBond(st, digi, req) {
+      const moodEl = document.getElementById('stMoodBadge');
+      const bondBar = document.getElementById('stBondBar');
+      const bondLabel = document.getElementById('stBondLabel');
+      const pts = getStudentBondPoints(st.id);
+      const tier = bondTierInfo(pts);
+      if (bondBar) bondBar.style.width = `${tier.pct}%`;
+      if (bondLabel) bondLabel.textContent = `${tier.label} (${pts}%)`;
+      if (!moodEl) return;
+
+      const maxHp = digi.maxHp || 100;
+      const hpRatio = (Number(st.hp) || 0) / maxHp;
+      const isDead = st.isFainted || !(Number(st.hp) > 0);
+      const streak = Math.floor(Number(st.trialCorrectStreak) || 0);
+      const penalty = Math.floor(Number(st.penaltyCount) || 0);
+
+      if (isDead) {
+        moodEl.className = 'absolute top-1 left-1 z-20 px-2 py-0.5 rounded-full bg-rose-950/90 border border-rose-500 text-[10px] font-black text-rose-200 shadow pointer-events-none';
+        moodEl.textContent = '💫 昏迷 / Fainted';
+      } else if (req && req.canEvolve) {
+        moodEl.className = 'absolute top-1 left-1 z-20 px-2 py-0.5 rounded-full bg-amber-500/90 border border-yellow-200 text-[10px] font-black text-slate-950 shadow animate-bounce pointer-events-none';
+        moodEl.textContent = '⚡ 蓄勢進化 / Ready!';
+      } else if (penalty >= 2) {
+        moodEl.className = 'absolute top-1 left-1 z-20 px-2 py-0.5 rounded-full bg-rose-950/90 border border-rose-400 text-[10px] font-black text-rose-200 shadow animate-pulse pointer-events-none';
+        moodEl.textContent = '⚠️ 不安 / Alert';
+      } else if (hpRatio < 0.45) {
+        moodEl.className = 'absolute top-1 left-1 z-20 px-2 py-0.5 rounded-full bg-sky-950/90 border border-sky-400 text-[10px] font-black text-sky-200 shadow pointer-events-none';
+        moodEl.textContent = '💧 虛弱 / Low HP';
+      } else if (streak >= 3) {
+        moodEl.className = 'absolute top-1 left-1 z-20 px-2 py-0.5 rounded-full bg-orange-950/90 border border-orange-400 text-[10px] font-black text-orange-200 shadow animate-pulse pointer-events-none';
+        moodEl.textContent = '🔥 連勝燃燒 / On Fire!';
+      } else if (pts >= 75) {
+        moodEl.className = 'absolute top-1 left-1 z-20 px-2 py-0.5 rounded-full bg-pink-950/90 border border-pink-400 text-[10px] font-black text-pink-200 shadow pointer-events-none';
+        moodEl.textContent = '💖 超開心 / Happy!';
+      } else {
+        moodEl.className = 'absolute top-1 left-1 z-20 px-2 py-0.5 rounded-full bg-slate-950/85 border border-cyan-400/60 text-[10px] font-black text-cyan-100 shadow pointer-events-none';
+        moodEl.textContent = '😊 活力滿滿 / Ready';
+      }
+    }
+
+    // ========================================================
+    // 💥 MODULE D: On-Stage Skill & Item Visual Effects (VFX)
+    // ========================================================
+    function playStageSkillVfx(kind, label) {
+      const layer = document.getElementById('stSkillVfxLayer');
+      const card = document.getElementById('studentDigiviceCard');
+      if (!layer) return;
+
+      const palette = {
+        fire: { color: '#f97316', banner: 'bg-gradient-to-r from-rose-600 to-amber-500 text-white border border-yellow-200', slash: true, shake: true },
+        boss: { color: '#38bdf8', banner: 'bg-gradient-to-r from-cyan-500 to-indigo-600 text-white border border-cyan-200', slash: true, shake: true },
+        heal: { color: '#34d399', banner: 'bg-gradient-to-r from-emerald-600 to-teal-500 text-white border border-emerald-200', slash: false, shake: false },
+        shield: { color: '#22d3ee', banner: 'bg-gradient-to-r from-sky-600 to-cyan-500 text-white border border-cyan-200', slash: false, shake: false },
+        evolve: { color: '#facc15', banner: 'bg-gradient-to-r from-amber-400 to-yellow-300 text-slate-950 border border-white', slash: false, shake: false },
+        spark: { color: '#c084fc', banner: 'bg-gradient-to-r from-purple-600 to-pink-500 text-white border border-pink-200', slash: false, shake: false }
+      };
+      const cfg = palette[kind] || palette.fire;
+
+      const ring1 = document.createElement('div');
+      ring1.className = 'vfx-ring-burst';
+      ring1.style.color = cfg.color;
+      layer.appendChild(ring1);
+
+      const ring2 = document.createElement('div');
+      ring2.className = 'vfx-ring-burst';
+      ring2.style.color = '#ffffff';
+      ring2.style.animationDelay = '0.1s';
+      layer.appendChild(ring2);
+
+      if (cfg.slash) {
+        const slash = document.createElement('div');
+        slash.className = 'vfx-slash-beam';
+        slash.style.color = cfg.color;
+        layer.appendChild(slash);
+        setTimeout(() => { if (slash.parentNode) slash.parentNode.removeChild(slash); }, 600);
+      }
+
+      if (label) {
+        const pop = document.createElement('div');
+        pop.className = `vfx-banner-pop ${cfg.banner} shadow-2xl`;
+        pop.textContent = label;
+        layer.appendChild(pop);
+        setTimeout(() => { if (pop.parentNode) pop.parentNode.removeChild(pop); }, 1100);
+      }
+
+      if (cfg.shake && card) {
+        card.classList.remove('stage-shake');
+        void card.offsetWidth;
+        card.classList.add('stage-shake');
+        setTimeout(() => card.classList.remove('stage-shake'), 450);
+      }
+
+      setTimeout(() => {
+        if (ring1.parentNode) ring1.parentNode.removeChild(ring1);
+        if (ring2.parentNode) ring2.parentNode.removeChild(ring2);
+      }, 850);
+    }
+
+    // ========================================================
+    // 🏅 MODULE E: 12 Unlockable Achievement Badges Wall
+    // ========================================================
+    const STUDENT_ACHIEVEMENTS = [
+      { id: 'first_evo', icon: '🐣', title: '初次進化 / First Evo', desc: '進化脫離數碼蛋階段 / Evolve past Digi-Egg', check: (st, d, ctx) => ctx.rank >= 1 },
+      { id: 'rookie_tamer', icon: '⚡', title: '成長覺醒 / Rookie Awakened', desc: '進化至成長期或以上 / Reach Rookie stage+', check: (st, d, ctx) => ctx.rank >= 3 },
+      { id: 'champion_hero', icon: '🔥', title: '成熟勇者 / Champion Hero', desc: '進化至成熟期或以上 / Reach Champion stage+', check: (st, d, ctx) => ctx.rank >= 4 },
+      { id: 'ultimate_ace', icon: '💎', title: '完全體菁英 / Ultimate Ace', desc: '進化至完全體或以上 / Reach Ultimate stage+', check: (st, d, ctx) => ctx.rank >= 5 },
+      { id: 'mega_knight', icon: '🐉', title: '究極騎士 / Mega Knight', desc: '進化至究極體或以上 / Reach Mega stage+', check: (st, d, ctx) => ctx.rank >= 6 },
+      { id: 'ultra_legend', icon: '👑', title: '超究極傳說 / Ultra Legend', desc: '登上超究極體巔峰 / Reach Ultra stage', check: (st, d, ctx) => ctx.rank >= 7 },
+      { id: 'dex_collector', icon: '📖', title: '圖鑑獵人 / Dex Collector', desc: '圖鑑收錄達 10 種 / Unlock 10+ Digimon in Dex', check: (st, d, ctx) => ctx.dexCount >= 10 },
+      { id: 'dex_master', icon: '🌟', title: '圖鑑大師 / Dex Master', desc: '圖鑑收錄達 25 種 / Unlock 25+ Digimon in Dex', check: (st, d, ctx) => ctx.dexCount >= 25 },
+      { id: 'scholar_streak', icon: '🎓', title: '學霸連擊 / Scholar Streak', desc: '每日試煉連對 5 題或當日答滿 10 題 / 5-streak or 10/10 Trials', check: (st, d, ctx) => ctx.streak >= 5 || ctx.trialUsed >= 10 },
+      { id: 'coin_saver', icon: '🪙', title: '儲蓄達人 / Coin Saver', desc: '持有 500 數碼幣以上 / Hold 500+ Coins', check: (st, d, ctx) => (Number(st.coins) || 0) >= 500 },
+      { id: 'dungeon_victor', icon: '🏰', title: '迷宮征服者 / Dungeon Victor', desc: '成功通關 20 層數碼迷宮 / Clear the 20-Floor Dungeon', check: (st) => Boolean(st.dungeonRewardCode) },
+      { id: 'reborn_soul', icon: '♾️', title: '轉生傳承 / Reborn Soul', desc: '完成至少 1 次超究極轉生 / Complete 1+ Ultra Rebirth', check: (st) => (Number(st.rebirthCount) || 0) >= 1 }
+    ];
+
+    function computeStudentAchievements(st, digi) {
+      const rank = digimonStageRank(digi ? digi.id : (st && st.currentDigiId));
+      const dexCount = Object.values((st && st.unlockedDex) || {}).filter(Boolean).length || 1;
+      const streak = Math.floor(Number(st && st.trialCorrectStreak) || 0);
+      const trialUsed = (typeof trialState === 'function' && st) ? (Number(trialState(st).used) || 0) : 0;
+      const ctx = { rank, dexCount, streak, trialUsed };
+      return STUDENT_ACHIEVEMENTS.map(a => ({ ...a, unlocked: !!(st && a.check(st, digi, ctx)) }));
+    }
+
+    function getEquippedBadgeId(stId) {
+      if (!stId) return '';
+      try { return localStorage.getItem(`DIGIMON_BADGE_${String(stId).toLowerCase()}`) || ''; } catch (e) { return ''; }
+    }
+    function equipStudentBadge(achId) {
+      if (!currentUser || currentUser.role !== 'student') return;
+      const st = appData.students[currentUser.id];
+      if (!st) return;
+      try { localStorage.setItem(`DIGIMON_BADGE_${String(st.id).toLowerCase()}`, achId); } catch (e) {}
+      playSound('achievement');
+      const digi = DIGIMON_DB[st.currentDigiId] || DIGIMON_DB['digitama1'];
+      renderStudentEquippedBadge(st, digi);
+      renderAchievementsModal();
+      showToast('已裝備徽章 / Badge Equipped', '已更新你的專屬展示徽章！ / Your featured badge is updated!', 'heal');
+    }
+
+    let lastAchUnlockedCount = -1;
+    function renderStudentEquippedBadge(st, digi) {
+      const list = computeStudentAchievements(st, digi);
+      const unlocked = list.filter(a => a.unlocked);
+      const countEl = document.getElementById('stAchMiniCount');
+      const labelEl = document.getElementById('stEquippedBadgeLabel');
+      const pill = document.getElementById('stEquippedBadgePill');
+      if (countEl) countEl.textContent = `${unlocked.length}/${list.length}`;
+
+      const eqId = getEquippedBadgeId(st.id);
+      const featured = unlocked.find(a => a.id === eqId) || unlocked[unlocked.length - 1] || null;
+      if (labelEl) {
+        labelEl.textContent = featured ? featured.title.split(' / ')[0] : '成就 Badges';
+      }
+      if (pill && pill.firstElementChild) {
+        pill.firstElementChild.textContent = featured ? featured.icon : '🏅';
+      }
+      if (lastAchUnlockedCount >= 0 && unlocked.length > lastAchUnlockedCount) {
+        const newest = unlocked[unlocked.length - 1];
+        playSound('achievement');
+        playStageSkillVfx('evolve', `🏅 成就解鎖: ${newest.title.split(' / ')[0]}!`);
+      }
+      lastAchUnlockedCount = unlocked.length;
+    }
+
+    function toggleAchievementsModal() {
+      const modal = document.getElementById('modalAchievements');
+      if (!modal) return;
+      const opening = modal.classList.contains('hidden');
+      modal.classList.toggle('hidden');
+      if (opening) {
+        playSound('click');
+        renderAchievementsModal();
+      }
+    }
+
+    function renderAchievementsModal() {
+      const grid = document.getElementById('achievementsGrid');
+      const prog = document.getElementById('achModalProgressText');
+      if (!grid || !currentUser || currentUser.role !== 'student') return;
+      const st = appData.students[currentUser.id];
+      if (!st) return;
+      const digi = DIGIMON_DB[st.currentDigiId] || DIGIMON_DB['digitama1'];
+      const list = computeStudentAchievements(st, digi);
+      const unlockedCount = list.filter(a => a.unlocked).length;
+      const eqId = getEquippedBadgeId(st.id);
+      if (prog) prog.textContent = `已解鎖 / Unlocked: ${unlockedCount} / ${list.length} · 點選已解鎖徽章即可裝備！ / Tap an unlocked badge to equip!`;
+
+      grid.innerHTML = list.map(a => {
+        const isEq = a.unlocked && a.id === eqId;
+        if (a.unlocked) {
+          return `
+            <div onclick="equipStudentBadge('${a.id}')" class="p-3 rounded-2xl border ${isEq ? 'bg-amber-950/55 border-amber-400 shadow-lg shadow-amber-500/20' : 'bg-slate-950 border-cyan-500/40 hover:border-amber-400/80'} flex items-center justify-between gap-3 cursor-pointer transition active:scale-[0.98]">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-11 h-11 rounded-xl bg-amber-500/15 border border-amber-400/50 flex items-center justify-center text-2xl shrink-0">${a.icon}</div>
+                <div class="min-w-0">
+                  <div class="font-black text-xs text-amber-200 truncate">${a.title}</div>
+                  <div class="text-[10px] text-slate-300 mt-0.5 leading-snug">${a.desc}</div>
+                </div>
+              </div>
+              <span class="shrink-0 text-[10px] font-black px-2 py-1 rounded-lg ${isEq ? 'bg-amber-400 text-slate-950' : 'bg-cyan-950 border border-cyan-500/60 text-cyan-200'}">${isEq ? '已裝備 / On' : '裝備 / Equip'}</span>
+            </div>
+          `;
+        }
+        return `
+          <div class="p-3 rounded-2xl border border-slate-800 bg-slate-950/60 opacity-55 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-11 h-11 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center text-xl grayscale shrink-0">${a.icon}</div>
+              <div class="min-w-0">
+                <div class="font-bold text-xs text-slate-400 truncate">${a.title}</div>
+                <div class="text-[10px] text-slate-500 mt-0.5 leading-snug">${a.desc}</div>
+              </div>
+            </div>
+            <span class="shrink-0 text-[10px] font-mono px-2 py-1 rounded-lg bg-slate-900 border border-slate-700 text-slate-500">🔒 未解鎖</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ========================================================
+    // 📡 MODULE F: Live Digital World Classroom Ticker
+    // ========================================================
+    let liveTickerFeed = [];
+    let liveTickerIdx = 0;
+    let liveTickerTimer = null;
+    let liveTickerCollapsed = false;
+
+    function updateStudentLiveTicker(logs) {
+      const items = (logs || []).slice(0, 10).map(l => `[${l.time || '--'}] ${String(l.text || '').replace(/\s+/g, ' ').trim()}`).filter(Boolean);
+      liveTickerFeed = items.length ? items : [
+        '🌐 歡迎進入數碼世界！完成每日試煉與搶答一起變強吧！ / Welcome! Complete Daily Trials & Quizzes to grow!',
+        '💡 小秘訣：點擊你的數碼暴龍可以摸頭累積羈絆值喔！ / Tip: Tap your Digimon to pet & build daily Bond!'
+      ];
+      if (liveTickerIdx >= liveTickerFeed.length) liveTickerIdx = 0;
+      paintLiveTickerOnce();
+      if (!liveTickerTimer) {
+        liveTickerTimer = setInterval(() => {
+          if (liveTickerCollapsed || !liveTickerFeed.length) return;
+          liveTickerIdx = (liveTickerIdx + 1) % liveTickerFeed.length;
+          paintLiveTickerOnce();
+        }, 5200);
+      }
+    }
+
+    function paintLiveTickerOnce() {
+      const el = document.getElementById('stLiveTickerText');
+      if (!el || !liveTickerFeed.length) return;
+      el.classList.remove('ticker-item-enter');
+      void el.offsetWidth;
+      el.textContent = liveTickerFeed[liveTickerIdx % liveTickerFeed.length];
+      el.classList.add('ticker-item-enter');
+    }
+
+    function toggleStudentLiveTicker() {
+      liveTickerCollapsed = !liveTickerCollapsed;
+      const textEl = document.getElementById('stLiveTickerText');
+      const btn = document.getElementById('btnToggleLiveTicker');
+      if (textEl) textEl.classList.toggle('hidden', liveTickerCollapsed);
+      if (btn) btn.textContent = liveTickerCollapsed ? '展開 Show' : '收合 Hide';
+      playSound('click');
     }
 
     function petStudentDigimon() {
@@ -14512,9 +15339,12 @@ function logout() {
         hopTarget.classList.add('digi-partner-hop');
         setTimeout(() => hopTarget.classList.remove('digi-partner-hop'), 600);
       }
-      playSound('heal');
+      playSound('pet');
+      spawnPetBurstParticles();
+      const newBondPts = addStudentBond(st.id, 12);
       const digi = DIGIMON_DB[st.currentDigiId] || DIGIMON_DB['digitama1'];
       const req = getEvolutionRequirements(digi, st);
+      renderStudentMoodAndBond(st, digi, req);
       const maxHp = digi.maxHp || 100;
       const hpRatio = (Number(st.hp) || 0) / maxHp;
       const trialLeft = dailyTrialLeft(st);
@@ -14587,6 +15417,7 @@ function logout() {
             playSound('heal');
             const traitLabels = { courage: '🔥 勇氣 Courage', love: '🐺 友情 Friend', discipline: '🛡️ 紀律 Discipline', wisdom: '🧠 智慧 Wisdom' };
             spawnFloatingReward(`+${actualAdd} ${traitLabels[trait] || trait}`, 'text-cyan-300');
+            playStageSkillVfx('spark', `+${actualAdd} ${traitLabels[trait] || trait}`);
             showToast("特質分配成功 / Allocated", `已為 ${trait.toUpperCase()} 增加 +${actualAdd} 點！ / Added +${actualAdd} to ${trait.toUpperCase()}!`, "heal");
             updateStudentUI();
           } else {
@@ -15054,6 +15885,9 @@ function openMegaRebirthPrompt() {
       })).then(saved => {
         if (!saved) return;
         Object.assign(st, patch);
+        const isShieldItem = /shield|barrier/i.test(itemId);
+        playSound(isShieldItem ? 'vfxShield' : 'heal');
+        playStageSkillVfx(isShieldItem ? 'shield' : 'heal', `${itemInfo.icon || '✨'} ${itemInfo.name}`);
         spawnFloatingReward(`${itemInfo.icon || '✨'} ${resultText}`, 'text-emerald-300');
         addBattleLog(`🎒 [ITEM USED] ${st.name} consumed [${itemInfo.name}]: ${resultText}`, "heal", st.classId);
         showToast("Item Consumed!", `${itemInfo.name}: ${resultText}`, "heal");
@@ -17368,6 +18202,7 @@ function publishEvoEdges() {
       if (outcome.correct) {
         playSound('heal');
         spawnFloatingReward(`+${DAILY_TRIAL_EXP} EXP · +${DAILY_TRIAL_COINS} Coins`, 'text-yellow-300');
+        playStageSkillVfx('evolve', `✨ +${DAILY_TRIAL_EXP} EXP · +${DAILY_TRIAL_COINS} Coins!`);
         addBattleLog(`[DAILY TRIAL] ${student.name} 答對每日試煉，獲得 +${DAILY_TRIAL_EXP} EXP 與 +${DAILY_TRIAL_COINS} 金幣。今日還可答 ${left} / ${DAILY_TRIAL_QUOTA} 題。 / Correct. +${DAILY_TRIAL_EXP} EXP & +${DAILY_TRIAL_COINS} coins. Questions left today: ${left} / ${DAILY_TRIAL_QUOTA}.`, 'heal', className);
         showToast('答對了 / Correct', `獲得 +${DAILY_TRIAL_EXP} EXP 與 +${DAILY_TRIAL_COINS} 金幣。今日還可答 ${left} / ${DAILY_TRIAL_QUOTA} 題。 / You gained +${DAILY_TRIAL_EXP} EXP & +${DAILY_TRIAL_COINS} coins. Questions left today: ${left} / ${DAILY_TRIAL_QUOTA}.`, 'heal');
         noteTrialAnswerStreak(true);
@@ -20943,6 +21778,10 @@ function teacherToggleClassSpy(studentId, event) {
         const medal = idx === 0 ? '🥇' : (idx === 1 ? '🥈' : (idx === 2 ? '🥉' : `#${idx + 1}`));
         const dexCount = dexCountOf(s);
         const titleInfo = computeTamerTitle(s, digi, dexCount);
+        const achList = computeStudentAchievements(s, digi).filter(a => a.unlocked);
+        const eqBadgeId = isMe ? getEquippedBadgeId(s.id) : '';
+        const topBadge = (eqBadgeId && achList.find(a => a.id === eqBadgeId)) || achList[achList.length - 1] || null;
+        const badgeSpan = topBadge ? `<span title="${topBadge.title}" class="text-sm leading-none">${topBadge.icon}</span>` : '';
         let statHtml = `<div class="font-black text-amber-300 font-mono">${s.exp || 0} EXP</div><div class="text-[10px] text-cyan-300 font-mono">${digi.stageName}</div>`;
         if (activeLeaderboardTab === 'dex') {
           statHtml = `<div class="font-black text-amber-300 font-mono">${dexCount} / ${totalDex}</div><div class="text-[10px] text-emerald-300 font-mono">圖鑑 / Dex</div>`;
@@ -20957,6 +21796,7 @@ function teacherToggleClassSpy(studentId, event) {
               ${renderDigiSpriteHtml(s.currentDigiId, { sizeClass: 'w-10 h-10 shrink-0', staticClass: 'w-10 h-10 shrink-0', paused: Boolean(s.isFainted || Number(s.hp) <= 0) })}
               <div class="min-w-0">
                 <div class="font-bold text-slate-100 flex items-center flex-wrap gap-1.5">
+                  ${badgeSpan}
                   <span class="truncate">${escapeHtml(s.name)}</span>
                   ${isMe ? '<span class="px-1.5 py-0.2 rounded bg-cyan-500 text-slate-950 text-[9px] font-black">YOU</span>' : ''}
                   <span class="text-[10px] font-normal text-slate-400">(${escapeHtml(formatStudentClassesDisplay(s))})</span>
@@ -23868,6 +24708,7 @@ function startStudentExamTimer() {
           if (!saved) return;
           st.hp = newHp;
           playSound('heal');
+          playStageSkillVfx('heal', `💚 ${skill.name} +${healAmt} HP`);
           addBattleLog(`💚 [HEAL / 回復] ${st.name} used [${skill.name}], recovered +${healAmt} HP! (HP: ${newHp}/${maxHp})`, "heal", st.classId);
           showToast("Recovery / 回復成功", `+${healAmt} HP restored! / 成功回復 +${healAmt} HP！`, "heal");
           updateStudentUI();
@@ -24003,7 +24844,8 @@ function startStudentExamTimer() {
         st.killedById = tc.id;
         playSound('faint');
       } else {
-        playSound('attack');
+        playSound('vfxAttack');
+        playStageSkillVfx('boss', `⚡ ${skill.name || 'Strike'} -${dmg} DMG!`);
       }
       addBattleLog(`⚔️💥 [BOSS STRIKE / 首領戰] ${st.name} hit Teacher ${tc.name}'s [${tcDigi.name}] for ${dmg} DMG${bossHit.note ? ' · ' + bossHit.note : ''}! Teacher countered for ${TEACHER_COUNTER_HP} HP. (+${bossExp} EXP)`, "battle", st.classId);
       const counterText = revived
@@ -24406,11 +25248,13 @@ function startStudentExamTimer() {
       }
       if (nextHp <= 0 && !revived) {
         playSound('faint');
+        playStageSkillVfx('fire', `💥 KO! ${skill.name || 'Strike'} -${dmg}!`);
         addBattleLog(`☠️⚔️ [PVP KILL / 對決擊殺] ${me.name}'s [${myDigi.name}] defeated ${target.name}'s [${tgtDigi.name}]! (Kill EXP: +${killExp}, Total EXP: +${expGained}, +${coinsGained} Coins)`, "battle", targetClass);
         if (worldTreeCoins) addBattleLog(`🌳 [WORLD TREE] ${me.name} 擊倒 ${target.name}，世界樹權柄額外 +5 金幣。 / World Tree bonus: +5 coins.`, "heal", targetClass, true);
         showToast("Target Defeated! / 擊殺對手！", `Defeated ${target.name}! Gained +${expGained} EXP & +${coinsGained} Coins! / 成功擊殺 ${target.name}！獲得 +${expGained} EXP 與 +${coinsGained} 金幣！`, "evolution");
       } else if (!revived) {
-        playSound('attack');
+        playSound('vfxAttack');
+        playStageSkillVfx('fire', `🔥 ${skill.name || 'Strike'} -${dmg} DMG!`);
         notifyTargetOfAttack(target.id, dmg, skill.name);
         addBattleLog(`⚔️ [PVP HIT / 命中同學] ${me.name} struck ${target.name} for ${dmg} DMG${pvpNote}! (Target HP: ${landedHp}/${tgtDigi.maxHp})`, "battle", targetClass);
         showToast("Hit Classmate / 命中同學", `Dealt ${dmg} DMG to ${target.name}! (+${expGained} EXP) / 對 ${target.name} 造成 ${dmg} 點傷害！(+${expGained} EXP)`, "damage");
