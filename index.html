@@ -757,6 +757,12 @@
       0% { opacity: 0; transform: translateY(6px); }
       100% { opacity: 1; transform: translateY(0); }
     }
+    /* ⭐ E2 Support Partner & E3 Limit Break Divine Aura */
+    @keyframes partnerFloat { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-6px) scale(1.04); } }
+    .digi-support-partner { animation: partnerFloat 2.8s ease-in-out infinite; }
+    .digi-star-aura-1, .digi-star-aura-2 { box-shadow: 0 0 24px rgba(250, 204, 21, 0.35), inset 0 0 20px rgba(250, 204, 21, 0.15); border-radius: 9999px; }
+    .digi-star-aura-3, .digi-star-aura-4 { box-shadow: 0 0 36px rgba(245, 158, 11, 0.55), 0 0 60px rgba(168, 85, 247, 0.35), inset 0 0 24px rgba(250, 204, 21, 0.25); border-radius: 9999px; }
+    .digi-star-aura-5 { box-shadow: 0 0 46px rgba(250, 204, 21, 0.8), 0 0 80px rgba(236, 72, 153, 0.5), inset 0 0 32px rgba(254, 240, 138, 0.35); border-radius: 9999px; }
     .digi-tactile-btn {
       position: relative;
       overflow: hidden;
@@ -1555,6 +1561,13 @@
               <div class="w-44 h-44 rounded-full bg-radial from-cyan-400/10 to-transparent absolute pointer-events-none"></div>
               <img id="stDigiImage" src="" alt="Digimon" class="max-w-[82%] max-h-[82%] object-contain animate-glow digi-partner-idle transition-transform duration-300 group-hover:scale-105 relative z-10">
               <span id="stMoodBadge" class="absolute top-1 left-1 z-20 px-2 py-0.5 rounded-full bg-slate-950/85 border border-cyan-400/60 text-[10px] font-black text-cyan-100 shadow pointer-events-none">😊 活力 Ready</span>
+              <!-- 🤝 E2 援護夥伴小舞台 / Tag-Team Support Partner -->
+              <div id="stSupportPartnerBox" class="hidden absolute -right-6 bottom-6 z-20 flex flex-col items-center pointer-events-none digi-support-partner">
+                <div class="w-16 h-16 rounded-2xl bg-slate-950/90 border-2 border-amber-400/80 shadow-[0_0_18px_rgba(251,191,36,0.55)] flex items-center justify-center p-1 overflow-hidden">
+                  <img id="stSupportPartnerImg" src="" alt="Support Partner" class="w-14 h-14 object-contain">
+                </div>
+                <span id="stSupportPartnerTag" class="mt-0.5 px-1.5 py-0.2 rounded-full bg-amber-950/95 border border-amber-400/70 text-[8px] font-black text-amber-200 whitespace-nowrap shadow">🤝 援護</span>
+              </div>
               <span id="stSpyMark" class="hidden absolute top-2 right-2 z-30 pointer-events-none w-7 h-7 rounded-full bg-slate-950/90 border border-violet-400/80 text-violet-200 items-center justify-center shadow-lg" title="Spy / 間諜">
                 <i class="fa-solid fa-user-secret text-xs"></i>
               </span>
@@ -1773,6 +1786,29 @@
             </div>
           </div>
         </div>
+      </div>
+
+      <!-- 🏆 T1. 全班共同目標進度條 (Class Milestone Goal Bar) -->
+      <div id="stClassMilestoneCard" class="hidden"></div>
+
+      <!-- 🎮 E1-E4. 終局養成與每週賽季中心 (Endgame & Weekly Pass Hub) -->
+      <div id="stEndgameHubCard" class="bg-slate-900/95 border border-indigo-500/45 rounded-3xl p-4 shadow-xl space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2.5">
+          <div>
+            <h3 class="text-sm font-black text-indigo-200 flex items-center gap-1.5">
+              <i class="fa-solid fa-microchip text-cyan-400"></i>
+              <span>終局養成與每週賽季中心 / Endgame & Season Hub</span>
+            </h3>
+            <p class="text-[11px] text-slate-400 mt-0.5">強化晶片、指派援護夥伴、究極界限突破升星，並衝刺每週 10 級賽季獎勵！</p>
+          </div>
+          <div class="flex flex-wrap gap-1.5 text-[11px] font-black">
+            <button type="button" data-eg-tab="chips" onclick="switchEndgameTab('chips')" class="px-3 py-1.5 rounded-xl bg-cyan-600 text-white cursor-pointer active:scale-95">🧩 晶片插槽</button>
+            <button type="button" data-eg-tab="partner" onclick="switchEndgameTab('partner')" class="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300 hover:text-white cursor-pointer active:scale-95">🤝 援護夥伴</button>
+            <button type="button" data-eg-tab="stars" onclick="switchEndgameTab('stars')" class="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300 hover:text-white cursor-pointer active:scale-95">⭐ 星級突破</button>
+            <button type="button" data-eg-tab="pass" onclick="switchEndgameTab('pass')" class="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300 hover:text-white cursor-pointer active:scale-95">🎫 每週賽季</button>
+          </div>
+        </div>
+        <div id="stEndgameHubBody" class="space-y-3"></div>
       </div>
 
       <!-- 👹 5. 精簡版老師夥伴首領卡（不搶走主角風采，一眼看血條與目標老師） -->
@@ -8172,7 +8208,21 @@ const PASSWORD_KDF_ITERS = 40000;
     penaltyCount: Math.max(0, Math.floor(Number(s.penaltyCount) || 0)),
     devoImmuneUntil: Math.max(0, Number(s.devoImmuneUntil) || 0),
     devoCount: Math.max(0, Math.floor(Number(s.devoCount) || 0)),
-    trialCorrectStreak: Math.max(0, Math.floor(Number(s.trialCorrectStreak) || 0))
+    trialCorrectStreak: Math.max(0, Math.floor(Number(s.trialCorrectStreak) || 0)),
+    dungeonRewardCode: s.dungeonRewardCode ? String(s.dungeonRewardCode) : '',
+    dungeonClears: Math.max(0, Math.floor(Number(s.dungeonClears) || 0)),
+    dungeonExtracts: Math.max(0, Math.floor(Number(s.dungeonExtracts) || 0)),
+    dungeonHardClears: Math.max(0, Math.floor(Number(s.dungeonHardClears) || 0)),
+    dungeonNightmareClears: Math.max(0, Math.floor(Number(s.dungeonNightmareClears) || 0)),
+    dungeonCrystals: Math.max(0, Math.floor(Number(s.dungeonCrystals) || 0)),
+    dungeonTalents: (s.dungeonTalents && typeof s.dungeonTalents === 'object') ? s.dungeonTalents : {},
+    digiviceChips: (s.digiviceChips && typeof s.digiviceChips === 'object') ? s.digiviceChips : {},
+    equippedChips: Array.isArray(s.equippedChips) ? s.equippedChips.filter(Boolean) : (s.equippedChips && typeof s.equippedChips === 'object' ? Object.values(s.equippedChips).filter(Boolean) : []),
+    partnerDigiId: s.partnerDigiId ? String(s.partnerDigiId) : '',
+    limitBreakStars: Math.max(0, Math.min(5, Math.floor(Number(s.limitBreakStars) || 0))),
+    weeklyPass: (s.weeklyPass && typeof s.weeklyPass === 'object') ? s.weeklyPass : null,
+    milestoneContrib: (s.milestoneContrib && typeof s.milestoneContrib === 'object') ? s.milestoneContrib : null,
+    milestoneClaimed: (s.milestoneClaimed && typeof s.milestoneClaimed === 'object') ? s.milestoneClaimed : {}
   };
 }
 
@@ -8660,6 +8710,17 @@ const PASSWORD_KDF_ITERS = 40000;
           saveLocalCache();
           updateAttackBanButtonUI();
           if (currentUser && currentUser.role === 'student') updateStudentUI();
+        });
+        dbRootRef.child('systemSettings/classMilestones').on('value', (snap) => {
+          if (!appData.systemSettings) appData.systemSettings = {};
+          appData.systemSettings.classMilestones = snap.val() || {};
+          saveLocalCache();
+          if (currentUser && currentUser.role === 'student') {
+            const st = appData.students && appData.students[currentUser.id];
+            if (st && typeof renderStudentClassMilestone === 'function') renderStudentClassMilestone(st);
+          } else if (currentUser && (currentUser.role === 'teacher' || currentUser.role === 'superadmin')) {
+            if (typeof refreshTeacherClassMilestone === 'function') refreshTeacherClassMilestone();
+          }
         });
         // 🔄 即時監聽伺服器強制更新信號（支援手機 App / PWA 背景喚醒）
         // The first snapshot is the broadcast already saved. An older page takes that
@@ -9726,7 +9787,8 @@ function previewTypedDamage(attacker, defender, className, rawPower, kind) {
     }
   }
   const rebirth = 1 + ((Number(attacker && attacker.rebirthCount) || 0) * 0.1);
-  dmg = Math.max(1, Math.round(dmg * rebirth * territoryDamageMultiplier(attacker, className, kind)));
+  const endgameMult = typeof endgameDamageMultiplier === 'function' ? endgameDamageMultiplier(attacker) : 1;
+  dmg = Math.max(1, Math.round(dmg * rebirth * endgameMult * territoryDamageMultiplier(attacker, className, kind)));
   const atkDigi = DIGIMON_DB[attacker && attacker.currentDigiId] || DIGIMON_DB.digitama1;
   const defType = kind === 'boss'
     ? ((DIGIMON_DB[defender && defender.partnerDigiId] || DIGIMON_DB.wargreymon).type)
@@ -14471,6 +14533,9 @@ function getTeacherTemplate() {
       <!-- 📊 0. 全班即時數據儀表板 + 異常警示條 (Module A: Class KPI Bar) -->
       <div id="teacherClassKpiBar" class="grid grid-cols-2 lg:grid-cols-4 gap-2.5"></div>
 
+      <!-- 🏆 T1. 老師全班共同目標設定與進度控制 (Class Milestone Control) -->
+      <div id="teacherClassMilestoneCard" class="bg-gradient-to-r from-indigo-950/70 via-slate-900 to-purple-950/60 border border-indigo-400/50 rounded-2xl p-3.5 shadow-xl space-y-2.5"></div>
+
       <!-- 👥 1. 學生名冊置頂（篩選 · 排序 · 精簡/完整檢視 · 多選批量） -->
       <div id="teacherSectionStudents" class="bg-slate-900 border border-slate-700/80 rounded-2xl p-3 sm:p-4 shadow-xl scroll-mt-44 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
@@ -16029,6 +16094,9 @@ function logout() {
       renderStudentSkills(digi, st);
       renderStudentInventory();
       updateStudentDigiviceAtmosphere(st, digi, req);
+      if (typeof renderStudentEndgameVisuals === 'function') renderStudentEndgameVisuals(st, digi);
+      if (typeof renderStudentEndgameHub === 'function') renderStudentEndgameHub(st, digi);
+      if (typeof renderStudentClassMilestone === 'function') renderStudentClassMilestone(st);
     }
 
     let partnerSpeechTimer = null;
@@ -16053,7 +16121,10 @@ function logout() {
     function computeTamerTitle(st, digi, dexCount) {
       const rank = digimonStageRank(digi && digi.id);
       const rebirths = Math.max(0, Number(st && st.rebirthCount) || 0);
+      const stars = Math.max(0, Math.min(5, Math.floor(Number(st && st.limitBreakStars) || 0)));
+      if (stars >= 5) return { icon: 'fa-crown', label: '🌟 數碼神明 ★5 / Digital Deity', color: 'text-yellow-100 border-yellow-300 from-amber-800 via-pink-900 to-purple-950' };
       if (rebirths >= 2) return { icon: 'fa-crown', label: `轉生宗師 / Grandmaster Lv.${rebirths}`, color: 'text-yellow-200 border-yellow-400/80 from-amber-900 to-purple-950' };
+      if (stars >= 3) return { icon: 'fa-sun', label: `✨ 界限突破者 ★${stars} / Limit Breaker`, color: 'text-amber-100 border-amber-300 from-indigo-900 to-fuchsia-950' };
       if (rebirths >= 1) return { icon: 'fa-crown', label: '轉生傳說 / Reborn Legend', color: 'text-amber-200 border-amber-400/80 from-amber-950 to-fuchsia-950' };
       if (rank >= 7) return { icon: 'fa-sun', label: '超究極皇者 / Ultra Sovereign', color: 'text-yellow-200 border-yellow-400/80 from-amber-950 to-rose-950' };
       if (rank >= 6) return { icon: 'fa-dragon', label: '究極騎士 / Mega Knight', color: 'text-amber-200 border-amber-400/70 from-indigo-950 to-amber-950' };
@@ -16440,6 +16511,564 @@ function logout() {
         if (ring1.parentNode) ring1.parentNode.removeChild(ring1);
         if (ring2.parentNode) ring2.parentNode.removeChild(ring2);
       }, 850);
+    }
+
+    // ========================================================
+    // 🎮 E1-E4 終局養成與每週賽季系統 ＋ T1 全班共同目標
+    // ========================================================
+    let activeEndgameTab = 'chips';
+
+    const DIGIVICE_CHIPS_DB = [
+      { id: 'chip_atk', icon: '⚔️', name: '猛攻核心 / Assault Core', price: 180, desc: '課堂與迷宮攻擊傷害 +10% / +10% Attack DMG in Class & Dungeon' },
+      { id: 'chip_vamp', icon: '🩸', name: '吸血晶片 / Vampire Chip', price: 220, desc: '迷宮每次攻擊額外回復 8% 傷害生命 / +8% Lifesteal in Dungeon' },
+      { id: 'chip_crit', icon: '⚡', name: '暴擊模組 / Overcrit Chip', price: 200, desc: '迷宮暴擊率 +12% · 課堂攻擊 +6% / +12% Dungeon Crit & +6% Class DMG' },
+      { id: 'chip_break', icon: '💥', name: '破防核心 / Breaker Core', price: 240, desc: '迷宮技能攻擊額外削弱 1 格破防盾 / +1 Break power on Dungeon skills' },
+      { id: 'chip_shield', icon: '🛡️', name: '鐵壁晶片 / Aegis Chip', price: 200, desc: '迷宮開局自動附帶 1 層減傷護盾 / Start Dungeon with 1 Shield layer' },
+      { id: 'chip_mp', icon: '💧', name: '魔力核心 / Mana Core', price: 180, desc: '迷宮每回合額外回復 +3 MP / +3 extra MP every Dungeon round' }
+    ];
+
+    const LIMIT_BREAK_COSTS = [
+      { star: 1, coins: 250, exp: 400, reward: 'HP/ATK +3% ＋ 聖光金環' },
+      { star: 2, coins: 400, exp: 700, reward: 'HP/ATK +6% ＋ 進階星徽' },
+      { star: 3, coins: 600, exp: 1100, reward: 'HP/ATK +9% ＋ 霓虹紫金光環 ＋ 專屬稱號' },
+      { star: 4, coins: 850, exp: 1600, reward: 'HP/ATK +12% ＋ 傳說翼光' },
+      { star: 5, coins: 1200, exp: 2200, reward: 'HP/ATK +15% ＋ 🌟 數碼神明 ★5 稱號與霓虹皇環' }
+    ];
+
+    const WEEKLY_PASS_TIERS = [
+      { lv: 1, pts: 20, label: '🪙 +30 金幣', coins: 30, exp: 0, tickets: 0, crystals: 0 },
+      { lv: 2, pts: 40, label: '⚡ +200 EXP', coins: 0, exp: 200, tickets: 0, crystals: 0 },
+      { lv: 3, pts: 60, label: '🎟️ +1 扭蛋券', coins: 0, exp: 0, tickets: 1, crystals: 0 },
+      { lv: 4, pts: 80, label: '🔮 +20 迷宮結晶', coins: 0, exp: 0, tickets: 0, crystals: 20 },
+      { lv: 5, pts: 100, label: '🪙 +40 金幣', coins: 40, exp: 0, tickets: 0, crystals: 0 },
+      { lv: 6, pts: 120, label: '⚡ +350 EXP', coins: 0, exp: 350, tickets: 0, crystals: 0 },
+      { lv: 7, pts: 140, label: '🎟️ +2 扭蛋券', coins: 0, exp: 0, tickets: 2, crystals: 0 },
+      { lv: 8, pts: 160, label: '🔮 +35 迷宮結晶', coins: 0, exp: 0, tickets: 0, crystals: 35 },
+      { lv: 9, pts: 180, label: '🪙 +40 幣 · 🎟️ +2 券', coins: 40, exp: 0, tickets: 2, crystals: 0 },
+      { lv: 10, pts: 200, label: '👑 +3 券 · 🔮 +50 結晶', coins: 0, exp: 350, tickets: 3, crystals: 50 }
+    ];
+
+    function currentIsoWeekKey() {
+      const d = new Date(Date.now() + 28800000);
+      const day = (d.getUTCDay() + 6) % 7;
+      d.setUTCDate(d.getUTCDate() - day + 3);
+      const firstThu = new Date(Date.UTC(d.getUTCFullYear(), 0, 4));
+      const wk = 1 + Math.round(((d - firstThu) / 86400000 - 3 + ((firstThu.getUTCDay() + 6) % 7)) / 7);
+      return d.getUTCFullYear() + '-W' + String(wk).padStart(2, '0');
+    }
+
+    function getWeeklyPassState(st) {
+      const wk = currentIsoWeekKey();
+      const raw = st && st.weeklyPass;
+      if (raw && raw.week === wk) {
+        return {
+          week: wk,
+          points: Math.max(0, Math.floor(Number(raw.points) || 0)),
+          quizzes: Math.max(0, Math.floor(Number(raw.quizzes) || 0)),
+          dungeons: Math.max(0, Math.floor(Number(raw.dungeons) || 0)),
+          battles: Math.max(0, Math.floor(Number(raw.battles) || 0)),
+          claimed: (raw.claimed && typeof raw.claimed === 'object') ? Object.assign({}, raw.claimed) : {}
+        };
+      }
+      return { week: wk, points: 0, quizzes: 0, dungeons: 0, battles: 0, claimed: {} };
+    }
+
+    function endgameDamageMultiplier(st) {
+      if (!st) return 1;
+      let mult = 1;
+      const eq = Array.isArray(st.equippedChips) ? st.equippedChips : [];
+      if (eq.includes('chip_atk')) mult *= 1.1;
+      if (eq.includes('chip_crit')) mult *= 1.06;
+      const stars = Math.max(0, Math.min(5, Math.floor(Number(st.limitBreakStars) || 0)));
+      if (stars > 0) mult *= (1 + stars * 0.03);
+      if (st.partnerDigiId && DIGIMON_DB[st.partnerDigiId] && DIGIMON_DB[st.partnerDigiId].type === 'Virus') mult *= 1.06;
+      return mult;
+    }
+
+    function maxChipSlotsFor(st) {
+      const rk = digimonStageRank(st && st.currentDigiId);
+      if (rk >= 6 || (Number(st && st.rebirthCount) || 0) >= 1) return 3;
+      if (rk >= 5) return 2;
+      return 1;
+    }
+
+    function switchEndgameTab(tab) {
+      activeEndgameTab = tab || 'chips';
+      document.querySelectorAll('[data-eg-tab]').forEach(btn => {
+        const on = btn.getAttribute('data-eg-tab') === activeEndgameTab;
+        btn.className = on
+          ? 'px-3 py-1.5 rounded-xl bg-cyan-600 text-white cursor-pointer active:scale-95'
+          : 'px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300 hover:text-white cursor-pointer active:scale-95';
+      });
+      if (currentUser && currentUser.role === 'student') {
+        const st = appData.students && appData.students[currentUser.id];
+        const digi = st && (DIGIMON_DB[st.currentDigiId] || DIGIMON_DB.digitama1);
+        if (st && digi) renderStudentEndgameHub(st, digi);
+      }
+    }
+
+    function renderStudentEndgameVisuals(st, digi) {
+      const box = document.getElementById('digiImageContainer');
+      const stars = Math.max(0, Math.min(5, Math.floor(Number(st && st.limitBreakStars) || 0)));
+      if (box) {
+        box.classList.remove('digi-star-aura-1', 'digi-star-aura-2', 'digi-star-aura-3', 'digi-star-aura-4', 'digi-star-aura-5');
+        if (stars >= 1) box.classList.add('digi-star-aura-' + stars);
+      }
+      const nameEl = document.getElementById('stDigiName');
+      if (nameEl && stars > 0 && !nameEl.querySelector('.star-lb-pill')) {
+        const sp = document.createElement('span');
+        sp.className = 'star-lb-pill text-[11px] px-2 py-0.5 rounded-full bg-amber-950/90 border border-amber-400 text-amber-200 font-black shadow';
+        sp.textContent = '★'.repeat(stars);
+        nameEl.appendChild(sp);
+      }
+      const pBox = document.getElementById('stSupportPartnerBox');
+      const pImg = document.getElementById('stSupportPartnerImg');
+      const pTag = document.getElementById('stSupportPartnerTag');
+      if (pBox && pImg && pTag) {
+        const pDigi = st && st.partnerDigiId && DIGIMON_DB[st.partnerDigiId];
+        if (pDigi && st.partnerDigiId !== st.currentDigiId) {
+          pImg.src = pDigi.img || './images/Agumon.png';
+          pTag.textContent = '🤝 ' + pDigi.name;
+          pBox.classList.remove('hidden');
+        } else {
+          pBox.classList.add('hidden');
+        }
+      }
+    }
+
+    function renderStudentEndgameHub(st, digi) {
+      const body = document.getElementById('stEndgameHubBody');
+      if (!body || !st || !digi) return;
+      const isDead = st.isFainted || Number(st.hp) <= 0;
+      const banned = isStudentBanned(st);
+      const locked = isDead || banned;
+      const rank = digimonStageRank(digi.id);
+      const coins = Math.max(0, Math.floor(Number(st.coins) || 0));
+      const exp = Math.max(0, Math.floor(Number(st.exp) || 0));
+      const crystals = Math.max(0, Math.floor(Number(st.dungeonCrystals) || 0));
+
+      if (activeEndgameTab === 'chips') {
+        const maxSlots = maxChipSlotsFor(st);
+        const owned = st.digiviceChips || {};
+        const eq = Array.isArray(st.equippedChips) ? st.equippedChips : [];
+        const slotPills = [];
+        for (let i = 0; i < 3; i++) {
+          const cid = eq[i];
+          const cObj = cid ? DIGIVICE_CHIPS_DB.find(c => c.id === cid) : null;
+          if (i >= maxSlots) {
+            slotPills.push(`<div class="rounded-2xl border border-dashed border-slate-700 bg-slate-950/60 p-2.5 text-center text-[11px] text-slate-500">🔒 插槽 ${i + 1}<br><span class="text-[10px]">${i === 1 ? '完全體解鎖' : '究極體解鎖'}</span></div>`);
+          } else if (cObj) {
+            slotPills.push(`<button type="button" onclick="toggleEquipChip('${cObj.id}')" class="rounded-2xl border-2 border-cyan-400 bg-cyan-950/50 p-2.5 text-center cursor-pointer hover:bg-cyan-900/50"><div class="text-sm font-black text-cyan-100">${cObj.icon} ${cObj.name.split(' / ')[0]}</div><div class="text-[10px] text-cyan-300 mt-0.5">裝備中 · 點此卸下</div></button>`);
+          } else {
+            slotPills.push(`<div class="rounded-2xl border border-dashed border-cyan-500/50 bg-slate-950/80 p-2.5 text-center text-[11px] text-cyan-300">＋ 空晶片槽 ${i + 1}<br><span class="text-[10px] text-slate-400">從下方點選裝備</span></div>`);
+          }
+        }
+        const rows = DIGIVICE_CHIPS_DB.map(c => {
+          const has = !!owned[c.id];
+          const isEq = eq.includes(c.id);
+          const btnHtml = has
+            ? `<button type="button" ${locked ? 'disabled' : ''} onclick="toggleEquipChip('${c.id}')" class="px-3 py-1.5 rounded-xl text-[11px] font-black cursor-pointer ${isEq ? 'bg-rose-900/80 border border-rose-400 text-rose-100' : 'bg-cyan-600 hover:bg-cyan-500 text-white'}">${isEq ? '卸下 Unequip' : '裝備 Equip'}</button>`
+            : `<button type="button" ${locked || coins < c.price ? 'disabled' : ''} onclick="buyDigiviceChip('${c.id}')" class="px-3 py-1.5 rounded-xl text-[11px] font-black cursor-pointer ${coins >= c.price && !locked ? 'bg-amber-500 hover:bg-amber-400 text-slate-950' : 'bg-slate-800 text-slate-500'}">🪙 ${c.price} 打造</button>`;
+          return `<div class="rounded-2xl border ${isEq ? 'border-cyan-400 bg-cyan-950/25' : 'border-slate-800 bg-slate-950/80'} p-2.5 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-xs font-black text-white">${c.icon} ${c.name}</div>
+              <div class="text-[10px] text-slate-400 mt-0.5">${c.desc}</div>
+            </div>
+            <div class="shrink-0">${btnHtml}</div>
+          </div>`;
+        }).join('');
+        body.innerHTML = `<div class="grid grid-cols-3 gap-2">${slotPills.join('')}</div><div class="grid grid-cols-1 md:grid-cols-2 gap-2">${rows}</div>`;
+        return;
+      }
+
+      if (activeEndgameTab === 'partner') {
+        const unlocked = rank >= 6 || (Number(st.rebirthCount) || 0) >= 1;
+        if (!unlocked) {
+          body.innerHTML = `<div class="rounded-2xl border border-amber-500/40 bg-amber-950/25 p-4 text-center space-y-1.5">
+            <div class="text-2xl">🤝</div>
+            <div class="text-sm font-black text-amber-200">究極體解鎖【副隊員羈絆援護】！ / Unlocks at MEGA Stage!</div>
+            <p class="text-xs text-slate-300">進化至究極體（或完成 1 次超究極轉生）後，可從已解鎖圖鑑指派第二隻數碼獸並排登場並提供全場光環！</p>
+          </div>`;
+          return;
+        }
+        const curPartner = st.partnerDigiId && DIGIMON_DB[st.partnerDigiId] ? DIGIMON_DB[st.partnerDigiId] : null;
+        const dexIds = Object.keys(st.unlockedDex || {}).filter(id => st.unlockedDex[id] && DIGIMON_DB[id] && id !== st.currentDigiId && digimonStageRank(id) >= 3);
+        const auraMap = {
+          Vaccine: '💚 疫苗光環：迷宮每層自動回復 +4% HP',
+          Virus: '⚔️ 病毒光環：課堂攻擊 +6% · 迷宮剋制額外破防 -1',
+          Data: '💎 數據光環：迷宮碎晶 +15% ＋ 暴擊率 +10%',
+          Free: '✨ 自由光環：並排登場助陣'
+        };
+        const listHtml = dexIds.length
+          ? dexIds.slice(0, 40).map(id => {
+            const d = DIGIMON_DB[id];
+            const isSel = st.partnerDigiId === id;
+            return `<button type="button" ${locked ? 'disabled' : ''} onclick="setSupportPartner('${id}')" class="rounded-2xl border-2 ${isSel ? 'border-amber-400 bg-amber-950/50' : 'border-slate-800 bg-slate-950 hover:border-cyan-500/60'} p-2 flex items-center gap-2 text-left cursor-pointer">
+              <img src="${d.img}" class="w-10 h-10 object-contain shrink-0">
+              <div class="min-w-0">
+                <div class="text-xs font-black text-white truncate">${d.name}</div>
+                <div class="text-[10px] text-cyan-300">${d.type || 'Free'} · ${d.stage}</div>
+              </div>
+            </button>`;
+          }).join('')
+          : '<p class="text-xs text-slate-400 col-span-full">目前圖鑑尚無其他成長期以上數碼獸可供指派。</p>';
+        body.innerHTML = `<div class="rounded-2xl border border-amber-400/50 bg-amber-950/30 p-3 flex flex-wrap items-center justify-between gap-2">
+          <div class="text-xs">
+            <div class="font-black text-amber-200">目前援護夥伴：${curPartner ? (curPartner.name + ' (' + (curPartner.type || 'Free') + ')') : '尚未指派'}</div>
+            <div class="text-[11px] text-slate-200 mt-0.5">${curPartner ? (auraMap[curPartner.type] || auraMap.Free) : '點選下方已收集的數碼獸，即可與主力並排站上主頁！'}</div>
+          </div>
+          ${curPartner ? '<button type="button" onclick="setSupportPartner(\'\')" class="px-2.5 py-1 rounded-xl bg-slate-800 border border-slate-600 text-[11px] font-bold text-slate-300 cursor-pointer">卸下夥伴</button>' : ''}
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 max-h-56 overflow-y-auto custom-scrollbar pr-1">${listHtml}</div>`;
+        return;
+      }
+
+      if (activeEndgameTab === 'stars') {
+        const stars = Math.max(0, Math.min(5, Math.floor(Number(st.limitBreakStars) || 0)));
+        const eligible = rank >= 6;
+        const nextCfg = LIMIT_BREAK_COSTS[stars] || null;
+        const canBreak = eligible && !locked && nextCfg && coins >= nextCfg.coins && exp >= nextCfg.exp;
+        const starPips = LIMIT_BREAK_COSTS.map(c => {
+          const done = stars >= c.star;
+          return `<div class="rounded-2xl border ${done ? 'border-amber-400 bg-amber-950/40' : 'border-slate-800 bg-slate-950/80'} p-2.5 text-center">
+            <div class="text-sm font-black ${done ? 'text-amber-300' : 'text-slate-500'}">${done ? '★' : '☆'} ★${c.star}</div>
+            <div class="text-[10px] text-slate-300 mt-0.5 leading-snug">${c.reward}</div>
+          </div>`;
+        }).join('');
+        const actionBox = !eligible
+          ? '<p class="text-xs text-amber-200 bg-amber-950/40 border border-amber-500/40 rounded-xl px-3 py-2">🔒 進化至【究極體 MEGA / 超究極 ULTRA】後解鎖！不想轉生變回數碼蛋，也能用多餘 EXP 與金幣持續突破升星！</p>'
+          : (!nextCfg
+            ? '<p class="text-xs font-black text-yellow-200 bg-gradient-to-r from-amber-900/60 to-purple-900/60 border border-yellow-400 rounded-xl px-3 py-2 text-center">🌟 已達最高 ★5 數碼神明境界！全屬性 +15% 與神聖皇環已永久激活！</p>'
+            : `<button type="button" ${canBreak ? '' : 'disabled'} onclick="performLimitBreak()" class="w-full py-2.5 rounded-2xl font-black text-sm cursor-pointer ${canBreak ? 'bg-gradient-to-r from-amber-400 via-yellow-400 to-orange-500 text-slate-950 shadow-lg' : 'bg-slate-800 text-slate-500'}">⭐ 突破至 ★${nextCfg.star}（需 🪙 ${nextCfg.coins} 金幣 ＋ ⚡ ${nextCfg.exp} EXP）</button>`);
+        body.innerHTML = `<div class="flex items-center justify-between text-xs"><span class="font-black text-amber-200">目前突破星級：${stars ? '★'.repeat(stars) : '尚未突破 (0/5)'}</span><span class="font-mono text-slate-300">持有 🪙 ${coins} · ⚡ ${exp} EXP</span></div><div class="grid grid-cols-2 sm:grid-cols-5 gap-2">${starPips}</div>${actionBox}`;
+        return;
+      }
+
+      // E4: Weekly Pass
+      const wp = getWeeklyPassState(st);
+      const pct = Math.min(100, Math.round((wp.points / 200) * 100));
+      const tiersHtml = WEEKLY_PASS_TIERS.map(t => {
+        const reached = wp.points >= t.pts;
+        const claimed = !!(wp.claimed && wp.claimed['lv' + t.lv]);
+        const btn = claimed
+          ? '<span class="px-2 py-1 rounded-lg bg-emerald-950 text-emerald-300 text-[10px] font-black">✅ 已領</span>'
+          : (reached
+            ? `<button type="button" ${locked ? 'disabled' : ''} onclick="claimWeeklyPassTier(${t.lv})" class="px-2.5 py-1 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 text-[10px] font-black cursor-pointer animate-pulse">🎁 領取</button>`
+            : `<span class="text-[10px] font-mono text-slate-500">${t.pts}pt</span>`);
+        return `<div class="rounded-2xl border ${claimed ? 'border-emerald-500/40 bg-emerald-950/20' : (reached ? 'border-amber-400 bg-amber-950/35' : 'border-slate-800 bg-slate-950/80')} p-2 flex flex-col justify-between gap-1.5 text-center">
+          <div class="text-[10px] font-black text-cyan-300">Lv.${t.lv}</div>
+          <div class="text-[11px] font-black text-white leading-tight">${t.label}</div>
+          <div>${btn}</div>
+        </div>`;
+      }).join('');
+      body.innerHTML = `<div class="rounded-2xl border border-indigo-400/50 bg-indigo-950/35 p-3 space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span class="font-black text-indigo-200">🎫 本週賽季通行證 (${wp.week}) · 每週一自動刷新</span>
+          <span class="font-mono font-black text-amber-300">${wp.points} / 200 pts</span>
+        </div>
+        <div class="w-full h-2.5 rounded-full bg-slate-950 border border-slate-800 overflow-hidden"><div class="h-full rounded-full bg-gradient-to-r from-cyan-400 via-indigo-400 to-amber-400 transition-all duration-500" style="width:${pct}%"></div></div>
+        <div class="flex flex-wrap gap-3 text-[10px] text-slate-300">
+          <span>📝 答題 +10pt（本週 ${wp.quizzes} 題）</span>
+          <span>🏰 迷宮 +25~50pt（本週 ${wp.dungeons} 場）</span>
+          <span>⚔️ 課堂對戰 +10pt（本週 ${wp.battles} 次）</span>
+          <span class="text-fuchsia-300 font-bold">🔮 迷宮結晶：${crystals}</span>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">${tiersHtml}</div>`;
+    }
+
+    async function buyDigiviceChip(chipId) {
+      if (!currentUser || currentUser.role !== 'student') return;
+      const st = appData.students[currentUser.id];
+      const chip = DIGIVICE_CHIPS_DB.find(c => c.id === chipId);
+      if (!st || !chip || st.isFainted || Number(st.hp) <= 0 || isStudentBanned(st)) return;
+      if ((st.digiviceChips && st.digiviceChips[chipId])) return;
+      if ((Number(st.coins) || 0) < chip.price) return showToast('金幣不足 / Not enough coins', `需要 ${chip.price} 金幣`, 'damage');
+      const nextChips = Object.assign({}, st.digiviceChips || {}, { [chipId]: 1 });
+      const nextCoins = Math.max(0, (Number(st.coins) || 0) - chip.price);
+      const eq = Array.isArray(st.equippedChips) ? st.equippedChips.slice() : [];
+      if (eq.length < maxChipSlotsFor(st) && !eq.includes(chipId)) eq.push(chipId);
+      try {
+        await dbRootRef.child('students/' + studentSaveKey(st)).update({ coins: nextCoins, digiviceChips: nextChips, equippedChips: eq });
+        st.coins = nextCoins;
+        st.digiviceChips = nextChips;
+        st.equippedChips = eq;
+        playSound('evolve');
+        showToast('🧩 打造成功！ / Chip Crafted!', `已獲得 ${chip.icon} ${chip.name.split(' / ')[0]}！`, 'success');
+        updateStudentUI();
+      } catch (err) {
+        showToast('打造失敗 / Craft Failed', '請稍後再試。', 'damage');
+      }
+    }
+
+    async function toggleEquipChip(chipId) {
+      if (!currentUser || currentUser.role !== 'student') return;
+      const st = appData.students[currentUser.id];
+      if (!st || st.isFainted || Number(st.hp) <= 0 || isStudentBanned(st)) return;
+      if (!st.digiviceChips || !st.digiviceChips[chipId]) return;
+      let eq = Array.isArray(st.equippedChips) ? st.equippedChips.slice() : [];
+      if (eq.includes(chipId)) {
+        eq = eq.filter(id => id !== chipId);
+      } else {
+        const cap = maxChipSlotsFor(st);
+        if (eq.length >= cap) return showToast('晶片槽已滿 / Slots Full', `目前最多裝備 ${cap} 顆晶片，請先卸下一顆！`, 'info');
+        eq.push(chipId);
+      }
+      try {
+        await dbRootRef.child('students/' + studentSaveKey(st)).update({ equippedChips: eq });
+        st.equippedChips = eq;
+        playSound('click');
+        updateStudentUI();
+      } catch (err) {
+        showToast('更換失敗 / Update Failed', '請稍後再試。', 'damage');
+      }
+    }
+
+    async function setSupportPartner(digiId) {
+      if (!currentUser || currentUser.role !== 'student') return;
+      const st = appData.students[currentUser.id];
+      if (!st || st.isFainted || Number(st.hp) <= 0 || isStudentBanned(st)) return;
+      if (digiId && (!DIGIMON_DB[digiId] || !st.unlockedDex || !st.unlockedDex[digiId])) return;
+      try {
+        await dbRootRef.child('students/' + studentSaveKey(st)).update({ partnerDigiId: digiId || '' });
+        st.partnerDigiId = digiId || '';
+        playSound('evolve');
+        showToast('🤝 援護夥伴已更新！', digiId ? `${DIGIMON_DB[digiId].name} 已加入你的並排援護舞台！` : '已卸下援護夥伴。', 'success');
+        updateStudentUI();
+      } catch (err) {
+        showToast('更新失敗 / Update Failed', '請稍後再試。', 'damage');
+      }
+    }
+
+    async function performLimitBreak() {
+      if (!currentUser || currentUser.role !== 'student') return;
+      const st = appData.students[currentUser.id];
+      if (!st || st.isFainted || Number(st.hp) <= 0 || isStudentBanned(st)) return;
+      if (digimonStageRank(st.currentDigiId) < 6) return;
+      const curStars = Math.max(0, Math.min(5, Math.floor(Number(st.limitBreakStars) || 0)));
+      const cfg = LIMIT_BREAK_COSTS[curStars];
+      if (!cfg) return;
+      if ((Number(st.coins) || 0) < cfg.coins || (Number(st.exp) || 0) < cfg.exp) {
+        return showToast('資源不足 / Insufficient Resources', `需要 ${cfg.coins} 金幣與 ${cfg.exp} EXP！`, 'damage');
+      }
+      const nextCoins = Math.max(0, (Number(st.coins) || 0) - cfg.coins);
+      const nextExp = Math.max(0, (Number(st.exp) || 0) - cfg.exp);
+      const nextStars = curStars + 1;
+      try {
+        await dbRootRef.child('students/' + studentSaveKey(st)).update({ coins: nextCoins, exp: nextExp, limitBreakStars: nextStars });
+        st.coins = nextCoins;
+        st.exp = nextExp;
+        st.limitBreakStars = nextStars;
+        playSound('evolve');
+        showToast(`⭐ 界限突破成功 ★${nextStars}！`, cfg.reward, 'success');
+        spawnFloatingReward(`⭐ LIMIT BREAK ★${nextStars}!`, 'text-yellow-300');
+        updateStudentUI();
+      } catch (err) {
+        showToast('突破失敗 / Limit Break Failed', '請稍後再試。', 'damage');
+      }
+    }
+
+    async function claimWeeklyPassTier(lv) {
+      if (!currentUser || currentUser.role !== 'student') return;
+      const st = appData.students[currentUser.id];
+      const tier = WEEKLY_PASS_TIERS.find(t => t.lv === lv);
+      if (!st || !tier || st.isFainted || Number(st.hp) <= 0 || isStudentBanned(st)) return;
+      const wp = getWeeklyPassState(st);
+      if (wp.points < tier.pts || wp.claimed['lv' + lv]) return;
+      wp.claimed['lv' + lv] = true;
+      const patch = { weeklyPass: wp };
+      if (tier.coins) patch.coins = (Number(st.coins) || 0) + tier.coins;
+      if (tier.exp) patch.exp = (Number(st.exp) || 0) + tier.exp;
+      if (tier.tickets) patch.gachaTickets = (Number(st.gachaTickets) || 0) + tier.tickets;
+      if (tier.crystals) patch.dungeonCrystals = (Number(st.dungeonCrystals) || 0) + tier.crystals;
+      try {
+        await dbRootRef.child('students/' + studentSaveKey(st)).update(patch);
+        Object.assign(st, patch);
+        playSound('evolve');
+        showToast(`🎁 領取賽季 Lv.${lv} 獎勵！`, tier.label, 'success');
+        spawnFloatingReward(`🎫 Lv.${lv} ${tier.label}`, 'text-amber-300');
+        updateStudentUI();
+      } catch (err) {
+        showToast('領取失敗 / Claim Failed', '請稍後再試。', 'damage');
+      }
+    }
+
+    function buildWeeklyAndMilestonePatch(st, kind, addVal) {
+      if (!st) return {};
+      const wp = getWeeklyPassState(st);
+      const ptsAdd = kind === 'quiz' ? 10 : (kind === 'dungeon' ? 30 : 10);
+      wp.points += ptsAdd;
+      if (kind === 'quiz') wp.quizzes += (addVal || 1);
+      else if (kind === 'dungeon') wp.dungeons += (addVal || 1);
+      else wp.battles += (addVal || 1);
+      const out = { weeklyPass: wp };
+      const clsKey = sanitizeClassKey(parseStudentClasses(st.classId)[0] || '');
+      const ms = clsKey && appData.systemSettings && appData.systemSettings.classMilestones && appData.systemSettings.classMilestones[clsKey];
+      if (ms && ms.id && (ms.metric === 'all' || ms.metric === kind)) {
+        const prev = (st.milestoneContrib && st.milestoneContrib.id === ms.id) ? (Number(st.milestoneContrib.count) || 0) : 0;
+        out.milestoneContrib = { id: ms.id, count: prev + (addVal || 1) };
+      }
+      return out;
+    }
+
+    // 🏆 T1: Class Milestone Computation, Student Banner & Teacher Controls
+    function computeClassMilestoneProgress(className, ms) {
+      if (!ms || !ms.id) return { total: 0, target: 100, pct: 0, leaders: [] };
+      const target = Math.max(1, Math.floor(Number(ms.target) || 100));
+      const all = Object.values(appData.students || {}).filter(s => s && studentBelongsToClass(s, className));
+      let total = 0;
+      const leaders = [];
+      all.forEach(s => {
+        const c = (s.milestoneContrib && s.milestoneContrib.id === ms.id) ? Math.max(0, Math.floor(Number(s.milestoneContrib.count) || 0)) : 0;
+        if (c > 0) {
+          total += c;
+          leaders.push({ name: s.name || s.id, count: c });
+        }
+      });
+      leaders.sort((a, b) => b.count - a.count);
+      return { total: total, target: target, pct: Math.min(100, Math.round((total / target) * 100)), leaders: leaders.slice(0, 3) };
+    }
+
+    function renderStudentClassMilestone(st) {
+      const card = document.getElementById('stClassMilestoneCard');
+      if (!card || !st) return;
+      const className = parseStudentClasses(st.classId)[0] || '';
+      const clsKey = sanitizeClassKey(className);
+      const ms = clsKey && appData.systemSettings && appData.systemSettings.classMilestones && appData.systemSettings.classMilestones[clsKey];
+      if (!ms || !ms.id || !ms.active) {
+        card.classList.add('hidden');
+        card.innerHTML = '';
+        return;
+      }
+      const prog = computeClassMilestoneProgress(className, ms);
+      const reached = prog.total >= prog.target;
+      const claimed = !!(st.milestoneClaimed && st.milestoneClaimed[ms.id]);
+      const locked = st.isFainted || Number(st.hp) <= 0 || isStudentBanned(st);
+      const metricLbl = ms.metric === 'dungeon' ? '次迷宮通關' : (ms.metric === 'all' ? '次課堂活躍' : '題正確作答');
+      const topHtml = prog.leaders.length
+        ? `<div class="flex flex-wrap gap-1.5 text-[10px] text-indigo-200"><span class="font-bold">🏅 貢獻榜：</span>${prog.leaders.map((l, i) => `<span class="px-2 py-0.5 rounded-full bg-slate-950/80 border border-indigo-400/40">${['🥇','🥈','🥉'][i]} ${escapeHtml(l.name)} (${l.count})</span>`).join('')}</div>`
+        : '';
+      const claimBtn = reached
+        ? (claimed
+          ? '<span class="px-3 py-1.5 rounded-xl bg-emerald-950 border border-emerald-400 text-emerald-200 text-xs font-black">✅ 已領取全班達標獎勵！</span>'
+          : `<button type="button" ${locked ? 'disabled' : ''} onclick="claimClassMilestoneReward()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-amber-400 via-yellow-400 to-orange-500 text-slate-950 text-xs font-black shadow-lg animate-bounce cursor-pointer">🎁 領取全班達標獎勵（🪙+40 · ⚡+300 · 🎟️+2）</button>`)
+        : `<span class="text-[11px] font-black text-amber-200">還差 ${Math.max(0, prog.target - prog.total)} ${metricLbl}！</span>`;
+      card.className = 'bg-gradient-to-r from-indigo-950/90 via-slate-900 to-purple-950/90 border-2 ' + (reached ? 'border-amber-400 shadow-[0_0_24px_rgba(250,204,21,0.3)]' : 'border-indigo-400/60') + ' rounded-3xl p-4 shadow-xl space-y-2.5';
+      card.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="text-[10px] font-black text-amber-300 uppercase tracking-wider">🏆 全班共同目標 / Class Milestone (${escapeHtml(className)})</div>
+            <h3 class="text-sm sm:text-base font-black text-white">${escapeHtml(ms.title || '全班答題大挑戰')}</h3>
+          </div>
+          <div class="text-right font-mono font-black text-sm text-cyan-200">${prog.total} / ${prog.target} ${metricLbl} (${prog.pct}%)</div>
+        </div>
+        <div class="w-full h-3 rounded-full bg-slate-950 border border-indigo-500/40 overflow-hidden"><div class="h-full rounded-full bg-gradient-to-r from-cyan-400 via-emerald-400 to-amber-400 transition-all duration-500" style="width:${prog.pct}%"></div></div>
+        <div class="flex flex-wrap items-center justify-between gap-2">${topHtml}<div>${claimBtn}</div></div>
+      `;
+    }
+
+    async function claimClassMilestoneReward() {
+      if (!currentUser || currentUser.role !== 'student') return;
+      const st = appData.students[currentUser.id];
+      if (!st || st.isFainted || Number(st.hp) <= 0 || isStudentBanned(st)) return;
+      const className = parseStudentClasses(st.classId)[0] || '';
+      const clsKey = sanitizeClassKey(className);
+      const ms = clsKey && appData.systemSettings && appData.systemSettings.classMilestones && appData.systemSettings.classMilestones[clsKey];
+      if (!ms || !ms.id || !ms.active) return;
+      const prog = computeClassMilestoneProgress(className, ms);
+      if (prog.total < prog.target) return;
+      if (st.milestoneClaimed && st.milestoneClaimed[ms.id]) return;
+      const claimedMap = Object.assign({}, st.milestoneClaimed || {}, { [ms.id]: true });
+      const patch = {
+        coins: (Number(st.coins) || 0) + 40,
+        exp: (Number(st.exp) || 0) + 300,
+        gachaTickets: (Number(st.gachaTickets) || 0) + 2,
+        milestoneClaimed: claimedMap
+      };
+      try {
+        await dbRootRef.child('students/' + studentSaveKey(st)).update(patch);
+        Object.assign(st, patch);
+        playSound('evolve');
+        showToast('🎉 全班目標達成！', '已領取 +40 金幣、+300 EXP 與 +2 張扭蛋券！', 'success');
+        spawnFloatingReward('🏆 CLASS GOAL +40🪙 +300⚡ +2🎟️', 'text-amber-300');
+        updateStudentUI();
+      } catch (err) {
+        showToast('領取失敗 / Claim Failed', '請稍後再試。', 'damage');
+      }
+    }
+
+    function refreshTeacherClassMilestone() {
+      const className = currentTeacherClassFilter && currentTeacherClassFilter !== 'ALL' ? currentTeacherClassFilter : '';
+      const myStudents = Object.values(appData.students || {}).filter(s => s && (!className || studentBelongsToClass(s, className)));
+      renderTeacherClassMilestone(myStudents);
+    }
+
+    function renderTeacherClassMilestone(myStudents) {
+      const box = document.getElementById('teacherClassMilestoneCard');
+      if (!box) return;
+      const className = (currentTeacherClassFilter && currentTeacherClassFilter !== 'ALL')
+        ? currentTeacherClassFilter
+        : (myStudents && myStudents[0] ? parseStudentClasses(myStudents[0].classId)[0] : '');
+      if (!className) {
+        box.innerHTML = '<div class="text-xs text-slate-400">🏆 請先於上方選擇特定班級以設定【全班共同目標進度條】。</div>';
+        return;
+      }
+      const clsKey = sanitizeClassKey(className);
+      const ms = (appData.systemSettings && appData.systemSettings.classMilestones && appData.systemSettings.classMilestones[clsKey]) || null;
+      const active = !!(ms && ms.active && ms.id);
+      const prog = active ? computeClassMilestoneProgress(className, ms) : { total: 0, target: 100, pct: 0, leaders: [] };
+      const statusHtml = active
+        ? `<div class="rounded-xl bg-slate-950/80 border border-indigo-400/40 p-2.5 space-y-1.5">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span class="font-black text-amber-200">🎯 進行中：${escapeHtml(ms.title)}</span>
+              <span class="font-mono font-black text-cyan-300">${prog.total} / ${prog.target} (${prog.pct}%)</span>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-slate-900 overflow-hidden"><div class="h-full rounded-full bg-gradient-to-r from-cyan-400 via-emerald-400 to-amber-400" style="width:${prog.pct}%"></div></div>
+          </div>`
+        : '<div class="text-xs text-slate-400">目前尚未開啟全班目標。設定目標後，所有學生主頁會同步顯示即時進度條，達標後每人自動解鎖領獎！</div>';
+      box.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="text-xs font-black text-indigo-200">🏆 全班共同目標（Class Milestone · ${escapeHtml(className)}）</div>
+          ${active ? `<button type="button" onclick="teacherClearClassMilestone('${escapeHtml(className)}')" class="px-2.5 py-1 rounded-lg bg-rose-950 border border-rose-500/60 text-rose-200 text-[11px] font-bold cursor-pointer">🗑️ 結束目標</button>` : ''}
+        </div>
+        ${statusHtml}
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-2 text-xs">
+          <input id="tcMilestoneTitle" type="text" value="${escapeHtml(active ? (ms.title || '') : '本週全班答題大挑戰')}" placeholder="目標名稱" class="sm:col-span-2 bg-slate-950 border border-indigo-500/50 rounded-xl px-3 py-2 text-white outline-none">
+          <select id="tcMilestoneMetric" class="bg-slate-950 border border-indigo-500/50 rounded-xl px-2.5 py-2 text-indigo-200 font-bold outline-none">
+            <option value="quiz" ${active && ms.metric === 'quiz' ? 'selected' : ''}>📝 全班答題數</option>
+            <option value="all" ${!active || ms.metric === 'all' ? 'selected' : ''}>🔥 綜合活躍次數</option>
+            <option value="dungeon" ${active && ms.metric === 'dungeon' ? 'selected' : ''}>🏰 迷宮通關次數</option>
+          </select>
+          <div class="flex gap-1.5">
+            <input id="tcMilestoneTarget" type="number" min="5" max="9999" value="${active ? prog.target : 100}" class="w-20 bg-slate-950 border border-indigo-500/50 rounded-xl px-2 py-2 text-amber-200 font-mono font-bold outline-none">
+            <button type="button" onclick="teacherSaveClassMilestone('${escapeHtml(className)}')" class="flex-1 px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-black cursor-pointer active:scale-95">🚀 啟動</button>
+          </div>
+        </div>
+      `;
+    }
+
+    async function teacherSaveClassMilestone(className) {
+      if (!className || !dbRootRef) return;
+      const clsKey = sanitizeClassKey(className);
+      const title = String((document.getElementById('tcMilestoneTitle') && document.getElementById('tcMilestoneTitle').value) || '全班共同目標').trim();
+      const metric = String((document.getElementById('tcMilestoneMetric') && document.getElementById('tcMilestoneMetric').value) || 'all');
+      const target = Math.max(5, Math.min(9999, Math.floor(Number(document.getElementById('tcMilestoneTarget') && document.getElementById('tcMilestoneTarget').value) || 100)));
+      const payload = { id: 'ms_' + Date.now(), title: title, metric: metric, target: target, active: true, updatedAt: Date.now() };
+      try {
+        await dbRootRef.child('systemSettings/classMilestones/' + clsKey).set(payload);
+        showToast('🏆 全班目標已啟動！', `${className}：${title}（目標 ${target}）`, 'success');
+      } catch (err) {
+        showToast('儲存失敗 / Save Failed', '請稍後再試。', 'damage');
+      }
+    }
+
+    async function teacherClearClassMilestone(className) {
+      if (!className || !dbRootRef) return;
+      const clsKey = sanitizeClassKey(className);
+      try {
+        await dbRootRef.child('systemSettings/classMilestones/' + clsKey).set(null);
+        showToast('已結束班級目標', `${className} 全班目標已關閉。`, 'info');
+      } catch (err) {}
     }
 
     // ========================================================
@@ -19677,6 +20306,9 @@ function publishEvoEdges() {
           updates[base + 'coins'] = Number(cur.coins) || 0;
           updates[base + 'exp'] = Number(cur.exp) || 0;
           updates[base + 'statPool'] = Number(cur.statPool) || 0;
+          const egPatch = typeof buildWeeklyAndMilestonePatch === 'function' ? buildWeeklyAndMilestonePatch(cur, 'quiz', 1) : {};
+          if (egPatch.weeklyPass) updates[base + 'weeklyPass'] = egPatch.weeklyPass;
+          if (egPatch.milestoneContrib) updates[base + 'milestoneContrib'] = egPatch.milestoneContrib;
         }
         return dbRootRef.update(updates).then(() => {
           const norm = rememberDailyTrialStudent(st.id, cur) || st;
@@ -21319,6 +21951,7 @@ function publishEvoEdges() {
     // ========================================================
     function renderTeacherClassKpi(myStudents) {
       const bar = document.getElementById('teacherClassKpiBar');
+      if (typeof renderTeacherClassMilestone === 'function') renderTeacherClassMilestone(myStudents);
       if (!bar) return;
       const total = myStudents.length;
       if (!total) {
@@ -25661,6 +26294,9 @@ function teacherToggleClassSpy(studentId, event) {
               statPool: (Number(st.statPool) || 0) + qExp,
               coins: (Number(st.coins) || 0) + qCoins
             };
+            if (typeof buildWeeklyAndMilestonePatch === 'function') {
+              Object.assign(quizPatch, buildWeeklyAndMilestonePatch(st, 'quiz', 1));
+            }
             if (qAttacks > 0) quizPatch.attackQuota = (Number(st.attackQuota) || 0) + qAttacks;
             patchStudentAtomic(st.id, quizPatch);
             reduceStudentPenalty(studentSaveKey(st));
@@ -26764,7 +27400,8 @@ function startStudentExamTimer() {
         }
       }
       const rebirthMultiplier = 1 + ((st.rebirthCount || 0) * 0.1);
-      dmg = Math.max(1, Math.round(dmg * rebirthMultiplier * territoryDamageMultiplier(st, bossClass, 'boss')));
+      const endgameMult = typeof endgameDamageMultiplier === 'function' ? endgameDamageMultiplier(st) : 1;
+      dmg = Math.max(1, Math.round(dmg * rebirthMultiplier * endgameMult * territoryDamageMultiplier(st, bossClass, 'boss')));
       const bossHit = attributeStrike(dmg, myDigi.type, tcDigi.type);
       dmg = bossHit.damage;
       const bossExp = Math.round(15 * territoryExpMultiplier(st, bossClass));
@@ -26789,6 +27426,11 @@ function startStudentExamTimer() {
       bossUpdates[`students/${base.key}/attackQuota`] = newQuota;
       bossUpdates[`students/${base.key}/exp`] = base.exp + bossExp;
       bossUpdates[`students/${base.key}/statPool`] = Math.floor(Number(st.statPool) || 0) + bossExp;
+      if (typeof buildWeeklyAndMilestonePatch === 'function') {
+        const bEg = buildWeeklyAndMilestonePatch(st, 'battle', 1);
+        if (bEg.weeklyPass) bossUpdates[`students/${base.key}/weeklyPass`] = bEg.weeklyPass;
+        if (bEg.milestoneContrib) bossUpdates[`students/${base.key}/milestoneContrib`] = bEg.milestoneContrib;
+      }
       bossUpdates[`students/${base.key}/hp`] = counterHp;
       bossUpdates[`teachers/${tc.id}/hp`] = nextHp;
       if (counterHp <= 0) {
