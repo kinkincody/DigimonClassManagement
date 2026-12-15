@@ -245,6 +245,103 @@
     #worldRaidSheet .question-media-stage { max-height: min(30vh, 240px); }
     @keyframes worldRaidFadeOut { from { opacity: 1; } to { opacity: 0; } }
     .world-raid-fade { animation: worldRaidFadeOut 3s linear forwards; }
+    /* === World Raid W1-W5 Cinematic VFX === */
+    @keyframes wrBossFloat { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-7px) scale(1.025); } }
+    @keyframes wrBossHit { 0% { filter: brightness(2.6) saturate(1.8); transform: translate(0, 0) scale(1.06); } 20% { transform: translate(-10px, 5px) rotate(-2deg); } 45% { transform: translate(9px, -4px) rotate(2deg); } 70% { transform: translate(-5px, 2px); } 100% { filter: none; transform: translate(0, 0) scale(1); } }
+    @keyframes wrLaserShoot { 0% { transform: translate(-50%, 0) rotate(var(--wr-ang, 0deg)) scaleY(0.15); opacity: 0.95; } 45% { transform: translate(-50%, 0) rotate(var(--wr-ang, 0deg)) scaleY(1.1); opacity: 1; } 100% { transform: translate(-50%, 0) rotate(var(--wr-ang, 0deg)) scaleY(1.25); opacity: 0; } }
+    @keyframes wrImpactRing { 0% { transform: translate(-50%, -50%) scale(0.2); opacity: 1; } 100% { transform: translate(-50%, -50%) scale(2.5); opacity: 0; } }
+    @keyframes wrDmgFloat { 0% { transform: translate(-50%, 0) scale(0.7); opacity: 0; } 20% { transform: translate(-50%, -14px) scale(1.15); opacity: 1; } 100% { transform: translate(-50%, -62px) scale(0.95); opacity: 0; } }
+    @keyframes wrSpeedLines { 0% { background-position: 0 0; } 100% { background-position: 240px 240px; } }
+    @keyframes wrGlitchShake { 0%, 100% { transform: translate(0, 0); } 20% { transform: translate(-6px, 3px) skewX(-3deg); } 40% { transform: translate(7px, -4px) skewX(3deg); } 60% { transform: translate(-4px, -2px); } 80% { transform: translate(4px, 3px); } }
+    @keyframes wrCutInSlide { 0% { transform: translateX(-18%) scale(0.88); opacity: 0; } 25% { transform: translateX(0) scale(1.04); opacity: 1; } 85% { transform: translateX(0) scale(1); opacity: 1; } 100% { transform: translateX(6%) scale(1.03); opacity: 0.95; } }
+    @keyframes wrAuraPulse { 0%, 100% { opacity: 0.55; transform: scale(1); } 50% { opacity: 1; transform: scale(1.08); } }
+    @keyframes wrRecoverBeam { 0% { transform: translateY(45%) scaleX(0.7); opacity: 0; } 35% { opacity: 0.95; } 100% { transform: translateY(-45%) scaleX(1.3); opacity: 0; } }
+    @keyframes wrChainSlide { 0% { background-position: 0 0; } 100% { background-position: 80px 0; } }
+    @keyframes wrFinisherSlash { 0% { transform: translate(-50%, -50%) rotate(-24deg) scaleX(0.05); opacity: 1; } 45% { transform: translate(-50%, -50%) rotate(-24deg) scaleX(1.4); opacity: 1; } 100% { transform: translate(-50%, -50%) rotate(-24deg) scaleX(1.8); opacity: 0; } }
+    .wr-stage-wrap {
+      position: relative;
+      background: radial-gradient(circle at 50% 35%, rgba(190, 24, 93, 0.34), rgba(15, 23, 42, 0.96) 65%, #020617 100%);
+      transition: background 0.5s ease;
+    }
+    .wr-stage-wrap.wr-phase-2 {
+      background: radial-gradient(circle at 50% 35%, rgba(168, 85, 247, 0.52), rgba(59, 7, 100, 0.85) 55%, #020617 100%);
+    }
+    .wr-stage-wrap.wr-phase-3 {
+      background: radial-gradient(circle at 50% 35%, rgba(239, 68, 68, 0.65), rgba(127, 29, 29, 0.88) 55%, #020617 100%);
+      box-shadow: inset 0 0 60px rgba(244, 63, 94, 0.55);
+    }
+    .wr-stage-wrap.wr-fever-on {
+      box-shadow: inset 0 0 48px rgba(250, 204, 21, 0.65), 0 0 32px rgba(245, 158, 11, 0.45);
+    }
+    .wr-boss-aura {
+      position: absolute; inset: 8% 15%; border-radius: 9999px; pointer-events: none;
+      background: radial-gradient(circle, rgba(244, 63, 94, 0.38) 0%, rgba(168, 85, 247, 0.16) 48%, transparent 72%);
+      animation: wrAuraPulse 2.4s ease-in-out infinite;
+    }
+    .wr-phase-2 .wr-boss-aura { background: radial-gradient(circle, rgba(192, 132, 252, 0.58) 0%, rgba(217, 70, 239, 0.25) 50%, transparent 72%); animation-duration: 1.5s; }
+    .wr-phase-3 .wr-boss-aura { background: radial-gradient(circle, rgba(239, 68, 68, 0.72) 0%, rgba(251, 146, 60, 0.3) 50%, transparent 72%); animation-duration: 0.9s; }
+    .wr-boss-img { animation: wrBossFloat 3.2s ease-in-out infinite; will-change: transform, filter; }
+    .wr-boss-img.wr-boss-hit { animation: wrBossHit 0.36s ease-out !important; }
+    .wr-laser {
+      position: absolute; bottom: 0; width: 7px; height: 78%; border-radius: 9999px;
+      transform-origin: bottom center; pointer-events: none; z-index: 15;
+      animation: wrLaserShoot 0.46s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      box-shadow: 0 0 18px currentColor, 0 0 34px currentColor;
+    }
+    .wr-laser.is-fever { width: 13px; background: linear-gradient(180deg, #fef08a, #f472b6, #38bdf8, #4ade80) !important; box-shadow: 0 0 28px #fde047, 0 0 48px #38bdf8; }
+    .wr-impact-ring {
+      position: absolute; width: 54px; height: 54px; border-radius: 9999px; border: 4px solid currentColor;
+      pointer-events: none; z-index: 16; animation: wrImpactRing 0.48s ease-out forwards;
+    }
+    .wr-dmg-float {
+      position: absolute; z-index: 18; font-weight: 900; pointer-events: none; white-space: nowrap;
+      text-shadow: 0 2px 10px #000, 0 0 14px currentColor;
+      animation: wrDmgFloat 1.05s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .wr-cutin-bg {
+      position: relative; width: 100%; height: 100%; overflow: hidden;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+    }
+    .wr-cutin-bg::before {
+      content: ''; position: absolute; inset: -40%; pointer-events: none; opacity: 0.35;
+      background: repeating-linear-gradient(-25deg, transparent 0 16px, rgba(255,255,255,0.18) 16px 20px, transparent 20px 44px);
+      animation: wrSpeedLines 0.55s linear infinite;
+    }
+    .wr-cutin-darkness { background: radial-gradient(circle at 50% 45%, #581c87 0%, #1e0836 48%, #020617 100%); }
+    .wr-cutin-death { background: radial-gradient(circle at 50% 45%, #991b1b 0%, #450a0a 48%, #020617 100%); }
+    .wr-cutin-recover { background: radial-gradient(circle at 50% 45%, #065f46 0%, #022c22 50%, #020617 100%); }
+    .wr-cutin-finisher { background: radial-gradient(circle at 50% 45%, #f59e0b 0%, #7c2d12 45%, #020617 100%); }
+    .wr-hazard-tape {
+      position: absolute; left: -10%; right: -10%; height: 34px; display: flex; align-items: center; justify-content: center;
+      font-weight: 900; font-size: 13px; letter-spacing: 0.25em; color: #fef2f2;
+      background: repeating-linear-gradient(45deg, #dc2626 0 20px, #111827 20px 40px);
+      border-top: 2px solid #fca5a5; border-bottom: 2px solid #fca5a5;
+      animation: wrChainSlide 0.8s linear infinite;
+    }
+    .wr-recover-pillar {
+      position: absolute; bottom: 0; width: 16%; height: 120%; border-radius: 9999px; pointer-events: none;
+      background: linear-gradient(180deg, transparent, rgba(52, 211, 153, 0.72), rgba(167, 243, 208, 0.9), transparent);
+      filter: blur(2px); animation: wrRecoverBeam 1.2s ease-out infinite;
+    }
+    .wr-darkness-locked {
+      background: radial-gradient(circle at 50% 50%, #1e0638 0%, #05010a 75%) !important;
+      border: 2px solid rgba(192, 132, 252, 0.75) !important;
+      box-shadow: inset 0 0 36px rgba(147, 51, 234, 0.65) !important;
+      color: transparent !important;
+      position: relative;
+    }
+    .wr-darkness-locked::after {
+      content: '🌑 黑暗領域封鎖題目中！憑記憶作答！ / DARKNESS ZONE ACTIVE!';
+      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+      padding: 12px; text-align: center; font-size: 14px; font-weight: 900; color: #e9d5ff;
+      text-shadow: 0 0 14px #a855f7; pointer-events: none;
+    }
+    .wr-finisher-slash {
+      position: absolute; left: 50%; top: 50%; width: 140%; height: 14px;
+      background: linear-gradient(90deg, transparent, #fff, #fde047, #fff, transparent);
+      box-shadow: 0 0 36px #fde047, 0 0 64px #fff;
+      animation: wrFinisherSlash 0.85s ease-out forwards;
+    }
     #modalReviveQuiz { z-index: 100040; }
     #modalDailyTrial { z-index: 100010; }
     #toastContainer { z-index: 100060; }
@@ -9750,15 +9847,52 @@ function reduceWorldRaidAnswer(raid, student, submission, now, nextIndex) {
     row.damage = (Number(row.damage) || 0) + 1;
     next.correctTotal = (Number(next.correctTotal) || 0) + 1;
     next.hp = Math.max(0, (Number(next.hp) || 0) - 1);
-    if (next.hp <= 0) next.status = 'won';
+    const feverWin = Number(next.feverWindowAt) || 0;
+    let feverCnt = Number(next.feverCount) || 0;
+    if (!feverWin || now - feverWin > 12000) {
+      next.feverWindowAt = now;
+      feverCnt = 1;
+    } else {
+      feverCnt += 1;
+    }
+    if (feverCnt >= 6 && now >= (Number(next.feverUntil) || 0)) {
+      next.feverUntil = now + 15000;
+      next.feverCount = 0;
+      next.feverWindowAt = now;
+    } else {
+      next.feverCount = feverCnt;
+    }
+    const isFever = now < (Number(next.feverUntil) || 0);
+    const digiObj = (typeof DIGIMON_DB !== 'undefined' && student.currentDigiId) ? DIGIMON_DB[student.currentDigiId] : null;
+    const hitSeq = (Number(next.hitSeq) || 0) + 1;
+    next.hitSeq = hitSeq;
+    const hitItem = {
+      seq: hitSeq,
+      id: key,
+      name: student.name || row.name || key,
+      digiName: digiObj ? digiObj.name : '',
+      type: digiObj ? (digiObj.type || 'Free') : 'Free',
+      isFever: isFever,
+      at: now
+    };
+    const prevHits = Array.isArray(next.recentHits) ? next.recentHits.slice(-4) : [];
+    prevHits.push(hitItem);
+    next.recentHits = prevHits;
+    next.lastHit = hitItem;
+    if (next.hp <= 0) {
+      next.status = 'won';
+      next.finalBlow = { id: key, name: hitItem.name, digiName: hitItem.digiName, digiId: student.currentDigiId || '', at: now };
+    }
   } else {
     row.wrong = (Number(row.wrong) || 0) + 1;
     row.lockUntil = now + 30000;
     row.missIndex = index;
     next.wrongTotal = (Number(next.wrongTotal) || 0) + 1;
     if (next.wrongTotal % 10 === 0) {
-      const goal = Math.max(1, Number(next.goal) || 1);
-      next.hp = Math.min(goal, (Number(next.hp) || 0) + goal * 0.1);
+      if (next.wrongHealEnabled !== false) {
+        const goal = Math.max(1, Number(next.goal) || 1);
+        next.hp = Math.min(goal, (Number(next.hp) || 0) + goal * 0.1);
+      }
       next.skillCharges = (Number(next.skillCharges) || 0) + 1;
     }
   }
@@ -9917,12 +10051,177 @@ function worldRaidViewKey(raid, studentId) {
 let worldRaidBlackoutMark = '';
 let worldRaidBlackoutTimer = 0;
 
+let worldRaidSfxMuted = false;
+let worldRaidSfxCtx = null;
+let worldRaidSeenHitSeq = 0;
+let worldRaidSeenFeverUntil = 0;
+let worldRaidSeenWinKey = '';
+
+function toggleWorldRaidSfx() {
+  worldRaidSfxMuted = !worldRaidSfxMuted;
+  const btn = document.getElementById('btnWorldRaidSfx');
+  if (btn) btn.textContent = worldRaidSfxMuted ? '🔇 靜音 / Muted' : '🔊 音效 / SFX';
+  if (!worldRaidSfxMuted) playWorldRaidSfx('laser');
+}
+
+function playWorldRaidSfx(kind) {
+  if (worldRaidSfxMuted) return;
+  try {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    if (!worldRaidSfxCtx) worldRaidSfxCtx = new Ctx();
+    if (worldRaidSfxCtx.state === 'suspended') worldRaidSfxCtx.resume().catch(() => {});
+    const now = worldRaidSfxCtx.currentTime;
+    const tone = (freq, dur, type, vol, startOff, endFreq) => {
+      const osc = worldRaidSfxCtx.createOscillator();
+      const g = worldRaidSfxCtx.createGain();
+      osc.type = type || 'sawtooth';
+      osc.frequency.setValueAtTime(freq, now + (startOff || 0));
+      if (endFreq) osc.frequency.exponentialRampToValueAtTime(Math.max(30, endFreq), now + (startOff || 0) + dur);
+      g.gain.setValueAtTime(vol || 0.12, now + (startOff || 0));
+      g.gain.exponentialRampToValueAtTime(0.001, now + (startOff || 0) + dur);
+      osc.connect(g);
+      g.connect(worldRaidSfxCtx.destination);
+      osc.start(now + (startOff || 0));
+      osc.stop(now + (startOff || 0) + dur + 0.02);
+    };
+    if (kind === 'laser') {
+      tone(920, 0.14, 'sawtooth', 0.11, 0, 260);
+      tone(1320, 0.1, 'triangle', 0.08, 0.04, 480);
+    } else if (kind === 'fever') {
+      [523, 659, 784, 1046, 1318].forEach((f, i) => tone(f, 0.18, 'square', 0.1, i * 0.07));
+    } else if (kind === 'darkness') {
+      tone(180, 0.65, 'sawtooth', 0.16, 0, 48);
+      tone(120, 0.55, 'square', 0.1, 0.12, 42);
+    } else if (kind === 'death') {
+      tone(420, 0.25, 'square', 0.15, 0, 140);
+      tone(220, 0.5, 'sawtooth', 0.16, 0.18, 55);
+      tone(660, 0.2, 'triangle', 0.12, 0.42, 180);
+    } else if (kind === 'recover') {
+      [392, 523, 659, 784, 988].forEach((f, i) => tone(f, 0.22, 'sine', 0.12, i * 0.08));
+    } else if (kind === 'finisher') {
+      tone(140, 0.45, 'sawtooth', 0.18, 0, 38);
+      [523, 659, 784, 1046, 1568].forEach((f, i) => tone(f, 0.28, 'triangle', 0.13, 0.25 + i * 0.09));
+    }
+  } catch (err) {}
+}
+
+function worldRaidAttrColor(type) {
+  const t = String(type || '').toLowerCase();
+  if (t === 'vaccine' || t === '疫苗') return '#38bdf8';
+  if (t === 'virus' || t === '病毒') return '#c084fc';
+  if (t === 'data' || t === '數據' || t === '数据') return '#4ade80';
+  return '#fbbf24';
+}
+
+function spawnWorldRaidHitFx(hit) {
+  const stage = document.getElementById('worldRaidBossStage');
+  const bossImg = document.getElementById('worldRaidBossImg');
+  if (!stage || !hit) return;
+  const color = hit.isFever ? '#fde047' : worldRaidAttrColor(hit.type);
+  const startX = 18 + Math.random() * 64;
+  const angle = (50 - startX) * 0.72;
+  const laser = document.createElement('div');
+  laser.className = 'wr-laser' + (hit.isFever ? ' is-fever' : '');
+  laser.style.left = startX + '%';
+  laser.style.background = 'linear-gradient(180deg, #ffffff, ' + color + ')';
+  laser.style.color = color;
+  laser.style.setProperty('--wr-ang', angle.toFixed(1) + 'deg');
+  stage.appendChild(laser);
+  setTimeout(() => laser.remove(), 480);
+
+  const ring = document.createElement('div');
+  ring.className = 'wr-impact-ring';
+  ring.style.left = (44 + Math.random() * 12) + '%';
+  ring.style.top = (36 + Math.random() * 16) + '%';
+  ring.style.color = color;
+  stage.appendChild(ring);
+  setTimeout(() => ring.remove(), 500);
+
+  const tag = document.createElement('div');
+  tag.className = 'wr-dmg-float ' + (hit.isFever ? 'text-xl sm:text-2xl' : 'text-sm sm:text-lg');
+  tag.style.left = (28 + Math.random() * 44) + '%';
+  tag.style.top = (28 + Math.random() * 24) + '%';
+  tag.style.color = color;
+  tag.textContent = (hit.isFever ? '🌈 FEVER! ' : '⚡ ') + (hit.name || 'Tamer') + ' -1';
+  stage.appendChild(tag);
+  setTimeout(() => tag.remove(), 1100);
+
+  if (bossImg) {
+    bossImg.classList.remove('wr-boss-hit');
+    void bossImg.offsetWidth;
+    bossImg.classList.add('wr-boss-hit');
+  }
+}
+
+function syncWorldRaidLiveFx(raid) {
+  if (!raid) return;
+  const stageWrap = document.getElementById('worldRaidBoss');
+  const pct = worldRaidHpPercent(raid);
+  const isFever = syncedNow() < (Number(raid.feverUntil) || 0);
+  if (stageWrap) {
+    stageWrap.classList.toggle('wr-phase-2', pct <= 50 && pct > 20);
+    stageWrap.classList.toggle('wr-phase-3', pct <= 20);
+    stageWrap.classList.toggle('wr-fever-on', isFever);
+  }
+  const feverBanner = document.getElementById('worldRaidFeverBanner');
+  if (feverBanner) {
+    const leftSec = Math.max(0, Math.ceil(((Number(raid.feverUntil) || 0) - syncedNow()) / 1000));
+    feverBanner.classList.toggle('hidden', !isFever);
+    if (isFever) feverBanner.textContent = '🔥 全班連擊狂熱 FEVER MODE! (' + leftSec + 's) 🔥';
+  }
+  const phaseBadge = document.getElementById('worldRaidPhaseBadge');
+  if (phaseBadge) {
+    if (pct <= 20) {
+      phaseBadge.textContent = '💀 末日狂暴階段 / DOOMSDAY (<20%)';
+      phaseBadge.className = 'inline-block rounded-full bg-rose-600/90 px-2.5 py-0.5 text-[10px] font-black text-white animate-pulse';
+    } else if (pct <= 50) {
+      phaseBadge.textContent = '⚡ 暗黑覺醒階段 / ENRAGED (<50%)';
+      phaseBadge.className = 'inline-block rounded-full bg-fuchsia-700/90 px-2.5 py-0.5 text-[10px] font-black text-fuchsia-100';
+    } else {
+      phaseBadge.textContent = '👹 世界首領戰 / WORLD BOSS';
+      phaseBadge.className = 'inline-block rounded-full bg-slate-800/90 px-2.5 py-0.5 text-[10px] font-black text-rose-200';
+    }
+  }
+  if (isFever && Number(raid.feverUntil) > worldRaidSeenFeverUntil) {
+    worldRaidSeenFeverUntil = Number(raid.feverUntil);
+    playWorldRaidSfx('fever');
+  }
+  const seq = Number(raid.hitSeq) || 0;
+  if (seq > worldRaidSeenHitSeq) {
+    const prev = worldRaidSeenHitSeq;
+    worldRaidSeenHitSeq = seq;
+    if (prev > 0) {
+      const hits = Array.isArray(raid.recentHits) ? raid.recentHits.filter(h => h && Number(h.seq) > prev) : (raid.lastHit ? [raid.lastHit] : []);
+      hits.slice(-4).forEach((h, i) => setTimeout(() => spawnWorldRaidHitFx(h), i * 85));
+      if (hits.length) playWorldRaidSfx('laser');
+    }
+  } else if (seq === 0) {
+    worldRaidSeenHitSeq = 0;
+  }
+  const deathCd = document.getElementById('wrDeathCountdown');
+  if (deathCd && raid.skillPopup && raid.skillPopup.skill === 'death') {
+    const left = Math.max(0, Math.ceil(((Number(raid.skillPopup.at) || 0) + (Number(raid.skillPopup.ms) || 0) - syncedNow()) / 1000));
+    deathCd.textContent = left + 's';
+  }
+}
+
 function worldRaidPlaceCard(raid, place, prize) {
   const places = worldRaidPlacements(raid);
   const id = Object.keys(places).find(key => places[key] === place);
   const ranked = worldRaidRanking(raid).find(item => String(item.id).toLowerCase() === String(id || '').toLowerCase());
-  const tone = place === 1 ? 'border-amber-300 bg-amber-300/15' : 'border-slate-600 bg-slate-900';
-  return '<article class="rounded-3xl border-2 ' + tone + ' p-4"><p class="text-sm font-black text-amber-200">第 ' + place + ' 名 / ' + place + '</p><p class="mt-1 break-words text-3xl font-black text-white">' + escapeHtml(ranked ? ranked.name : '—') + '</p><p class="mt-2 text-sm leading-relaxed text-slate-200">' + prize + '</p></article>';
+  const st = ranked && appData.students ? (appData.students[ranked.id] || appData.students[String(ranked.id).toLowerCase()]) : null;
+  const digi = st && typeof DIGIMON_DB !== 'undefined' ? (DIGIMON_DB[st.currentDigiId] || DIGIMON_DB.agumon) : null;
+  const avatar = digi
+    ? (typeof renderDigimonVisual === 'function'
+      ? '<div class="mx-auto my-2 h-24 w-24">' + renderDigimonVisual(digi, 'h-24 w-24 object-contain', { mode: 'full' }) + '</div>'
+      : '<img src="' + digi.img + '" alt="" class="mx-auto my-2 h-24 w-24 object-contain">')
+    : '';
+  const medal = place === 1 ? '🥇 第 1 名 / 1st' : (place === 2 ? '🥈 第 2 名 / 2nd' : '🥉 第 3 名 / 3rd');
+  const tone = place === 1
+    ? 'border-amber-300 bg-gradient-to-b from-amber-500/25 to-slate-900 shadow-[0_0_28px_rgba(251,191,36,0.3)]'
+    : (place === 2 ? 'border-slate-300/80 bg-slate-900/95' : 'border-amber-700/80 bg-slate-900/95');
+  return '<article class="rounded-3xl border-2 ' + tone + ' p-4 flex flex-col items-center"><p class="text-sm font-black text-amber-200">' + medal + '</p>' + avatar + '<p class="mt-1 break-words text-2xl sm:text-3xl font-black text-white">' + escapeHtml(ranked ? ranked.name : '—') + '</p><p class="mt-1 text-xs text-cyan-200">' + escapeHtml(digi ? digi.name : '') + '</p><p class="mt-2 text-sm font-bold leading-relaxed text-amber-100">' + prize + '</p></article>';
 }
 
 function worldRaidOutcomeText(status) {
@@ -9943,10 +10242,15 @@ function worldRaidEndingHtml(raid) {
     return worldRaidPlaceCard(raid, place, '傷害 Damage ' + (ranked ? worldRaidDamagePercent(ranked.damage, goal) : '0%'));
   };
   if (raid.status === 'won') {
-    return '<div class="flex min-h-full flex-col items-center bg-slate-950 px-4 py-6 text-center">'
-      + '<img src="./images/Apocalymon_Win.png" alt="Apocalymon" class="max-h-[42vh] w-full object-contain object-top" onerror="this.remove()">'
-      + '<h2 class="mt-3 text-4xl font-black text-amber-200">勝利 / Victory</h2>'
-      + '<p class="mt-2 text-xl font-black text-white">這次不發獎勵<br>No reward is given</p>'
+    const fb = raid.finalBlow && raid.finalBlow.name
+      ? '<div class="mt-3 rounded-2xl border-2 border-yellow-300 bg-gradient-to-r from-amber-500/30 via-yellow-400/20 to-orange-500/30 px-5 py-2.5 shadow-[0_0_28px_rgba(250,204,21,0.45)]"><p class="text-xs font-black tracking-widest text-yellow-200">⚡ 最後一擊終結者 / FINAL BLOW HERO</p><p class="text-2xl sm:text-3xl font-black text-white">' + escapeHtml(raid.finalBlow.name) + (raid.finalBlow.digiName ? ' · ' + escapeHtml(raid.finalBlow.digiName) : '') + '</p></div>'
+      : '';
+    return '<div class="relative flex min-h-full flex-col items-center bg-gradient-to-b from-amber-950/60 via-slate-950 to-slate-950 px-4 py-6 text-center overflow-hidden">'
+      + '<div class="wr-finisher-slash pointer-events-none"></div>'
+      + '<img src="./images/Apocalymon_Win.png" alt="Apocalymon" class="max-h-[34vh] w-full object-contain object-top drop-shadow-[0_0_28px_rgba(251,191,36,0.5)]" onerror="this.remove()">'
+      + '<h2 class="mt-2 text-4xl sm:text-5xl font-black text-amber-200 drop-shadow">🏆 討伐成功 / VICTORY!</h2>'
+      + fb
+      + '<p class="mt-2 text-sm font-bold text-slate-300">這次不發獎勵 / No reward is given</p>'
       + '<div class="mt-4 grid w-full max-w-4xl grid-cols-1 gap-3 sm:grid-cols-3">'
       + placeLine(1) + placeLine(2) + placeLine(3)
       + '</div>' + back + '</div>';
@@ -9972,6 +10276,15 @@ function paintWorldRaidEnding(raid) {
   ending.dataset.key = key;
   ending.classList.remove('hidden');
   ending.innerHTML = worldRaidEndingHtml(raid);
+  const winId = raid.classKey + '@' + (raid.startedAt || 0);
+  if (raid.status === 'won' && worldRaidSeenWinKey !== winId) {
+    worldRaidSeenWinKey = winId;
+    playWorldRaidSfx('finisher');
+    if (typeof confetti === 'function') {
+      confetti({ particleCount: 160, spread: 105, origin: { y: 0.5 } });
+      setTimeout(() => confetti({ particleCount: 100, spread: 130, origin: { y: 0.35 } }), 350);
+    }
+  }
 }
 
 function paintWorldRaidSkillPop(raid) {
@@ -9990,8 +10303,39 @@ function paintWorldRaidSkillPop(raid) {
   if (pop.dataset.key === key) return;
   pop.dataset.key = key;
   pop.classList.remove('hidden');
-  const fade = info.skill === 'darkness' ? 'world-raid-fade ' : '';
-  pop.innerHTML = '<div class="' + fade + 'flex h-full w-full flex-col items-center justify-center bg-slate-950 px-6 text-center"><img src="' + info.img + '" alt="" class="max-h-[70vh] w-full object-contain object-top" onerror="this.remove()"><p class="mt-4 text-4xl font-black text-white sm:text-6xl">' + escapeHtml(info.name || '') + '</p></div>';
+  playWorldRaidSfx(info.skill);
+  if (info.skill === 'darkness') {
+    pop.innerHTML = '<div class="wr-cutin-bg wr-cutin-darkness world-raid-fade px-6">'
+      + '<div style="animation:wrGlitchShake 0.45s ease-in-out infinite" class="relative z-10 flex flex-col items-center">'
+      + '<span class="rounded-full border border-fuchsia-300/80 bg-fuchsia-950/80 px-4 py-1 text-xs font-black tracking-[0.25em] text-fuchsia-200">⚠️ BOSS ULTIMATE SKILL</span>'
+      + '<img src="' + info.img + '" alt="" class="mt-3 max-h-[56vh] w-full object-contain drop-shadow-[0_0_45px_rgba(192,132,252,0.95)]" onerror="this.remove()">'
+      + '<p class="mt-3 text-4xl sm:text-6xl font-black text-fuchsia-100 drop-shadow-[0_0_24px_#c084fc]">🌑 黑暗領域 / DARKNESS ZONE</p>'
+      + '<p class="mt-2 text-sm sm:text-lg font-black text-purple-200">接下來 3 題將於 3 秒後陷入暗影封鎖！ / Next 3 questions black out after 3s!</p>'
+      + '</div></div>';
+  } else if (info.skill === 'death') {
+    const leftSec = Math.max(1, Math.ceil((until - syncedNow()) / 1000));
+    pop.innerHTML = '<div class="wr-cutin-bg wr-cutin-death px-6">'
+      + '<div class="wr-hazard-tape" style="top:10%">⚠️ DEATH EVOLUTION · SYSTEM FROZEN · 死亡進化封鎖中 ⚠️</div>'
+      + '<div class="wr-hazard-tape" style="bottom:10%">⚠️ ALL TAMERS LOCKED · 10s FREEZE · 全班凍結中 ⚠️</div>'
+      + '<div style="animation:wrCutInSlide 0.55s ease-out both" class="relative z-10 flex flex-col items-center">'
+      + '<img src="' + info.img + '" alt="" class="max-h-[48vh] w-full object-contain drop-shadow-[0_0_48px_rgba(239,68,68,0.95)]" onerror="this.remove()">'
+      + '<p class="mt-2 text-4xl sm:text-6xl font-black text-rose-100 drop-shadow-[0_0_24px_#ef4444]">💀 死亡進化 / DEATH EVOLUTION</p>'
+      + '<div id="wrDeathCountdown" class="mt-3 rounded-2xl border-2 border-rose-300 bg-rose-950/90 px-6 py-2 font-mono text-4xl sm:text-5xl font-black text-yellow-300 animate-pulse">' + leftSec + 's</div>'
+      + '</div></div>';
+  } else if (info.skill === 'recover') {
+    pop.innerHTML = '<div class="wr-cutin-bg wr-cutin-recover px-6">'
+      + '<div class="wr-recover-pillar" style="left:12%;animation-delay:0s"></div>'
+      + '<div class="wr-recover-pillar" style="left:42%;animation-delay:0.25s"></div>'
+      + '<div class="wr-recover-pillar" style="left:72%;animation-delay:0.5s"></div>'
+      + '<div style="animation:wrCutInSlide 0.55s ease-out both" class="relative z-10 flex flex-col items-center">'
+      + '<span class="rounded-full border border-emerald-300 bg-emerald-950/80 px-4 py-1 text-xs font-black tracking-[0.25em] text-emerald-200">💚 BOSS REGENERATION</span>'
+      + '<img src="' + info.img + '" alt="" class="mt-3 max-h-[50vh] w-full object-contain drop-shadow-[0_0_45px_rgba(52,211,153,0.95)]" onerror="this.remove()">'
+      + '<p class="mt-3 text-4xl sm:text-6xl font-black text-emerald-200 drop-shadow-[0_0_24px_#10b981]">💚 +20% HP 暗黑再生！</p>'
+      + '<p class="mt-1 text-base sm:text-xl font-black text-emerald-100">Apocalymon 吸收暗黑數據回復 20% 生命！ / Recovered 20% HP!</p>'
+      + '</div></div>';
+  } else {
+    pop.innerHTML = '<div class="wr-cutin-bg bg-slate-950 px-6"><img src="' + info.img + '" alt="" class="max-h-[70vh] w-full object-contain object-top" onerror="this.remove()"><p class="mt-4 text-4xl font-black text-white sm:text-6xl">' + escapeHtml(info.name || '') + '</p></div>';
+  }
 }
 
 function paintWorldRaidSkillButtons(raid) {
@@ -9999,6 +10343,36 @@ function paintWorldRaidSkillButtons(raid) {
   const live = !!(raid && raid.status === 'live');
   document.querySelectorAll('[data-raid-charges]').forEach(el => { el.textContent = '技能次數 / Skill uses ' + charges; });
   document.querySelectorAll('[data-raid-skill]').forEach(btn => { btn.disabled = !live || charges < 1; });
+  const wrongHealOn = !raid || raid.wrongHealEnabled !== false;
+  document.querySelectorAll('[data-raid-wrongheal-btn]').forEach(btn => {
+    btn.textContent = wrongHealOn ? '🩺 每 10 錯補血：開啟 / 10-Wrong Heal: ON' : '🚫 每 10 錯補血：關閉 / 10-Wrong Heal: OFF';
+    btn.className = 'min-h-11 rounded-xl px-3 text-xs font-black border ' + (wrongHealOn ? 'bg-emerald-950/80 border-emerald-400 text-emerald-200' : 'bg-slate-900 border-slate-600 text-slate-300');
+  });
+}
+
+function teacherToggleWorldRaidWrongHeal() {
+  if (!currentUser || currentUser.role !== 'teacher') return;
+  const raid = teacherWorldRaid();
+  const setupChk = document.getElementById('worldRaidWrongHealToggle');
+  if (!raid || raid.status !== 'live') {
+    if (setupChk) setupChk.checked = !setupChk.checked;
+    return;
+  }
+  const nextVal = raid.wrongHealEnabled === false;
+  if (setupChk) setupChk.checked = nextVal;
+  raidTransaction(raid.classKey, cur => {
+    if (!cur || cur.status !== 'live') return null;
+    cur.wrongHealEnabled = nextVal;
+    return cur;
+  }, () => {
+    worldRaidPaintKey = '';
+    teacherRaidPaintKey = '';
+    paintWorldRaidOverlay();
+    paintTeacherWorldRaid();
+  });
+  raid.wrongHealEnabled = nextVal;
+  paintWorldRaidNumbers();
+  paintWorldRaidSkillButtons(raid);
 }
 
 function armWorldRaidQuestionBlackout(raid) {
@@ -10016,9 +10390,8 @@ function armWorldRaidQuestionBlackout(raid) {
     worldRaidBlackoutTimer = 0;
     const live = document.getElementById('worldRaidQuestion');
     if (!live) return;
-    live.style.color = '#000';
-    live.style.background = '#000';
-    live.querySelectorAll('.question-media, img, canvas').forEach(node => { node.style.visibility = 'hidden'; });
+    live.classList.add('wr-darkness-locked');
+    live.querySelectorAll('.question-media, img, canvas, p').forEach(node => { node.style.visibility = 'hidden'; });
   }, 3000);
 }
 
@@ -10027,6 +10400,7 @@ function paintWorldRaidPresentation(raid) {
   paintWorldRaidSkillPop(raid);
   paintWorldRaidSkillButtons(raid);
   armWorldRaidQuestionBlackout(raid);
+  syncWorldRaidLiveFx(raid);
 }
 
 function applyWorldRaidSkill(cur, skill, now) {
@@ -10043,9 +10417,7 @@ function applyWorldRaidSkill(cur, skill, now) {
   } else if (skill === 'recover') {
     const goal = Math.max(1, Number(next.goal) || 1);
     next.hp = Math.min(goal, (Number(next.hp) || 0) + goal * 0.2);
-    const pop = next.skillPopup;
-    const until = pop ? (Number(pop.at) || 0) + (Number(pop.ms) || 0) : 0;
-    if (!pop || now >= until) next.skillPopup = null;
+    next.skillPopup = { skill: 'recover', name: '暗黑再生 +20% HP / Dark Recover', img: './images/Apocalymon.png', at: now, ms: 2600 };
   } else return null;
   return next;
 }
@@ -10066,7 +10438,7 @@ function teacherCastWorldRaidSkill(skill) {
   });
   if (!appData.worldRaids) appData.worldRaids = {};
   appData.worldRaids[raid.classKey] = optimistic;
-  if (skill === 'darkness' || skill === 'death') worldRaidTeacherScreen = true;
+  if (skill === 'darkness' || skill === 'death' || skill === 'recover') worldRaidTeacherScreen = true;
   worldRaidPaintKey = '';
   teacherRaidPaintKey = '';
   paintWorldRaidOverlay();
@@ -10074,16 +10446,30 @@ function teacherCastWorldRaidSkill(skill) {
 }
 
 function worldRaidSkillControls() {
-  return '<p data-raid-charges class="text-xs font-black text-fuchsia-200">技能次數 / Skill uses 0</p>'
-    + '<div class="grid grid-cols-1 gap-2">'
-    + '<button data-raid-skill="darkness" type="button" onclick="teacherCastWorldRaidSkill(\'darkness\')" class="min-h-12 rounded-xl bg-fuchsia-700 text-xs font-black text-white disabled:opacity-40">黑暗領域 / Darkness Zone</button>'
-    + '<button data-raid-skill="death" type="button" onclick="teacherCastWorldRaidSkill(\'death\')" class="min-h-12 rounded-xl bg-rose-800 text-xs font-black text-white disabled:opacity-40">死亡進化 / Death Evolution</button>'
-    + '<button data-raid-skill="recover" type="button" onclick="teacherCastWorldRaidSkill(\'recover\')" class="min-h-12 rounded-xl bg-emerald-700 text-xs font-black text-white disabled:opacity-40">回復 20% HP / Recover</button>'
+  return '<div class="flex flex-wrap items-center justify-between gap-2"><p data-raid-charges class="text-xs font-black text-fuchsia-200">技能次數 / Skill uses 0</p><button type="button" data-raid-wrongheal-btn onclick="teacherToggleWorldRaidWrongHeal()" class="min-h-11 rounded-xl px-3 text-xs font-black border bg-emerald-950/80 border-emerald-400 text-emerald-200">🩺 每 10 錯補血：開啟 / 10-Wrong Heal: ON</button></div>'
+    + '<div class="grid grid-cols-1 sm:grid-cols-3 gap-2">'
+    + '<button data-raid-skill="darkness" type="button" onclick="teacherCastWorldRaidSkill(\'darkness\')" class="min-h-12 rounded-xl bg-fuchsia-700 text-xs font-black text-white disabled:opacity-40">🌑 黑暗領域 / Darkness Zone</button>'
+    + '<button data-raid-skill="death" type="button" onclick="teacherCastWorldRaidSkill(\'death\')" class="min-h-12 rounded-xl bg-rose-800 text-xs font-black text-white disabled:opacity-40">💀 死亡進化 / Death Evolution</button>'
+    + '<button data-raid-skill="recover" type="button" onclick="teacherCastWorldRaidSkill(\'recover\')" class="min-h-12 rounded-xl bg-emerald-700 text-xs font-black text-white disabled:opacity-40">💚 回復 20% HP / Recover</button>'
     + '</div>';
 }
 
 function raidBossStage(raid, pct) {
-  return '<section id="worldRaidBoss" class="flex min-h-0 flex-col overflow-hidden bg-slate-950"><div class="relative min-h-0 flex-1"><i class="fa-solid fa-skull pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-7xl text-rose-300/70"></i><img src="./images/Apocalymon.png" alt="Apocalymon" class="absolute inset-0 h-full w-full object-contain object-top" onerror="this.remove()"></div><div class="shrink-0 px-4 pb-3 pt-2"><h2 class="text-2xl font-black leading-none text-rose-100">Apocalymon</h2><p class="mt-1 text-[11px] text-slate-300">世界首領 / World Raid · ' + escapeHtml(raid.classId || '') + '</p><div class="relative mt-2 h-9 overflow-hidden rounded-full border border-rose-300/80 bg-slate-950"><div id="worldRaidHpBar" class="h-full bg-rose-500" style="width:' + pct + '%"></div><p id="worldRaidHpText" class="absolute inset-0 flex items-center justify-center text-sm font-black tracking-wide text-white">' + pct + '%</p></div><p id="worldRaidWrongMeter" class="mt-1 text-[11px] text-rose-200"></p></div></section>';
+  const phaseCls = pct <= 20 ? ' wr-phase-3' : (pct <= 50 ? ' wr-phase-2' : '');
+  const feverCls = syncedNow() < (Number(raid && raid.feverUntil) || 0) ? ' wr-fever-on' : '';
+  return '<section id="worldRaidBoss" class="wr-stage-wrap' + phaseCls + feverCls + ' flex min-h-0 flex-col overflow-hidden">'
+    + '<div id="worldRaidBossStage" class="relative min-h-0 flex-1 overflow-hidden">'
+    + '<div class="wr-boss-aura"></div>'
+    + '<button id="btnWorldRaidSfx" type="button" onclick="toggleWorldRaidSfx()" class="absolute right-2 top-2 z-20 rounded-xl border border-slate-600/80 bg-slate-950/80 px-2.5 py-1 text-[11px] font-black text-amber-200">' + (worldRaidSfxMuted ? '🔇 靜音 / Muted' : '🔊 音效 / SFX') + '</button>'
+    + '<div id="worldRaidFeverBanner" class="hidden absolute left-1/2 top-2 z-20 -translate-x-1/2 rounded-full border border-yellow-300 bg-gradient-to-r from-amber-500 via-yellow-400 to-orange-500 px-3 py-1 text-[11px] font-black text-slate-950 shadow-[0_0_20px_#fde047] whitespace-nowrap">🔥 FEVER MODE!</div>'
+    + '<i class="fa-solid fa-skull pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-7xl text-rose-300/40"></i>'
+    + '<img id="worldRaidBossImg" src="./images/Apocalymon.png" alt="Apocalymon" class="wr-boss-img absolute inset-0 h-full w-full object-contain object-top" onerror="this.remove()">'
+    + '</div>'
+    + '<div class="shrink-0 px-4 pb-3 pt-2 bg-slate-950/75 border-t border-rose-500/30">'
+    + '<div class="flex flex-wrap items-center justify-between gap-2"><h2 class="text-2xl font-black leading-none text-rose-100">Apocalymon</h2><span id="worldRaidPhaseBadge" class="inline-block rounded-full bg-slate-800/90 px-2.5 py-0.5 text-[10px] font-black text-rose-200">👹 世界首領戰 / WORLD BOSS</span></div>'
+    + '<p class="mt-1 text-[11px] text-slate-300">世界首領 / World Raid · ' + escapeHtml(raid.classId || '') + '</p>'
+    + '<div class="relative mt-2 h-9 overflow-hidden rounded-full border border-rose-300/80 bg-slate-950"><div id="worldRaidHpBar" class="h-full bg-gradient-to-r from-rose-600 via-red-500 to-amber-500 transition-all duration-300" style="width:' + pct + '%"></div><p id="worldRaidHpText" class="absolute inset-0 flex items-center justify-center text-sm font-black tracking-wide text-white drop-shadow">' + pct + '%</p></div>'
+    + '<p id="worldRaidWrongMeter" class="mt-1 text-[11px] text-rose-200"></p></div></section>';
 }
 
 let worldRaidTeacherScreen = false;
@@ -10162,10 +10548,16 @@ function paintWorldRaidNumbers() {
   if (meter) {
     const wrongs = Number(raid.wrongTotal) || 0;
     const into = wrongs % 10;
-    meter.textContent = wrongs > 0 && into === 0
-      ? '首領回復了 10% HP。 / The boss recovered 10% HP.'
-      : '全班答錯 ' + wrongs + '。再錯 ' + (10 - into) + ' 次回復 10% HP。 / Class wrong ' + wrongs + '. ' + (10 - into) + ' more wrong answers recover 10% HP.';
+    const healOn = raid.wrongHealEnabled !== false;
+    if (!healOn) {
+      meter.textContent = '全班答錯 ' + wrongs + ' · 再錯 ' + (10 - into) + ' 次首領獲 1 次技能（每 10 錯自動補血：已關閉） / Class wrong ' + wrongs + '. ' + (10 - into) + ' more for Boss skill (Auto-Heal OFF).';
+    } else {
+      meter.textContent = wrongs > 0 && into === 0
+        ? '首領回復了 10% HP！ / The boss recovered 10% HP!'
+        : '全班答錯 ' + wrongs + ' · 再錯 ' + (10 - into) + ' 次首領回復 10% HP 並獲 1 次技能 / Class wrong ' + wrongs + '. ' + (10 - into) + ' more wrong answers recover 10% HP.';
+    }
   }
+  syncWorldRaidLiveFx(raid);
   const spot = document.getElementById('worldRaidSpotName');
   if (spot) {
     const row = worldRaidRanking(raid).find(item => worldRaidSpotlightId && String(item.id).toLowerCase() === String(worldRaidSpotlightId).toLowerCase());
@@ -10506,8 +10898,10 @@ function teacherStartWorldRaid() {
   if (!worldRaidQuestions.length) return alert('請先匯入題目。 / Import the question file first.');
   const goalInput = document.getElementById('worldRaidGoal');
   const minuteInput = document.getElementById('worldRaidMinutes');
+  const wrongHealInput = document.getElementById('worldRaidWrongHealToggle');
   const goal = Math.max(1, Math.floor(Number(goalInput && goalInput.value) || 150));
   const minutes = Math.max(1, Math.floor(Number(minuteInput && minuteInput.value) || 10));
+  const wrongHealEnabled = wrongHealInput ? !!wrongHealInput.checked : true;
   const existing = appData.worldRaids && appData.worldRaids[classKey];
   if (existing && existing.status && existing.status !== 'closed' && !confirm('這個班已有世界首領事件。重新發起會取代它。 / This class already has a World Raid. Starting again replaces it.')) return;
   const now = syncedNow();
@@ -10528,8 +10922,13 @@ function teacherStartWorldRaid() {
     teacherId: currentUser.id,
     rewardsApplied: false,
     wrongTotal: 0,
+    wrongHealEnabled: wrongHealEnabled,
     skillCharges: 0,
-    darknessSeq: 0
+    darknessSeq: 0,
+    hitSeq: 0,
+    feverCount: 0,
+    feverUntil: 0,
+    feverWindowAt: 0
   };
   if (!appData.worldRaids) appData.worldRaids = {};
   appData.worldRaids[classKey] = payload;
@@ -14739,17 +15138,27 @@ function getTeacherTemplate() {
             <input id="worldRaidMinutes" type="number" min="1" value="10" class="w-full min-h-12 bg-slate-950 border border-rose-500/50 rounded-lg px-2 text-sm text-white">
           </label>
         </div>
+        <label class="flex items-center justify-between gap-3 rounded-xl border border-emerald-500/40 bg-slate-900/80 px-3 py-2.5 cursor-pointer">
+          <div>
+            <div class="text-xs font-black text-emerald-200">🩺 全班每答錯 10 題，首領自動回復 10% HP</div>
+            <div class="text-[11px] text-slate-400">關閉後，每答錯 10 題仍會累積老師技能次數，但不會自動替 Boss 補血。 / Toggle auto +10% Boss heal every 10 wrong answers (skill charges still accrue).</div>
+          </div>
+          <input id="worldRaidWrongHealToggle" type="checkbox" checked class="h-5 w-5 accent-emerald-400 shrink-0">
+        </label>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
           <button id="btnWorldRaidStart" type="button" onclick="teacherStartWorldRaid()" class="min-h-12 rounded-xl bg-rose-600 text-white text-xs font-black">發起世界首領 / Start World Raid</button>
           <button id="btnWorldRaidShow" type="button" onclick="setTeacherWorldRaidScreen(true)" class="min-h-12 rounded-xl bg-amber-400 text-slate-950 text-xs font-black">顯示全班畫面 / Show class screen</button>
           <button id="btnWorldRaidEnd" type="button" onclick="teacherEndWorldRaid()" class="min-h-12 rounded-xl bg-slate-800 border border-rose-400 text-rose-100 text-xs font-black sm:col-span-2">結束事件 / End event</button>
         </div>
         <div class="space-y-2 rounded-2xl border border-fuchsia-700 bg-fuchsia-950/40 p-3">
-          <p data-raid-charges class="text-xs font-black text-fuchsia-200">技能次數 / Skill uses 0</p>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <p data-raid-charges class="text-xs font-black text-fuchsia-200">技能次數 / Skill uses 0</p>
+            <button type="button" data-raid-wrongheal-btn onclick="teacherToggleWorldRaidWrongHeal()" class="min-h-11 rounded-xl px-3 text-xs font-black border bg-emerald-950/80 border-emerald-400 text-emerald-200">🩺 每 10 錯補血：開啟 / 10-Wrong Heal: ON</button>
+          </div>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-            <button data-raid-skill="darkness" type="button" onclick="teacherCastWorldRaidSkill('darkness')" class="min-h-12 rounded-xl bg-fuchsia-700 text-xs font-black text-white disabled:opacity-40">黑暗領域 / Darkness Zone</button>
-            <button data-raid-skill="death" type="button" onclick="teacherCastWorldRaidSkill('death')" class="min-h-12 rounded-xl bg-rose-800 text-xs font-black text-white disabled:opacity-40">死亡進化 / Death Evolution</button>
-            <button data-raid-skill="recover" type="button" onclick="teacherCastWorldRaidSkill('recover')" class="min-h-12 rounded-xl bg-emerald-700 text-xs font-black text-white disabled:opacity-40">回復 20% HP / Recover</button>
+            <button data-raid-skill="darkness" type="button" onclick="teacherCastWorldRaidSkill('darkness')" class="min-h-12 rounded-xl bg-fuchsia-700 text-xs font-black text-white disabled:opacity-40">🌑 黑暗領域 / Darkness Zone</button>
+            <button data-raid-skill="death" type="button" onclick="teacherCastWorldRaidSkill('death')" class="min-h-12 rounded-xl bg-rose-800 text-xs font-black text-white disabled:opacity-40">💀 死亡進化 / Death Evolution</button>
+            <button data-raid-skill="recover" type="button" onclick="teacherCastWorldRaidSkill('recover')" class="min-h-12 rounded-xl bg-emerald-700 text-xs font-black text-white disabled:opacity-40">💚 回復 20% HP / Recover</button>
           </div>
         </div>
         <div id="teacherWorldRaidLive" class="text-sm text-amber-100 leading-relaxed"></div>
@@ -16047,7 +16456,10 @@ function logout() {
       { id: 'dex_master', icon: '🌟', title: '圖鑑大師 / Dex Master', desc: '圖鑑收錄達 25 種 / Unlock 25+ Digimon in Dex', check: (st, d, ctx) => ctx.dexCount >= 25 },
       { id: 'scholar_streak', icon: '🎓', title: '學霸連擊 / Scholar Streak', desc: '每日試煉連對 5 題或當日答滿 10 題 / 5-streak or 10/10 Trials', check: (st, d, ctx) => ctx.streak >= 5 || ctx.trialUsed >= 10 },
       { id: 'coin_saver', icon: '🪙', title: '儲蓄達人 / Coin Saver', desc: '持有 500 數碼幣以上 / Hold 500+ Coins', check: (st, d, ctx) => (Number(st.coins) || 0) >= 500 },
-      { id: 'dungeon_victor', icon: '🏰', title: '迷宮征服者 / Dungeon Victor', desc: '成功通關 20 層數碼迷宮 / Clear the 20-Floor Dungeon', check: (st) => Boolean(st.dungeonRewardCode) },
+      { id: 'dungeon_explorer', icon: '🚪', title: '迷宮探索者 / Dungeon Explorer', desc: '於數碼迷宮 10F 安全撤退或通關 / Extract at 10F or Clear Dungeon', check: (st) => (Number(st.dungeonClears) || 0) >= 1 || (Number(st.dungeonExtracts) || 0) >= 1 || Boolean(st.dungeonRewardCode) },
+      { id: 'dungeon_victor', icon: '🏰', title: '迷宮征服者 / Dungeon Conqueror', desc: '成功通關 20 層數碼迷宮 / Clear the 20-Floor Dungeon', check: (st) => (Number(st.dungeonClears) || 0) >= 1 || (Boolean(st.dungeonRewardCode) && !(Number(st.dungeonExtracts) > 0)) },
+      { id: 'dungeon_legend', icon: '👑', title: '迷宮傳奇 / Dungeon Legend', desc: '累計完整通關 20 層迷宮 3 次 / Clear 20F Dungeon 3 times', check: (st) => (Number(st.dungeonClears) || 0) >= 3 },
+      { id: 'dungeon_nightmare', icon: '💀', title: '噩夢破關者 / Nightmare Slayer', desc: '在噩夢深淵難度通關 20 層迷宮 / Clear 20F Dungeon on Nightmare', check: (st) => (Number(st.dungeonNightmareClears) || 0) >= 1 },
       { id: 'reborn_soul', icon: '♾️', title: '轉生傳承 / Reborn Soul', desc: '完成至少 1 次超究極轉生 / Complete 1+ Ultra Rebirth', check: (st) => (Number(st.rebirthCount) || 0) >= 1 }
     ];
 

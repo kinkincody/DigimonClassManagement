@@ -251,9 +251,86 @@
     .floor-pip.is-done { background: linear-gradient(90deg, #06b6d4, #34d399); border-color: #34d399; }
     .floor-pip.is-now { background: #facc15; border-color: #fef08a; box-shadow: 0 0 8px #facc15; }
     .floor-pip.is-milestone { border-color: rgba(250, 204, 21, 0.85); }
+
+    /* 🚀 Dungeon D1-D6: Battle Stage, Cut-Ins, Lucky Wheel, QTE, Particles & Branching Route */
+    #biomeFxCanvas { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 0; opacity: 0.72; }
+    #topBar, #app, #teacherTestDungeon { position: relative; z-index: 1; }
+    .kind-wheel { border-color: rgba(232, 121, 249, 0.95); box-shadow: 0 0 22px rgba(217, 70, 239, 0.35); }
+    .kind-chance { border-color: rgba(45, 212, 191, 0.95); box-shadow: 0 0 22px rgba(20, 184, 166, 0.35); }
+    .battle-arena-stage {
+      position: relative; overflow: hidden; border-radius: 24px;
+      border: 1.5px solid rgba(56, 189, 248, 0.55);
+      background:
+        radial-gradient(ellipse at 50% 85%, rgba(6, 182, 212, 0.22), transparent 62%),
+        radial-gradient(ellipse at 50% 15%, rgba(244, 63, 94, 0.25), transparent 60%),
+        linear-gradient(180deg, rgba(15, 23, 42, 0.92), rgba(2, 6, 23, 0.96));
+      box-shadow: 0 0 32px rgba(14, 165, 233, 0.16), inset 0 0 40px rgba(2, 6, 23, 0.85);
+    }
+    .arena-grid-floor {
+      position: absolute; left: -20%; right: -20%; bottom: -10px; height: 52%; pointer-events: none; opacity: 0.22;
+      background-image: linear-gradient(rgba(56,189,248,0.45) 1px, transparent 1px), linear-gradient(90deg, rgba(56,189,248,0.45) 1px, transparent 1px);
+      background-size: 32px 24px; transform: perspective(280px) rotateX(56deg);
+    }
+    @keyframes fighterLunge { 0% { transform: translate(0, 0) scale(1); } 35% { transform: translate(18px, -12px) scale(1.14); filter: brightness(1.35); } 100% { transform: translate(0, 0) scale(1); } }
+    .vfx-lunge { animation: fighterLunge 0.42s cubic-bezier(0.22, 1, 0.36, 1); }
+    @keyframes projFly {
+      0% { left: 26%; top: 72%; transform: translate(-50%, -50%) scale(0.45); opacity: 0.9; }
+      75% { left: 68%; top: 28%; transform: translate(-50%, -50%) scale(1.35); opacity: 1; }
+      100% { left: 74%; top: 24%; transform: translate(-50%, -50%) scale(2.2); opacity: 0; }
+    }
+    .vfx-projectile {
+      position: absolute; width: 34px; height: 34px; border-radius: 9999px; pointer-events: none; z-index: 35;
+      background: radial-gradient(circle, #fff 10%, var(--proj-c, #38bdf8) 55%, transparent 80%);
+      box-shadow: 0 0 24px var(--proj-c, #38bdf8), 0 0 46px var(--proj-c, #38bdf8);
+      animation: projFly 0.42s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .fighter-guard-ring { box-shadow: 0 0 18px rgba(34, 211, 238, 0.75), inset 0 0 14px rgba(34, 211, 238, 0.35); border-color: #22d3ee !important; }
+    .break-pip { height: 7px; border-radius: 999px; background: rgba(30,41,59,0.9); border: 1px solid rgba(251,191,36,0.45); transition: all 0.25s; }
+    .break-pip.is-on { background: linear-gradient(90deg, #f59e0b, #fde047); box-shadow: 0 0 8px rgba(250,204,21,0.75); }
+    @keyframes cutInBanner {
+      0% { transform: scaleY(0.15) translateX(-18%); opacity: 0; }
+      18% { transform: scaleY(1) translateX(0); opacity: 1; }
+      82% { transform: scaleY(1) translateX(0); opacity: 1; }
+      100% { transform: scaleY(0.15) translateX(18%); opacity: 0; }
+    }
+    .dungeon-cutin {
+      position: relative; width: 100%; max-width: 780px; overflow: hidden; border-radius: 24px;
+      border-top: 3px solid #fde047; border-bottom: 3px solid #fde047;
+      background: linear-gradient(105deg, rgba(2,6,23,0.96), rgba(30,27,75,0.95) 45%, rgba(124,45,18,0.94));
+      box-shadow: 0 0 60px rgba(250, 204, 21, 0.45);
+      animation: cutInBanner 1.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .wheel-disc {
+      width: 240px; height: 240px; border-radius: 9999px; position: relative; margin: 0 auto;
+      border: 5px solid #fde047; box-shadow: 0 0 32px rgba(232, 121, 249, 0.45), inset 0 0 20px rgba(0,0,0,0.65);
+      background: conic-gradient(
+        #7c3aed 0deg 60deg,
+        #d97706 60deg 120deg,
+        #059669 120deg 180deg,
+        #0284c7 180deg 240deg,
+        #db2777 240deg 300deg,
+        #dc2626 300deg 360deg
+      );
+      transition: transform 2.6s cubic-bezier(0.12, 0.85, 0.15, 1);
+    }
+    .wheel-label {
+      position: absolute; left: 50%; top: 50%; width: 92px; margin-left: -46px; margin-top: -12px;
+      font-size: 11px; font-weight: 900; color: #fff; text-align: center; text-shadow: 0 1px 4px #000;
+      pointer-events: none;
+    }
+    .room-node.is-armed {
+      border-color: #fde047 !important;
+      box-shadow: 0 0 28px rgba(250, 204, 21, 0.55), inset 0 0 18px rgba(250, 204, 21, 0.16) !important;
+      transform: translateY(-2px);
+    }
+    .route-preview-box {
+      border-radius: 20px; border: 1px solid rgba(56, 189, 248, 0.35);
+      background: rgba(2, 12, 28, 0.78); padding: 10px 12px;
+    }
   </style>
 </head>
 <body class="antialiased">
+  <canvas id="biomeFxCanvas" aria-hidden="true"></canvas>
   <header id="topBar" class="sector-bar">
     <div class="sector-brand">
       <div class="brand-en">DIGITAL SECTOR</div>
@@ -274,7 +351,7 @@
     <div class="tracker">
       <div class="flex items-center justify-between gap-1">
         <div id="floorLabel" class="text-xs font-black text-cyan-200 truncate">D-0 地圖 / Map</div>
-        <button id="btnSfxMute" type="button" onclick="toggleDungeonSfx()" class="px-1.5 py-0.5 rounded-lg bg-slate-900 border border-slate-700 text-[11px] text-cyan-200 font-bold" title="音效 / Sound">🔊</button>
+        <button id="btnSfxMute" type="button" class="px-1.5 py-0.5 rounded-lg bg-slate-900 border border-slate-700 text-[11px] text-cyan-200 font-bold" title="音效 / Sound">🔊</button>
       </div>
       <div id="biomeLabel" class="text-[10px] font-bold text-emerald-300 truncate">🌲 檔案島迷霧森林</div>
       <div class="hp-bar mt-1"><div id="lightFill" class="hp-fill" style="width:100%"></div></div>
@@ -286,6 +363,8 @@
   </div>
   <main id="app" class="max-w-5xl mx-auto px-3 py-4 pb-10"></main>
   <div id="floatLayer" class="pointer-events-none fixed inset-0 z-40"></div>
+  <div id="cutInLayer" class="pointer-events-none fixed inset-0 z-50 flex items-center justify-center px-3 hidden"></div>
+  <div id="qteLayer" class="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4 hidden"></div>
   <div id="toast" class="hidden fixed left-1/2 bottom-6 -translate-x-1/2 z-50 max-w-[92vw] px-4 py-3 rounded-2xl bg-slate-900 border border-cyan-400 text-sm font-bold text-cyan-100 shadow-xl"></div>
   <script>
     const FIREBASE_CONFIG = {
@@ -310,7 +389,7 @@
       { id: 'shield', name: '護盾電池 / Shield Battery', price: 16, use: '戰鬥中使用：接下來 2 次受傷減半。 / In battle: the next 2 hits deal half damage.' },
       { id: 'light', name: '光能電池 / Light Cell', price: 10, use: '立刻使用：全隊光芒 +25，減輕黑暗侵蝕。 / Used now: squad Light +25, which slows Digital Corruption.' },
       { id: 'meat', name: '肉塊 / Meat', price: 8, use: '遇到受傷的幼年數碼獸時餵食，牠會在這一局協助戰鬥。 / Feed a wounded baby Digimon. It helps the squad for this run.' },
-      { id: 'bomb', name: '💣 數據炸彈 / Data Bomb', price: 14, use: '戰鬥中使用：立刻造成敵方現有 HP 25% 真實傷害（對首領 12%）。 / In battle: deals 25% of foe HP (12% vs Boss).' },
+      { id: 'bomb', name: '💣 數據炸彈 / Data Bomb', price: 14, use: '戰鬥中使用：立刻造成敵方現有 HP 25%（精英 18%、首領 8%）真實傷害並破防 -2。 / In battle: 25% HP (18% Elite, 8% Boss) + Break -2.' },
       { id: 'overdrive', name: '⚡ 超頻晶片 / Overdrive Chip', price: 15, use: '戰鬥中使用：本回合下一次技能 MP 歸零且傷害 +40%！ / In battle: next skill costs 0 MP and deals +40% DMG!' },
       { id: 'hint', name: '🔮 提示之眼 / Hint Lens', price: 10, use: '測驗／黃金寶箱中使用：自動刪去 2 個錯誤選項（50/50）！ / In Quiz/Chest: eliminates 2 wrong choices (50/50)!' },
       { id: 'mystery_relic', name: '🎲 神秘晶片盲盒 / Mystery Relic Box', price: 12, use: '立刻開啟一次「三選一強化晶片」抽卡！ / Immediately draft 1 of 3 Roguelike Relic Chips!' }
@@ -326,10 +405,55 @@
       { id: 'overclock_core', icon: '🌟', name: '超頻進化核 / Overclock Core', desc: '立即啟動「臨時超進化」（本局變身更高階形態！） / Trigger Temporary Overclock Digivolve!' }
     ];
     const DUNGEON_BIOMES = [
-      { id: 'forest', min: 1, max: 5, label: '🌲 檔案島迷霧森林 / File Forest', color: 'text-emerald-300' },
-      { id: 'glacier', min: 6, max: 10, label: '❄️ 伺服器冰原 / Server Glacier', color: 'text-cyan-300' },
-      { id: 'volcano', min: 11, max: 15, label: '🔥 熔岩數據要塞 / Molten Fortress', color: 'text-orange-300' },
-      { id: 'throne', min: 16, max: 20, label: '👑 數碼核心王座 / Digital Throne', color: 'text-purple-300' }
+      { id: 'forest', min: 1, max: 5, icon: '🌲', name: '檔案島迷霧森林 / File Forest', label: '🌲 檔案島迷霧森林 / File Forest', color: 'text-emerald-300' },
+      { id: 'glacier', min: 6, max: 10, icon: '❄️', name: '伺服器冰原 / Server Glacier', label: '❄️ 伺服器冰原 / Server Glacier', color: 'text-cyan-300' },
+      { id: 'volcano', min: 11, max: 15, icon: '🔥', name: '熔岩數據要塞 / Molten Fortress', label: '🔥 熔岩數據要塞 / Molten Fortress', color: 'text-orange-300' },
+      { id: 'throne', min: 16, max: 20, icon: '👑', name: '數碼核心王座 / Digital Throne', label: '👑 數碼核心王座 / Digital Throne', color: 'text-purple-300' }
+    ];
+    const DUNGEON_DIFFICULTIES = {
+      standard: { id: 'standard', icon: '🟢', name: '標準遠征 / Standard', desc: '平衡挑戰曲線，適合大多數小隊 / Balanced challenge', hp: 1.0, atk: 1.0, lightDrain: 9, shopMult: 1.0 },
+      hard: { id: 'hard', icon: '🟠', name: '進階突襲 / Hard', desc: '敵 HP×1.35 · ATK×1.25 · 光芒消耗加速 / Harder foes & light drain', hp: 1.35, atk: 1.25, lightDrain: 11, shopMult: 1.1 },
+      nightmare: { id: 'nightmare', icon: '🔴', name: '噩夢深淵 / Nightmare', desc: '敵 HP×1.7 · ATK×1.45 · 商店 +20% · 通關解鎖💀噩夢破關者徽章！', hp: 1.7, atk: 1.45, lightDrain: 13, shopMult: 1.2 }
+    };
+    function difficultyOf(room) {
+      const key = String((room && room.difficulty) || 'standard').toLowerCase();
+      return DUNGEON_DIFFICULTIES[key] || DUNGEON_DIFFICULTIES.standard;
+    }
+    function shopPriceOf(room, item) {
+      const d = difficultyOf(room);
+      return Math.max(1, Math.round((Number(item && item.price) || 10) * (d.shopMult || 1)));
+    }
+    const CHANCE_EVENTS = [
+      {
+        id: 'vial', icon: '🧪', title: '神秘數據藥水 / Mystery Data Vial',
+        prompt: '桌上放著一瓶發光的未知數據液，喝下去可能瞬間痊癒，也可能誤中劇毒病毒！',
+        riskBtn: '🧪 喝下藥水（55% 大回血＋護盾 / 45% 中毒＋扣 18% HP）',
+        goodRate: 0.55
+      },
+      {
+        id: 'vault', icon: '📦', title: '加密舊寶箱 / Encrypted Relic Vault',
+        prompt: '一座上鎖的古代數碼寶庫！強行破解有機會抱走大量碎晶與晶片，但也可能觸發防盜陷阱。',
+        riskBtn: '🔓 強行破譯（55% +30 碎晶＋晶片 / 45% 光芒 -20＋扣血＋掉碎晶）',
+        goodRate: 0.55
+      },
+      {
+        id: 'pillar', icon: '⚡', title: '不穩定進化光柱 / Unstable Digi-Pillar',
+        prompt: '能量狂暴的進化光柱正在閃爍！踏進去可能瞬間觸發超頻進化，或被過載炸傷並抽乾 MP！',
+        riskBtn: '⚡ 踏入光柱（50% 全隊超進化 / 50% 扣 22% HP 且 MP 歸零）',
+        goodRate: 0.50
+      },
+      {
+        id: 'broker', icon: '🕳️', title: '暗網黑市商人 / Shadow Data Broker',
+        prompt: '黑袍商人願意免費送你一包神祕戰術箱，但黑市向來充滿背叛與伏擊……',
+        riskBtn: '🤝 接受交易（60% 送 2 件戰術道具＋光芒 +25 / 40% 被搶 15 碎晶＋寶箱怪突襲）',
+        goodRate: 0.60
+      },
+      {
+        id: 'rift', icon: '🌀', title: '空間傳送裂縫 / Warp Rift',
+        prompt: '牆壁裂開一道次元縫隙！跳進去可能獲得濃縮經驗直接升級，也可能墜入熔岩漩渦燒傷！',
+        riskBtn: '🌀 躍入裂縫（55% 全隊升 1 級＋20 碎晶＋護盾 / 45% 光芒 -25＋全隊灼燒）',
+        goodRate: 0.55
+      }
     ];
     const DUNGEON_EMOTES = [
       { id: 'focus', text: '🔥 集火！ / Focus!' },
@@ -417,16 +541,28 @@
       riddle: './images/DungeonQuestion.jpg',
       chest: './images/DungeonShop.png',
       altar: './images/DungeonElite.png',
+      wheel: './images/DungeonQuestion.jpg',
+      chance: './images/DungeonMystery.png',
       shortcut: './images/DungeonQuestion.jpg',
       boss: './images/DungeonBoss.png',
       map: './images/DungeonMap.png'
     };
+    const WHEEL_PRIZES = [
+      { id: 'overclock', icon: '🌟', short: '超進化', label: '🌟 全隊超頻進化大獎！ / Squad Overclock Jackpot!' },
+      { id: 'jackpot', icon: '💰', short: '+35碎晶', label: '💰 數碼碎晶大爆發（每人 +35 Bits）！ / Bits Jackpot +35!' },
+      { id: 'fullheal', icon: '💚', short: '滿血護盾', label: '💚 全隊回復全滿 HP/MP ＋ 護盾！ / Full Heal + Shield!' },
+      { id: 'relic', icon: '🎁', short: '強化晶片', label: '🎁 全隊獲得免費【強化晶片 3 選 1】！ / Free Relic Draft!' },
+      { id: 'burst', icon: '⚡', short: '必殺滿能', label: '⚡ 小隊合體必殺能量直接衝滿 100%！ / Unite Burst 100%!' },
+      { id: 'mimic', icon: '📦', short: '寶箱怪!', label: '📦 彩蛋陷阱！擬態寶箱怪 Nanimon 跳出來了！ / Surprise Mimic!' }
+    ];
     const NODE_META = {
       combat: ['wild', '野生數碼獸戰 / Wild Digimon Battle', '普通戰鬥 / Standard fight', ROOM_ART.combat],
       elite: ['elite', '精英數碼獸戰 / Elite Digimon Battle', '強敵＋掉強化晶片 / Strong foe + Relic!', ROOM_ART.elite],
       riddle: ['quiz', '知識測驗 / Quiz', '連對觸發 Combo＋晶片！ / Combo + Relics!', ROOM_ART.riddle],
       chest: ['chest', '🎁 黃金寶箱題 / Golden Chest Quiz', '答對雙倍碎晶＋晶片；全錯觸發寶箱怪！ / 2x Bits + Relic or Mimic!', ROOM_ART.chest],
       altar: ['altar', '⚖️ 黑暗祭壇 / Dark Altar', '扣血換強力晶片或超進化 / Risk HP for Relic or Overclock', ROOM_ART.altar],
+      wheel: ['wheel', '🎰 數碼命運轉盤 / Lucky Wheel', '轉動霓虹輪盤抽大獎！ / Spin for epic buffs or mimic!', ROOM_ART.wheel],
+      chance: ['chance', '🎲 命運機會關卡 / Chance Crossroads', '好壞參半！敢賭就有機會大賺，也可能中陷阱！ / Risk vs Reward!', ROOM_ART.chance],
       oasis: ['rest', '休息培養艙 / Rest / Incubator', '回復或專注 / Heal or focus', ROOM_ART.oasis],
       merchant: ['shop', '數碼商店 / Digital Shop', '9 種戰術道具與盲盒 / 9 tactical items', ROOM_ART.merchant],
       mystery: ['mystery', '隨機謎題 / Random Mystery Event', '結果未知 / Unknown result', ROOM_ART.mystery],
@@ -434,7 +570,7 @@
       boss: ['boss', '首領傳送門 / Cyber Boss Portal', '第二十層終極決戰 / Floor 20 Finale', ROOM_ART.boss]
     };
     const QUESTION_MARK_ART = "data:image/jpeg;base64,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";
-    const ROOM_WEIGHTS = [['riddle', 42], ['chest', 10], ['combat', 14], ['elite', 10], ['oasis', 7], ['merchant', 7], ['altar', 5], ['mystery', 5]];
+    const ROOM_WEIGHTS = [['riddle', 32], ['chest', 9], ['chance', 9], ['wheel', 7], ['combat', 14], ['elite', 10], ['oasis', 6], ['merchant', 6], ['altar', 4], ['mystery', 3]];
     const RUN_FLOORS = 20;
     function spec(name, type, img, icon, role) {
       return { name: name, type: type, img: img, icon: icon, role: role };
@@ -900,7 +1036,9 @@
     function overclockMember(room, member) {
       if (!member || member.overclocked || member.hp <= 0 || member.fainted) return false;
       const curStage = String(member.stage || 'ROOKIE').toUpperCase();
-      const targetId = OVERCLOCK_MAP[String(member.digiId || '').toLowerCase()] || OVERCLOCK_NEXT[curStage] || 'omnimon';
+      const nextPool = OVERCLOCK_NEXT[curStage];
+      const fallbackNext = Array.isArray(nextPool) ? nextPool[0] : nextPool;
+      const targetId = OVERCLOCK_MAP[String(member.digiId || '').toLowerCase()] || fallbackNext || 'omnimon';
       const nextDigi = DIGI_CATALOG[targetId] || DIGI_CATALOG.wargreymon || DIGI_CATALOG[Object.keys(DIGI_CATALOG)[0]];
       if (!nextDigi) return false;
       member.overclocked = true;
@@ -924,6 +1062,7 @@
       const healGain = healMember(member, Math.round(member.maxHp * 0.25));
       member.mp = Math.min(member.maxMp || 0, (member.mp || 0) + 12);
       pushFeed(room, '🌟 ' + member.name + ' 觸發超頻進化 → ' + member.digiName + '！（HP+25%、ATK+30%） / Overclock Digivolved to ' + member.digiName + '!');
+      setAnim(room, { kind: 'overclock', title: '🌟 超頻進化 / OVERCLOCK DIGIVOLVE!!', sub: member.name + ' → ' + member.digiName + '（HP+25% · ATK+30%）', actorId: member.id, actorName: member.name, actorImg: member.img, actorDigi: member.digiName, actorType: member.type });
       commitFloats(room, [{ text: '🌟 超進化 ' + member.digiName + (healGain ? ' +' + healGain : ''), who: member.id, cls: 'is-burst' }]);
       return true;
     }
@@ -931,8 +1070,9 @@
       if (!room || !member || member.hp <= 0 || member.fainted) return;
       const existing = memberPendingRelics(member);
       if (existing.length) return;
-      const pool = RELICS_DB.filter(r => !(r.id === 'overclock_core' && member.overclocked));
-      const shuffled = shuffle(pool.slice(), room);
+      const pool = RELICS_DB.filter(r => !(r.id === 'overclock_core' && member.overclocked) && relicCount(member, r.id) < 2);
+      const source = pool.length ? pool : RELICS_DB.filter(r => !(r.id === 'overclock_core' && member.overclocked));
+      const shuffled = shuffle(source.slice(), room);
       member.pendingRelics = shuffled.slice(0, 3).map(r => r.id);
     }
     function applyRelicPick(room, member, relicId) {
@@ -1101,28 +1241,172 @@
         basePower: powSum / members.length
       };
     }
+    function squadPowerScale(room) {
+      const members = Object.values((room && room.members) || {}).filter(Boolean);
+      if (!members.length) return { liveHp: 400, dmgFactor: 1 };
+      let liveHpSum = 0;
+      let dmgSum = 0;
+      members.forEach(m => {
+        liveHpSum += Math.max(200, Number(m.maxHp || m.baseHp) || 400);
+        const relBonus = 1 + Math.min(6, memberRelics(m).length) * 0.09;
+        const ocBonus = m.overclocked ? 1.25 : 1;
+        dmgSum += (Number(m.atkScale) || 1) * ocBonus * relBonus;
+      });
+      return {
+        liveHp: liveHpSum / members.length,
+        dmgFactor: Math.max(1, dmgSum / members.length)
+      };
+    }
     function foeStats(room, kind) {
       const floor = Math.max(1, Math.min(RUN_FLOORS, room.floor || 1));
       const threat = threatOf(room);
       const base = squadBaseline(room);
-      const prog = 1 + (floor - 1) * 0.085;
+      const dyn = squadPowerScale(room);
+      const diff = difficultyOf(room);
+      const prog = 1 + (floor - 1) * 0.11;
       const curves = {
-        combat: { hpMult: 2.6, atkRate: 0.085 },
-        mimic: { hpMult: 3.2, atkRate: 0.095 },
-        elite: { hpMult: 4.2, atkRate: 0.11 },
-        boss: { hpMult: 6.2, atkRate: 0.095 }
+        combat: { hpMult: 4.4, atkRate: 0.18 },
+        mimic: { hpMult: 5.2, atkRate: 0.20 },
+        elite: { hpMult: 7.4, atkRate: 0.22 },
+        boss: { hpMult: 12.2, atkRate: 0.21 }
       };
       const row = curves[kind] || curves.combat;
+      const hpGrowth = 1 + (dyn.dmgFactor - 1) * 0.65;
       return {
-        hp: Math.max(40, Math.round(base.basePower * row.hpMult * prog * threat.hp)),
-        atk: Math.max(8, Math.round(base.baseHp * row.atkRate * prog * threat.atk))
+        hp: Math.max(80, Math.round(base.basePower * row.hpMult * prog * threat.hp * hpGrowth * diff.hp)),
+        atk: Math.max(18, Math.round(dyn.liveHp * row.atkRate * (1 + (floor - 1) * 0.025) * threat.atk * diff.atk))
       };
+    }
+    function setAnim(room, anim) {
+      if (!room || !anim) return;
+      room.animSeq = (Number(room.animSeq) || 0) + 1;
+      room.lastAnim = Object.assign({ seq: room.animSeq }, anim);
+    }
+    function rollNextPreview(room) {
+      const nextFloor = (room.floor || 1) + 1;
+      if (nextFloor > RUN_FLOORS) return [];
+      if (nextFloor === RUN_FLOORS) return [{ kind: 'boss', title: '👑 20F 最終魔王 / Final Boss' }];
+      if (nextFloor === 10) return [{ kind: 'elite', title: '⚔️ 10F 中繼首領＋撤退門 / 10F Mid-Boss' }];
+      const arr = [];
+      for (let i = 0; i < 3; i++) {
+        const k = weightedKind(room);
+        const meta = NODE_META[k] || NODE_META.riddle;
+        arr.push({ kind: k, title: meta[1].split(' / ')[0] });
+      }
+      if (!arr.some(x => x.kind === 'riddle' || x.kind === 'chest')) arr[0] = { kind: 'riddle', title: '知識測驗' };
+      return arr;
+    }
+    function summonMinion(room, foe) {
+      if (!room || !room.combat || !foe) return null;
+      const guardSpec = pickFrom(room, (room.floor || 1) >= 15 ? 'patrol-late' : 'patrol-early');
+      const mHp = Math.max(60, Math.round((foe.maxHp || 300) * 0.28));
+      const minion = {
+        id: 'minion',
+        name: guardSpec.name + ' (護衛 / Guard)',
+        type: guardSpec.type || 'Free',
+        hp: mHp,
+        maxHp: mHp,
+        img: guardSpec.img || '',
+        icon: guardSpec.icon || 'fa-shield'
+      };
+      room.combat.minion = minion;
+      pushFeed(room, '🛡️ ' + foe.name + ' 召喚了護衛小兵 ' + minion.name + '！（存活時主敵減傷 30% 並每回合補血 5%） / Guardian Minion summoned!');
+      return minion;
+    }
+    function rollEnemyIntent(room, foe) {
+      if (!foe) return null;
+      const living = livingMembers(room).slice().sort((a, b) => a.hp - b.hp || String(a.id).localeCompare(String(b.id)));
+      const target = living[0] || null;
+      const enrage = (foe.kind === 'boss' && room.combat && room.combat.phase === 2) || !!foe.enraged;
+      const baseAtk = Math.round((foe.atk || 24) * (enrage ? 1.3 : 1));
+      const biome = biomeOfFloor(room.floor || 1).id;
+      const r = roomRng(room);
+      if (foe.kind === 'boss') {
+        if (r < 0.26) return { kind: 'thorns', label: '🛡️ 荊棘護盾＋全體衝擊波 (~' + Math.round(baseAtk * 0.9) + ')', dmg: Math.round(baseAtk * 0.9), targetId: '' };
+        if (r < 0.52) return { kind: 'dot', status: 'burn', label: '🔥 末日灼燒衝擊波 (~' + baseAtk + ' ＋ 灼燒)', dmg: baseAtk, targetId: '' };
+        return { kind: 'aoe', label: '💀 全體衝擊波 / Squad Blast (~' + baseAtk + ')', dmg: baseAtk, targetId: '' };
+      }
+      if ((foe.kind === 'elite' || foe.kind === 'mimic') && r < 0.22) {
+        return { kind: 'thorns', label: '🛡️ 荊棘反甲＋攻擊 ' + (target ? target.name : '') + ' (~' + Math.round(baseAtk * 0.85) + ')', dmg: Math.round(baseAtk * 0.85), targetId: target ? target.id : '' };
+      }
+      if ((biome === 'volcano' || biome === 'throne' || foe.type === 'Virus') && r < 0.44) {
+        const stKind = biome === 'volcano' ? 'burn' : 'poison';
+        const stTxt = stKind === 'burn' ? '🔥 灼燒猛擊' : '🧪 劇毒侵襲';
+        return { kind: 'dot', status: stKind, label: stTxt + ' ' + (target ? target.name : '') + ' (~' + Math.round(baseAtk * 0.95) + ')', dmg: Math.round(baseAtk * 0.95), targetId: target ? target.id : '' };
+      }
+      if ((biome === 'glacier' || foe.kind === 'elite') && r < 0.62) {
+        return { kind: 'drain', label: '⚡ 吸能寒流 ' + (target ? target.name : '') + ' (~' + Math.round(baseAtk * 0.9) + ' · MP -7)', dmg: Math.round(baseAtk * 0.9), targetId: target ? target.id : '' };
+      }
+      if (foe.kind === 'elite' && r < 0.78 && living.length > 1) {
+        const aoeDmg = Math.max(12, Math.round(baseAtk * 0.8));
+        return { kind: 'aoe', label: '🔥 範圍掃蕩 / Squad Sweep (~' + aoeDmg + ')', dmg: aoeDmg, targetId: '' };
+      }
+      if (r < 0.85) {
+        const heavyDmg = Math.round(baseAtk * 1.42);
+        return { kind: 'heavy', label: '⚠️ 蓄力必殺 ' + (target ? target.name : '') + ' (~' + heavyDmg + ')', dmg: heavyDmg, targetId: target ? target.id : '' };
+      }
+      return { kind: 'strike', label: '⚔️ 攻擊 ' + (target ? target.name : '') + ' (~' + baseAtk + ')', dmg: baseAtk, targetId: target ? target.id : '' };
+    }
+    function chipBreak(room, foe, amount, floats, actor) {
+      if (!foe || foe.hp <= 0 || !(amount > 0)) return false;
+      if ((foe.stunnedTurns || 0) > 0) return false;
+      foe.breakMax = Math.max(3, Number(foe.breakMax) || 3);
+      foe.breakCur = Math.max(0, (foe.breakCur != null ? Number(foe.breakCur) : foe.breakMax) - amount);
+      if (foe.breakCur <= 0) {
+        foe.stunnedTurns = 1;
+        foe.thornsTurns = 0;
+        floats.push({ text: '💥 弱點破防！暈眩 1 回合！ / BREAK!', who: 'foe', cls: 'is-burst' });
+        pushFeed(room, '💥 弱點破防！' + foe.name + ' 陷入暈眩（下回合跳過攻擊，承受傷害 ×1.35）！ / BREAK! Stunned 1 turn & ×1.35 DMG!');
+        setAnim(room, { kind: 'break', title: '💥 弱點破防 / WEAKNESS BREAK!!', sub: foe.name + ' 暈眩 1 回合 · 受傷 ×1.35！', actorId: actor ? actor.id : '', actorName: actor ? actor.name : '', actorImg: actor ? actor.img : '', actorDigi: actor ? actor.digiName : '' });
+        return true;
+      }
+      return false;
+    }
+    function triggerBossQuiz(room, action) {
+      if (!room || !room.combat || room.combat.bossQuiz) return false;
+      const foe = room.combat.foes && room.combat.foes[0];
+      if (!foe || foe.hp <= 0) return false;
+      const isBossOrMid = foe.kind === 'boss' || (foe.kind === 'elite' && (room.floor || 1) === 10);
+      if (!isBossOrMid) return false;
+      const living = squadOrder(room).filter(id => {
+        const m = room.members[id];
+        return m && m.hp > 0 && !m.fainted;
+      });
+      if (!living.length) return false;
+      const used = {};
+      const by = {};
+      living.forEach(id => {
+        const member = room.members[id];
+        const row = takeQuestion(room, resolveMemberBank(room, member, action), used);
+        const card = {
+          text: String(row.question || ''),
+          correct: String(row.correct != null ? row.correct : '').trim(),
+          options: answerChoices(row, room),
+          answered: false,
+          right: false
+        };
+        if (String(row.type || '').toUpperCase() === 'FILL') card.type = 'FILL';
+        by[id] = card;
+      });
+      const nowTs = Number(action && action.now) || Date.now();
+      room.combat.bossQuiz = {
+        endsAt: nowTs + 12000,
+        title: '💀 ' + foe.name + ' 滅世必殺蓄力中！12 秒緊急答題拆招！',
+        by: by
+      };
+      pushFeed(room, '🚨 ' + foe.name + ' 蓄力滅世必殺！全隊 12 秒內答對即可偏折並破防 -3！ / Boss Ultimate Incoming — Answer in 12s!');
+      return true;
     }
     function makeCombat(room, kind, preset) {
       const row = preset || pickFoe(room, kind);
       const stats = foeStats(room, kind);
+      const squadCnt = partySize(room);
+      const breakMax = kind === 'boss' ? 7 : (kind === 'elite' ? 5 : (squadCnt >= 3 ? 4 : 3));
+      const foe = { id: 'foe', name: row.name, kind: kind, type: row.type || 'Free', hp: stats.hp, maxHp: stats.hp, atk: stats.atk, breakMax: breakMax, breakCur: breakMax, stunnedTurns: 0, thornsTurns: 0, enraged: false, icon: row.icon || 'fa-paw', img: row.img || '' };
       const combat = {
-        foes: [{ id: 'foe', name: row.name, kind: kind, type: row.type || 'Free', hp: stats.hp, maxHp: stats.hp, atk: stats.atk, icon: row.icon || 'fa-paw', img: row.img || '' }],
+        foes: [foe],
+        minion: null,
+        bossQuiz: null,
         phase: 1,
         doom: 0,
         resist: '',
@@ -1130,6 +1414,11 @@
         bodies: [],
         order: squadOrder(room)
       };
+      room.combat = combat;
+      if (kind === 'elite' && (room.floor || 1) >= 11) {
+        summonMinion(room, foe);
+      }
+      foe.intent = rollEnemyIntent(room, foe);
       return combat;
     }
     function clearRunBits(room) {
@@ -1214,22 +1503,26 @@
         return;
       }
       room.floor += 1;
-      room.light = Math.max(0, (room.light || 0) - 7);
+      const diff = difficultyOf(room);
+      room.light = Math.max(0, (room.light || 0) - (diff.lightDrain || 9));
       room.corruption = (room.light || 0) <= 0;
       const floats = [];
       Object.values(room.members || {}).forEach(member => {
-        if (member && member.hp > 0 && !member.fainted && hasRelic(member, 'armor_plate')) {
-          member.shieldHits = Math.max(member.shieldHits || 0, relicCount(member, 'armor_plate'));
+        if (member && member.hp > 0 && !member.fainted) {
+          if (member.statuses) { member.statuses.poison = 0; member.statuses.burn = 0; }
+          if (hasRelic(member, 'armor_plate')) {
+            member.shieldHits = Math.max(member.shieldHits || 0, relicCount(member, 'armor_plate'));
+          }
         }
       });
       if (room.corruption) {
         Object.values(room.members).forEach(member => {
           if (member.hp > 0 && !member.fainted) {
-            const dealt = damageMember(member, Math.max(1, Math.round(member.maxHp * 0.04)));
+            const dealt = damageMember(member, Math.max(1, Math.round(member.maxHp * 0.08)));
             floats.push({ text: '黑暗 -' + dealt, who: member.id });
           }
         });
-        pushFeed(room, '黑暗侵蝕 / Digital Corruption');
+        pushFeed(room, '黑暗侵蝕（-8% HP） / Digital Corruption (-8% HP)');
       }
       if (floats.length) {
         room.floatSeq = (room.floatSeq || 0) + 1;
@@ -1238,72 +1531,141 @@
       if (!livingMembers(room).length) return markDefeat(room);
       room.status = 'map';
       room.nodes = room.floor >= RUN_FLOORS ? [nodeOf('boss', 0, room)] : rollNodes(room);
+      room.nextNodes = rollNextPreview(room);
     }
-    function enterPhaseTwo(room) {
-      const foe = room.combat.foes[0];
-      if (!foe || foe.kind !== 'boss' || foe.hp <= 0 || room.combat.phase !== 1) return;
+    function enterPhaseTwo(room, action) {
+      const foe = room.combat && room.combat.foes && room.combat.foes[0];
+      if (!foe || foe.hp <= 0) return;
+      if ((foe.kind === 'elite' || foe.kind === 'boss') && !foe.enraged && foe.hp <= foe.maxHp * 0.35) {
+        foe.enraged = true;
+        pushFeed(room, '💢 ' + foe.name + ' 殘血狂暴！攻擊力提升 +30%！ / ENRAGED! ATK +30%!');
+      }
+      if (foe.kind !== 'boss' || room.combat.phase !== 1) return;
       if (foe.hp > foe.maxHp * 0.5) return;
       room.combat.phase = 2;
-      room.combat.doom = 5;
+      room.combat.doom = 4;
       const resists = ['Vaccine', 'Virus', 'Data'];
       room.combat.resist = resists[Math.floor(roomRng(room) * resists.length)];
       room.combat.bodies = [];
-      pushFeed(room, '第二階段：' + room.combat.resist + ' 抗性(×0.5)，末日倒數 5 / Phase 2: ' + room.combat.resist + ' resist (×0.5), Doom 5');
+      if (!room.combat.minion || room.combat.minion.hp <= 0) summonMinion(room, foe);
+      triggerBossQuiz(room, action);
+      pushFeed(room, '第二階段：' + room.combat.resist + ' 抗性(×0.5)，召喚護衛＋末日倒數 4 / Phase 2: ' + room.combat.resist + ' resist, Minion + Doom 4');
     }
-    function enemyTurn(room, floats) {
+    function enemyTurn(room, floats, action) {
       const foe = room.combat && room.combat.foes && room.combat.foes[0];
       if (!foe || foe.hp <= 0) return;
       room.corruption = (room.light || 0) <= 0;
       if (room.corruption) {
         livingMembers(room).forEach(member => {
-          const dealt = damageMember(member, Math.max(1, Math.round(member.maxHp * 0.04)));
+          const dealt = damageMember(member, Math.max(1, Math.round(member.maxHp * 0.08)));
           floats.push({ text: '黑暗 -' + dealt, who: member.id });
         });
       }
-      if (!livingMembers(room).length) return;
-      const enrage = foe.kind === 'boss' && room.combat.phase === 2;
-      const atk = Math.round(foe.atk * (enrage ? 1.25 : 1));
-      const strikeLiving = (raw, label) => {
-        livingMembers(room).forEach(member => {
-          const hit = typedHit(foe.type, member.type, raw);
-          const dealt = damageMember(member, hit.dealt);
-          floats.push({ text: (label || '-') + dealt + (hit.tag ? ' ' + hit.tag : ''), who: member.id });
-        });
-      };
-      if (foe.kind === 'boss') {
-        strikeLiving(atk, '-');
-        pushFeed(room, foe.name + ' 全力攻擊 / unleashes a full attack');
-        if (room.combat.phase === 2) {
-          room.combat.doom -= 1;
-          if (room.combat.doom <= 0) {
-            livingMembers(room).forEach(member => {
-              const dealt = damageMember(member, Math.max(1, Math.round(member.maxHp * 0.12)));
-              floats.push({ text: '末日 -' + dealt, who: member.id });
-            });
-            room.combat.doom = 5;
-            pushFeed(room, '末日爆發 / Doom erupts');
-          }
-          const cycle = ['Vaccine', 'Virus', 'Data'];
-          const index = cycle.indexOf(room.combat.resist);
-          room.combat.resist = cycle[(index + 1) % cycle.length];
+      livingMembers(room).forEach(member => {
+        const st = member.statuses;
+        if (!st) return;
+        if ((st.poison || 0) > 0) {
+          st.poison -= 1;
+          const d = damageMember(member, Math.max(1, Math.round(member.maxHp * 0.08)));
+          floats.push({ text: '🧪 劇毒 -' + d, who: member.id, cls: 'is-combo' });
         }
+        if (member.hp > 0 && !member.fainted && (st.burn || 0) > 0) {
+          st.burn -= 1;
+          const d = damageMember(member, Math.max(1, Math.round(member.maxHp * 0.08)));
+          floats.push({ text: '🔥 灼燒 -' + d, who: member.id, cls: 'is-crit' });
+        }
+      });
+      if (!livingMembers(room).length) return;
+      if (room.combat.minion && room.combat.minion.hp > 0 && foe.hp > 0) {
+        const mHeal = Math.max(10, Math.round(foe.maxHp * 0.05));
+        foe.hp = Math.min(foe.maxHp, foe.hp + mHeal);
+        floats.push({ text: '🛡️ 護衛補血 +' + mHeal, who: 'foe', cls: 'is-heal' });
+        pushFeed(room, '🛡️ 護衛小兵替 ' + foe.name + ' 回復了 ' + mHeal + ' HP！');
+      }
+      if ((foe.thornsTurns || 0) > 0) foe.thornsTurns -= 1;
+      if ((foe.stunnedTurns || 0) > 0) {
+        foe.stunnedTurns -= 1;
+        if (foe.stunnedTurns <= 0) foe.breakCur = foe.breakMax || 3;
+        floats.push({ text: '💫 暈眩跳過回合！ / STUNNED!', who: 'foe', cls: 'is-combo' });
+        pushFeed(room, '💫 ' + foe.name + ' 處於破防暈眩狀態，無法攻擊！ / is stunned and skips its turn!');
       } else {
-        const target = livingMembers(room).slice().sort((a, b) => a.hp - b.hp || String(a.id).localeCompare(String(b.id)))[0];
-        if (target) {
-          const hit = typedHit(foe.type, target.type, atk);
-          const dealt = damageMember(target, hit.dealt);
-          floats.push({ text: '-' + dealt + (hit.tag ? ' ' + hit.tag : ''), who: target.id });
-          pushFeed(room, foe.name + '（' + (foe.type || 'Free') + '）攻擊 / hits ' + target.name);
+        const enrage = (foe.kind === 'boss' && room.combat.phase === 2) || !!foe.enraged;
+        const intent = foe.intent || rollEnemyIntent(room, foe);
+        const atk = Math.round((intent && intent.dmg ? intent.dmg : foe.atk) * (enrage && (!intent || !intent.dmg) ? 1.3 : 1));
+        if (intent && intent.kind === 'thorns') {
+          foe.thornsTurns = 1;
+          floats.push({ text: '🛡️ 荊棘反甲啟動！', who: 'foe', cls: 'is-combo' });
+          pushFeed(room, '🛡️ ' + foe.name + ' 展開荊棘反甲（減傷 35% 並反彈 12% 傷害）！');
+        }
+        const applyEnemyHit = (member, raw, label) => {
+          const hit = typedHit(foe.type, member.type, raw);
+          const guarded = !!member.guarding;
+          const adj = guarded ? Math.max(1, Math.round(hit.dealt * 0.4)) : hit.dealt;
+          const dealt = damageMember(member, adj);
+          floats.push({ text: (guarded ? '🛡️ 格擋 ' : '') + (label || '-') + dealt + (hit.tag ? ' ' + hit.tag : ''), who: member.id, cls: guarded ? 'is-heal' : '' });
+          if (member.hp > 0 && !member.fainted && !guarded && intent) {
+            if (intent.kind === 'dot') {
+              if (!member.statuses) member.statuses = { poison: 0, burn: 0 };
+              const k = intent.status === 'burn' ? 'burn' : 'poison';
+              member.statuses[k] = Math.max(member.statuses[k] || 0, 2);
+              floats.push({ text: k === 'burn' ? '🔥 灼燒 2T' : '🧪 中毒 2T', who: member.id, cls: 'is-combo' });
+            } else if (intent.kind === 'drain') {
+              const drained = Math.min(member.mp || 0, 7);
+              member.mp = Math.max(0, (member.mp || 0) - drained);
+              if (drained > 0) floats.push({ text: '⚡ MP -' + drained, who: member.id, cls: 'is-combo' });
+            }
+          }
+          if (guarded && member.hp > 0 && !member.fainted && foe.hp > 0) {
+            const cHit = typedHit(member.type, foe.type, Math.round(normalPower(member) * 1.15));
+            foe.hp = Math.max(0, foe.hp - cHit.dealt);
+            ensureStats(member).dmg += cHit.dealt;
+            floats.push({ text: '⚡ 反擊 -' + cHit.dealt, who: 'foe', cls: 'is-crit' });
+            pushFeed(room, '🛡️ ' + member.name + ' 完美防禦反擊，轟出 ' + cHit.dealt + ' 傷害！ / Guard Counter deals ' + cHit.dealt + '!');
+            chipBreak(room, foe, 1, floats, member);
+          }
+        };
+        if (foe.kind === 'boss' || (intent && intent.kind === 'aoe')) {
+          livingMembers(room).forEach(member => applyEnemyHit(member, atk, '-'));
+          pushFeed(room, foe.name + ' 發動全體衝擊波！ / unleashes a squad blast!');
+          if (foe.kind === 'boss' && room.combat.phase === 2) {
+            room.combat.doom -= 1;
+            if (room.combat.doom <= 0) {
+              livingMembers(room).forEach(member => {
+                const dealt = damageMember(member, Math.max(1, Math.round(member.maxHp * 0.16)));
+                floats.push({ text: '末日 -' + dealt, who: member.id });
+              });
+              room.combat.doom = 4;
+              pushFeed(room, '末日爆發（-16% HP） / Doom erupts');
+            }
+            const cycle = ['Vaccine', 'Virus', 'Data'];
+            const index = cycle.indexOf(room.combat.resist);
+            room.combat.resist = cycle[(index + 1) % cycle.length];
+          }
+        } else {
+          const picked = (intent && intent.targetId && room.members[intent.targetId] && room.members[intent.targetId].hp > 0 && !room.members[intent.targetId].fainted)
+            ? room.members[intent.targetId]
+            : livingMembers(room).slice().sort((a, b) => a.hp - b.hp || String(a.id).localeCompare(String(b.id)))[0];
+          if (picked) {
+            applyEnemyHit(picked, atk, intent && intent.kind === 'heavy' ? '🔥 -' : '-');
+            pushFeed(room, foe.name + '（' + (foe.type || 'Free') + '）攻擊 / hits ' + picked.name);
+          }
         }
       }
       if (room.atkBuffTurns > 0) room.atkBuffTurns -= 1;
       if (room.focusTurns > 0) room.focusTurns -= 1;
       Object.values(room.members).forEach(member => {
         member.acted = false;
+        member.guarding = false;
         if ((member.atkBuffTurns || 0) > 0) member.atkBuffTurns -= 1;
-        if (member.hp > 0 && !member.fainted) member.mp = Math.min(member.maxMp || 0, (member.mp || 0) + 6);
+        if (member.hp > 0 && !member.fainted) member.mp = Math.min(member.maxMp || 0, (member.mp || 0) + 5);
       });
       room.combat.round = (room.combat.round || 1) + 1;
+      if (foe.hp > 0) {
+        foe.intent = rollEnemyIntent(room, foe);
+        if (room.combat.round % 3 === 1 && !room.combat.bossQuiz) {
+          triggerBossQuiz(room, action);
+        }
+      }
     }
     function resetActs(room) {
       Object.values(room.members || {}).forEach(member => { member.acted = false; });
@@ -1366,8 +1728,8 @@
         member.level = (member.level || 1) + 1;
         member.expNext = expToNext(member.level);
         applyRunLevel(member);
-        member.hp = member.maxHp;
-        member.mp = member.maxMp;
+        healMember(member, Math.round(member.maxHp * 0.25));
+        member.mp = Math.min(member.maxMp || 36, (member.mp || 0) + 12);
         ups += 1;
       }
       if (ups) pushFeed(room, (member.digiName || member.name) + ' 升到 Lv.' + member.level + ' · HP ' + member.maxHp + ' · 攻擊 ×' + Number(member.atkScale || 1).toFixed(2) + ' / reached Lv.' + member.level);
@@ -1453,6 +1815,7 @@
         overclocked: false,
         overdriveReady: false,
         sageHitReady: false,
+        statuses: { poison: 0, burn: 0 },
         stats: { dmg: 0, heal: 0, revives: 0, shields: 0, quizRight: 0, quizTotal: 0, maxCombo: 0 },
         bag: { smoke: 0, revive: 0, shield: 0, meat: 0, bomb: 0, overdrive: 0, hint: 0 }
       };
@@ -1461,12 +1824,14 @@
       member.mp = member.maxMp;
       return member;
     }
-    function createRoom(member, code, started, seed) {
+    function createRoom(member, code, started, seed, difficulty) {
+      const diffKey = DUNGEON_DIFFICULTIES[String(difficulty || 'standard').toLowerCase()] ? String(difficulty).toLowerCase() : 'standard';
       const room = {
         code: String(code),
         hostId: member.id,
         hostName: member.name,
         classId: firstClass(member.classId),
+        difficulty: diffKey,
         status: started ? 'map' : 'lobby',
         floor: started ? 1 : 0,
         light: 100,
@@ -1497,7 +1862,10 @@
       };
       room.members[member.id] = member;
       room.rngState = room.seed;
-      if (started) room.nodes = rollNodes(room);
+      if (started) {
+        room.nodes = rollNodes(room);
+        room.nextNodes = rollNextPreview(room);
+      }
       return room;
     }
     function reduce(room, action) {
@@ -1524,6 +1892,13 @@
         delete next.members[actorId];
         return next;
       }
+      if (type === 'setDifficulty') {
+        if (next.status !== 'lobby' || !sameId(actorId, next.hostId)) return null;
+        const dKey = String(act.difficulty || '').toLowerCase();
+        if (!DUNGEON_DIFFICULTIES[dKey]) return null;
+        next.difficulty = dKey;
+        return next;
+      }
       if (type === 'start') {
         if (next.status !== 'lobby' || !sameId(actorId, next.hostId)) return null;
         if (!Object.keys(next.members).length) return null;
@@ -1532,6 +1907,7 @@
         next.light = 100;
         next.corruption = false;
         next.nodes = rollNodes(next);
+        next.nextNodes = rollNextPreview(next);
         return next;
       }
       if (type === 'takeHost') {
@@ -1610,6 +1986,184 @@
         }
         return null;
       }
+      if (type === 'resolveChance') {
+        if (next.status !== 'event' || !next.event || next.event.kind !== 'chance' || !sameId(actorId, next.hostId)) return null;
+        if (next.event.resolved) return null;
+        const ev = CHANCE_EVENTS.find(e => e.id === next.event.chanceId) || CHANCE_EVENTS[0];
+        if (act.choice === 'safe') {
+          next.event.resolved = true;
+          next.event.outcomeGood = true;
+          next.event.outcomeText = '🛡️ 隊伍選擇保守繞過，毫髮無傷地離開了機會關卡。 / Played it safe and walked away.';
+          pushFeed(next, '🛡️ 機會關卡：保守繞過，無人受傷。');
+          return next;
+        }
+        const good = roomRng(next) < (ev.goodRate || 0.55);
+        next.event.resolved = true;
+        next.event.outcomeGood = good;
+        const living = livingMembers(next);
+        if (ev.id === 'vial') {
+          if (good) {
+            living.forEach(m => {
+              const g = healMember(m, Math.round(m.maxHp * 0.5));
+              ensureStats(m).heal += g;
+              m.mp = m.maxMp || 36;
+              m.shieldHits = Math.max(m.shieldHits || 0, 1);
+            });
+            next.event.outcomeText = '✨ 大成功！竟是頂級回復原液：全隊回復 50% HP、MP 全滿並獲得 1 層護盾！ / Jackpot! +50% HP, Full MP & Shield!';
+          } else {
+            living.forEach(m => {
+              const dmg = Math.max(1, Math.min(m.hp - 1, Math.round(m.maxHp * 0.18)));
+              m.hp = Math.max(1, m.hp - dmg);
+              if (!m.statuses) m.statuses = { poison: 0, burn: 0 };
+              m.statuses.poison = 2;
+            });
+            next.event.outcomeText = '☠️ 慘遭暗算！那是過期病毒液：全隊損失 18% HP 並進入劇毒狀態（2 回合）！ / Poisoned (-18% HP + 2T Poison)!';
+          }
+        } else if (ev.id === 'vault') {
+          if (good) {
+            giveLivingBits(next, 30);
+            living.forEach(m => grantRelicChoices(next, m));
+            next.event.outcomeText = '💰 破譯成功！每人獲得 +30 數碼碎晶 ＋【強化晶片 3 選 1】！ / Cracked! +30 Bits & Relic Draft!';
+          } else {
+            next.light = Math.max(0, (next.light || 0) - 20);
+            next.corruption = (next.light || 0) <= 0;
+            living.forEach(m => {
+              const dmg = Math.max(1, Math.min(m.hp - 1, Math.round(m.maxHp * 0.15)));
+              m.hp = Math.max(1, m.hp - dmg);
+              m.bits = Math.max(0, (m.bits || 0) - 10);
+            });
+            next.event.outcomeText = '💥 觸發防盜陷阱！光芒 -20、全隊 -15% HP、每人噴掉 10 碎晶！ / Security Trap! Light -20, -15% HP, -10 Bits!';
+          }
+        } else if (ev.id === 'pillar') {
+          if (good) {
+            living.forEach(m => {
+              if (!m.overclocked) overclockMember(next, m);
+              else m.atkBuffTurns = Math.max(m.atkBuffTurns || 0, 4);
+            });
+            addBurst(next, 50);
+            next.event.outcomeText = '🌟 奇蹟共鳴！全隊啟動超頻進化（已超頻者 ATK+35% 4T）＋ 合體能量 +50%！ / Overclock Resonance!';
+          } else {
+            living.forEach(m => {
+              const dmg = Math.max(1, Math.min(m.hp - 1, Math.round(m.maxHp * 0.22)));
+              m.hp = Math.max(1, m.hp - dmg);
+              m.mp = 0;
+            });
+            next.event.outcomeText = '⚡ 能量失控爆炸！全隊炸傷 -22% HP 且 MP 全數歸零！ / Overload Blast! -22% HP & 0 MP!';
+          }
+        } else if (ev.id === 'broker') {
+          if (good) {
+            const tactical = ['bomb', 'overdrive', 'hint', 'shield'];
+            next.light = Math.min(150, (next.light || 0) + 25);
+            next.corruption = false;
+            living.forEach(m => {
+              if (!m.bag) m.bag = { smoke: 0, revive: 0, shield: 0, meat: 0, bomb: 0, overdrive: 0, hint: 0 };
+              for (let k = 0; k < 2; k++) {
+                const it = tactical[Math.floor(roomRng(next) * tactical.length)];
+                m.bag[it] = (Number(m.bag[it]) || 0) + 1;
+              }
+            });
+            next.event.outcomeText = '🎁 豪氣黑商！每人免費獲得 2 件高階戰術道具 ＋ 全隊光芒 +25！ / Generous Broker! +2 Tactical Items & +25 Light!';
+          } else {
+            living.forEach(m => { m.bits = Math.max(0, (m.bits || 0) - 15); });
+            next.event.triggerMimic = true;
+            next.event.outcomeText = '📦 黑市設局！被搶走每人 15 碎晶，還放出擬態寶箱怪伏擊你們！ / Ambush! -15 Bits & Mimic Fight!';
+          }
+        } else {
+          if (good) {
+            giveLivingBits(next, 20);
+            living.forEach(m => {
+              grantMemberRunExp(next, m, (m.expNext || expToNext(m.level || 1)));
+              m.shieldHits = Math.max(m.shieldHits || 0, 1);
+            });
+            next.event.outcomeText = '🌀 順風躍遷！全隊直接升 1 級 ＋ 每人 +20 碎晶 ＋ 護盾 ×1！ / Lucky Warp! Level Up + 20 Bits + Shield!';
+          } else {
+            next.light = Math.max(0, (next.light || 0) - 25);
+            next.corruption = (next.light || 0) <= 0;
+            living.forEach(m => {
+              if (!m.statuses) m.statuses = { poison: 0, burn: 0 };
+              m.statuses.burn = 2;
+            });
+            next.event.outcomeText = '🔥 墜入熔岩漩渦！光芒 -25 且全隊陷入灼燒狀態（2 回合）！ / Lava Vortex! Light -25 & 2T Burn!';
+          }
+        }
+        pushFeed(next, '🎲 命運機會結果：' + next.event.outcomeText);
+        return next;
+      }
+      if (type === 'answerBossQuiz' || type === 'closeBossQuiz') {
+        if (next.status !== 'combat' || !next.combat || !next.combat.bossQuiz) return null;
+        const bq = next.combat.bossQuiz;
+        const foe = next.combat.foes && next.combat.foes[0];
+        const by = bq.by || {};
+        const floats = [];
+        if (type === 'answerBossQuiz') {
+          const entry = by[actorId];
+          const member = next.members[actorId];
+          if (!entry || !member || entry.answered || member.hp <= 0 || member.fainted) return null;
+          const picked = repairQuestionText(String(act.choice == null ? '' : act.choice).trim());
+          const expected = repairQuestionText(String(entry.correct || '').trim());
+          const ok = String(entry.type || '').toUpperCase() === 'FILL' ? fillAnswersMatch(expected, picked) : picked === expected;
+          entry.answered = true;
+          entry.right = !!ok;
+          const st = ensureStats(member);
+          st.quizTotal = (st.quizTotal || 0) + 1;
+          if (ok) {
+            st.quizRight = (st.quizRight || 0) + 1;
+            floats.push({ text: '🛡️ 完美拆招！破防 -3！', who: 'foe', cls: 'is-burst' });
+            pushFeed(next, '🛡️ ' + member.name + ' 拆招成功！免疫滅世必殺並削弱 Boss 破防盾 3 格！');
+            if (foe && foe.hp > 0) chipBreak(next, foe, 3, floats, member);
+          } else {
+            const blast = damageMember(member, Math.max(15, Math.round(member.maxHp * 0.35)));
+            floats.push({ text: '💀 拆招失敗 -' + blast, who: member.id, cls: 'is-crit' });
+            pushFeed(next, '💀 ' + member.name + ' 拆招失敗，硬吃滅世必殺 -' + blast + ' HP！');
+          }
+        } else {
+          const nowTs = Number(act.now) || Date.now();
+          if (bq.endsAt && nowTs < bq.endsAt && !sameId(actorId, next.hostId)) return null;
+          Object.keys(by).forEach(id => {
+            const entry = by[id];
+            const member = next.members[id];
+            if (!entry || entry.answered || !member || member.hp <= 0 || member.fainted) return;
+            entry.answered = true;
+            entry.right = false;
+            const blast = damageMember(member, Math.max(15, Math.round(member.maxHp * 0.35)));
+            floats.push({ text: '💀 逾時中招 -' + blast, who: member.id, cls: 'is-crit' });
+            pushFeed(next, '💀 ' + member.name + ' 拆招逾時，遭受滅世必殺 -' + blast + ' HP！');
+          });
+        }
+        const allDone = livingMembers(next).every(m => !by[m.id] || by[m.id].answered);
+        if (allDone) next.combat.bossQuiz = null;
+        commitFloats(next, floats);
+        if (!livingMembers(next).length) markDefeat(next);
+        return next;
+      }
+      if (type === 'spinWheel') {
+        if (next.status !== 'event' || !next.event || next.event.kind !== 'wheel' || !sameId(actorId, next.hostId)) return null;
+        if (next.event.spunIndex != null) return null;
+        const idx = Math.floor(roomRng(next) * WHEEL_PRIZES.length);
+        const prize = WHEEL_PRIZES[idx] || WHEEL_PRIZES[1];
+        next.event.spunIndex = idx;
+        next.event.prizeId = prize.id;
+        next.event.prizeLabel = prize.label;
+        next.event.spinAt = Number(act.now) || Date.now();
+        if (prize.id === 'overclock') {
+          livingMembers(next).forEach(m => { if (!m.overclocked) overclockMember(next, m); else giveBits(m, 25); });
+        } else if (prize.id === 'jackpot') {
+          giveLivingBits(next, 35);
+        } else if (prize.id === 'fullheal') {
+          livingMembers(next).forEach(m => {
+            const g = healMember(m, m.maxHp);
+            ensureStats(m).heal += g;
+            m.mp = m.maxMp || 36;
+            m.shieldHits = Math.max(m.shieldHits || 0, 2);
+          });
+        } else if (prize.id === 'relic') {
+          livingMembers(next).forEach(m => grantRelicChoices(next, m));
+        } else if (prize.id === 'burst') {
+          next.burst = 100;
+        }
+        pushFeed(next, '🎰 命運轉盤結果：' + prize.label);
+        return next;
+      }
       if (type === 'extractDecision') {
         if (next.status !== 'event' || !next.event || next.event.kind !== 'extract_gate' || !sameId(actorId, next.hostId)) return null;
         if (act.choice === 'extract') {
@@ -1636,13 +2190,14 @@
         if (next.status !== 'event' || !next.event || next.event.kind !== 'merchant') return null;
         const item = SHOP.find(row => row.id === act.item);
         const member = next.members[actorId];
-        if (!item || !member || (member.bits || 0) < item.price) return null;
+        const price = shopPriceOf(next, item);
+        if (!item || !member || (member.bits || 0) < price) return null;
         if (item.id === 'mystery_relic' && memberPendingRelics(member).length) return null;
         if (!member.bag || typeof member.bag !== 'object') member.bag = { smoke: 0, revive: 0, shield: 0, meat: 0, bomb: 0, overdrive: 0, hint: 0 };
         if (item.id !== 'light' && item.id !== 'mystery_relic' && !Object.prototype.hasOwnProperty.call(member.bag, item.id)) {
           member.bag[item.id] = 0;
         }
-        member.bits -= item.price;
+        member.bits -= price;
         if (!next.event.bought || typeof next.event.bought !== 'object') next.event.bought = {};
         const prevBought = next.event.bought[member.id];
         const bought = !prevBought ? [] : (Array.isArray(prevBought) ? prevBought.slice() : Object.keys(prevBought).sort((a, b) => (Number(a) - Number(b)) || String(a).localeCompare(String(b))).map(key => prevBought[key]));
@@ -1664,8 +2219,30 @@
       if (type === 'leaveNode') {
         if (next.status !== 'event' || !next.event || !sameId(actorId, next.hostId)) return null;
         const eventKind = next.event.kind;
-        if (eventKind !== 'merchant' && eventKind !== 'vault' && eventKind !== 'shortcut' && eventKind !== 'cache' && eventKind !== 'supply' && eventKind !== 'altar') return null;
-        if (eventKind === 'altar') {
+        if (eventKind !== 'merchant' && eventKind !== 'vault' && eventKind !== 'shortcut' && eventKind !== 'cache' && eventKind !== 'supply' && eventKind !== 'altar' && eventKind !== 'wheel' && eventKind !== 'chance') return null;
+        if (eventKind === 'chance') {
+          if (!next.event.resolved) return null;
+          if (next.event.triggerMimic) {
+            next.event = null;
+            next.status = 'combat';
+            resetActs(next);
+            next.combat = makeCombat(next, 'mimic', castOf('mimic'));
+            pushFeed(next, '📦 黑市陷阱！擬態寶箱怪突襲！ / Broker Ambush: Mimic!');
+            return next;
+          }
+          publishRoomReport(next, '🎲 命運機會關卡 / Chance Crossroads', squadOrder(next).map(id => ({ id: id, text: String(next.event.outcomeText || '事件結束') })));
+        } else if (eventKind === 'wheel') {
+          if (next.event.spunIndex == null) return null;
+          if (next.event.prizeId === 'mimic') {
+            next.event = null;
+            next.status = 'combat';
+            resetActs(next);
+            next.combat = makeCombat(next, 'mimic', castOf('mimic'));
+            pushFeed(next, '📦 轉盤陷阱啟動！擬態寶箱怪 Nanimon 突襲！ / Wheel Trap: Mimic Nanimon!');
+            return next;
+          }
+          publishRoomReport(next, '🎰 數碼命運轉盤 / Lucky Wheel', squadOrder(next).map(id => ({ id: id, text: String(next.event.prizeLabel || '轉盤完成') })));
+        } else if (eventKind === 'altar') {
           const used = (next.event && next.event.usedBy) || {};
           publishRoomReport(next, '⚖️ 黑暗祭壇 / Dark Altar', squadOrder(next).map(id => ({
             id: id,
@@ -1797,6 +2374,17 @@
         room.event = { kind: 'altar', usedBy: {}, cast: castOf('shrine'), art: ROOM_ART.altar };
         return room;
       }
+      if (node.kind === 'wheel') {
+        room.status = 'event';
+        room.event = { kind: 'wheel', spunIndex: null, art: ROOM_ART.wheel };
+        return room;
+      }
+      if (node.kind === 'chance') {
+        const picked = CHANCE_EVENTS[Math.floor(roomRng(room) * CHANCE_EVENTS.length)] || CHANCE_EVENTS[0];
+        room.status = 'event';
+        room.event = { kind: 'chance', chanceId: picked.id, resolved: false, outcomeGood: false, outcomeText: '', art: ROOM_ART.chance };
+        return room;
+      }
       if (node.kind === 'oasis' || node.kind === 'merchant' || node.kind === 'shortcut') {
         room.status = 'event';
         room.event = { kind: node.kind, cast: node.cast || null, art: node.art };
@@ -1852,9 +2440,9 @@
     function grantQuizReward(room, member) {
       const expGain = quizExpGain(room.floor);
       grantMemberRunExp(room, member, expGain);
-      healMember(member, member.maxHp * 0.08);
-      member.mp = Math.min(member.maxMp || 0, (member.mp || 0) + 6);
-      const baseNote = '經驗 +' + expGain + ' · HP+8% · MP+6 · ';
+      healMember(member, member.maxHp * 0.04);
+      member.mp = Math.min(member.maxMp || 0, (member.mp || 0) + 4);
+      const baseNote = '經驗 +' + expGain + ' · HP+4% · MP+4 · ';
       const roll = roomRng(room);
       if (roll < 0.30) {
         const gain = quizBitGain(room.floor);
@@ -1914,7 +2502,7 @@
         st.quizRight = (st.quizRight || 0) + 1;
         member.combo = (Number(member.combo) || 0) + 1;
         st.maxCombo = Math.max(st.maxCombo || 0, member.combo);
-        addBurst(room, 20);
+        addBurst(room, 15);
         let rewardText = grantQuizReward(room, member);
         const extras = [];
         if (isChest) {
@@ -1945,7 +2533,11 @@
       } else {
         member.combo = 0;
         entry.reward = '';
-        pushFeed(room, member.name + ' 答錯，連擊歸零，失去這間房的獎勵 / missed this room reward, combo reset');
+        room.light = Math.max(0, (room.light || 0) - 8);
+        room.corruption = (room.light || 0) <= 0;
+        const shock = Math.max(0, Math.min(member.hp - 1, Math.round(member.maxHp * 0.06)));
+        if (shock > 0) member.hp = Math.max(1, member.hp - shock);
+        pushFeed(room, member.name + ' 答錯！光芒 -8、受震盪 -' + shock + ' HP，連擊歸零 / wrong: Light -8, -' + shock + ' HP');
       }
       if (riddleReady(room)) {
         finalizeRiddleNode(room);
@@ -1983,8 +2575,12 @@
         entry.right = false;
         entry.reward = '';
         member.combo = 0;
+        room.light = Math.max(0, (room.light || 0) - 8);
+        room.corruption = (room.light || 0) <= 0;
+        const shock = Math.max(0, Math.min(member.hp - 1, Math.round(member.maxHp * 0.06)));
+        if (shock > 0) member.hp = Math.max(1, member.hp - shock);
         ensureStats(member).quizTotal = (ensureStats(member).quizTotal || 0) + 1;
-        pushFeed(room, member.name + ' 逾時，連擊歸零 / timed out, combo reset');
+        pushFeed(room, member.name + ' 逾時！光芒 -8、受震盪 -' + shock + ' HP，連擊歸零 / timed out: Light -8');
       });
       if (!riddleReady(room)) return null;
       finalizeRiddleNode(room);
@@ -2048,6 +2644,7 @@
     }
     function combatAct(room, action) {
       if (room.status !== 'combat' || !room.combat) return null;
+      if (room.combat.bossQuiz) return null;
       const expectedTurnId = turnActorId(room);
       const isHostProxy = action.kind === 'proxyBasic' && sameId(action.memberId, room.hostId) && expectedTurnId && !sameId(expectedTurnId, room.hostId);
       const actor = isHostProxy ? room.members[expectedTurnId] : room.members[action.memberId];
@@ -2055,6 +2652,9 @@
       if (expectedTurnId !== actor.id) return null;
       const foe = room.combat.foes[0];
       if (!foe || foe.hp <= 0) return null;
+      const minion = room.combat.minion && room.combat.minion.hp > 0 ? room.combat.minion : null;
+      const hitMinion = !!(minion && action.targetSlot === 'minion');
+      const targetUnit = hitMinion ? minion : foe;
       const floats = [];
       const kind = isHostProxy ? 'basic' : (action.kind || 'skill');
       if (kind === 'smoke') {
@@ -2072,7 +2672,15 @@
         finishNode(room);
         return room;
       }
-      if (kind === 'shield') {
+      if (kind === 'guard') {
+        actor.guarding = true;
+        actor.acted = true;
+        actor.mp = Math.min(actor.maxMp || 36, (actor.mp || 0) + 10);
+        addBurst(room, 8 + (hasRelic(actor, 'burst_battery') ? 6 : 0));
+        ensureStats(actor).shields += 1;
+        floats.push({ text: '🛡️ 防禦反擊姿態！MP +10 / GUARD!', who: actor.id, cls: 'is-heal' });
+        pushFeed(room, '🛡️ ' + actor.name + ' 進入防禦反擊姿態（減傷 60% ＋ 自動反擊 ＋ MP +10）！ / enters Guard & Counter stance!');
+      } else if (kind === 'shield') {
         if (!actor.bag || actor.bag.shield < 1) return null;
         actor.bag.shield -= 1;
         actor.shieldHits += 2;
@@ -2092,35 +2700,43 @@
         if (!actor.bag || (Number(actor.bag.bomb) || 0) < 1) return null;
         actor.bag.bomb -= 1;
         actor.acted = true;
-        const pct = foe.kind === 'boss' ? 0.12 : 0.25;
+        const pct = foe.kind === 'boss' ? 0.08 : (foe.kind === 'elite' ? 0.18 : 0.25);
         const dealt = Math.max(25, Math.round(foe.hp * pct));
         foe.hp = Math.max(0, foe.hp - dealt);
+        if (minion) minion.hp = Math.max(0, minion.hp - Math.max(25, Math.round(minion.hp * 0.35)));
         ensureStats(actor).dmg += dealt;
-        addBurst(room, 14 + (hasRelic(actor, 'burst_battery') ? 10 : 0));
+        addBurst(room, 12 + (hasRelic(actor, 'burst_battery') ? 8 : 0));
         floats.push({ text: '💣 -' + dealt + ' 炸彈！', who: 'foe', cls: 'is-crit' });
-        pushFeed(room, '💣 ' + actor.name + ' 投擲數據炸彈，造成 ' + dealt + ' 傷害！ / Data Bomb deals ' + dealt);
-        enterPhaseTwo(room);
+        pushFeed(room, '💣 ' + actor.name + ' 投擲數據炸彈，造成 ' + dealt + ' 真實傷害！ / Data Bomb deals ' + dealt);
+        setAnim(room, { kind: 'projectile', actorId: actor.id, actorType: 'Free' });
+        chipBreak(room, foe, 2, floats, actor);
+        enterPhaseTwo(room, action);
       } else if (kind === 'burst') {
         if ((Number(room.burst) || 0) < 100) return null;
         room.burst = 0;
         actor.acted = true;
+        const qteMult = Math.max(1, Math.min(1.8, Number(action.qteMult) || 1));
+        const qtePct = Math.round(qteMult * 100);
         const living = livingMembers(room);
         let totalPow = 0;
         living.forEach(m => {
           const topSkill = (m.skills || []).reduce((best, s) => (s && s.type !== 'heal' && (Number(s.power) || 0) > best ? Number(s.power) : best), Number(m.basePower) || 24);
           totalPow += scaledPower(m, topSkill);
         });
-        const dealt = Math.max(80, Math.round(totalPow * 1.65));
+        const dealt = Math.max(80, Math.round(totalPow * 1.35 * qteMult));
         foe.hp = Math.max(0, foe.hp - dealt);
+        if (minion) minion.hp = Math.max(0, minion.hp - Math.round(dealt * 0.7));
         ensureStats(actor).dmg += dealt;
         living.forEach(m => {
           const g = healMember(m, Math.round(m.maxHp * 0.15));
           ensureStats(actor).heal += g;
         });
-        floats.push({ text: '⚡ 合體必殺 -' + dealt + ' TRUE DMG!', who: 'foe', cls: 'is-burst' });
+        floats.push({ text: '⚡ 合體必殺 ' + qtePct + '% -' + dealt + ' TRUE DMG!', who: 'foe', cls: 'is-burst' });
         floats.push({ text: '💚 全隊回復 15% HP', who: actor.id, cls: 'is-heal' });
-        pushFeed(room, '⚡ ' + actor.name + ' 發動【小隊合體必殺】！無視抗性轟出 ' + dealt + ' 真實傷害並全隊回血 15%！ / UNITE BURST deals ' + dealt + ' true damage!');
-        enterPhaseTwo(room);
+        pushFeed(room, '⚡ ' + actor.name + ' 發動【小隊合體必殺 ' + qtePct + '%】！無視反甲與抗性轟出 ' + dealt + ' 真實傷害並全隊回血 15%！ / UNITE BURST deals ' + dealt + '!');
+        setAnim(room, { kind: 'burst', title: '⚡ 小隊合體必殺 ' + qtePct + '% / UNITE BURST!!', sub: actor.name + ' 轟出 ' + dealt + ' 真實巨傷 ＋ 全隊回血 15%！', actorId: actor.id, actorName: actor.name, actorImg: actor.img, actorDigi: actor.digiName, actorType: actor.type });
+        chipBreak(room, foe, 2, floats, actor);
+        enterPhaseTwo(room, action);
       } else if (kind === 'revive' || kind === 'sacrifice') {
         const ally = room.members[action.allyId];
         if (!ally || ally.id === actor.id || (!ally.fainted && ally.hp > 0)) return null;
@@ -2135,11 +2751,15 @@
         pushFeed(room, actor.name + ' 復活 / revives ' + ally.name);
       } else if (kind === 'basic') {
         actor.acted = true;
-        const hit = strikeFoe(room, actor, foe, normalPower(actor), { isSkill: false });
-        floats.push({ text: hit.dealt ? ((hit.crit ? '💥 CRIT ' : '') + '-' + hit.dealt + (hit.tag ? ' ' + hit.tag : '')) : '免疫 / Immune', who: 'foe', cls: hit.crit ? 'is-crit' : '' });
+        const hit = strikeFoe(room, actor, targetUnit, normalPower(actor), { isSkill: false, isMinion: hitMinion });
+        floats.push({ text: hit.dealt ? ((hit.crit ? '💥 CRIT ' : '') + (hitMinion ? '🛡️護衛 ' : '') + '-' + hit.dealt + (hit.tag ? ' ' + hit.tag : '')) : '免疫 / Immune', who: 'foe', cls: hit.crit ? 'is-crit' : '' });
         if (hit.vampHeal > 0) floats.push({ text: '🩸 +' + hit.vampHeal, who: actor.id, cls: 'is-heal' });
-        pushFeed(room, actor.name + ' 普通攻擊' + (hit.crit ? '【爆擊！】' : '') + ' / normal attack');
-        enterPhaseTwo(room);
+        if (hit.thornsDmg > 0) floats.push({ text: '🌵 反傷 -' + hit.thornsDmg, who: actor.id, cls: 'is-combo' });
+        pushFeed(room, actor.name + ' 普通攻擊' + (hitMinion ? '護衛小兵' : '') + (hit.crit ? '【爆擊！】' : '') + ' / normal attack');
+        setAnim(room, { kind: 'projectile', actorId: actor.id, actorType: actor.type });
+        if (!hitMinion) chipBreak(room, foe, hit.mult > 1 ? 2 : 1, floats, actor);
+        else if (minion && minion.hp <= 0) pushFeed(room, '💥 護衛小兵已擊倒！主敵減傷解除！ / Guardian Minion defeated!');
+        enterPhaseTwo(room, action);
       } else {
         const skill = (actor.skills || [])[action.skill || 0] || { name: 'Strike', power: 10, type: 'damage', mp: 6 };
         const usedOverdrive = !!actor.overdriveReady;
@@ -2153,16 +2773,19 @@
           const healAmt = usedOverdrive ? Math.round(power * 1.4) : power;
           const gain = healMember(actor, healAmt);
           ensureStats(actor).heal += gain;
-          addBurst(room, 10 + (hasRelic(actor, 'burst_battery') ? 8 : 0));
+          addBurst(room, 8 + (hasRelic(actor, 'burst_battery') ? 6 : 0));
           floats.push({ text: '+' + gain + ' HP', who: actor.id, cls: 'is-heal' });
           pushFeed(room, actor.name + ' ' + skill.name + ' · MP -' + cost);
-        } else if (foe.kind === 'boss' && room.combat.phase === 1 && (room.combat.bodies || []).length) {
+        } else if (!hitMinion && foe.kind === 'boss' && room.combat.phase === 1 && (room.combat.bodies || []).length) {
           const bodies = room.combat.bodies || [];
           const body = bodies.find(item => item.id === action.targetId) || bodies[0];
           if (body && body.real) {
-            const hit = strikeFoe(room, actor, foe, power, { isSkill: true });
+            const hit = strikeFoe(room, actor, foe, power, { isSkill: true, isMinion: false });
             floats.push({ text: hit.dealt ? ((hit.crit ? '💥 CRIT ' : '') + '-' + hit.dealt + (hit.tag ? ' ' + hit.tag : '')) : '免疫 / Immune', who: 'foe', cls: hit.crit ? 'is-crit' : '' });
             if (hit.vampHeal > 0) floats.push({ text: '🩸 +' + hit.vampHeal, who: actor.id, cls: 'is-heal' });
+            if (hit.thornsDmg > 0) floats.push({ text: '🌵 反傷 -' + hit.thornsDmg, who: actor.id, cls: 'is-combo' });
+            setAnim(room, { kind: 'projectile', actorId: actor.id, actorType: actor.type });
+            chipBreak(room, foe, hit.mult > 1 ? 2 : 1, floats, actor);
           } else {
             if (usedOverdrive) actor.overdriveReady = false;
             floats.push({ text: '分身 / Clone', who: 'foe' });
@@ -2172,25 +2795,37 @@
             pushFeed(room, '分身反擊 / The clone counters');
           }
         } else {
-          const hit = strikeFoe(room, actor, foe, power, { isSkill: true });
-          floats.push({ text: hit.dealt ? ((hit.crit ? '💥 CRIT ' : '') + '-' + hit.dealt + (hit.tag ? ' ' + hit.tag : '')) : '免疫 / Immune', who: 'foe', cls: hit.crit ? 'is-crit' : '' });
+          const hit = strikeFoe(room, actor, targetUnit, power, { isSkill: true, isMinion: hitMinion });
+          floats.push({ text: hit.dealt ? ((hit.crit ? '💥 CRIT ' : '') + (hitMinion ? '🛡️護衛 ' : '') + '-' + hit.dealt + (hit.tag ? ' ' + hit.tag : '')) : '免疫 / Immune', who: 'foe', cls: hit.crit ? 'is-crit' : '' });
           if (hit.vampHeal > 0) floats.push({ text: '🩸 +' + hit.vampHeal, who: actor.id, cls: 'is-heal' });
-          pushFeed(room, actor.name + ' ' + skill.name + (hit.crit ? '【爆擊！】' : '') + ' · MP -' + cost);
+          if (hit.thornsDmg > 0) floats.push({ text: '🌵 反傷 -' + hit.thornsDmg, who: actor.id, cls: 'is-combo' });
+          pushFeed(room, actor.name + ' ' + skill.name + (hitMinion ? '（打護衛）' : '') + (hit.crit ? '【爆擊！】' : '') + ' · MP -' + cost);
+          setAnim(room, { kind: 'projectile', actorId: actor.id, actorType: actor.type });
+          if (!hitMinion) chipBreak(room, foe, hit.mult > 1 ? 2 : 1, floats, actor);
+          else if (minion && minion.hp <= 0) pushFeed(room, '💥 護衛小兵已擊倒！主敵減傷解除！ / Guardian Minion defeated!');
         }
-        enterPhaseTwo(room);
+        enterPhaseTwo(room, action);
       }
       if (foe.hp <= 0) {
         commitFloats(room, floats);
         onCombatCleared(room);
         return room;
       }
-      if (!turnActorId(room) && room.status === 'combat') enemyTurn(room, floats);
+      if (!turnActorId(room) && room.status === 'combat' && !room.combat.bossQuiz) {
+        enemyTurn(room, floats, action);
+        if (foe.hp <= 0) {
+          commitFloats(room, floats);
+          onCombatCleared(room);
+          return room;
+        }
+      }
       commitFloats(room, floats);
       if (!livingMembers(room).length) markDefeat(room);
       return room;
     }
     function strikeFoe(room, actor, foe, power, opts) {
       const isSkill = !!(opts && opts.isSkill);
+      const isMinion = !!(opts && opts.isMinion);
       const buffed = (actor.atkBuffTurns || 0) > 0 || (room.atkBuffTurns || 0) > 0;
       let mult = (buffed ? ((actor.combo || 0) >= 3 ? 1.35 : 1.2) : 1) * ((room.focusTurns || 0) > 0 ? 1.25 : 1);
       const flames = relicCount(actor, 'flame_core');
@@ -2203,14 +2838,26 @@
         mult *= 1.5;
         actor.sageHitReady = false;
       }
+      if (!isMinion && (foe.stunnedTurns || 0) > 0) mult *= 1.35;
       let raw = Math.max(1, Math.round(power * mult));
       if (room.babyAlly) raw += Math.max(12, Math.round((actor.basePower || 24) * 0.35));
       const hit = typedHit(actor.type, foe.type, raw);
       const critStacks = relicCount(actor, 'crit_mod');
-      const critChance = Math.min(0.65, 0.08 + critStacks * 0.25);
+      const critChance = Math.min(0.6, 0.08 + critStacks * 0.22);
       hit.crit = roomRng(room) < critChance;
       if (hit.crit) hit.dealt = Math.round(hit.dealt * 2);
-      if (foe.kind === 'boss' && room.combat.phase === 2 && canonAttribute(actor.type) === canonAttribute(room.combat.resist)) {
+      if (!isMinion && (foe.stunnedTurns || 0) > 0) hit.tag = (hit.tag ? hit.tag + ' ' : '') + '破防 ×1.35';
+      if (!isMinion && room.combat && room.combat.minion && room.combat.minion.hp > 0) {
+        hit.dealt = Math.max(1, Math.round(hit.dealt * 0.7));
+        hit.tag = (hit.tag ? hit.tag + ' ' : '') + '護衛減傷';
+      }
+      let thornsDmg = 0;
+      if (!isMinion && (foe.thornsTurns || 0) > 0 && !(foe.stunnedTurns > 0)) {
+        hit.dealt = Math.max(1, Math.round(hit.dealt * 0.65));
+        hit.tag = (hit.tag ? hit.tag + ' ' : '') + '荊棘減傷';
+        thornsDmg = damageMember(actor, Math.max(5, Math.round(hit.dealt * 0.12)));
+      }
+      if (!isMinion && foe.kind === 'boss' && room.combat.phase === 2 && canonAttribute(actor.type) === canonAttribute(room.combat.resist)) {
         hit.dealt = Math.max(1, Math.round(hit.dealt * 0.5));
         hit.mult = hit.mult * 0.5;
         hit.tag = '抗性 ×0.5';
@@ -2219,12 +2866,13 @@
       ensureStats(actor).dmg += hit.dealt;
       let vampHeal = 0;
       const vamps = relicCount(actor, 'vamp_data');
-      if (vamps > 0 && hit.dealt > 0) {
+      if (vamps > 0 && hit.dealt > 0 && actor.hp > 0 && !actor.fainted) {
         vampHeal = healMember(actor, Math.max(1, Math.round(hit.dealt * 0.15 * vamps)));
         ensureStats(actor).heal += vampHeal;
       }
       hit.vampHeal = vampHeal;
-      addBurst(room, 12 + (hasRelic(actor, 'burst_battery') ? 10 : 0));
+      hit.thornsDmg = thornsDmg;
+      addBurst(room, 10 + (hasRelic(actor, 'burst_battery') ? 8 : 0));
       return hit;
     }
 
@@ -2680,6 +3328,8 @@
       db.child('systemSettings/labyrinthRooms/' + roomCode).on('value', snap => onRoomSnapshot(snap.val()));
     }
 
+    let selectedDifficulty = 'standard';
+    let selectedTargetSlot = 'foe';
     async function openFreshRoom(started) {
       const member = buildMember(meStudent);
       const prevRewardCode = String((meStudent && meStudent.dungeonRewardCode) || '');
@@ -2687,7 +3337,7 @@
       for (let attempt = 0; attempt < 35; attempt++) {
         const code = String(1000 + Math.floor(Math.random() * 9000));
         if (code === prevRewardCode) continue;
-        const room = createRoom(member, code, started);
+        const room = createRoom(member, code, started, null, selectedDifficulty);
         const result = await transact('systemSettings/labyrinthRooms/' + code, cur => {
           if (cur && typeof cur === 'object') {
             const age = nowMs - (Number(cur.updatedAt) || 0);
@@ -2880,6 +3530,9 @@
             patch.dungeonExtracts = (Number(cur.dungeonExtracts) || 0) + 1;
           } else {
             patch.dungeonClears = (Number(cur.dungeonClears) || 0) + 1;
+            const dId = difficultyOf(room).id;
+            if (dId === 'hard') patch.dungeonHardClears = (Number(cur.dungeonHardClears) || 0) + 1;
+            if (dId === 'nightmare') patch.dungeonNightmareClears = (Number(cur.dungeonNightmareClears) || 0) + 1;
           }
           await db.child('students/' + myId).update(patch);
           if (meStudent) {
@@ -2888,7 +3541,11 @@
             meStudent.coins = patch.coins;
             meStudent.gachaTickets = patch.gachaTickets;
             if (isExtract) meStudent.dungeonExtracts = patch.dungeonExtracts;
-            else meStudent.dungeonClears = patch.dungeonClears;
+            else {
+              meStudent.dungeonClears = patch.dungeonClears;
+              if (patch.dungeonHardClears != null) meStudent.dungeonHardClears = patch.dungeonHardClears;
+              if (patch.dungeonNightmareClears != null) meStudent.dungeonNightmareClears = patch.dungeonNightmareClears;
+            }
           }
         }
         victoryClaimState = 'claimed';
@@ -2898,9 +3555,11 @@
           if (logFlipped.committed) {
             const names = Object.values(room.members || {}).map(member => member.name).join(', ');
             const isExtract = !!room.result.extracted;
+            const diffInfo = difficultyOf(room);
+            const diffTag = diffInfo.id !== 'standard' ? (' [' + diffInfo.icon + ' ' + diffInfo.name.split(' / ')[0] + ']') : '';
             const logText = isExtract
-              ? '🚪 [DUNGEON] ' + names + ' safely extracted at Floor 10 in ROOM_' + code + '. Every participant receives +' + expAdd + ' EXP, +' + coinsAdd + ' coins, and +' + ticketsAdd + ' gacha tickets.'
-              : '👑 [DUNGEON] ' + names + ' cleared Floor ' + RUN_FLOORS + ' ' + (room.result.bossName || 'Mega') + ' in ROOM_' + code + '. Every participant receives +' + expAdd + ' EXP, +' + coinsAdd + ' coins, and +' + ticketsAdd + ' gacha tickets.';
+              ? '🚪 [DUNGEON]' + diffTag + ' ' + names + ' safely extracted at Floor 10 in ROOM_' + code + '. Every participant receives +' + expAdd + ' EXP, +' + coinsAdd + ' coins, and +' + ticketsAdd + ' gacha tickets.'
+              : '👑 [DUNGEON]' + diffTag + ' ' + names + ' cleared Floor ' + RUN_FLOORS + ' ' + (room.result.bossName || 'Mega') + ' in ROOM_' + code + '. Every participant receives +' + expAdd + ' EXP, +' + coinsAdd + ' coins, and +' + ticketsAdd + ' gacha tickets.';
             await db.child('battleLogs').push().set({
               timestamp: syncedNow(),
               time: hkClock(syncedNow()),
@@ -2933,9 +3592,10 @@
       document.getElementById('classLabel').textContent = firstClass((meStudent && meStudent.classId) || gate.classId || '');
       const floor = currentRoom && currentRoom.floor ? currentRoom.floor : 0;
       const biome = biomeOfFloor(floor || 1);
+      const diff = difficultyOf(currentRoom);
       document.body.dataset.biome = floor ? biome.id : 'forest';
       const biomeEl = document.getElementById('biomeLabel');
-      if (biomeEl) biomeEl.textContent = floor ? (biome.icon + ' ' + biome.name) : '🌿 數碼迷宮大廳 / Dungeon Lobby';
+      if (biomeEl) biomeEl.textContent = floor ? (diff.icon + ' ' + biome.icon + ' ' + biome.name) : '🌿 數碼迷宮大廳 / Dungeon Lobby';
       const sfxBtn = document.getElementById('btnSfxMute');
       if (sfxBtn) {
         sfxBtn.textContent = dungeonSfxMuted ? '🔇' : '🔊';
@@ -3062,6 +3722,8 @@
         if ((member.shieldHits || 0) > 0) badges.push('<span class="px-1.5 py-0.5 rounded bg-cyan-900/80 border border-cyan-400/60 text-[10px] font-black text-cyan-200">🛡️ ×' + member.shieldHits + '</span>');
         if (member.overdriveReady) badges.push('<span class="px-1.5 py-0.5 rounded bg-yellow-900/80 border border-yellow-400/60 text-[10px] font-black text-yellow-200">⚡ 0MP+40%</span>');
         if (member.sageHitReady) badges.push('<span class="px-1.5 py-0.5 rounded bg-indigo-900/80 border border-indigo-400/60 text-[10px] font-black text-indigo-200">🧠 下擊+50%</span>');
+        if (member.statuses && (member.statuses.poison || 0) > 0) badges.push('<span class="px-1.5 py-0.5 rounded bg-fuchsia-950 border border-fuchsia-400/70 text-[10px] font-black text-fuchsia-200">🧪 劇毒 ' + member.statuses.poison + 'T</span>');
+        if (member.statuses && (member.statuses.burn || 0) > 0) badges.push('<span class="px-1.5 py-0.5 rounded bg-orange-950 border border-orange-400/70 text-[10px] font-black text-orange-200">🔥 灼燒 ' + member.statuses.burn + 'T</span>');
         return '<article class="relative rounded-2xl border ' + (turnId === member.id ? 'border-cyan-400 shadow-[0_0_14px_rgba(34,211,238,0.22)]' : 'border-slate-700') + ' bg-slate-950 p-3 space-y-2">' +
           emoteHtml +
           '<div class="flex items-center gap-2">' + digiImgTag(member.digiName, member.img, 'w-12 h-12 object-contain') + '<div class="min-w-0"><div class="font-black text-sm truncate">' + esc(member.name) + turn + '</div><div class="text-[11px] text-cyan-300 truncate">' + esc(member.digiName) + ' · Lv.' + lv + ' · ' + esc(member.type) + '</div><div class="text-[10px] font-mono text-slate-400">EXP ' + (member.exp || 0) + '/' + (member.expNext || expToNext(lv)) + '</div><div class="text-[10px] font-mono text-amber-200">碎晶 / Bits ' + (member.bits || 0) + ((member.atkBuffTurns || 0) ? ' · 攻擊+' + member.atkBuffTurns : '') + '</div></div></div>' +
@@ -3072,6 +3734,18 @@
           '</article>';
       }).join('');
     }
+    function difficultyPickerHtml(activeId, canEdit, inLobby) {
+      const keys = ['standard', 'hard', 'nightmare'];
+      const btns = keys.map(k => {
+        const d = DUNGEON_DIFFICULTIES[k];
+        const on = activeId === k;
+        const tone = k === 'nightmare' ? (on ? 'border-rose-400 bg-rose-950/80 text-rose-100' : 'border-slate-700 bg-slate-950 text-slate-300')
+          : (k === 'hard' ? (on ? 'border-amber-400 bg-amber-950/80 text-amber-100' : 'border-slate-700 bg-slate-950 text-slate-300')
+          : (on ? 'border-emerald-400 bg-emerald-950/80 text-emerald-100' : 'border-slate-700 bg-slate-950 text-slate-300'));
+        return '<button type="button" data-act="' + (inLobby ? 'lobby-diff' : 'pick-diff') + '" data-diff="' + k + '" ' + (canEdit ? '' : 'disabled') + ' class="tap rounded-2xl border-2 p-2.5 text-left ' + tone + '"><div class="text-xs font-black">' + d.icon + ' ' + esc(d.name) + '</div><div class="text-[10px] opacity-85 mt-0.5 leading-snug">' + esc(d.desc) + '</div></button>';
+      }).join('');
+      return '<div class="panel space-y-2"><p class="text-xs font-black text-amber-200">⚔️ 選擇挑戰難度 / Select Difficulty</p><div class="grid grid-cols-1 sm:grid-cols-3 gap-2">' + btns + '</div></div>';
+    }
     function renderLobby() {
       const mine = ticketsOf();
       const locked = mine < 1;
@@ -3079,14 +3753,12 @@
         return '<section class="space-y-4">' +
           '<div class="rounded-3xl border border-violet-500/40 bg-slate-900 p-4 space-y-2">' +
           '<h1 class="text-lg font-black text-cyan-200">數碼區域進程 / Digital Sector</h1>' +
-          '<p class="text-sm text-slate-300">共 20 層，每層 3 個房間。知識測驗出現率最高。數碼獸從 Lv.1 開始，勝場獲得這一局的經驗。普通攻擊不耗 MP，技能更痛但要 MP。 / 20 floors, 3 rooms each. The quiz is the most common. Digimon start at Lv.1 and gain run EXP from wins. Normal attacks are free. Skills hit harder and spend MP.</p>' +
-          '<p class="text-sm text-slate-300">組隊時只有隊長能選下一間房。測驗每人一題，獎勵各自計算，答錯只失去該房獎勵，不會倒下。商店各自用自己的碎晶。戰鬥輪流出手，一起打同一隻數碼獸。一位倒下不會結束，全員倒下才離開。休息培養艙可以復活。 / In a squad, only the host picks the next room. Each quiz is different and each reward is separate. A wrong answer only misses that room. The shop spends your own Bits. Fights are one move at a time, against the same Digimon. One faint does not end the run. Rest can revive.</p>' +
-          '<p class="text-xs text-slate-400">人數越多，數碼獸越難打。通關每人 1000 EXP、1000 課堂金幣、5 張扭蛋券。只有全員倒下才會離開迷宮。 / More tamers make the Digimon harder. A clear pays each tamer 1000 EXP, 1000 classroom coins, and 5 gacha tickets. The run ends only when every Digimon is down.</p>' +
-          '<p class="text-xs text-slate-400">屬性：疫苗克病毒、病毒克數據、數據克疫苗，傷害 ×2 或 ×0.5。自由與相同屬性是平常傷害。 / Vaccine beats Virus, Virus beats Data, Data beats Vaccine. Free and matching attributes stay even.</p>' +
-          '<p class="text-xs text-cyan-200 bg-cyan-950/50 border border-cyan-500/30 rounded-xl px-3 py-2">✨ <b>新系統亮點 / New Features:</b> 4 大生態區（森→冰→火→王座）· 強化晶片 3 選 1 · 答題連擊 Combo（3 連覺醒、5 連超進化！）· ⚡ 小隊合體必殺 · 🎁 黃金寶箱題 & ⚖️ 黑暗祭壇 · 🚪 10F 安全撤退門（保底 40%）· 🏆 結算 MVP 頒獎台！</p>' +
+          '<p class="text-sm text-slate-300">共 20 層，每層 3 個房間。數碼獸從 Lv.1 開始隨勝場與答題成長；敵方具備預告意圖、破防盾、異常狀態與護衛小兵，善用 🛡️ 防禦反擊與屬性克制才能制勝！</p>' +
+          '<p class="text-xs text-cyan-200 bg-cyan-950/50 border border-cyan-500/30 rounded-xl px-3 py-2">✨ <b>系統亮點 / Features:</b> 3 段難度（標準／困難／噩夢💀徽章）· 🎲 命運機會關卡（好壞雙面賭局）· 🎰 霓虹轉盤 · 🚨 10F/20F 首領 12 秒答題拆招 · 🛡️ 護衛小兵集火戰 · 強化晶片 3 選 1 · ⚡ 合體必殺 QTE 180%！</p>' +
           '<p id="ticketCount" class="text-sm font-mono text-cyan-200">迷宮券 / Dungeon Tickets: ' + mine + '</p>' +
           '</div>' +
-          '<button id="btnSolo" data-act="solo" ' + (locked ? 'disabled' : '') + ' class="tap w-full rounded-2xl font-black ' + (locked ? 'bg-slate-800 text-slate-500' : 'bg-cyan-600 text-white') + '">單人出發 / Solo Scout</button>' +
+          difficultyPickerHtml(selectedDifficulty, true, false) +
+          '<button id="btnSolo" data-act="solo" ' + (locked ? 'disabled' : '') + ' class="tap w-full rounded-2xl font-black ' + (locked ? 'bg-slate-800 text-slate-500' : 'bg-cyan-600 text-white') + '">單人出發 / Solo Scout（' + esc(DUNGEON_DIFFICULTIES[selectedDifficulty].icon + ' ' + DUNGEON_DIFFICULTIES[selectedDifficulty].name.split(' / ')[0]) + '）</button>' +
           '<button id="btnCreate" data-act="create" ' + (locked ? 'disabled' : '') + ' class="tap w-full rounded-2xl font-black ' + (locked ? 'bg-slate-800 text-slate-500' : 'bg-violet-700 text-white') + '">開組隊房 / Create Squad</button>' +
           groupJoinCards() +
           '<div class="flex gap-2"><input id="joinCode" inputmode="numeric" maxlength="4" placeholder="4 位房號 / 4-digit code" class="tap flex-1 rounded-2xl bg-slate-950 border border-slate-700 px-3 text-white" value="' + esc(joinDraft) + '"><button id="btnJoin" data-act="join" class="tap px-4 rounded-2xl bg-emerald-600 font-black text-white">加入 / Join</button></div>' +
@@ -3094,10 +3766,11 @@
           '</section>';
       }
       const members = Object.values(currentRoom.members).map(member => '<li class="py-2 border-b border-slate-800">' + esc(member.name) + ' · ' + esc(member.digiName) + '</li>').join('');
+      const diff = difficultyOf(currentRoom);
       const start = isHost(currentRoom)
-        ? '<button id="btnStart" data-act="start" class="tap w-full rounded-2xl bg-cyan-600 font-black text-white">開始遠征 / Start · 消耗 1 張券 / spends 1 ticket</button>'
-        : '<p class="text-sm text-slate-400">等待隊長開始。 / Waiting for the host.</p>';
-      return '<section class="space-y-4"><div class="panel"><div class="text-xs text-cyan-300">房間號碼 / Room code</div><div id="roomCodeLabel" class="text-3xl font-black tracking-widest">ROOM_' + esc(currentRoom.code) + '</div><p class="text-xs text-slate-400 mt-1">把號碼給同學。最多 3 人。人數越多戰鬥越難。 / Share this code. Maximum 3 tamers. More tamers make the fights harder.</p></div><ul class="panel px-3">' + members + '</ul>' + start + '<button data-act="leave" class="tap w-full rounded-2xl bg-slate-800 font-black">離開大廳 / Leave lobby</button></section>';
+        ? '<button id="btnStart" data-act="start" class="tap w-full rounded-2xl bg-cyan-600 font-black text-white">開始遠征 / Start（' + esc(diff.icon + ' ' + diff.name.split(' / ')[0]) + '）· 消耗 1 張券</button>'
+        : '<p class="text-sm text-slate-400">等待隊長開始。目前難度：' + esc(diff.icon + ' ' + diff.name) + '</p>';
+      return '<section class="space-y-4"><div class="panel"><div class="text-xs text-cyan-300">房間號碼 / Room code</div><div id="roomCodeLabel" class="text-3xl font-black tracking-widest">ROOM_' + esc(currentRoom.code) + '</div><p class="text-xs text-slate-400 mt-1">把號碼給同學。最多 3 人。人數越多戰鬥越難。 / Share this code. Maximum 3 tamers.</p></div>' + difficultyPickerHtml(diff.id, isHost(currentRoom), true) + '<ul class="panel px-3">' + members + '</ul>' + start + '<button data-act="leave" class="tap w-full rounded-2xl bg-slate-800 font-black">離開大廳 / Leave lobby</button></section>';
     }
     function bustRoomArt(url) {
       const value = String(url || '');
@@ -3170,6 +3843,20 @@
           'Each tamer chooses: -20% HP for Full MP + Relic, or -15% HP for Overclock Digivolve!'
         ];
       }
+      if (kind === 'wheel') {
+        return [
+          '🎰 霓虹命運轉盤 / Digital Lucky Wheel',
+          '隊長轉動輪盤：抽全隊超進化、+35 碎晶、滿血護盾、免費晶片、必殺滿能，或彩蛋寶箱怪！',
+          'Spin for Squad Overclock, +35 Bits, Full Heal+Shield, Free Relic, 100% Burst, or Mimic!'
+        ];
+      }
+      if (kind === 'chance') {
+        return [
+          '🎲 命運機會關卡 / Chance Crossroads',
+          '隨機觸發 5 種神秘事件！敢冒險有機會拿超進化／升等／大補血，但也可能中劇毒、灼燒、扣光或伏擊！',
+          '5 mystery gambles: huge buffs OR traps (poison, burn, light drain, ambush) — or play it safe!'
+        ];
+      }
       if (kind === 'boss') {
         return [
           '可能獲得 / Possible reward',
@@ -3184,8 +3871,8 @@
         const qExp = quizExpGain(level);
         return [
           '可能獲得 / Possible reward',
-          '答對：戰鬥經驗 +' + qExp + '、回復 8% HP、MP +6，再抽一份額外獎勵！答錯不會倒下。',
-          'Correct: Run EXP +' + qExp + ', +8% HP, +6 MP, plus a bonus! Wrong answers never faint you.',
+          '答對：戰鬥經驗 +' + qExp + '、回復 4% HP、MP +4，再抽一份額外獎勵！答錯將扣 8 光芒並受 6% HP 震盪（不致死）。',
+          'Correct: Run EXP +' + qExp + ', +4% HP, +4 MP, plus a bonus! Wrong answers cost -8 Light and 6% HP shock (non-lethal).',
           '額外獎勵：數碼碎晶 +' + quizBitGain(level) + '、攻擊 +20%（3 回合）、MP +14，或煙霧彈／護盾電池／肉塊。',
           'Bonus: Bits +' + quizBitGain(level) + ', ATK +20% (3T), MP +14, or Smoke Bomb / Shield / Meat.'
         ];
@@ -3233,17 +3920,44 @@
       if (age < 25000) return '';
       return '<button type="button" data-act="take-host" class="tap w-full rounded-2xl bg-amber-600 text-slate-950 font-black text-xs px-3">隊長無回應？接管隊長 / Host AFK? Take Over as Host</button>';
     }
+    function kindIconOf(kind) {
+      const map = { combat: '⚔️', elite: '👹', riddle: '❓', chest: '🎁', altar: '⚖️', wheel: '🎰', chance: '🎲', oasis: '💚', merchant: '🛒', mystery: '✨', shortcut: '⚡', boss: '👑' };
+      return map[kind] || '🔹';
+    }
+    function branchingRouteHtml(room) {
+      const nodes = roomNodes(room);
+      const nextRaw = room && room.nextNodes;
+      const nextList = !nextRaw ? [] : (Array.isArray(nextRaw) ? nextRaw : Object.values(nextRaw)).filter(Boolean);
+      if (!nodes.length || !nextList.length) return '';
+      const curCols = nodes.length;
+      const nextCols = nextList.length;
+      const xAt = (idx, total) => total === 1 ? 50 : (17 + (idx * 66) / (total - 1));
+      let lines = '';
+      for (let i = 0; i < curCols; i++) {
+        const x1 = xAt(i, curCols);
+        for (let j = 0; j < nextCols; j++) {
+          const x2 = xAt(j, nextCols);
+          if (Math.abs(x1 - x2) <= 38 || nextCols === 1 || curCols === 1) {
+            lines += '<line x1="' + x1 + '%" y1="90%" x2="' + x2 + '%" y2="12%" stroke="rgba(56,189,248,0.42)" stroke-width="2" stroke-dasharray="4 4"/>';
+          }
+        }
+      }
+      const nextPills = nextList.map(item => '<div class="flex-1 min-w-0 rounded-xl border border-slate-700/80 bg-slate-900/90 px-2 py-1.5 text-center"><div class="text-sm leading-none">' + kindIconOf(item.kind) + '</div><div class="text-[10px] font-bold text-slate-300 truncate mt-0.5">' + esc(item.title || item.kind) + '</div></div>').join('');
+      return '<div class="route-preview-box space-y-1.5">' +
+        '<div class="flex items-center justify-between text-[10px] font-black text-cyan-300"><span>🗺️ 下一層路線預告 / Next Floor Preview (F' + ((room.floor || 1) + 1) + ')</span><span class="text-slate-400">策略規劃 / Plan ahead</span></div>' +
+        '<div class="flex gap-2">' + nextPills + '</div>' +
+        '<svg class="w-full h-7 block" preserveAspectRatio="none">' + lines + '</svg>' +
+        '</div>';
+    }
     function renderMap(room) {
       const host = isHost(room);
       const nodes = roomNodes(room);
       const cards = nodes.map(node => {
-        return '<button type="button" data-act="node" data-id="' + esc(node.id) + '" ' + (host ? '' : 'disabled') + ' class="room-node kind-' + esc(node.kind) + '">' + roomArtTag(node.art || ROOM_ART.combat) + '<span class="room-title">' + esc(node.title) + '</span><span class="room-sub">' + esc(node.sub || '') + '</span><span class="room-reward">' + roomRewardHtml(node.kind, room.floor) + '</span></button>';
+        const armed = host && pendingNode === node.id;
+        const armedBadge = armed ? '<span class="mt-2 inline-block w-full rounded-xl bg-amber-400 text-slate-950 font-black text-xs text-center py-1.5 animate-pulse">▶ 再點一次立即進入！ / Tap again to Enter!</span>' : '';
+        return '<button type="button" data-act="node" data-id="' + esc(node.id) + '" ' + (host ? '' : 'disabled') + ' class="room-node kind-' + esc(node.kind) + (armed ? ' is-armed' : '') + '">' + roomArtTag(node.art || ROOM_ART.combat) + '<span class="room-title">' + esc(node.title) + '</span><span class="room-sub">' + esc(node.sub || '') + '</span><span class="room-reward">' + roomRewardHtml(node.kind, room.floor) + '</span>' + armedBadge + '</button>';
       }).join('');
-      const chosen = nodes.find(node => node.id === pendingNode);
-      const confirm = pendingNode
-        ? '<div id="roomConfirm" class="sheet-wrap fixed inset-0 z-40 bg-slate-950/70 flex items-end sm:items-center justify-center p-3"><div class="sheet panel space-y-3">' + roomArtTag((chosen && chosen.art) || ROOM_ART.combat, 'mx-auto') + '<h3 class="font-black">進入這個房間？ / Enter this room?</h3><p class="text-sm text-slate-300">' + esc((chosen && chosen.title) || '') + '</p><div id="roomRewardPreview" class="room-reward">' + roomRewardHtml(chosen && chosen.kind, room.floor) + '</div><div class="grid grid-cols-2 gap-2"><button id="btnConfirmNode" data-act="confirm" class="tap rounded-2xl bg-cyan-600 font-black">確認 / Confirm</button><button data-act="cancel" class="tap rounded-2xl bg-slate-800 font-black">返回 / Back</button></div></div></div>'
-        : '';
-      return '<section class="space-y-3">' + floorTrackHtml(room.floor) + relicPickerHtml(room) + '<div class="flex items-center justify-between gap-2"><h2 class="font-black">選擇房間 / Choose a room</h2><span class="text-[11px] text-cyan-200">' + (host ? '你是隊長 / You are the host' : '隊長選擇 / The host chooses') + '</span></div><p class="text-[11px] text-amber-100">先看每個房間可能得到什麼，再決定進入。 / Read what each room can give, then choose.</p>' + staleHostButton(room) + '<div id="nodeList" class="room-row">' + cards + '</div>' + emoteBarHtml(room) + partyStrip(room) + confirm + '</section>';
+      return '<section class="space-y-3">' + floorTrackHtml(room.floor) + renderRoomReport(room) + relicPickerHtml(room) + branchingRouteHtml(room) + '<div class="flex items-center justify-between gap-2"><h2 class="font-black">選擇房間 / Choose a room</h2><span class="text-[11px] text-cyan-200">' + (host ? '你是隊長（點選預覽，再點即進） / Host: tap once to arm, twice to enter' : '隊長選擇 / The host chooses') + '</span></div>' + staleHostButton(room) + '<div id="nodeList" class="room-row">' + cards + '</div>' + emoteBarHtml(room) + partyStrip(room) + '</section>';
     }
     function partyStrip(room) {
       const buff = (room.atkBuffTurns ? ' 攻擊+' + room.atkBuffTurns + ' / ATK+' + room.atkBuffTurns : '') + (room.focusTurns ? ' 專注+' + room.focusTurns + ' / Focus+' + room.focusTurns : '') + (room.babyAlly ? ' 幼獸 / Baby' : '');
@@ -3257,9 +3971,12 @@
       const report = room && room.report;
       if (!report || !(report.seq > seenReport)) return '';
       const mine = (report.lines || []).find(line => meStudent && sameId(line.id, meStudent.id));
-      const rows = (report.lines || []).map(line => '<li class="text-sm"><span class="font-black">' + esc(line.name) + '</span> · ' + esc(line.text) + '</li>').join('');
       const reveal = mine && mine.answer ? answerRevealHtml(mine.answer, mine.explanation) : '';
-      return '<section id="roomReport" class="sheet-wrap fixed inset-0 z-40 bg-slate-950/80 flex items-center justify-center p-3"><div class="sheet panel space-y-3"><p class="text-[11px] font-black text-cyan-300">第 ' + (report.floor || 1) + ' 層結果 / Floor ' + (report.floor || 1) + ' result</p><h2 class="text-lg font-black">' + esc(report.title || '') + '</h2><div id="roomReportMine" class="text-sm text-amber-100"><p>' + esc(mine ? mine.text : '沒有獲得獎勵。 / Nothing from this room.') + '</p>' + reveal + '</div><ul class="space-y-1">' + rows + '</ul><button type="button" id="btnAckReport" data-act="ack-report" data-seq="' + Number(report.seq) + '" class="tap w-full rounded-2xl bg-cyan-600 font-black">知道了 / OK</button></div></section>';
+      return '<div id="roomReport" class="rounded-2xl border border-cyan-400/60 bg-slate-900/95 px-3.5 py-2.5 space-y-1.5 shadow-lg">' +
+        '<div class="flex items-start justify-between gap-2">' +
+        '<div class="min-w-0"><span class="text-[10px] font-black text-cyan-300">✅ 上房結算 · F' + (report.floor || 1) + ' ' + esc(report.title || '') + '</span><p id="roomReportMine" class="text-xs font-bold text-amber-100 mt-0.5">' + esc(mine ? mine.text : '已完成房間。') + '</p></div>' +
+        '<button type="button" id="btnAckReport" data-act="ack-report" data-seq="' + Number(report.seq) + '" class="shrink-0 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-black text-slate-300">✕</button>' +
+        '</div>' + reveal + '</div>';
     }
     function roomPicture(src) {
       return roomArtTag(src || ROOM_ART.map, 'mx-auto');
@@ -3277,9 +3994,17 @@
       if (isSkill && flames > 0) mult *= (1 + 0.25 * flames);
       if (actor.overdriveReady) mult *= 1.4;
       if (actor.sageHitReady) mult *= 1.5;
+      if (foe && (foe.stunnedTurns || 0) > 0) mult *= 1.35;
       let raw = Math.max(1, Math.round(power * mult));
       if (room.babyAlly) raw += Math.max(12, Math.round((actor.basePower || 24) * 0.35));
       const hit = typedHit(actor.type, foe.type, raw);
+      const isMain = room.combat && room.combat.foes && foe === room.combat.foes[0];
+      if (isMain && room.combat.minion && room.combat.minion.hp > 0) {
+        hit.dealt = Math.max(1, Math.round(hit.dealt * 0.7));
+      }
+      if (foe && (foe.thornsTurns || 0) > 0 && !(foe.stunnedTurns > 0)) {
+        hit.dealt = Math.max(1, Math.round(hit.dealt * 0.65));
+      }
       if (foe.kind === 'boss' && room.combat && room.combat.phase === 2 && canonAttribute(actor.type) === canonAttribute(room.combat.resist)) {
         hit.dealt = Math.max(1, Math.round(hit.dealt * 0.5));
         hit.mult = hit.mult * 0.5;
@@ -3288,32 +4013,63 @@
       hit.tag = hit.tag || '×1';
       return hit;
     }
+    function renderBossQuizModal(room) {
+      const bq = room && room.combat && room.combat.bossQuiz;
+      if (!bq) return '';
+      const me = myMember(room);
+      const mine = bq.by && me ? bq.by[me.id] : null;
+      const left = Math.max(0, (Number(bq.endsAt) || 0) - syncedNow());
+      const pct = Math.max(0, Math.min(100, Math.round(left / 12000 * 100)));
+      let body = '';
+      if (!mine || me.fainted || me.hp <= 0) {
+        body = '<p class="text-sm text-slate-300">等待存活隊友完成緊急拆招… / Waiting for living teammates…</p>';
+      } else if (mine.answered) {
+        body = mine.right
+          ? '<p class="text-base font-black text-emerald-300">🛡️ 拆招成功！完全免疫必殺並削掉 Boss 3 格破防盾！ / COUNTER SUCCESS!</p>'
+          : '<p class="text-base font-black text-rose-300">💀 拆招失敗！硬吃 35% 最大生命重創！ / COUNTER FAILED! -35% HP!</p>';
+      } else {
+        const fill = String(mine.type || '').toUpperCase() === 'FILL';
+        const opts = fill
+          ? '<form class="flex gap-2" onsubmit="event.preventDefault();document.querySelector(\'[data-act=boss-quiz-fill]\')?.click();"><input id="bossQuizFill" placeholder="輸入答案 / Type answer..." class="flex-1 min-h-12 rounded-2xl bg-slate-950 border border-rose-400 px-3 text-white" autocomplete="off"><button type="button" data-act="boss-quiz-fill" class="min-h-12 px-3 rounded-2xl bg-rose-500 text-white font-black">拆招 / Counter!</button></form>'
+          : optionList(mine.options).map((opt, idx) => '<button type="button" data-act="boss-quiz-choice" data-index="' + idx + '" class="quiz-choice tap rounded-2xl bg-slate-900 border-2 border-rose-500/80 hover:border-amber-400 text-left px-3 font-bold math-expr">' + renderMathHtml(opt) + '</button>').join('');
+        body = '<h3 class="text-base font-black leading-snug text-white math-expr">' + renderMathHtml(mine.text) + '</h3>' +
+          '<div class="hp-bar"><div id="bossQuizTimerFill" class="h-full rounded-full bg-gradient-to-r from-rose-500 to-amber-400" style="width:' + pct + '%"></div></div>' +
+          '<p id="bossQuizTimerLabel" class="text-xs font-mono font-black text-amber-200">' + Math.ceil(left / 1000) + 's · 答對免傷並破防 -3；答錯硬吃 35% 傷害！</p>' +
+          '<div class="quiz-choices">' + opts + '</div>';
+      }
+      const closeBtn = left <= 0 ? '<button type="button" data-act="boss-quiz-close" class="tap w-full rounded-2xl bg-amber-500 text-slate-950 font-black text-xs">時間到，結算必殺技 / Resolve Ultimate</button>' : '';
+      return '<div id="bossQuizModal" class="sheet-wrap fixed inset-0 z-50 bg-rose-950/85 backdrop-blur-sm flex items-center justify-center p-3"><div class="sheet panel border-2 border-rose-400 space-y-3 shadow-[0_0_50px_rgba(244,63,94,0.65)]"><p class="text-xs font-black tracking-widest text-rose-300 animate-pulse">🚨 EMERGENCY BOSS COUNTER QUIZ</p><h2 class="text-lg font-black text-amber-200">' + esc(bq.title || '魔王滅世必殺蓄力中！') + '</h2>' + body + closeBtn + '</div></div>';
+    }
     function renderCombat(room) {
       const foe = room.combat.foes[0];
+      const minion = room.combat.minion && room.combat.minion.hp > 0 ? room.combat.minion : null;
+      if (!minion && selectedTargetSlot === 'minion') selectedTargetSlot = 'foe';
+      const targetUnit = (minion && selectedTargetSlot === 'minion') ? minion : foe;
       const me = myMember(room);
       const turnId = turnActorId(room);
       const actor = room.members[turnId];
-      const myTurn = !!(me && turnId === me.id);
+      const myTurn = !!(me && turnId === me.id && !room.combat.bossQuiz);
       const burstPct = Math.max(0, Math.min(100, Number(room.burst) || 0));
       const burstReady = burstPct >= 100;
       const bodies = room.combat.phase === 1 && foe.kind === 'boss' && (room.combat.bodies || []).length
         ? '<div class="grid grid-cols-2 gap-2">' + room.combat.bodies.map(body => '<button data-act="body" data-body="' + body.id + '" class="tap rounded-2xl border ' + (selectedBody === body.id ? 'border-amber-300 bg-amber-950' : 'border-slate-700 bg-slate-900') + ' font-black text-sm">' + esc(body.label) + '</button>').join('') + '</div>'
         : '';
-      const resist = room.combat.phase === 2 ? '<p class="text-xs font-bold text-rose-300">第二階段 / Phase 2 · ' + esc(room.combat.resist) + ' 抗性 ×0.5 / Resist · 末日 / Doom ' + room.combat.doom + '/5</p>' : '';
-      const proxyBtn = (!myTurn && isHost(room) && actor && !sameId(actor.id, me && me.id))
+      const resist = room.combat.phase === 2 ? '<p class="text-xs font-bold text-rose-300">第二階段 / Phase 2 · ' + esc(room.combat.resist) + ' 抗性 ×0.5 / Resist · 末日 / Doom ' + room.combat.doom + '/4</p>' : '';
+      const proxyBtn = (!myTurn && !room.combat.bossQuiz && isHost(room) && actor && !sameId(actor.id, me && me.id))
         ? '<button type="button" data-act="proxy-basic" class="tap rounded-2xl bg-amber-700 hover:bg-amber-600 text-white font-black text-xs px-3 mt-2">隊友無回應？代 ' + esc(actor.name) + ' 普攻 / Auto-Attack for AFK Teammate</button>'
         : '';
       const burstBtn = (myTurn && burstReady)
-        ? '<button type="button" data-act="unite-burst" class="sm:col-span-2 tap rounded-2xl bg-gradient-to-r from-amber-500 via-yellow-400 to-orange-500 text-slate-950 font-black text-sm px-4 burst-ready-glow">⚡ 啟動小隊合體必殺！ / UNITE BURST!（0 MP · 無視抗性真實巨傷 ＋ 全隊回血 15%）</button>'
+        ? '<button type="button" data-act="unite-burst" class="sm:col-span-2 tap rounded-2xl bg-gradient-to-r from-amber-500 via-yellow-400 to-orange-500 text-slate-950 font-black text-sm px-4 burst-ready-glow">⚡ 啟動小隊合體必殺（連點加壓衝至 180%！） / UNITE BURST QTE!</button>'
         : '';
-      const basicHit = me ? previewDungeonHit(me, foe, normalPower(me), room, false) : null;
+      const basicHit = me ? previewDungeonHit(me, targetUnit, normalPower(me), room, false) : null;
+      const guardBtn = '<button data-act="guard" class="tap rounded-2xl bg-indigo-950/90 border border-cyan-400/70 font-black text-sm text-left px-3">🛡️ 防禦反擊 / Guard & Counter<span class="block text-[11px] font-bold text-cyan-200">減傷 60% ＋ 自動反擊 ＋ MP +10 · MP 0</span></button>';
       const skills = myTurn
-        ? burstBtn + '<button data-act="basic" class="tap rounded-2xl bg-slate-800 border border-cyan-600 font-black text-sm text-left px-3">普通攻擊 / Normal Attack<span class="block text-[11px] font-bold text-cyan-200">威力 / Power ' + normalPower(me) + ' → 實傷 / Dealt ' + basicHit.dealt + ' · ' + esc(attributeEffectLabel(basicHit.mult)) + ' · MP 0</span></button>' + (me.skills || []).map((skill, index) => {
+        ? burstBtn + '<button data-act="basic" class="tap rounded-2xl bg-slate-800 border border-cyan-600 font-black text-sm text-left px-3">普通攻擊 / Normal Attack<span class="block text-[11px] font-bold text-cyan-200">威力 / Power ' + normalPower(me) + ' → 實傷 / Dealt ' + basicHit.dealt + ' · ' + esc(attributeEffectLabel(basicHit.mult)) + ' · MP 0</span></button>' + guardBtn + (me.skills || []).map((skill, index) => {
           const baseCost = Number(skill.mp) || skillMpCost(skill.power);
           const cost = me.overdriveReady ? 0 : baseCost;
           const ready = (me.mp || 0) >= cost;
           const power = scaledPower(me, skill.power);
-          const shown = skill.type === 'heal' ? null : previewDungeonHit(me, foe, power, room, true);
+          const shown = skill.type === 'heal' ? null : previewDungeonHit(me, targetUnit, power, room, true);
           const label = skill.type === 'heal' ? '回復 / Heal ' + (me.overdriveReady ? Math.round(power * 1.4) : power) : '威力 / Power ' + power + ' → 實傷 / Dealt ' + shown.dealt + ' · ' + attributeEffectLabel(shown.mult);
           const odTag = me.overdriveReady ? ' · ⚡ 超頻 0 MP +40%' : (' · MP ' + cost);
           return '<button data-act="skill" data-skill="' + index + '" ' + (ready ? '' : 'disabled') + ' class="tap rounded-2xl font-black text-sm text-left px-3 ' + (ready ? (me.overdriveReady ? 'bg-amber-600 text-slate-950' : 'bg-cyan-700') : 'bg-slate-800 text-slate-500') + '">' + esc(skill.name) + '<span class="block text-[11px] font-bold">' + esc(label) + odTag + '</span></button>';
@@ -3336,14 +4092,59 @@
           if (member.fainted && member.id !== me.id && !me.acted && !me.fainted) items.push('<button data-act="sacrifice" data-ally="' + esc(member.id) + '" class="tap rounded-xl bg-rose-900 text-xs font-bold px-3">交出回合 / Give turn · ' + esc(member.name) + '</button>');
         });
       }
+      const bMax = Math.max(3, Number(foe.breakMax) || 3);
+      const bCur = foe.breakCur != null ? Math.max(0, Number(foe.breakCur)) : bMax;
+      const stunned = (foe.stunnedTurns || 0) > 0;
+      let breakPips = '';
+      for (let i = 0; i < bMax; i++) breakPips += '<span class="break-pip flex-1 ' + (!stunned && i < bCur ? 'is-on' : '') + '"></span>';
+      const breakBar = '<div class="space-y-1"><div class="flex justify-between text-[10px] font-black"><span class="' + (stunned ? 'text-yellow-300 animate-pulse' : 'text-amber-200') + '">' + (stunned ? '💫 弱點破防暈眩中！（受傷 ×1.35）' : '🛡️ 敵方破防盾 / Break Shield（優勢屬性 -2）') + '</span><span class="font-mono text-amber-200">' + (stunned ? 'STUN' : (bCur + '/' + bMax)) + '</span></div><div class="flex gap-1">' + breakPips + '</div></div>';
+      const intentText = stunned
+        ? '💫 本回合暈眩跳過攻擊！ / STUNNED — Skips turn!'
+        : ((foe.intent && foe.intent.label) ? foe.intent.label : ('⚔️ 準備攻擊 (~' + (foe.atk || 20) + ')'));
+      const intentPill = '<div class="inline-flex items-center gap-1.5 rounded-full border ' + (stunned ? 'border-yellow-300 bg-yellow-950/80 text-yellow-200' : 'border-rose-400/80 bg-rose-950/80 text-rose-100') + ' px-3 py-1 text-[11px] font-black">' + esc(intentText) + '</div>';
+      const foeTraits = [];
+      if (foe.enraged) foeTraits.push('<span class="px-2 py-0.5 rounded-full bg-rose-700 text-white text-[10px] font-black animate-pulse">💢 殘血狂暴 ATK+30%</span>');
+      if ((foe.thornsTurns || 0) > 0 && !stunned) foeTraits.push('<span class="px-2 py-0.5 rounded-full bg-fuchsia-800 text-fuchsia-100 text-[10px] font-black">🌵 荊棘反甲（-35%傷＋反傷）</span>');
+      if (minion) foeTraits.push('<span class="px-2 py-0.5 rounded-full bg-amber-700 text-amber-100 text-[10px] font-black">🛡️ 護衛存活（主敵 -30% 傷＋每回補血 5%）</span>');
+      const traitStrip = foeTraits.length ? '<div class="relative z-10 flex flex-wrap gap-1.5">' + foeTraits.join('') + '</div>' : '';
+      const minionBox = minion
+        ? '<button type="button" data-act="target-slot" data-slot="minion" class="flex flex-col items-center rounded-2xl border-2 p-2 transition ' + (selectedTargetSlot === 'minion' ? 'border-yellow-300 bg-amber-950/60 shadow-[0_0_18px_rgba(250,204,21,0.5)]' : 'border-slate-700 bg-slate-950/80') + '">' +
+            '<div class="w-16 h-16 rounded-xl overflow-hidden bg-slate-950 flex items-center justify-center">' + digiImgTag(minion.name, minion.img, 'w-14 h-14 object-contain') + '</div>' +
+            '<span class="text-[10px] font-black text-amber-200 mt-1">' + (selectedTargetSlot === 'minion' ? '🎯 ' : '') + esc(minion.name) + '</span>' +
+            '<span class="text-[10px] font-mono text-rose-200">HP ' + minion.hp + '/' + minion.maxHp + '</span>' +
+          '</button>'
+        : '';
+      const squadStage = squadOrder(room).map(id => room.members[id]).filter(Boolean).map(m => {
+        const isTurn = turnId === m.id;
+        const down = m.fainted || m.hp <= 0;
+        return '<div id="fighter-' + esc(m.id) + '" class="flex flex-col items-center transition-all ' + (down ? 'opacity-35 grayscale' : '') + '">' +
+          '<div class="relative w-16 h-16 sm:w-20 sm:h-20 rounded-2xl border-2 ' + (m.guarding ? 'fighter-guard-ring' : (isTurn ? 'border-cyan-300 shadow-[0_0_18px_rgba(34,211,238,0.55)] bg-cyan-950/40' : 'border-slate-700/80 bg-slate-950/70')) + ' flex items-center justify-center overflow-hidden">' +
+          digiImgTag(m.digiName, m.img, 'w-14 h-14 sm:w-18 sm:h-18 object-contain') +
+          (m.guarding ? '<span class="absolute bottom-0.5 right-0.5 text-[11px]">🛡️</span>' : '') +
+          '</div>' +
+          '<span class="mt-1 text-[10px] font-black ' + (isTurn ? 'text-cyan-200' : 'text-slate-300') + ' truncate max-w-[76px]">' + esc(m.name) + '</span>' +
+          '</div>';
+      }).join('');
       const burstBar = '<div class="space-y-1 pt-1"><div class="flex justify-between text-[11px] font-black"><span class="' + (burstReady ? 'text-amber-300 animate-pulse' : 'text-amber-200/90') + '">⚡ 小隊合體能量 / Squad Unite Burst</span><span class="font-mono text-amber-200">' + burstPct + '%</span></div><div class="hp-bar"><div class="h-full rounded-full transition-all duration-300" style="width:' + burstPct + '%;background:' + (burstReady ? 'linear-gradient(90deg,#f59e0b,#fde047,#f97316)' : 'linear-gradient(90deg,#d97706,#facc15)') + '"></div></div></div>';
-      const sprite = '<div id="foeCardBox" class="w-36 h-36 mx-auto rounded-full bg-slate-950 border-2 border-rose-400 flex items-center justify-center text-4xl relative overflow-hidden shadow-[0_0_24px_rgba(244,63,94,0.35)]"><i class="fa-solid ' + esc(foe.icon || 'fa-paw') + '"></i>' + digiImgTag(foe.name, foe.img, 'absolute inset-0 w-full h-full object-contain bg-slate-950') + '</div>';
-      const turnNote = '<p class="text-center text-xs font-black text-cyan-200">協力戰鬥 / Together · 輪到 / Turn: ' + esc(actor ? actor.name : '—') + '</p>';
+      const sprite = '<button type="button" data-act="target-slot" data-slot="foe" id="foeCardBox" class="w-32 h-32 sm:w-40 sm:h-40 rounded-3xl bg-slate-950/90 border-2 ' + (stunned ? 'border-yellow-300 shadow-[0_0_30px_rgba(250,204,21,0.5)]' : (selectedTargetSlot === 'foe' && minion ? 'border-yellow-300 shadow-[0_0_24px_rgba(250,204,21,0.45)]' : 'border-rose-400 shadow-[0_0_28px_rgba(244,63,94,0.4)]')) + ' flex items-center justify-center text-4xl relative overflow-hidden"><i class="fa-solid ' + esc(foe.icon || 'fa-paw') + '"></i>' + digiImgTag(foe.name, foe.img, 'absolute inset-0 w-full h-full object-contain bg-slate-950') + '</button>';
+      const arena = '<div id="battleStage" class="battle-arena-stage p-3 sm:p-4 space-y-3">' +
+        '<div class="arena-grid-floor"></div>' +
+        '<div class="relative z-10 flex flex-wrap items-center justify-between gap-2">' + intentPill + '<span class="text-[11px] font-black text-cyan-200">輪到 / Turn: ' + esc(actor ? actor.name : '—') + '</span></div>' +
+        traitStrip +
+        '<div class="relative z-10 grid grid-cols-1 sm:grid-cols-2 items-center gap-3 py-1">' +
+          '<div class="flex items-end justify-center gap-2 sm:gap-3 order-2 sm:order-1">' + squadStage + '</div>' +
+          '<div class="flex items-center justify-center gap-3 order-1 sm:order-2">' +
+            '<div class="flex flex-col items-center">' + sprite + '<h2 class="mt-1.5 font-black text-base text-white">' + (minion && selectedTargetSlot === 'foe' ? '🎯 ' : '') + esc(foe.name) + ' <span class="text-xs font-mono text-cyan-300">· ' + esc(foe.type || 'Free') + '</span></h2></div>' +
+            minionBox +
+          '</div>' +
+        '</div>' +
+        '<div class="relative z-10 space-y-2">' + hpRow('敵方 / Enemy', foe.hp, foe.maxHp, true) + breakBar + burstBar + resist + bodies + '</div>' +
+        '</div>';
       const viewer = me || actor;
       const resisted = !!(viewer && foe.kind === 'boss' && room.combat.phase === 2 && canonAttribute(viewer.type) === canonAttribute(room.combat.resist));
-      const matchLine = viewer ? esc(canonAttribute(viewer.type)) + ' → ' + esc(canonAttribute(foe.type)) + ' · ' + esc(resisted ? '首領抗性 Resist ×0.5' : attributeEffectLabel(attributeDamageMultiplier(viewer.type, foe.type))) : '';
-      const guide = '<div id="attributePanel" class="rounded-xl border border-amber-400/50 bg-slate-950 p-2 text-[11px] leading-relaxed text-amber-50"><p class="font-black text-amber-200">屬性克制 / Attribute triangle</p><p>疫苗 Vaccine 克 病毒 Virus ×2。病毒 Virus 克 數據 Data ×2。數據 Data 克 疫苗 Vaccine ×2。反過來是劣勢 ×0.5。相同或自由 Same or Free ×1。</p><p id="attributeMatchLine">' + matchLine + '</p></div>';
-      return '<section id="combatArena" class="relative space-y-3">' + floorTrackHtml(room.floor) + relicPickerHtml(room) + '<div class="panel space-y-2">' + sprite + '<h2 class="text-center font-black">' + esc(foe.name) + '</h2><p class="text-center text-xs font-mono text-cyan-200">屬性 / Attribute · ' + esc(foe.type || 'Free') + '</p>' + turnNote + hpRow('敵方 / Enemy', foe.hp, foe.maxHp, true) + burstBar + resist + bodies + '</div>' + guide + '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">' + skills + '</div><div class="flex flex-wrap gap-2">' + items.join('') + '</div>' + emoteBarHtml(room) + partyStrip(room) + '<div class="panel text-[11px] text-cyan-100 space-y-1">' + (room.feed || []).slice(-4).map(line => '<p>' + esc(line) + '</p>').join('') + '</div></section>';
+      const matchLine = viewer ? esc(canonAttribute(viewer.type)) + ' → ' + esc(canonAttribute(targetUnit.type)) + ' · ' + esc(resisted ? '首領抗性 Resist ×0.5' : attributeEffectLabel(attributeDamageMultiplier(viewer.type, targetUnit.type))) : '';
+      const guide = '<div id="attributePanel" class="rounded-xl border border-amber-400/50 bg-slate-950/90 px-3 py-2 text-[11px] leading-relaxed text-amber-50"><span class="font-black text-amber-200">屬性克制：</span>疫苗→病毒→數據→疫苗（×2 且破防 -2）· <span id="attributeMatchLine" class="font-bold text-cyan-200">' + matchLine + '</span>' + (minion ? ' · <span class="text-amber-300 font-black">點擊護衛或主敵可切換集火目標！</span>' : '') + '</div>';
+      return '<section id="combatArena" class="relative space-y-3">' + floorTrackHtml(room.floor) + relicPickerHtml(room) + arena + guide + '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">' + skills + '</div><div class="flex flex-wrap gap-2">' + items.join('') + '</div>' + emoteBarHtml(room) + partyStrip(room) + '<div class="panel text-[11px] text-cyan-100 space-y-1">' + (room.feed || []).slice(-4).map(line => '<p>' + esc(line) + '</p>').join('') + '</div>' + renderBossQuizModal(room) + '</section>';
     }
     function optionList(options) { return textList(options); }
     function questionPictureSrc(path) {
@@ -3689,6 +4490,53 @@
       const me = myMember(room);
       const who = event.cast ? castCard(event.cast) : '';
       const art = roomPicture(event.art || ROOM_ART.mystery, event.kind || '');
+      if (event.kind === 'chance') {
+        const ev = CHANCE_EVENTS.find(e => e.id === event.chanceId) || CHANCE_EVENTS[0];
+        let body = '';
+        if (!event.resolved) {
+          body = isHost(room)
+            ? '<div class="grid grid-cols-1 gap-2">' +
+                '<button type="button" data-act="chance-risk" class="tap rounded-2xl border-2 border-teal-300 bg-gradient-to-r from-teal-900/90 to-amber-900/80 hover:brightness-110 p-3 text-left"><div class="font-black text-sm text-amber-200">' + esc(ev.riskBtn) + '</div><div class="text-[11px] text-teal-100 mt-0.5">高風險賭一把！由全隊共同承擔結果 / High-stakes gamble for the whole squad!</div></button>' +
+                '<button type="button" data-act="chance-safe" class="tap rounded-2xl bg-slate-800 border border-slate-600 font-black text-sm text-slate-200">🛡️ 保守繞過，不冒險 / Play it Safe & Walk Away</button>' +
+              '</div>'
+            : '<p class="text-sm text-teal-200 text-center">隊長正在決定要「賭一把」還是「保守繞過」…用快捷喊話給建議吧！ / Host is deciding Risk vs Safe!</p>' + staleHostButton(room);
+        } else {
+          const boxCls = event.outcomeGood ? 'border-emerald-400 bg-emerald-950/60 text-emerald-100' : 'border-rose-400 bg-rose-950/60 text-rose-100';
+          body = '<div class="rounded-2xl border-2 ' + boxCls + ' p-3.5 text-center space-y-1"><p class="text-xs font-black tracking-widest">' + (event.outcomeGood ? '✨ 命運眷顧 / GOOD FORTUNE!' : '💥 命運反噬 / BAD LUCK!') + '</p><p class="text-sm font-black">' + esc(event.outcomeText || '') + '</p></div>'
+            + (isHost(room)
+              ? '<button type="button" data-act="leave-node" class="tap w-full rounded-2xl bg-cyan-600 font-black">' + (event.triggerMimic ? '⚔️ 迎戰伏擊寶箱怪！ / Fight Ambush Mimic!' : '繼續前進 / Continue') + '</button>'
+              : '<p class="text-xs text-slate-400 text-center">等待隊長繼續… / Waiting for host…</p>' + staleHostButton(room));
+        }
+        return '<section class="space-y-3">' + floorTrackHtml(room.floor) + relicPickerHtml(room) + '<div class="panel border-teal-400/70 space-y-3">' +
+          '<div class="text-center text-4xl">' + ev.icon + '</div>' +
+          '<h2 class="text-xl font-black text-teal-200 text-center">🎲 命運機會關卡：' + esc(ev.title) + '</h2>' +
+          '<p class="text-sm text-slate-200 text-center">' + esc(ev.prompt) + '</p>' +
+          body + '</div>' + emoteBarHtml(room) + partyStrip(room) + '</section>';
+      }
+      if (event.kind === 'wheel') {
+        const spun = event.spunIndex != null;
+        const idx = spun ? Number(event.spunIndex) : -1;
+        const targetDeg = spun ? (1440 + (360 - (idx * 60 + 30))) : 0;
+        const wedges = WHEEL_PRIZES.map((p, i) => {
+          const deg = i * 60 + 30;
+          return '<div class="wheel-label" style="transform:rotate(' + deg + 'deg) translateY(-76px) rotate(' + (-deg) + 'deg)">' + p.icon + '<br>' + esc(p.short) + '</div>';
+        }).join('');
+        const spinBtn = !spun
+          ? (isHost(room)
+            ? '<button type="button" data-act="spin-wheel" class="tap w-full rounded-2xl bg-gradient-to-r from-fuchsia-600 via-amber-500 to-cyan-500 text-slate-950 font-black text-base shadow-[0_0_24px_rgba(232,121,249,0.5)]">🎰 轉動數碼命運轉盤！ / SPIN LUCKY WHEEL!</button>'
+            : '<p class="text-sm text-fuchsia-200 text-center">等待隊長轉動命運轉盤！ / Waiting for host to spin…</p>' + staleHostButton(room))
+          : ('<div class="rounded-2xl border-2 border-amber-400 bg-amber-950/50 p-3 text-center space-y-1"><p class="text-xs font-black text-amber-300">🎉 轉盤結果 / WHEEL RESULT</p><p class="text-sm font-black text-white">' + esc(event.prizeLabel || '') + '</p></div>'
+            + (isHost(room)
+              ? '<button type="button" data-act="leave-node" class="tap w-full rounded-2xl bg-cyan-600 font-black">' + (event.prizeId === 'mimic' ? '⚔️ 迎戰寶箱怪！ / Fight Mimic!' : '收下獎勵繼續前進 / Claim & Continue') + '</button>'
+              : '<p class="text-xs text-slate-400 text-center">等待隊長繼續… / Waiting for host…</p>' + staleHostButton(room)));
+        return '<section class="space-y-3">' + floorTrackHtml(room.floor) + relicPickerHtml(room) + '<div class="panel border-fuchsia-400/70 space-y-4">' +
+          '<h2 class="text-xl font-black text-fuchsia-200 text-center">🎰 數碼命運轉盤 / Digital Lucky Wheel</h2>' +
+          '<div class="relative pt-4 pb-2 flex flex-col items-center">' +
+            '<div class="text-2xl leading-none text-amber-300 drop-shadow-[0_0_8px_#facc15] z-10 -mb-2">▼</div>' +
+            '<div id="luckyWheelDisc" class="wheel-disc" data-target-deg="' + targetDeg + '" style="transform:rotate(' + (spun && wheelSpunSeq === String(event.spinAt) ? targetDeg : 0) + 'deg)">' + wedges + '<div class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-slate-950 border-2 border-amber-300 flex items-center justify-center text-sm font-black text-amber-200">⚡</div></div>' +
+          '</div>' +
+          spinBtn + '</div>' + emoteBarHtml(room) + partyStrip(room) + '</section>';
+      }
       if (event.kind === 'extract_gate') {
         const controls = isHost(room)
           ? '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">' +
@@ -3728,7 +4576,10 @@
       }
       if (event.kind === 'merchant') {
         const bits = me ? (me.bits || 0) : 0;
-        const rows = SHOP.map(item => '<button type="button" data-act="buy" data-item="' + item.id + '" ' + (bits < item.price ? 'disabled' : '') + ' class="tap rounded-2xl bg-slate-950 border border-amber-600 text-left px-3 py-2"><span class="font-black">' + esc(item.name) + '</span><span class="block text-xs text-amber-200">' + item.price + ' 數碼碎晶 / Bits · 我的 / mine ' + bits + '</span><span class="block text-[11px] text-slate-300 font-medium mt-1">' + esc(item.use || '') + '</span></button>').join('');
+        const rows = SHOP.map(item => {
+          const price = shopPriceOf(room, item);
+          return '<button type="button" data-act="buy" data-item="' + item.id + '" ' + (bits < price ? 'disabled' : '') + ' class="tap rounded-2xl bg-slate-950 border border-amber-600 text-left px-3 py-2"><span class="font-black">' + esc(item.name) + '</span><span class="block text-xs text-amber-200">' + price + ' 數碼碎晶 / Bits · 我的 / mine ' + bits + '</span><span class="block text-[11px] text-slate-300 font-medium mt-1">' + esc(item.use || '') + '</span></button>';
+        }).join('');
         const bag = me && me.bag ? '💣 炸彈 ' + (me.bag.bomb || 0) + ' · ⚡ 超頻 ' + (me.bag.overdrive || 0) + ' · 🔮 提示 ' + (me.bag.hint || 0) + ' · 煙霧 ' + (me.bag.smoke || 0) + ' · 復活 ' + (me.bag.revive || 0) + ' · 護盾 ' + (me.bag.shield || 0) + ' · 肉 ' + (me.bag.meat || 0) : '';
         const leave = isHost(room) ? '<button id="btnLeaveNode" data-act="leave-node" class="tap w-full rounded-2xl bg-slate-800 font-black">離開商店 / Leave shop</button>' : '<p class="text-sm text-slate-400">用自己的碎晶購買。隊長離開時全隊前進。 / Buy with your own Bits. The host leads the squad on.</p>' + staleHostButton(room);
         return '<section class="space-y-3">' + floorTrackHtml(room.floor) + relicPickerHtml(room) + '<div class="panel space-y-3">' + roomPicture(event.art || ROOM_ART.merchant, '數碼商店 / Digital Shop') + who + '<h2 class="font-black text-amber-300 text-center">數碼商店（9 種戰術道具） / Digital Shop</h2><p class="text-xs text-slate-300">每人用自己的數碼碎晶，買到自己的背包。離開迷宮後碎晶和道具會清零。 / Each tamer spends their own Digital Bits and keeps their own items.</p><p class="text-xs font-mono text-amber-100">' + bag + '</p><div class="grid grid-cols-1 sm:grid-cols-2 gap-2">' + rows + '</div>' + leave + '</div></section>';
@@ -3766,12 +4617,13 @@
             ? '<div class="space-y-2"><p class="rounded-xl bg-rose-950/80 border border-rose-400/70 px-3 py-2 text-xs font-black text-rose-200">⚠️ 獎勵同步未完成，請點擊重試。 / Reward sync interrupted — tap Retry.</p><button type="button" data-act="retry-claim" class="tap w-full rounded-2xl bg-amber-500 text-slate-950 font-black text-sm">重新領取獎勵 / Retry Claim</button></div>'
             : '<p class="rounded-xl bg-cyan-950/80 border border-cyan-400/70 px-3 py-2 text-xs font-black text-cyan-200">⏳ 正在將通關獎勵寫入你的課堂帳號… / Saving rewards to your classroom account…</p>');
         const isExtract = !!result.extracted;
+        const diffInfo = difficultyOf(room);
         const titleHtml = isExtract
           ? '🚪 第 10 層安全撤退成功！ / 10F Safe Extraction Complete!'
-          : '👑 第二十層完全通關！ / Floor 20 Full Clear!';
+          : ('👑 第二十層完全通關！（' + diffInfo.icon + ' ' + diffInfo.name.split(' / ')[0] + '）');
         const descHtml = isExtract
           ? '你們在 10F 撤退岔路明智收手，全員平安帶回 40% 課堂獎勵！下次再來挑戰 20F 贏取「🏰 迷宮征服者」徽章吧！ / Safely extracted at Floor 10 with 40% classroom rewards!'
-          : (esc(result.bossName || 'Mega') + ' 倒下了！每位參加者都獲得滿額課堂獎勵，並解鎖【🏰 迷宮征服者】成就徽章！ / ' + esc(result.bossName || 'Mega') + ' has fallen! Full rewards & Dungeon Conqueror badge unlocked!');
+          : (esc(result.bossName || 'Mega') + ' 倒下了！每位參加者都獲得滿額課堂獎勵' + (diffInfo.id === 'nightmare' ? '，並解鎖傳說級【💀 噩夢破關者】成就徽章！' : '，並解鎖【🏰 迷宮征服者】成就徽章！'));
         return '<section id="victoryModal" class="sheet-wrap fixed inset-0 z-40 bg-slate-950/80 flex items-end sm:items-center justify-center p-3"><div class="sheet panel space-y-3">' + roomPicture(ROOM_ART.boss, '首領傳送門 / Cyber Boss Portal') + '<h2 class="text-2xl font-black text-amber-200">' + titleHtml + '</h2><p class="text-sm text-slate-200">' + descHtml + '</p><ul class="text-sm font-mono space-y-1"><li>EXP +' + result.exp + '</li><li>課堂金幣 / Classroom coins +' + result.coins + '</li><li>扭蛋券 / Gacha tickets +' + result.tickets + '</li></ul>' + mvpPodiumHtml(result.mvp) + statusBanner + '<button type="button" data-act="return-class" ' + (!isClaimed && !isError ? 'disabled' : '') + ' class="tap w-full flex items-center justify-center rounded-2xl ' + (!isClaimed && !isError ? 'bg-slate-700 text-slate-400' : 'bg-cyan-600 text-white') + ' font-black">返回課堂 / Return to Class</button></div></section>';
       }
       return '<section id="defeatModal" class="sheet-wrap fixed inset-0 z-40 bg-slate-950/80 flex items-end sm:items-center justify-center p-3"><div class="sheet panel space-y-3"><h2 class="text-2xl font-black text-rose-200">全員倒下 / Squad down</h2><p class="text-sm">到達樓層 / Reached floor ' + result.floor + '/' + RUN_FLOORS + '。' + esc(result.killer || 'Digital Matrix') + ' 讓全隊的數碼獸倒下。數碼碎晶已清零。回到課堂後要用復活問答才能起來。 / That Digimon fainted the whole squad. Digital Bits are cleared. Back in class, the revive quiz is the way back up.</p>' + mvpPodiumHtml(result.mvp) + '<button type="button" data-act="return-class" class="tap w-full flex items-center justify-center rounded-2xl bg-slate-700 font-black">離開 / Exit</button></div></section>';
@@ -3793,7 +4645,6 @@
       else if (room.status === 'riddle') html = renderRiddle(room) + renderMap(Object.assign({}, room, { nodes: [] }));
       else if (room.status === 'event') html = renderEvent(room);
       else html = partyStrip(room);
-      if (room && room.status === 'map') html += renderRoomReport(room);
       if (room && room.status === 'victory') html += renderSettlement(room);
       if (room && room.status === 'defeat') html = '<section class="panel space-y-2"><h2 class="font-black text-rose-200">返回課堂 / Returning to class</h2><p class="text-sm">全員倒下。接下來打開課堂的死亡畫面，不會登出。 / The squad is down. The classroom death screen opens next, and you stay signed in.</p></section>';
       const typing = document.activeElement && document.activeElement.id === 'joinCode';
@@ -3816,6 +4667,8 @@
         if (typingFill) fillInput.focus();
       }
       spawnFloats(room);
+      playRoomAnim(room);
+      animateWheelIfNeeded(room);
       if (window.__DIGI_TEST_DB) window.currentRoom = currentRoom;
       if (room && room.status === 'victory' && !celebrated) {
         celebrated = true;
@@ -3858,6 +4711,171 @@
         }
       }
     }
+    let seenAnim = 0;
+    let wheelSpunSeq = '';
+    function dungeonAttrColor(type) {
+      const t = String(type || '').toLowerCase();
+      if (t === 'vaccine' || t === '疫苗') return '#38bdf8';
+      if (t === 'virus' || t === '病毒') return '#c084fc';
+      if (t === 'data' || t === '數據' || t === '数据') return '#4ade80';
+      return '#facc15';
+    }
+    function playRoomAnim(room) {
+      const anim = room && room.lastAnim;
+      if (!anim || !anim.seq || Number(anim.seq) === seenAnim) return;
+      seenAnim = Number(anim.seq);
+      if (anim.actorId) {
+        const fEl = document.getElementById('fighter-' + anim.actorId);
+        if (fEl) {
+          fEl.classList.remove('vfx-lunge');
+          void fEl.offsetWidth;
+          fEl.classList.add('vfx-lunge');
+        }
+      }
+      const stage = document.getElementById('battleStage');
+      if (stage && (anim.kind === 'projectile' || anim.kind === 'burst')) {
+        const proj = document.createElement('div');
+        proj.className = 'vfx-projectile';
+        proj.style.setProperty('--proj-c', dungeonAttrColor(anim.actorType));
+        stage.appendChild(proj);
+        setTimeout(() => proj.remove(), 450);
+      }
+      if (anim.kind === 'burst' || anim.kind === 'overclock' || anim.kind === 'break') {
+        const layer = document.getElementById('cutInLayer');
+        if (layer) {
+          const pic = anim.actorImg ? '<img src="' + esc(anim.actorImg) + '" alt="" class="w-24 h-24 sm:w-28 sm:h-28 object-contain shrink-0 drop-shadow-[0_0_24px_rgba(250,204,21,0.85)]">' : '';
+          layer.innerHTML = '<div class="dungeon-cutin px-5 py-4 flex items-center gap-4">' + pic + '<div class="min-w-0 flex-1"><p class="text-xl sm:text-3xl font-black text-amber-200 drop-shadow">' + esc(anim.title || '') + '</p><p class="text-xs sm:text-sm font-bold text-white/95 mt-1">' + esc(anim.sub || '') + '</p></div></div>';
+          layer.classList.remove('hidden');
+          clearTimeout(layer._t);
+          layer._t = setTimeout(() => { layer.classList.add('hidden'); layer.innerHTML = ''; }, 1300);
+        }
+      }
+    }
+    function animateWheelIfNeeded(room) {
+      if (!room || room.status !== 'event' || !room.event || room.event.kind !== 'wheel' || room.event.spunIndex == null) return;
+      const key = String(room.event.spinAt || room.event.spunIndex);
+      if (wheelSpunSeq === key) return;
+      wheelSpunSeq = key;
+      const disc = document.getElementById('luckyWheelDisc');
+      if (!disc) return;
+      const deg = Number(disc.dataset.targetDeg) || 1440;
+      playDungeonSfx('relic');
+      requestAnimationFrame(() => {
+        disc.style.transform = 'rotate(' + deg + 'deg)';
+      });
+      setTimeout(() => {
+        if (room.event && room.event.prizeId === 'mimic') playDungeonSfx('wrong');
+        else {
+          playDungeonSfx('victory');
+          if (typeof confetti === 'function') confetti({ particleCount: 90, spread: 80, origin: { y: 0.5 } });
+        }
+      }, 2600);
+    }
+    let burstQteActive = false;
+    function startBurstQte() {
+      if (burstQteActive || !currentRoom || currentRoom.status !== 'combat') return;
+      const layer = document.getElementById('qteLayer');
+      if (!layer) return commit({ type: 'act', memberId: myGateId(), kind: 'burst', qteMult: 1 });
+      burstQteActive = true;
+      let taps = 0;
+      const maxTaps = 16;
+      const started = Date.now();
+      const duration = 3500;
+      const pctOf = () => Math.min(180, 100 + taps * 5);
+      layer.innerHTML = '<div class="panel border-2 border-amber-400 max-w-md w-full text-center space-y-4 shadow-[0_0_48px_rgba(250,204,21,0.45)]">' +
+        '<p class="text-xs font-black tracking-widest text-amber-300">⚡ 合體必殺連點加壓 / UNITE BURST QTE!</p>' +
+        '<h2 class="text-2xl font-black text-white">3.5 秒瘋狂連點核心！</h2>' +
+        '<div id="qtePctLabel" class="font-mono text-5xl font-black text-yellow-300 drop-shadow-[0_0_16px_#facc15]">100%</div>' +
+        '<div class="hp-bar"><div id="qteBarFill" class="h-full rounded-full bg-gradient-to-r from-amber-500 via-yellow-300 to-cyan-400 transition-all duration-75" style="width:20%"></div></div>' +
+        '<button id="btnQteTap" type="button" class="w-40 h-40 mx-auto rounded-full border-4 border-yellow-300 bg-gradient-to-br from-amber-500 via-orange-500 to-rose-600 text-slate-950 font-black text-xl shadow-[0_0_40px_rgba(250,204,21,0.7)] active:scale-90 transition flex flex-col items-center justify-center"><span>⚡ TAP!</span><span class="text-xs mt-1">連點充能</span></button>' +
+        '<p id="qteTimeLeft" class="text-xs font-mono text-cyan-200">3.5s</p>' +
+        '</div>';
+      layer.classList.remove('hidden');
+      let finished = false;
+      const finish = () => {
+        if (finished) return;
+        finished = true;
+        clearInterval(timer);
+        burstQteActive = false;
+        layer.classList.add('hidden');
+        layer.innerHTML = '';
+        const mult = Math.round((pctOf() / 100) * 100) / 100;
+        playDungeonSfx('burst');
+        commit({ type: 'act', memberId: myGateId(), kind: 'burst', qteMult: mult, now: syncedNow(), bank: questionBank(), banks: banksPayload() });
+      };
+      const tapBtn = document.getElementById('btnQteTap');
+      if (tapBtn) {
+        tapBtn.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          if (finished) return;
+          taps = Math.min(maxTaps, taps + 1);
+          playDungeonSfx('click');
+          const pct = pctOf();
+          const lbl = document.getElementById('qtePctLabel');
+          const bar = document.getElementById('qteBarFill');
+          if (lbl) lbl.textContent = pct + '%';
+          if (bar) bar.style.width = Math.min(100, 20 + (taps / maxTaps) * 80) + '%';
+          if (taps >= maxTaps) finish();
+        });
+      }
+      const timer = setInterval(() => {
+        const left = Math.max(0, duration - (Date.now() - started));
+        const tEl = document.getElementById('qteTimeLeft');
+        if (tEl) tEl.textContent = (left / 1000).toFixed(1) + 's';
+        if (left <= 0) finish();
+      }, 60);
+    }
+    let biomeFxStarted = false;
+    function startBiomeParticles() {
+      if (biomeFxStarted) return;
+      const canvas = document.getElementById('biomeFxCanvas');
+      if (!canvas || !canvas.getContext) return;
+      biomeFxStarted = true;
+      const ctx = canvas.getContext('2d');
+      let w = 0, h = 0;
+      const resize = () => { w = canvas.width = window.innerWidth; h = canvas.height = window.innerHeight; };
+      resize();
+      window.addEventListener('resize', resize);
+      const pts = [];
+      for (let i = 0; i < 28; i++) {
+        pts.push({ x: Math.random() * (w || 800), y: Math.random() * (h || 600), r: 1.5 + Math.random() * 2.8, vx: (Math.random() - 0.5) * 0.6, vy: 0.4 + Math.random() * 0.9, a: 0.35 + Math.random() * 0.55 });
+      }
+      const step = () => {
+        if (!document.hidden && w > 0 && h > 0) {
+          ctx.clearRect(0, 0, w, h);
+          const biome = document.body.dataset.biome || 'forest';
+          for (let i = 0; i < pts.length; i++) {
+            const p = pts[i];
+            if (biome === 'volcano') {
+              p.y -= p.vy * 1.15;
+              p.x += Math.sin(p.y * 0.02) * 0.5;
+              if (p.y < -10) { p.y = h + 10; p.x = Math.random() * w; }
+              ctx.fillStyle = 'rgba(251, 146, 60, ' + p.a + ')';
+              ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+            } else if (biome === 'glacier') {
+              p.y += p.vy * 0.85;
+              p.x += Math.sin(p.y * 0.015) * 0.6;
+              if (p.y > h + 10) { p.y = -10; p.x = Math.random() * w; }
+              ctx.fillStyle = 'rgba(186, 230, 253, ' + p.a + ')';
+              ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 0.95, 0, Math.PI * 2); ctx.fill();
+            } else if (biome === 'throne') {
+              p.y += p.vy * 2.1;
+              if (p.y > h + 16) { p.y = -16; p.x = Math.random() * w; }
+              ctx.fillStyle = 'rgba(192, 132, 252, ' + (p.a * 0.75) + ')';
+              ctx.fillRect(p.x, p.y, 2, 12 + p.r * 3);
+            } else {
+              p.y -= p.vy * 0.35;
+              p.x += Math.sin(p.y * 0.02 + i) * 0.45;
+              if (p.y < -10) { p.y = h + 10; p.x = Math.random() * w; }
+              ctx.fillStyle = 'rgba(52, 211, 153, ' + p.a + ')';
+              ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+            }
+          }
+        }
+        requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    }
 
     let classLocked = false;
     function studentClassIsLocked(student, bannedMap) {
@@ -3896,7 +4914,16 @@
       if (act === 'leave') return leaveLobby();
       if (act === 'node') {
         if (!isHost(currentRoom)) return;
-        pendingNode = button.dataset.id;
+        const targetId = button.dataset.id;
+        if (pendingNode === targetId) {
+          pendingNode = '';
+          playDungeonSfx('click');
+          await whenQuestionsReady();
+          await commit({ type: 'choose', nodeId: targetId, memberId: myGateId(), now: syncedNow(), bank: questionBank(), banks: banksPayload() });
+          return;
+        }
+        pendingNode = targetId;
+        playDungeonSfx('click');
         render();
         return;
       }
@@ -3913,8 +4940,61 @@
       if (act === 'take-host') {
         return commit({ type: 'takeHost', memberId: myGateId(), now: syncedNow() });
       }
+      if (act === 'pick-diff') {
+        const nextDiff = String(button.dataset.diff || 'standard').toLowerCase();
+        if (DUNGEON_DIFFICULTIES[nextDiff]) selectedDifficulty = nextDiff;
+        playDungeonSfx('click');
+        render();
+        return;
+      }
+      if (act === 'lobby-diff') {
+        playDungeonSfx('click');
+        return commit({ type: 'setDifficulty', memberId: myGateId(), difficulty: button.dataset.diff });
+      }
+      if (act === 'target-slot') {
+        selectedTargetSlot = button.dataset.slot === 'minion' ? 'minion' : 'foe';
+        playDungeonSfx('click');
+        render();
+        return;
+      }
+      if (act === 'chance-risk') {
+        playDungeonSfx('relic');
+        return commit({ type: 'resolveChance', memberId: myGateId(), choice: 'risk' });
+      }
+      if (act === 'chance-safe') {
+        playDungeonSfx('click');
+        return commit({ type: 'resolveChance', memberId: myGateId(), choice: 'safe' });
+      }
+      if (act === 'boss-quiz-choice') {
+        const member = myMember(currentRoom);
+        const by = currentRoom && currentRoom.combat && currentRoom.combat.bossQuiz && currentRoom.combat.bossQuiz.by;
+        const mine = by && member ? by[member.id] : null;
+        const options = optionList(mine && mine.options);
+        const index = Number(button.dataset.index);
+        const choice = options[index] != null ? options[index] : String(button.textContent || '').trim();
+        if (mine) {
+          const ok = repairQuestionText(choice) === repairQuestionText(String(mine.correct || '').trim());
+          playDungeonSfx(ok ? 'correct' : 'wrong');
+        }
+        return commit({ type: 'answerBossQuiz', memberId: member ? member.id : myGateId(), choice: choice });
+      }
+      if (act === 'boss-quiz-fill') {
+        const input = document.getElementById('bossQuizFill');
+        const val = input ? input.value : '';
+        const member = myMember(currentRoom);
+        const by = currentRoom && currentRoom.combat && currentRoom.combat.bossQuiz && currentRoom.combat.bossQuiz.by;
+        const mine = by && member ? by[member.id] : null;
+        if (mine) {
+          const ok = fillAnswersMatch(repairQuestionText(String(mine.correct || '').trim()), repairQuestionText(String(val || '').trim()));
+          playDungeonSfx(ok ? 'correct' : 'wrong');
+        }
+        return commit({ type: 'answerBossQuiz', memberId: member ? member.id : myGateId(), choice: val });
+      }
+      if (act === 'boss-quiz-close') {
+        return commit({ type: 'closeBossQuiz', memberId: myGateId(), now: syncedNow() });
+      }
       if (act === 'proxy-basic') {
-        return commit({ type: 'act', memberId: myGateId(), kind: 'proxyBasic', targetId: selectedBody });
+        return commit({ type: 'act', memberId: myGateId(), kind: 'proxyBasic', targetId: selectedBody, targetSlot: selectedTargetSlot, now: syncedNow(), bank: questionBank(), banks: banksPayload() });
       }
       if (act === 'close-riddle') {
         return commit({ type: 'closeRiddle', memberId: myGateId(), now: syncedNow() });
@@ -3965,10 +5045,18 @@
         return;
       }
       if (act === 'basic') {
-        return commit({ type: 'act', memberId: myGateId(), kind: 'basic', targetId: selectedBody });
+        return commit({ type: 'act', memberId: myGateId(), kind: 'basic', targetId: selectedBody, targetSlot: selectedTargetSlot, now: syncedNow(), bank: questionBank(), banks: banksPayload() });
+      }
+      if (act === 'guard') {
+        playDungeonSfx('heal');
+        return commit({ type: 'act', memberId: myGateId(), kind: 'guard', now: syncedNow(), bank: questionBank(), banks: banksPayload() });
+      }
+      if (act === 'spin-wheel') {
+        playDungeonSfx('relic');
+        return commit({ type: 'spinWheel', memberId: myGateId(), now: syncedNow() });
       }
       if (act === 'skill') {
-        return commit({ type: 'act', memberId: myGateId(), kind: 'skill', skill: Number(button.dataset.skill) || 0, targetId: selectedBody });
+        return commit({ type: 'act', memberId: myGateId(), kind: 'skill', skill: Number(button.dataset.skill) || 0, targetId: selectedBody, targetSlot: selectedTargetSlot, now: syncedNow(), bank: questionBank(), banks: banksPayload() });
       }
       if (act === 'pick-relic') {
         playDungeonSfx('relic');
@@ -3998,19 +5086,18 @@
         playDungeonSfx('burst');
         return commit({ type: 'extractDecision', memberId: myGateId(), choice: 'continue' });
       }
-      if (act === 'item-bomb') return commit({ type: 'act', memberId: myGateId(), kind: 'bomb' });
+      if (act === 'item-bomb') return commit({ type: 'act', memberId: myGateId(), kind: 'bomb', targetSlot: selectedTargetSlot, now: syncedNow(), bank: questionBank(), banks: banksPayload() });
       if (act === 'item-overdrive') {
         playDungeonSfx('relic');
         return commit({ type: 'act', memberId: myGateId(), kind: 'overdrive' });
       }
       if (act === 'unite-burst') {
-        playDungeonSfx('burst');
-        return commit({ type: 'act', memberId: myGateId(), kind: 'burst' });
+        return startBurstQte();
       }
       if (act === 'item-smoke') return commit({ type: 'act', memberId: myGateId(), kind: 'smoke' });
-      if (act === 'item-shield') return commit({ type: 'act', memberId: myGateId(), kind: 'shield' });
-      if (act === 'revive') return commit({ type: 'act', memberId: myGateId(), kind: 'revive', allyId: button.dataset.ally });
-      if (act === 'sacrifice') return commit({ type: 'act', memberId: myGateId(), kind: 'sacrifice', allyId: button.dataset.ally });
+      if (act === 'item-shield') return commit({ type: 'act', memberId: myGateId(), kind: 'shield', now: syncedNow(), bank: questionBank(), banks: banksPayload() });
+      if (act === 'revive') return commit({ type: 'act', memberId: myGateId(), kind: 'revive', allyId: button.dataset.ally, now: syncedNow(), bank: questionBank(), banks: banksPayload() });
+      if (act === 'sacrifice') return commit({ type: 'act', memberId: myGateId(), kind: 'sacrifice', allyId: button.dataset.ally, now: syncedNow(), bank: questionBank(), banks: banksPayload() });
     }
 
     async function boot() {
@@ -4033,6 +5120,7 @@
         });
       }
       document.getElementById('app').addEventListener('click', onAppClick);
+      startBiomeParticles();
       document.getElementById('app').addEventListener('input', event => {
         if (event.target.id === 'joinCode') joinDraft = event.target.value;
         if (event.target.id === 'dungeonFill') fillDraft = event.target.value;
@@ -4144,6 +5232,28 @@
           if (!paintQuizTimer() && !document.getElementById('riddleBox')) render();
           return;
         }
+        if (currentRoom.status === 'combat' && currentRoom.combat && currentRoom.combat.bossQuiz) {
+          const bq = currentRoom.combat.bossQuiz;
+          const nowTs = syncedNow();
+          const left = Math.max(0, (Number(bq.endsAt) || 0) - nowTs);
+          const fillEl = document.getElementById('bossQuizTimerFill');
+          const lblEl = document.getElementById('bossQuizTimerLabel');
+          if (fillEl) fillEl.style.width = Math.max(0, Math.min(100, Math.round(left / 12000 * 100))) + '%';
+          if (lblEl) lblEl.textContent = Math.ceil(left / 1000) + 's · 答對免傷並破防 -3；答錯硬吃 35% 傷害！';
+          const pending = bq.by && Object.keys(bq.by).some(id => {
+            const member = currentRoom.members[id];
+            return member && member.hp > 0 && !member.fainted && bq.by[id] && !bq.by[id].answered;
+          });
+          const grace = isHost(currentRoom) ? 0 : 1200;
+          if (bq.endsAt && nowTs >= bq.endsAt + grace && myMember(currentRoom)) {
+            if (pending || nowTs >= bq.endsAt + 1200) {
+              commit({ type: 'closeBossQuiz', memberId: myGateId(), now: nowTs });
+              return;
+            }
+          }
+          if (left <= 0 && !document.querySelector('[data-act="boss-quiz-close"]')) render();
+          return;
+        }
         if ((currentRoom.status === 'map' || currentRoom.status === 'event' || currentRoom.status === 'combat') && !isHost(currentRoom) && myMember(currentRoom)) {
           const age = syncedNow() - (Number(currentRoom.updatedAt) || 0);
           if (age >= 25000 && !document.querySelector('[data-act="take-host"]')) render();
@@ -4151,7 +5261,7 @@
       }, 400);
     }
 
-    window.DungeonApi = { createRoom, reduce, buildMember, scaleOf, threatOf, foeStats, ROOM_WEIGHTS, RUN_FLOORS, BUILTIN_QUESTIONS, DIGI_CATALOG, attributeDamageMultiplier, ENCOUNTER_BOOK, megaRoster, RELICS_DB, DUNGEON_BIOMES, biomeOfFloor };
+    window.DungeonApi = { createRoom, reduce, buildMember, scaleOf, threatOf, foeStats, ROOM_WEIGHTS, RUN_FLOORS, BUILTIN_QUESTIONS, DIGI_CATALOG, attributeDamageMultiplier, ENCOUNTER_BOOK, megaRoster, RELICS_DB, DUNGEON_BIOMES, biomeOfFloor, DUNGEON_DIFFICULTIES, CHANCE_EVENTS };
     if (window.__DIGI_TEST_DB) {
       window.__digiDungeonTest = {
         forceCombat() {
