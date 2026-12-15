@@ -9188,51 +9188,58 @@ function updateStudentFactionUI() {
   renderStudentTerritory();
 }
 
+const TERRITORY_DAILY_ACTION_LIMIT = 3;
+const TERRITORY_CAPTURE_SHIELD_MS = 12 * 60 * 60 * 1000;
+const TERRITORY_PIONEER_MS = 24 * 60 * 60 * 1000;
+
 const TERRITORY_NODE_DEFS = [
   {
     id: 'file_island',
     name: 'File Island (檔案島)',
     image: 'FileIsland',
     maxControlPoints: 300,
+    shieldCap: 150,
     buffKey: 'file_island_buff',
     buffTitle: '數碼源泉 / Digital Spring',
-    buffDesc: '每日 00:00（香港）全體成員 +10 攻擊次數。回復道具與回復技能效果 +30%。 / At 00:00 Hong Kong time, every member gains +10 attacks. Recovery items and heal skills are +30%.'
+    buffDesc: '回復道具與回復技能效果 +30%；每日 00:00（香港）存活成員自動回復 50% HP（護盾上限 150）。 / Recovery items & heal skills +30%; alive members heal +50% HP at 00:00 HKT (Shield cap 150).'
   },
   {
     id: 'server_continent',
     name: 'Server Continent (伺服器大陸)',
     image: 'ServerContinent',
     maxControlPoints: 500,
+    shieldCap: 250,
     buffKey: 'server_continent_buff',
     buffTitle: '超頻協議 / Overclock Protocol',
-    buffDesc: '技能傷害 +20%，可與轉生攻擊加成疊加。戰鬥與搶答／考卷 EXP +20%。 / Skill damage +20%, stacking with rebirth. Battle, quiz, and exam EXP +20%.'
+    buffDesc: '首領 Boss 戰傷害 +15%（不套用 PvP）；戰鬥、搶答與考卷 EXP +15%（護盾上限 250）。 / Boss PvE damage +15% (PvP excluded); Battle, Quiz & Exam EXP +15% (Shield cap 250).'
   },
   {
     id: 'core',
     name: 'Digital World Core (數碼世界核心)',
     image: 'DigitalWorldCore',
     maxControlPoints: 800,
+    shieldCap: 250,
     buffKey: 'core_buff',
     buffTitle: '世界樹權柄 / World Tree',
-    buffDesc: '10% 機率完全格擋一次攻擊。擊倒敵對學生額外 +5 金幣。每日 00:00 自動獲得 200 金幣。 / 10% chance to fully block an attack. +5 coins when you defeat an enemy student. 200 coins at 00:00.'
+    buffDesc: '10% 機率完全格擋攻擊；擊倒敵對學生 +5 金幣；每日 00:00 獲 80 金幣（高價值核心：護盾上限 250 且每日衰減 50%）。 / 10% block chance; +5 KO coins; +80 daily coins at 00:00 (Shield cap 250, 50% daily decay).'
   }
 ];
 
 const TERRITORY_STAGE_POINTS = {
-  'DIGI-EGG': 5,
-  'FRESH': 6,
-  'IN-TRAINING': 8,
-  'ROOKIE': 10,
+  'DIGI-EGG': 10,
+  'FRESH': 12,
+  'IN-TRAINING': 14,
+  'ROOKIE': 16,
   'CHAMPION': 20,
-  'ULTIMATE': 35,
-  'MEGA': 50,
-  'ULTRA': 70
+  'ULTIMATE': 24,
+  'MEGA': 28,
+  'ULTRA': 32
 };
 
 function territoryStagePoints(digiId) {
   const digi = DIGIMON_DB[digiId] || DIGIMON_DB['digitama1'];
   const stage = digi && digi.stage ? String(digi.stage).toUpperCase() : 'ROOKIE';
-  return TERRITORY_STAGE_POINTS[stage] || 10;
+  return TERRITORY_STAGE_POINTS[stage] || 16;
 }
 
 function blankTerritoryNode(def) {
@@ -9244,8 +9251,15 @@ function blankTerritoryNode(def) {
     currentControlPoints: 0,
     maxControlPoints: def.maxControlPoints,
     fortifyShield: 0,
+    lastDecayDay: hongKongDateKey(),
+    protectedUntil: 0,
+    seasonNumber: 1,
+    pioneerFactionIds: [],
+    pioneerUntil: 0,
+    lastSeasonSummary: '',
     buffKey: def.buffKey,
     contributions: {},
+    contributionNames: {},
     leadingFactionId: null,
     leadingFactionName: null
   };
@@ -9269,7 +9283,15 @@ function territoryFactionIdsMatch(a, b) {
   return !!(left && right && left === right);
 }
 
-function getTerritoryNode(className, nodeId) {
+function territoryDayDiff(fromDayStr, toDayStr) {
+  if (!fromDayStr || !toDayStr || fromDayStr === toDayStr) return 0;
+  const a = Date.parse(String(fromDayStr) + 'T00:00:00Z');
+  const b = Date.parse(String(toDayStr) + 'T00:00:00Z');
+  if (!Number.isFinite(a) || !Number.isFinite(b) || b <= a) return 0;
+  return Math.max(0, Math.round((b - a) / 86400000));
+}
+
+function territoryRawNode(className, nodeId) {
   const def = territoryNodeDef(nodeId);
   const bucket = territoryClassStore(className);
   const stored = (bucket && bucket[nodeId]) || null;
@@ -9280,9 +9302,209 @@ function getTerritoryNode(className, nodeId) {
   node.buffKey = def.buffKey;
   node.controllerFactionName = node.controllerFactionId ? (node.controllerFactionName || 'Faction') : 'Neutral';
   node.contributions = (stored && stored.contributions && typeof stored.contributions === 'object') ? Object.assign({}, stored.contributions) : {};
+  node.contributionNames = (stored && stored.contributionNames && typeof stored.contributionNames === 'object') ? Object.assign({}, stored.contributionNames) : {};
+  node.pioneerFactionIds = Array.isArray(stored && stored.pioneerFactionIds) ? stored.pioneerFactionIds.slice() : [];
+  node.pioneerUntil = Math.max(0, Number(node.pioneerUntil) || 0);
+  node.protectedUntil = Math.max(0, Number(node.protectedUntil) || 0);
+  node.seasonNumber = Math.max(1, Math.floor(Number(node.seasonNumber) || 1));
   node.currentControlPoints = Math.max(0, Number(node.currentControlPoints) || 0);
   node.fortifyShield = Math.max(0, Number(node.fortifyShield) || 0);
   return node;
+}
+
+function territoryOwnerHoldStats(className) {
+  const counts = {};
+  let totalHeld = 0;
+  TERRITORY_NODE_DEFS.forEach(def => {
+    const raw = territoryRawNode(className, def.id);
+    if (raw.controllerFactionId) {
+      const k = String(raw.controllerFactionId).trim().toLowerCase();
+      counts[k] = (counts[k] || 0) + 1;
+      totalHeld++;
+    }
+  });
+  return { counts, totalHeld };
+}
+
+function countFactionHeldNodes(className, factionId) {
+  if (!className || !factionId) return 0;
+  const stats = territoryOwnerHoldStats(className);
+  return stats.counts[String(factionId).trim().toLowerCase()] || 0;
+}
+
+function computeDecayedShield(node, ownerNodeCount, todayDay) {
+  const def = territoryNodeDef(node && node.id);
+  const cap = def.shieldCap || Math.round(def.maxControlPoints * 0.5);
+  let shield = Math.min(cap, Math.max(0, Number(node && node.fortifyShield) || 0));
+  if (shield <= 0) return 0;
+  if (!node || !node.controllerFactionId) return 0;
+  const lastDay = node.lastDecayDay ? String(node.lastDecayDay) : '';
+  const days = territoryDayDiff(lastDay, todayDay);
+  if (days <= 0) return shield;
+  if (ownerNodeCount >= 3) return 0;
+  const keepRate = (node.id === 'core' || ownerNodeCount === 2) ? 0.5 : 0.7;
+  return Math.floor(shield * Math.pow(keepRate, days));
+}
+
+function getTerritoryNode(className, nodeId) {
+  const node = territoryRawNode(className, nodeId);
+  const ownerCount = node.controllerFactionId ? countFactionHeldNodes(className, node.controllerFactionId) : 0;
+  node.fortifyShield = computeDecayedShield(node, ownerCount, hongKongDateKey());
+  return node;
+}
+
+function territoryFactionPopulationStats(className, excludeStudentId) {
+  const factions = getFactionsForClass(className).filter(f => f && f.id);
+  const counts = {};
+  factions.forEach(f => { counts[String(f.id).trim().toLowerCase()] = 0; });
+  let totalAssigned = 0;
+  Object.values(appData.students || {}).forEach(st => {
+    if (!st || !st.id || String(st.id).toLowerCase().startsWith('test-')) return;
+    if (excludeStudentId && String(st.id) === String(excludeStudentId)) return;
+    if (!studentIsInClass(st, className)) return;
+    const fac = getStudentFactionInClass(st, className);
+    if (!fac || !fac.factionId) return;
+    const k = String(fac.factionId).trim().toLowerCase();
+    if (Object.prototype.hasOwnProperty.call(counts, k)) {
+      counts[k]++;
+      totalAssigned++;
+    }
+  });
+  const vals = Object.values(counts);
+  const activeCount = Math.max(1, factions.length);
+  const avgSize = totalAssigned > 0 ? (totalAssigned / activeCount) : 0;
+  const minSize = vals.length ? Math.min.apply(null, vals) : 0;
+  return { factions, counts, totalAssigned, avgSize, minSize };
+}
+
+function territoryPopulationMultiplier(className, factionId) {
+  if (!className || !factionId) return 1;
+  const pop = territoryFactionPopulationStats(className);
+  if (pop.factions.length < 2 || pop.totalAssigned <= 0) return 1;
+  const mySize = pop.counts[String(factionId).trim().toLowerCase()] || 0;
+  if (mySize >= pop.avgSize || mySize <= 0) return 1;
+  return Math.min(1.6, Math.max(1, Number((pop.avgSize / mySize).toFixed(2))));
+}
+
+function isTerritoryPioneerActive(node, factionId, nowMs) {
+  if (!node || !factionId) return false;
+  const now = nowMs != null ? nowMs : syncedNow();
+  if (now >= Number(node.pioneerUntil || 0)) return false;
+  const list = Array.isArray(node.pioneerFactionIds) ? node.pioneerFactionIds : [];
+  return list.some(fid => territoryFactionIdsMatch(fid, factionId));
+}
+
+function studentTerritoryActionsUsed(st) {
+  if (!st) return 0;
+  const today = hongKongDateKey();
+  const dbUsed = String(st.territoryActionDay || '') === today ? Math.max(0, Math.floor(Number(st.territoryActionUsed) || 0)) : 0;
+  let localUsed = 0;
+  try {
+    const raw = JSON.parse(localStorage.getItem('DIGI_TERR_ACT_' + st.id) || 'null');
+    if (raw && raw.day === today) localUsed = Math.max(0, Math.floor(Number(raw.used) || 0));
+  } catch (e) {}
+  return Math.max(dbUsed, localUsed);
+}
+
+function studentTerritoryActionsLeft(st) {
+  return Math.max(0, TERRITORY_DAILY_ACTION_LIMIT - studentTerritoryActionsUsed(st));
+}
+
+function recordLocalTerritoryAction(st, usedCount) {
+  if (!st || !st.id) return;
+  try {
+    localStorage.setItem('DIGI_TERR_ACT_' + st.id, JSON.stringify({ day: hongKongDateKey(), used: usedCount }));
+  } catch (e) {}
+}
+
+function formatTerritoryRemainingMs(ms) {
+  const totalMin = Math.max(1, Math.ceil(ms / 60000));
+  const hrs = Math.floor(totalMin / 60);
+  const mins = totalMin % 60;
+  if (hrs > 0) return `${hrs}h ${mins}m`;
+  return `${mins}m`;
+}
+
+function computeTerritoryEffectiveAction(className, nodeId, factionId, basePoints, mode, nowMs) {
+  const now = nowMs != null ? nowMs : syncedNow();
+  const def = territoryNodeDef(nodeId);
+  const node = getTerritoryNode(className, nodeId);
+  const holdStats = territoryOwnerHoldStats(className);
+  const myHeld = factionId ? (holdStats.counts[String(factionId).trim().toLowerCase()] || 0) : 0;
+  const defHeld = node.controllerFactionId ? (holdStats.counts[String(node.controllerFactionId).trim().toLowerCase()] || 0) : 0;
+  const shieldCap = def.shieldCap || Math.round(def.maxControlPoints * 0.5);
+  const tags = [];
+
+  if (mode === 'fortify') {
+    if (!node.controllerFactionId || !territoryFactionIdsMatch(node.controllerFactionId, factionId)) {
+      return { blocked: true, reason: 'not-owner', points: 0, mult: 0, tags };
+    }
+    if (myHeld >= 3) {
+      return { blocked: true, reason: 'hegemon-overload', points: 0, mult: 0, tags: ['⚠️ 3據點過載禁盾 / 3-Node Overload'] };
+    }
+    if (node.fortifyShield >= shieldCap) {
+      return { blocked: true, reason: 'shield-full', points: 0, mult: 0, tags: [`🛡️ 護盾已滿 ${shieldCap} / Shield Max`] };
+    }
+    let mult = 1;
+    if (myHeld === 2) {
+      mult = 0.6;
+      tags.push('雙據點過載 ×0.6 / 2-Node Overload');
+    }
+    const pts = Math.max(1, Math.round(basePoints * mult));
+    return { blocked: false, reason: '', points: pts, mult, tags, shieldCap, ownerNodeCount: myHeld };
+  }
+
+  // Invade mode
+  if (node.controllerFactionId && territoryFactionIdsMatch(node.controllerFactionId, factionId)) {
+    return { blocked: true, reason: 'own-node', points: 0, mult: 0, tags };
+  }
+  if (node.controllerFactionId && now < Number(node.protectedUntil || 0)) {
+    return { blocked: true, reason: 'protected', remainingMs: Number(node.protectedUntil) - now, points: 0, mult: 0, tags };
+  }
+
+  let mult = 1;
+  if (myHeld === 0 && holdStats.totalHeld > 0) {
+    if (defHeld >= 2) {
+      mult *= 2.0;
+      tags.push('🔥 起義反霸主 ×2.0 / Rebellion');
+    } else {
+      mult *= 1.5;
+      tags.push('🔥 反抗軍 ×1.5 / Underdog');
+    }
+  } else if (defHeld >= 3) {
+    mult *= 1.8;
+    tags.push('💥 霸主過載 ×1.8 / Hegemon Weak');
+  } else if (defHeld === 2) {
+    mult *= 1.25;
+    tags.push('⚡ 雙據點破口 ×1.25 / Overextended');
+  }
+
+  const popMult = territoryPopulationMultiplier(className, factionId);
+  if (popMult > 1.05) {
+    mult *= popMult;
+    tags.push(`👥 少人補償 ×${popMult.toFixed(2)}`);
+  }
+
+  if (isTerritoryPioneerActive(node, factionId, now)) {
+    mult *= 1.3;
+    tags.push('🚀 先鋒衝刺 ×1.3 / Pioneer');
+  }
+
+  const cappedMult = Math.min(2.5, Number(mult.toFixed(2)));
+  const pts = Math.max(1, Math.round(basePoints * cappedMult));
+  return { blocked: false, reason: '', points: pts, mult: cappedMult, tags, ownerNodeCount: defHeld, myHeld, defHeld };
+}
+
+function studentHasTerritoryUnderdogExp(student, className) {
+  if (!student) return false;
+  const classes = (className && className !== 'ALL') ? [className] : parseStudentClasses(student.classId);
+  return classes.some(c => {
+    const fac = getStudentFactionInClass(student, c);
+    if (!fac || !fac.factionId) return false;
+    const stats = territoryOwnerHoldStats(c);
+    if (stats.totalHeld <= 0) return false;
+    return (stats.counts[String(fac.factionId).trim().toLowerCase()] || 0) === 0;
+  });
 }
 
 function studentHoldsTerritoryNode(student, className, nodeId) {
@@ -9315,12 +9537,14 @@ function territoryControlledClass(student, nodeId) {
   }) || '';
 }
 
-function territoryDamageMultiplier(student, className) {
-  return studentHoldsTerritoryNode(student, className, 'server_continent') ? 1.2 : 1;
+function territoryDamageMultiplier(student, className, kind) {
+  if (kind === 'pvp') return 1;
+  return studentHoldsTerritoryNode(student, className, 'server_continent') ? 1.15 : 1;
 }
 
 function territoryExpMultiplier(student, className) {
-  return studentHoldsTerritoryNode(student, className, 'server_continent') ? 1.2 : 1;
+  if (studentHasTerritoryUnderdogExp(student, className)) return 1.2;
+  return studentHoldsTerritoryNode(student, className, 'server_continent') ? 1.15 : 1;
 }
 
 function territoryBoostHeal(student, amount) {
@@ -9391,7 +9615,7 @@ function previewTypedDamage(attacker, defender, className, rawPower, kind) {
     }
   }
   const rebirth = 1 + ((Number(attacker && attacker.rebirthCount) || 0) * 0.1);
-  dmg = Math.max(1, Math.round(dmg * rebirth * territoryDamageMultiplier(attacker, className)));
+  dmg = Math.max(1, Math.round(dmg * rebirth * territoryDamageMultiplier(attacker, className, kind)));
   const atkDigi = DIGIMON_DB[attacker && attacker.currentDigiId] || DIGIMON_DB.digitama1;
   const defType = kind === 'boss'
     ? ((DIGIMON_DB[defender && defender.partnerDigiId] || DIGIMON_DB.wargreymon).type)
@@ -10342,16 +10566,43 @@ function territoryContextClass(student, preferred) {
 
 function applyTerritoryNodeChange(rawNode, action) {
   const def = territoryNodeDef((rawNode && rawNode.id) || action.nodeId);
+  const shieldCap = def.shieldCap || Math.round(def.maxControlPoints * 0.5);
+  const todayDay = hongKongDateKey();
+  const now = action && action.now != null ? Number(action.now) : syncedNow();
   const node = Object.assign(blankTerritoryNode(def), rawNode || {});
   node.id = def.id;
   node.name = def.name;
   node.maxControlPoints = def.maxControlPoints;
   node.buffKey = def.buffKey;
   node.contributions = Object.assign({}, (rawNode && rawNode.contributions) || {});
+  node.contributionNames = Object.assign({}, (rawNode && rawNode.contributionNames) || {});
+  node.pioneerFactionIds = Array.isArray(rawNode && rawNode.pioneerFactionIds) ? rawNode.pioneerFactionIds.slice() : [];
+  node.pioneerUntil = Math.max(0, Number(rawNode && rawNode.pioneerUntil) || 0);
+  node.protectedUntil = Math.max(0, Number(rawNode && rawNode.protectedUntil) || 0);
+  node.seasonNumber = Math.max(1, Math.floor(Number(rawNode && rawNode.seasonNumber) || 1));
+  node.lastSeasonSummary = String((rawNode && rawNode.lastSeasonSummary) || '');
+  const ownerNodeCount = Math.max(0, Number(action && action.ownerNodeCount) || (node.controllerFactionId ? 1 : 0));
+  node.fortifyShield = computeDecayedShield(node, ownerNodeCount, todayDay);
+  node.lastDecayDay = todayDay;
   const result = { ok: true, captured: false, absorbed: 0, added: 0, reason: '', node: node };
 
   if (action.type === 'reset') {
-    result.node = blankTerritoryNode(def);
+    const fresh = blankTerritoryNode(def);
+    fresh.seasonNumber = node.seasonNumber;
+    fresh.pioneerFactionIds = node.pioneerFactionIds;
+    fresh.pioneerUntil = node.pioneerUntil;
+    fresh.lastSeasonSummary = node.lastSeasonSummary;
+    result.node = fresh;
+    return result;
+  }
+  if (action.type === 'new_season') {
+    const fresh = blankTerritoryNode(def);
+    fresh.seasonNumber = node.seasonNumber + 1;
+    fresh.pioneerFactionIds = Array.isArray(action.pioneerFactionIds) ? action.pioneerFactionIds.slice() : [];
+    fresh.pioneerUntil = Math.max(0, Number(action.pioneerUntil) || 0);
+    fresh.lastSeasonSummary = String(action.lastSeasonSummary || '');
+    fresh.lastDecayDay = todayDay;
+    result.node = fresh;
     return result;
   }
   if (action.type === 'assign') {
@@ -10359,7 +10610,9 @@ function applyTerritoryNodeChange(rawNode, action) {
     node.controllerFactionName = action.factionId ? (action.factionName || 'Faction') : 'Neutral';
     node.currentControlPoints = 0;
     node.fortifyShield = 0;
+    node.protectedUntil = 0;
     node.contributions = {};
+    node.contributionNames = {};
     node.leadingFactionId = null;
     node.leadingFactionName = null;
     result.captured = true;
@@ -10377,14 +10630,33 @@ function applyTerritoryNodeChange(rawNode, action) {
       result.reason = 'not-owner';
       return result;
     }
-    node.fortifyShield = (Number(node.fortifyShield) || 0) + Number(action.points || 0);
-    result.added = Number(action.points || 0);
+    if (ownerNodeCount >= 3) {
+      result.ok = false;
+      result.reason = 'hegemon-overload';
+      return result;
+    }
+    if (node.fortifyShield >= shieldCap) {
+      result.ok = false;
+      result.reason = 'shield-full';
+      return result;
+    }
+    const rawPts = Math.max(0, Number(action.points || 0));
+    const room = Math.max(0, shieldCap - node.fortifyShield);
+    const actualAdd = Math.min(room, rawPts);
+    node.fortifyShield = node.fortifyShield + actualAdd;
+    result.added = actualAdd;
     result.node = node;
     return result;
   }
   if (territoryFactionIdsMatch(node.controllerFactionId, action.factionId)) {
     result.ok = false;
     result.reason = 'own-node';
+    return result;
+  }
+  if (node.controllerFactionId && now < node.protectedUntil) {
+    result.ok = false;
+    result.reason = 'protected';
+    result.remainingMs = node.protectedUntil - now;
     return result;
   }
   let incoming = Math.max(0, Number(action.points) || 0);
@@ -10395,26 +10667,36 @@ function applyTerritoryNodeChange(rawNode, action) {
   result.absorbed = absorbed;
   if (incoming > 0) {
     node.contributions[action.factionId] = (Number(node.contributions[action.factionId]) || 0) + incoming;
+    node.contributionNames[action.factionId] = action.factionName || 'Faction';
     result.added = incoming;
   }
   let bestId = null;
   let best = 0;
+  let coalitionSum = 0;
   Object.keys(node.contributions).forEach(fid => {
+    if (node.controllerFactionId && territoryFactionIdsMatch(fid, node.controllerFactionId)) return;
     const val = Number(node.contributions[fid]) || 0;
+    if (val <= 0) return;
+    coalitionSum += val;
     if (val > best) { best = val; bestId = fid; }
   });
-  node.currentControlPoints = best;
+  const effectiveProgress = node.controllerFactionId ? coalitionSum : best;
+  node.currentControlPoints = Math.min(node.maxControlPoints, effectiveProgress);
   node.leadingFactionId = bestId;
-  if (bestId === action.factionId) node.leadingFactionName = action.factionName || 'Faction';
-  if (best >= node.maxControlPoints && bestId) {
+  node.leadingFactionName = bestId ? (node.contributionNames[bestId] || (bestId === action.factionId ? (action.factionName || 'Faction') : (node.leadingFactionName || 'Faction'))) : null;
+  if (effectiveProgress >= node.maxControlPoints && bestId) {
+    const winnerName = node.contributionNames[bestId] || (bestId === action.factionId ? (action.factionName || 'Faction') : (node.leadingFactionName || 'Faction'));
     node.controllerFactionId = bestId;
-    node.controllerFactionName = bestId === action.factionId ? (action.factionName || 'Faction') : (node.leadingFactionName || 'Faction');
+    node.controllerFactionName = winnerName;
     node.currentControlPoints = 0;
     node.fortifyShield = 0;
+    node.protectedUntil = now + TERRITORY_CAPTURE_SHIELD_MS;
     node.contributions = {};
+    node.contributionNames = {};
     node.leadingFactionId = null;
     node.leadingFactionName = null;
     result.captured = true;
+    result.capturedByName = winnerName;
   }
   result.node = node;
   return result;
@@ -10425,8 +10707,12 @@ function territoryNodeForSave(node) {
   Object.keys(node || {}).forEach(key => {
     const value = node[key];
     if (value === null || value === undefined) return;
-    if (key === 'contributions') {
-      if (value && typeof value === 'object' && Object.keys(value).length) next.contributions = value;
+    if (key === 'contributions' || key === 'contributionNames') {
+      if (value && typeof value === 'object' && Object.keys(value).length) next[key] = value;
+      return;
+    }
+    if (key === 'pioneerFactionIds') {
+      if (Array.isArray(value) && value.length) next[key] = value;
       return;
     }
     next[key] = value;
@@ -10475,19 +10761,30 @@ function commitTerritoryNode(className, nodeId, action) {
 }
 
 function chooseTerritoryPriority(className, factionId) {
+  const now = syncedNow();
   const nodes = TERRITORY_NODE_DEFS.map(def => getTerritoryNode(className, def.id));
   const owned = nodes.filter(n => territoryFactionIdsMatch(n.controllerFactionId, factionId));
-  if (owned.length) {
-    owned.sort((a, b) => (b.currentControlPoints - a.currentControlPoints) || (a.fortifyShield - b.fortifyShield));
-    return { nodeId: owned[0].id, mode: 'fortify' };
+  const fortifiable = owned.length < 3
+    ? owned.filter(n => {
+        const def = territoryNodeDef(n.id);
+        return n.fortifyShield < (def.shieldCap || Math.round(def.maxControlPoints * 0.5));
+      })
+    : [];
+  if (fortifiable.length) {
+    fortifiable.sort((a, b) => (b.currentControlPoints - a.currentControlPoints) || (a.fortifyShield - b.fortifyShield));
+    return { nodeId: fortifiable[0].id, mode: 'fortify' };
   }
-  let best = nodes[0];
-  let bestPts = -1;
-  nodes.forEach(n => {
-    const pts = Number((n.contributions || {})[factionId] || 0);
-    if (pts > bestPts) { bestPts = pts; best = n; }
-  });
-  return { nodeId: best.id, mode: 'invade' };
+  const attackable = nodes.filter(n => !territoryFactionIdsMatch(n.controllerFactionId, factionId) && !(n.controllerFactionId && now < Number(n.protectedUntil || 0)));
+  if (attackable.length) {
+    let best = attackable[0];
+    let bestPts = -1;
+    attackable.forEach(n => {
+      const pts = Number((n.contributions || {})[factionId] || 0);
+      if (pts > bestPts) { bestPts = pts; best = n; }
+    });
+    return { nodeId: best.id, mode: 'invade' };
+  }
+  return null;
 }
 
 function grantTerritoryNodePoints(student, className, points, sourceLabel) {
@@ -10496,26 +10793,31 @@ function grantTerritoryNodePoints(student, className, points, sourceLabel) {
   const fac = getStudentFactionInClass(student, cls);
   if (!cls || !fac.factionId) return Promise.resolve({ ok: false, reason: 'no-faction' });
   const choice = chooseTerritoryPriority(cls, fac.factionId);
+  if (!choice) return Promise.resolve({ ok: false, reason: 'no-valid-target' });
+  const eff = computeTerritoryEffectiveAction(cls, choice.nodeId, fac.factionId, points, choice.mode);
+  if (eff.blocked || eff.points <= 0) return Promise.resolve({ ok: false, reason: eff.reason || 'blocked' });
   return commitTerritoryNode(cls, choice.nodeId, {
     type: choice.mode,
     factionId: fac.factionId,
     factionName: fac.factionName || 'Faction',
-    points: points
+    points: eff.points,
+    ownerNodeCount: eff.ownerNodeCount || 0
   }).then(res => {
     if (!res || !res.ok) return res;
     const def = territoryNodeDef(choice.nodeId);
     const verb = choice.mode === 'fortify' ? '駐守 / fortified' : '推進 / pushed';
-    addBattleLog(`🗺️ [NODE ${sourceLabel}] ${student.name} 的陣營【${fac.factionName}】在【${def.name}】${verb} +${points}。`, 'battle', cls);
+    addBattleLog(`🗺️ [NODE ${sourceLabel}] ${student.name} 的陣營【${fac.factionName}】在【${def.name}】${verb} +${eff.points}。`, 'battle', cls);
     if (res.captured) {
-      addBattleLog(`🚩 [NODE CAPTURED] 【${fac.factionName}】佔領了【${def.name}】！被動效果已經轉移。 / ${fac.factionName} captured ${def.name}.`, 'evolution', cls);
+      const winner = res.capturedByName || fac.factionName;
+      addBattleLog(`🚩 [NODE CAPTURED] 【${winner}】佔領了【${def.name}】！（12 小時易主保護已啟動） / ${winner} captured ${def.name} (12h protection active).`, 'evolution', cls);
       playSound('evolve');
     }
     return res;
   });
 }
 
-const FILE_ISLAND_DAILY_ATTACKS = 3;
-const WORLD_CORE_DAILY_COINS = 120;
+const FILE_ISLAND_DAILY_ATTACKS = 0;
+const WORLD_CORE_DAILY_COINS = 80;
 const territoryDailyInFlight = {};
 let territoryDailyRunning = false;
 let territoryDailyTimer = null;
@@ -10578,9 +10880,16 @@ function issueTerritoryDailyRewards() {
         next.territoryDailyDay = day;
         next.territoryDailyEpoch = epoch;
         if (fileClass) {
-          next.attackQuota = (Number(cur.attackQuota) || 0) + FILE_ISLAND_DAILY_ATTACKS;
-          next.territoryFileClass = sanitizeClassKey(fileClass);
-          grantedFile = true;
+          const digi = DIGIMON_DB[cur.currentDigiId] || DIGIMON_DB['digitama1'];
+          const maxHp = (digi && digi.maxHp) ? Number(digi.maxHp) : 100;
+          const curHp = Math.max(0, Number(cur.hp) || 0);
+          if (!cur.isFainted && curHp > 0 && curHp < maxHp) {
+            next.hp = Math.min(maxHp, curHp + Math.max(1, Math.round(maxHp * 0.5)));
+            next.territoryFileClass = sanitizeClassKey(fileClass);
+            grantedFile = true;
+          } else {
+            delete next.territoryFileClass;
+          }
         } else {
           delete next.territoryFileClass;
         }
@@ -10608,20 +10917,20 @@ function issueTerritoryDailyRewards() {
         if (local && !already) {
           local.territoryDailyDay = savedDay;
           local.territoryDailyEpoch = savedEpoch;
-          if (grantedFile && saved.attackQuota != null) local.attackQuota = Number(saved.attackQuota);
+          if (grantedFile && saved.hp != null) local.hp = Number(saved.hp);
           if (grantedCore && saved.coins != null) local.coins = Number(saved.coins);
         }
         if (grantedFile || grantedCore) queueTerritoryDailyPaint();
         const fileClass = territoryControlledClass(saved, 'file_island') || st.classId;
         const coreClass = territoryControlledClass(saved, 'core') || st.classId;
         if (grantedFile) {
-          addBattleLog(`🌅 [FILE ISLAND] ${st.name} 收到檔案島午夜獎勵 +${FILE_ISLAND_DAILY_ATTACKS} 攻擊次數。 / File Island midnight reward: +${FILE_ISLAND_DAILY_ATTACKS} attacks.`, 'heal', fileClass || coreClass || st.classId, true);
+          addBattleLog(`🌅 [FILE ISLAND] ${st.name} 收到檔案島午夜源泉回復 +50% HP。 / File Island midnight heal: +50% HP.`, 'heal', fileClass || coreClass || st.classId, true);
         }
         if (grantedCore) {
           addBattleLog(`🌅 [WORLD CORE] ${st.name} 收到數碼世界核心午夜獎勵 +${WORLD_CORE_DAILY_COINS} 金幣。 / Digital World Core midnight reward: +${WORLD_CORE_DAILY_COINS} coins.`, 'heal', coreClass || fileClass || st.classId, true);
         }
         if (currentUser && currentUser.id === st.id && (grantedFile || grantedCore)) {
-          if (grantedFile) showToast('數碼源泉 / Digital Spring', `每日攻擊 +${FILE_ISLAND_DAILY_ATTACKS}。 / +${FILE_ISLAND_DAILY_ATTACKS} attacks for today.`, 'info');
+          if (grantedFile) showToast('數碼源泉 / Digital Spring', '檔案島午夜回復 +50% HP！ / +50% HP midnight heal!', 'heal');
           if (grantedCore) showToast('世界樹權柄 / World Tree', `每日金幣 +${WORLD_CORE_DAILY_COINS}。 / +${WORLD_CORE_DAILY_COINS} coins for today.`, 'heal');
           playSound('heal');
         }
@@ -11130,6 +11439,8 @@ function territoryPhotoError(img) {
 
 function territoryCardHtml(node, opts) {
   const def = territoryNodeDef(node.id);
+  const shieldCap = def.shieldCap || Math.round(def.maxControlPoints * 0.5);
+  const now = syncedNow();
   const pct = Math.max(0, Math.min(100, Math.round((node.currentControlPoints / node.maxControlPoints) * 100)));
   const owner = node.controllerFactionId ? escapeHtml(node.controllerFactionName || 'Faction') : '中立 / Neutral';
   const mine = opts.myFactionId && territoryFactionIdsMatch(node.controllerFactionId, opts.myFactionId);
@@ -11138,6 +11449,27 @@ function territoryCardHtml(node, opts) {
   const photos = territoryImageCandidates(def);
   const photoSrc = photos[0] || '';
   const photoFallbacks = photos.slice(1).join('|');
+
+  const ownerHeld = Number(opts.ownerHeldCount) || 0;
+  const protectedLeft = (node.controllerFactionId && now < Number(node.protectedUntil || 0)) ? (Number(node.protectedUntil) - now) : 0;
+  const decayNote = ownerHeld >= 3
+    ? '每日歸零 / 0 at 00:00'
+    : ((node.id === 'core' || ownerHeld === 2) ? '每日 -50%' : '每日 -30%');
+  const statusPills = [];
+  if (protectedLeft > 0) {
+    statusPills.push(`<span class="px-2 py-0.5 rounded-full bg-amber-950/90 border border-amber-400/70 text-amber-200 text-[10px] font-black">🛡️ 易主保護 / Shielded ${formatTerritoryRemainingMs(protectedLeft)}</span>`);
+  }
+  if (ownerHeld >= 3) {
+    statusPills.push(`<span class="px-2 py-0.5 rounded-full bg-rose-950/90 border border-rose-500/80 text-rose-200 text-[10px] font-black">⚠️ 霸主過載 3/3：禁盾 · 易傷 ×1.8</span>`);
+  } else if (ownerHeld === 2) {
+    statusPills.push(`<span class="px-2 py-0.5 rounded-full bg-orange-950/90 border border-orange-500/70 text-orange-200 text-[10px] font-bold">⚡ 雙據點過載：駐守 60% · 易傷 ×1.25</span>`);
+  }
+  const activeAttackers = Object.entries(node.contributions || {}).filter(([fid, val]) => (!node.controllerFactionId || !territoryFactionIdsMatch(fid, node.controllerFactionId)) && Number(val) > 0);
+  const leadVal = node.leadingFactionId ? (Number((node.contributions || {})[node.leadingFactionId]) || 0) : 0;
+  const siegeLine = node.controllerFactionId && activeAttackers.length >= 2
+    ? `🤝 聯軍攻城 Coalition (${activeAttackers.length}隊合力) · 最高貢獻 Leading: ${lead} (${leadVal})`
+    : `領先推進 / Leading push: ${lead}${leadVal > 0 ? ` (${leadVal})` : ''}`;
+
   return `
     <article class="rounded-2xl border ${mine ? 'border-emerald-500/60 territory-live' : 'border-slate-700'} bg-slate-950/80 p-4 space-y-3" data-territory-node="${def.id}">
       <div class="territory-photo relative rounded-xl overflow-hidden border border-slate-700">
@@ -11154,16 +11486,17 @@ function territoryCardHtml(node, opts) {
         </div>
         <span class="text-[10px] px-2 py-0.5 rounded-full border font-bold ${ownerClass}">${owner}</span>
       </div>
+      ${statusPills.length ? `<div class="flex flex-wrap gap-1.5">${statusPills.join('')}</div>` : ''}
       <p class="text-[11px] text-slate-400 leading-relaxed">${escapeHtml(def.buffDesc)}</p>
       <div>
         <div class="flex justify-between text-[10px] font-mono text-slate-400 mb-1">
-          <span>佔領進度 / Control ${node.currentControlPoints} / ${node.maxControlPoints}</span>
-          <span>護盾 / Shield ${node.fortifyShield}</span>
+          <span>${node.controllerFactionId ? '聯軍破城 / Siege' : '佔領進度 / Control'} ${node.currentControlPoints} / ${node.maxControlPoints}</span>
+          <span>護盾 ${node.fortifyShield}/${shieldCap} <span class="text-slate-500">(${decayNote})</span></span>
         </div>
         <div class="h-2.5 rounded-full bg-slate-900 border border-slate-800 overflow-hidden">
           <div class="territory-fill h-full bg-gradient-to-r from-rose-500 to-amber-400" style="width:${pct}%"></div>
         </div>
-        <div class="text-[10px] text-slate-500 mt-1">領先推進 / Leading push: ${lead}</div>
+        <div class="text-[10px] text-slate-400 mt-1">${siegeLine}</div>
       </div>
       ${opts.actions || ''}
     </article>
@@ -11177,24 +11510,75 @@ function renderStudentTerritory() {
   if (!st) return;
   const className = studentActiveFactionViewClass || parseStudentClasses(st.classId)[0] || '';
   const fac = getStudentFactionInClass(st, className);
-  const points = territoryStagePoints(st.currentDigiId);
+  const basePoints = territoryStagePoints(st.currentDigiId);
   const noFac = !fac.factionId;
+  const now = syncedNow();
+  const actionsLeft = studentTerritoryActionsLeft(st);
+  const holdStats = territoryOwnerHoldStats(className);
+  const myHeld = fac.factionId ? (holdStats.counts[String(fac.factionId).trim().toLowerCase()] || 0) : 0;
+  const popMult = fac.factionId ? territoryPopulationMultiplier(className, fac.factionId) : 1;
+  const sampleNode = getTerritoryNode(className, 'file_island');
+  const seasonNum = sampleNode.seasonNumber || 1;
+  const pioneerOn = fac.factionId && isTerritoryPioneerActive(sampleNode, fac.factionId, now);
+
+  const myBuffPills = [];
+  if (!noFac && myHeld === 0 && holdStats.totalHeld > 0) {
+    myBuffPills.push('<span class="px-2 py-0.5 rounded-full bg-rose-950 border border-rose-400/70 text-rose-200 text-[10px] font-black">🔥 起義反抗軍：進攻 ×1.5~×2.0 · 試煉/搶答/考卷 EXP +20%</span>');
+  }
+  if (!noFac && popMult > 1.05) {
+    myBuffPills.push(`<span class="px-2 py-0.5 rounded-full bg-amber-950 border border-amber-400/70 text-amber-200 text-[10px] font-black">👥 少人陣營補償：進攻 ×${popMult.toFixed(2)}</span>`);
+  }
+  if (pioneerOn) {
+    myBuffPills.push(`<span class="px-2 py-0.5 rounded-full bg-cyan-950 border border-cyan-400/70 text-cyan-200 text-[10px] font-black">🚀 新賽季先鋒衝刺 ×1.3 (${formatTerritoryRemainingMs(sampleNode.pioneerUntil - now)})</span>`);
+  }
+  if (!noFac && myHeld >= 3) {
+    myBuffPills.push('<span class="px-2 py-0.5 rounded-full bg-rose-950 border border-rose-500 text-rose-200 text-[10px] font-black">⚠️ 己方持有 3 據點全面過載：無法駐守加盾</span>');
+  } else if (!noFac && myHeld === 2) {
+    myBuffPills.push('<span class="px-2 py-0.5 rounded-full bg-orange-950 border border-orange-500 text-orange-200 text-[10px] font-bold">⚡ 己方持有 2 據點：駐守效率 60%</span>');
+  }
+
   const cards = TERRITORY_NODE_DEFS.map(def => {
     const node = getTerritoryNode(className, def.id);
     const own = fac.factionId && territoryFactionIdsMatch(node.controllerFactionId, fac.factionId);
+    const ownerHeldCount = node.controllerFactionId ? (holdStats.counts[String(node.controllerFactionId).trim().toLowerCase()] || 0) : 0;
+    const invEff = !noFac ? computeTerritoryEffectiveAction(className, def.id, fac.factionId, basePoints, 'invade', now) : { blocked: true, points: basePoints, tags: [] };
+    const fortEff = !noFac ? computeTerritoryEffectiveAction(className, def.id, fac.factionId, basePoints, 'fortify', now) : { blocked: true, points: basePoints, tags: [] };
+
+    const invadeDisabled = noFac || own || actionsLeft <= 0 || invEff.blocked;
+    const fortifyDisabled = noFac || !own || actionsLeft <= 0 || fortEff.blocked;
+    const invLabel = invEff.reason === 'protected'
+      ? `🛡️ 保護中 ${formatTerritoryRemainingMs(invEff.remainingMs)}`
+      : (actionsLeft <= 0 ? '今日已滿 0/3' : `進攻 Invade (-1) · ${invEff.points || basePoints}`);
+    const fortLabel = fortEff.reason === 'hegemon-overload'
+      ? '🚫 過載禁盾'
+      : (fortEff.reason === 'shield-full'
+        ? '🛡️ 護盾已滿'
+        : (actionsLeft <= 0 ? '今日已滿 0/3' : `駐守 Fortify (-1) · ${fortEff.points || basePoints}`));
+    const activeTags = own ? (fortEff.tags || []) : (invEff.tags || []);
+
     const actions = `
       <div class="grid grid-cols-2 gap-2">
-        <button type="button" onclick="studentTerritoryAction('${def.id}','invade')" class="px-2 py-2 rounded-xl text-[11px] font-black cursor-pointer active:scale-95 ${own || noFac ? 'bg-slate-800 text-slate-500' : 'bg-rose-600 hover:bg-rose-500 text-white'}">進攻 Invade (-1) · ${points}</button>
-        <button type="button" onclick="studentTerritoryAction('${def.id}','fortify')" class="px-2 py-2 rounded-xl text-[11px] font-black cursor-pointer active:scale-95 ${!own ? 'bg-slate-800 text-slate-500' : 'bg-cyan-600 hover:bg-cyan-500 text-white'}">駐守 Fortify (-1) · ${points}</button>
+        <button type="button" onclick="studentTerritoryAction('${def.id}','invade')" class="px-2 py-2 rounded-xl text-[11px] font-black cursor-pointer active:scale-95 ${invadeDisabled ? 'bg-slate-800 text-slate-500' : 'bg-rose-600 hover:bg-rose-500 text-white'}">${invLabel}</button>
+        <button type="button" onclick="studentTerritoryAction('${def.id}','fortify')" class="px-2 py-2 rounded-xl text-[11px] font-black cursor-pointer active:scale-95 ${fortifyDisabled ? 'bg-slate-800 text-slate-500' : 'bg-cyan-600 hover:bg-cyan-500 text-white'}">${fortLabel}</button>
       </div>
-      <p class="text-[10px] text-slate-500">蛋 5 · 幼年I Fresh 6 · 幼年II 8 · 成長 Rookie 10 · 成熟 Champion 20 · 完全 Ultimate 35 · 究極 Mega 50 · 超究極 Ultra 70</p>
+      ${activeTags.length ? `<div class="text-[10px] text-amber-300 font-bold">${activeTags.join(' · ')}</div>` : ''}
+      <p class="text-[10px] text-slate-500">基礎點數 Base: 蛋10 · 幼I 12 · 幼II 14 · 成長16 · 成熟20 · 完全24 · 究極28 · 超究極32</p>
     `;
-    return territoryCardHtml(node, { myFactionId: fac.factionId, actions: actions });
+    return territoryCardHtml(node, { myFactionId: fac.factionId, ownerHeldCount, actions: actions });
   }).join('');
+
   root.innerHTML = `
-    <div class="rounded-2xl border border-indigo-500/40 bg-indigo-950/20 p-4">
-      <h3 class="text-sm font-black text-indigo-200 font-pixel">據點爭奪 / Node Control</h3>
-      <p class="text-[11px] text-slate-400 mt-1">用 1 次攻擊次數進攻敵方或中立據點，或駐守自己的據點。進度先打掉護盾，再累積到上限就立刻易主。搶答前三名，或考卷達到 80 分，會幫陣營的優先據點 +50。 / Spend 1 attack to invade or fortify. Points break the shield first, then fill the bar. The node changes hands at the maximum. A top-3 quiz finish, or an exam score of 80 or higher, adds 50 points to your faction's priority node.</p>
+    <div class="rounded-2xl border border-indigo-500/40 bg-indigo-950/25 p-4 space-y-2">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h3 class="text-sm font-black text-indigo-200 font-pixel">據點爭奪 · 第 ${seasonNum} 賽季 / Node Control S${seasonNum}</h3>
+        <span class="px-2.5 py-1 rounded-full ${actionsLeft > 0 ? 'bg-cyan-950 border-cyan-400/70 text-cyan-200' : 'bg-slate-900 border-slate-700 text-slate-400'} border text-[11px] font-black font-mono">今日據點行動 / Daily: ${actionsLeft} / ${TERRITORY_DAILY_ACTION_LIMIT}</span>
+      </div>
+      <p class="text-[11px] text-slate-300 leading-relaxed">
+        每人每日最多 <b>3 次</b> 據點行動（扣 1 攻擊次數）。所有挑戰陣營可<b>聯手打掉護盾與霸主耐久</b>，攻破後由最高貢獻陣營接手並獲得 <b>12 小時易主保護</b>。搶答前三名或考卷 ≥80 分，自動為優先據點 +50（受平衡係數調整）。
+        <span class="block text-slate-400 mt-0.5">Max 3 node actions/day. Rival factions combine forces in Coalition Siege; top contributor captures with 12h shield.</span>
+      </p>
+      ${myBuffPills.length ? `<div class="flex flex-wrap gap-1.5 pt-1">${myBuffPills.join('')}</div>` : ''}
+      ${sampleNode.lastSeasonSummary ? `<div class="text-[10px] text-amber-200/90 bg-amber-950/30 border border-amber-500/30 rounded-lg px-2.5 py-1.5">🏆 上季結算 / Last Season: ${escapeHtml(sampleNode.lastSeasonSummary)}</div>` : ''}
     </div>
     ${cards}
   `;
@@ -11213,65 +11597,117 @@ function studentTerritoryAction(nodeId, mode) {
     showToast('尚未加入陣營 / No Faction', '先加入這個班的陣營。 / Join a faction in this class first.', 'info');
     return;
   }
+  const usedToday = studentTerritoryActionsUsed(st);
+  if (usedToday >= TERRITORY_DAILY_ACTION_LIMIT) {
+    showToast('今日次數已滿 / Daily Cap Reached', `每人每日最多進行 ${TERRITORY_DAILY_ACTION_LIMIT} 次據點行動，明天 00:00 重置！ / Max ${TERRITORY_DAILY_ACTION_LIMIT} node actions per day.`, 'info');
+    return;
+  }
   if ((st.attackQuota || 0) < 1) {
     showToast('攻擊次數不足 / No Attacks', '需要 1 次攻擊次數。 / You need 1 attack.', 'damage');
     return;
   }
-  const points = territoryStagePoints(st.currentDigiId);
-  const quotaRef = () => dbRootRef.child(`students/${studentSaveKey(st)}/attackQuota`);
-  const changeQuota = (delta) => {
+
+  const basePoints = territoryStagePoints(st.currentDigiId);
+  const eff = computeTerritoryEffectiveAction(className, nodeId, fac.factionId, basePoints, mode);
+  if (eff.blocked) {
+    let msg = '目前無法執行此據點行動。 / Action unavailable.';
+    if (eff.reason === 'own-node') msg = '這是己方據點，請改按駐守。 / This node is yours. Fortify it.';
+    else if (eff.reason === 'not-owner') msg = '只能駐守己方據點。 / You can only fortify a node your faction holds.';
+    else if (eff.reason === 'hegemon-overload') msg = '同時佔領全部 3 個據點進入【全面過載】，無法繼續駐守加盾！ / Holding all 3 nodes causes Overload: Fortify disabled!';
+    else if (eff.reason === 'shield-full') msg = `此據點護盾已達上限！ / This node's shield is already at max cap!`;
+    else if (eff.reason === 'protected') msg = `此據點正在 12 小時易主保護中（剩餘 ${formatTerritoryRemainingMs(eff.remainingMs)}）。 / Protected for ${formatTerritoryRemainingMs(eff.remainingMs)}.`;
+    showToast('據點 / Node', msg, 'info');
+    return;
+  }
+
+  const today = hongKongDateKey();
+  const nextUsed = usedToday + 1;
+  const studentRef = () => dbRootRef.child(`students/${studentSaveKey(st)}`);
+  const spendQuotaAndAction = () => {
     if (!dbRootRef) {
-      st.attackQuota = Math.max(0, (Number(st.attackQuota) || 0) + delta);
+      st.attackQuota = Math.max(0, (Number(st.attackQuota) || 0) - 1);
+      st.territoryActionDay = today;
+      st.territoryActionUsed = nextUsed;
+      recordLocalTerritoryAction(st, nextUsed);
       return Promise.resolve(true);
     }
-    const ref = quotaRef();
-    let sawNumber = false;
-    return ref.transaction(q => {
-      if (q == null) return delta < 0 ? 0 : delta;
-      const n = Number(q);
-      if (!Number.isFinite(n)) return;
-      sawNumber = true;
-      const next = n + delta;
-      if (next < 0) return;
+    return studentRef().transaction(cur => {
+      if (!cur) return cur;
+      const q = Number(cur.attackQuota);
+      if (!Number.isFinite(q) || q < 1) return;
+      const curUsed = String(cur.territoryActionDay || '') === today ? Math.max(0, Math.floor(Number(cur.territoryActionUsed) || 0)) : 0;
+      if (curUsed >= TERRITORY_DAILY_ACTION_LIMIT) return;
+      const next = Object.assign({}, cur);
+      next.attackQuota = q - 1;
+      next.territoryActionDay = today;
+      next.territoryActionUsed = curUsed + 1;
       return next;
     }, null, false).then(result => {
       if (!result || result.committed === false) return false;
-      if (delta < 0 && !sawNumber) return false;
+      const saved = result.snapshot && result.snapshot.val ? result.snapshot.val() : null;
+      if (saved) {
+        st.attackQuota = Number(saved.attackQuota);
+        st.territoryActionDay = saved.territoryActionDay;
+        st.territoryActionUsed = Number(saved.territoryActionUsed);
+        recordLocalTerritoryAction(st, st.territoryActionUsed);
+      }
       return true;
     }, () => false);
   };
+  const refundQuota = () => {
+    if (!dbRootRef) {
+      st.attackQuota = (Number(st.attackQuota) || 0) + 1;
+      st.territoryActionUsed = Math.max(0, (Number(st.territoryActionUsed) || 1) - 1);
+      recordLocalTerritoryAction(st, st.territoryActionUsed);
+      return Promise.resolve(true);
+    }
+    return dbRootRef.child(`students/${studentSaveKey(st)}/attackQuota`).transaction(q => (Number(q) || 0) + 1).catch(() => false);
+  };
+
   const after = (res) => {
     if (!res || !res.ok) {
-      const reason = res && res.reason === 'own-node'
-        ? '這是己方據點，請改按駐守。 / This node is yours. Fortify it.'
-        : (res && res.reason === 'not-owner' ? '只能駐守己方據點。 / You can only fortify a node your faction holds.' : '據點沒有保存。 / The node was not saved.');
+      let reason = '據點沒有保存。 / The node was not saved.';
+      if (res && res.reason === 'own-node') reason = '這是己方據點，請改按駐守。 / This node is yours. Fortify it.';
+      else if (res && res.reason === 'not-owner') reason = '只能駐守己方據點。 / You can only fortify a node your faction holds.';
+      else if (res && res.reason === 'hegemon-overload') reason = '持有 3 據點進入全面過載，無法駐守加盾！ / 3-node Overload: Fortify disabled!';
+      else if (res && res.reason === 'shield-full') reason = '護盾已滿！ / Shield already at maximum!';
+      else if (res && res.reason === 'protected') reason = `據點易主保護中（剩餘 ${formatTerritoryRemainingMs(res.remainingMs || 60000)}）。 / Node protected!`;
       showToast('據點 / Node', reason, 'info');
+      renderStudentTerritory();
       return;
     }
     const def = territoryNodeDef(nodeId);
+    const bonusNote = eff.tags && eff.tags.length ? ` (${eff.tags.join(', ')})` : '';
     if (mode === 'fortify') {
       playSound('shield');
-      showToast('駐守 / Fortify', `${def.name} 護盾 +${res.added}。 / Shield +${res.added}.`, 'info');
+      showToast('駐守 / Fortify', `${def.name} 護盾 +${res.added}${bonusNote}。 / Shield +${res.added}.`, 'info');
     } else {
       playSound(res.captured ? 'evolve' : 'attack');
-      showToast(res.captured ? '佔領 / Captured' : '進攻 / Invade', res.captured ? `${fac.factionName} 佔領了 ${def.name}。` : `推進 +${res.added}，護盾吸收 ${res.absorbed}。 / Push +${res.added}, shield absorbed ${res.absorbed}.`, res.captured ? 'evolution' : 'damage');
+      const capName = res.capturedByName || fac.factionName;
+      showToast(res.captured ? '佔領 / Captured' : '進攻 / Invade', res.captured ? `🚩 ${capName} 佔領了 ${def.name}！（12h 保護）` : `推進 +${res.added}，護盾吸收 ${res.absorbed}${bonusNote}。`, res.captured ? 'evolution' : 'damage');
     }
-    addBattleLog(`🗺️ [NODE] ${st.name} ${mode === 'fortify' ? '駐守' : '進攻'}【${def.name}】${res.added} 點${res.absorbed ? `（護盾吸收 ${res.absorbed}）` : ''}。`, 'battle', className);
-    if (res.captured) addBattleLog(`🚩 [NODE CAPTURED] 【${fac.factionName}】佔領了【${def.name}】！被動效果已經轉移。`, 'evolution', className);
+    addBattleLog(`🗺️ [NODE] ${st.name} ${mode === 'fortify' ? '駐守' : '進攻'}【${def.name}】${eff.points} 點${res.absorbed ? `（護盾吸收 ${res.absorbed}）` : ''}${bonusNote}。`, 'battle', className);
+    if (res.captured) {
+      const capName = res.capturedByName || fac.factionName;
+      addBattleLog(`🚩 [NODE CAPTURED] 【${capName}】攻佔了【${def.name}】！被動效果轉移並啟動 12 小時易主保護。`, 'evolution', className);
+    }
     updateStudentUI();
   };
-  changeQuota(-1).then(spent => {
+
+  spendQuotaAndAction().then(spent => {
     if (!spent) {
-      showToast('攻擊次數不足 / No Attacks', '需要 1 次攻擊次數。 / You need 1 attack.', 'damage');
+      showToast('無法行動 / Unavailable', '攻擊次數不足或今日已達 3 次上限。 / Insufficient attacks or daily 3-action cap reached.', 'damage');
+      renderStudentTerritory();
       return;
     }
     return commitTerritoryNode(className, nodeId, {
       type: mode,
       factionId: fac.factionId,
       factionName: fac.factionName || 'Faction',
-      points: points
+      points: eff.points,
+      ownerNodeCount: eff.ownerNodeCount || 0
     }).then(res => {
-      if (!res || !res.ok) return changeQuota(1).then(() => after(res));
+      if (!res || !res.ok) return refundQuota().then(() => after(res));
       after(res);
     });
   });
@@ -11290,14 +11726,38 @@ function renderTeacherTerritory() {
     return;
   }
   const factions = getFactionsForClass(className).filter(f => f && f.id);
+  const pop = territoryFactionPopulationStats(className);
+  const holdStats = territoryOwnerHoldStats(className);
+  const sampleNode = getTerritoryNode(className, 'file_island');
+  const seasonNum = sampleNode.seasonNumber || 1;
   if (list) {
-    list.innerHTML = factions.length
-      ? factions.map(f => `<span class="px-2.5 py-1 rounded-full bg-indigo-950 border border-indigo-500 text-indigo-200 text-[11px] font-bold">${escapeHtml(f.name)}</span>`).join('')
+    const badges = factions.length
+      ? factions.map(f => {
+          const k = String(f.id).trim().toLowerCase();
+          const memCnt = pop.counts[k] || 0;
+          const heldCnt = holdStats.counts[k] || 0;
+          const warnCls = heldCnt >= 3 ? 'bg-rose-950 border-rose-500 text-rose-200' : (heldCnt === 0 && holdStats.totalHeld > 0 ? 'bg-amber-950 border-amber-500 text-amber-200' : 'bg-indigo-950 border-indigo-500 text-indigo-200');
+          const tag = heldCnt >= 3 ? ' ⚠️過載' : (heldCnt === 0 && holdStats.totalHeld > 0 ? ' 🔥起義' : '');
+          return `<span class="px-2.5 py-1 rounded-full border ${warnCls} text-[11px] font-bold">${escapeHtml(f.name)} (${memCnt}人 · ${heldCnt}據點${tag})</span>`;
+        }).join('')
       : '<span class="text-[11px] text-slate-500">這個班還沒有陣營。 / This class has no factions yet.</span>';
+    list.innerHTML = `
+      <div class="w-full flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="px-2.5 py-1 rounded-full bg-cyan-950 border border-cyan-500/70 text-cyan-200 text-[11px] font-black font-mono">賽季 Season #${seasonNum}</span>
+          ${badges}
+        </div>
+        <button type="button" onclick="teacherSettleTerritorySeason()" class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-black text-xs shadow cursor-pointer active:scale-95 flex items-center gap-1.5">
+          <i class="fa-solid fa-trophy"></i> 結算本週賽季並重置地圖 / Settle Season
+        </button>
+      </div>
+      ${sampleNode.lastSeasonSummary ? `<div class="w-full text-[11px] text-amber-200/90 bg-amber-950/30 border border-amber-500/30 rounded-xl px-3 py-1.5">🏆 上季結算紀錄 / Last Season: ${escapeHtml(sampleNode.lastSeasonSummary)}</div>` : ''}
+    `;
   }
   const options = ['<option value="">中立 / Neutral</option>'].concat(factions.map(f => `<option value="${escapeHtml(f.id)}">${escapeHtml(f.name)}</option>`)).join('');
   root.innerHTML = TERRITORY_NODE_DEFS.map(def => {
     const node = getTerritoryNode(className, def.id);
+    const ownerHeldCount = node.controllerFactionId ? (holdStats.counts[String(node.controllerFactionId).trim().toLowerCase()] || 0) : 0;
     const actions = `
       <div class="flex flex-wrap gap-2 items-center">
         <select id="territoryAssign_${def.id}" class="flex-1 min-w-[8rem] bg-slate-900 border border-indigo-500/50 rounded-lg px-2 py-1.5 text-[11px] text-indigo-100 outline-none">${options}</select>
@@ -11305,13 +11765,85 @@ function renderTeacherTerritory() {
         <button type="button" onclick="teacherResetTerritoryNode('${def.id}')" class="px-3 py-1.5 rounded-lg bg-slate-800 border border-rose-700 text-rose-300 text-[11px] font-bold cursor-pointer active:scale-95">重置 / Reset</button>
       </div>
     `;
-    return territoryCardHtml(node, { myFactionId: node.controllerFactionId, actions: actions });
+    return territoryCardHtml(node, { myFactionId: node.controllerFactionId, ownerHeldCount, actions: actions });
   }).join('');
   TERRITORY_NODE_DEFS.forEach(def => {
     const sel = document.getElementById('territoryAssign_' + def.id);
     const node = getTerritoryNode(className, def.id);
     if (sel && node.controllerFactionId) sel.value = node.controllerFactionId;
   });
+}
+
+async function teacherSettleTerritorySeason() {
+  if (!currentUser || currentUser.role !== 'teacher') return;
+  const className = selectedTeacherClass || 'ALL';
+  if (className === 'ALL') return alert('請先選擇一個班級。 / Select a class first.');
+  const factions = getFactionsForClass(className).filter(f => f && f.id);
+  const holdStats = territoryOwnerHoldStats(className);
+  const sampleNode = getTerritoryNode(className, 'file_island');
+  const curSeason = sampleNode.seasonNumber || 1;
+
+  const winners = [];
+  const pioneers = [];
+  factions.forEach(f => {
+    const k = String(f.id).trim().toLowerCase();
+    const held = holdStats.counts[k] || 0;
+    if (held > 0) winners.push({ id: f.id, name: f.name, held, rewardCoins: Math.min(120, held * 60) });
+    else pioneers.push({ id: f.id, name: f.name });
+  });
+
+  const winText = winners.length
+    ? winners.map(w => `• ${w.name}（佔領 ${w.held} 據點 → 全員 +${w.rewardCoins} 金幣）`).join('\n')
+    : '• 本季尚無陣營佔領據點（無人領取賽季金幣）';
+  const pioText = pioneers.length
+    ? pioneers.map(p => p.name).join('、')
+    : '無';
+
+  const ok = confirm(
+    `🏆 結算班級【${className}】第 ${curSeason} 賽季？ / Settle Season #${curSeason} for ${className}?\n\n` +
+    `【本季結算獎勵】\n${winText}\n\n` +
+    `【下季先鋒衝刺（24小時進攻 ×1.3）】\n${pioText}\n\n` +
+    `確認後將自動發放賽季金幣，並把全部 3 個據點重置為中立，開啟第 ${curSeason + 1} 賽季！`
+  );
+  if (!ok) return;
+
+  const updates = {};
+  let rewardedStudents = 0;
+  if (winners.length) {
+    Object.values(appData.students || {}).forEach(st => {
+      if (!st || !st.id || !studentIsInClass(st, className)) return;
+      const fac = getStudentFactionInClass(st, className);
+      if (!fac || !fac.factionId) return;
+      const win = winners.find(w => territoryFactionIdsMatch(w.id, fac.factionId));
+      if (!win) return;
+      const key = studentSaveKey(st);
+      updates[`students/${key}/coins`] = (Number(st.coins) || 0) + win.rewardCoins;
+      rewardedStudents++;
+    });
+  }
+  if (Object.keys(updates).length) {
+    await executeAtomicMultiPathUpdate(updates);
+  }
+
+  const now = syncedNow();
+  const pioneerIds = pioneers.map(p => p.id);
+  const pioneerUntil = pioneerIds.length ? (now + TERRITORY_PIONEER_MS) : 0;
+  const summary = winners.length
+    ? `S${curSeason} 優勝: ${winners.map(w => `${w.name}(${w.held}點/+${w.rewardCoins}幣)`).join(' · ')}${pioneers.length ? ` ｜ S${curSeason + 1} 先鋒: ${pioText}` : ''}`
+    : `S${curSeason} 無人佔領，開啟 S${curSeason + 1} 新賽季`;
+
+  await Promise.all(TERRITORY_NODE_DEFS.map(def => commitTerritoryNode(className, def.id, {
+    type: 'new_season',
+    pioneerFactionIds: pioneerIds,
+    pioneerUntil: pioneerUntil,
+    lastSeasonSummary: summary,
+    now: now
+  })));
+
+  playSound('evolve');
+  addBattleLog(`🏆 [SEASON S${curSeason} SETTLED] 班級 ${className} 第 ${curSeason} 賽季結算！${summary}（已獎勵 ${rewardedStudents} 名學生，3 據點已重置開啟第 ${curSeason + 1} 賽季！）`, 'evolution', className, true);
+  showToast(`🏆 第 ${curSeason} 賽季結算完成`, `已發放獎勵予 ${rewardedStudents} 人並開啟第 ${curSeason + 1} 賽季！`, 'evolution');
+  renderTeacherTerritory();
 }
 
 function teacherResetTerritoryNode(nodeId) {
@@ -11758,6 +12290,21 @@ function requestStudentFactionTransfer() {
       const currentFac = getStudentFactionInClass(st, targetClass);
       if (currentFac.factionId === targetFactionId) {
         return alert(`你在班別 [${targetClass}] 中已經屬於 [${selectedFaction.name}] 陣營！`);
+      }
+
+      // Scheme B: 防止羊群效應（陣營人數平衡上限：目標陣營已比最少陣營多 ≥ 2 人時禁止自主申請）
+      const pop = territoryFactionPopulationStats(targetClass, st.id);
+      if (pop.factions.length >= 2) {
+        const targetKey = String(targetFactionId).trim().toLowerCase();
+        const targetCount = pop.counts[targetKey] || 0;
+        if (targetCount >= pop.minSize + 2) {
+          return alert(
+            `⚖️ 陣營人數平衡保護 / Faction Balance Lock\n\n` +
+            `【${selectedFaction.name}】目前已有 ${targetCount} 人（最少陣營僅 ${pop.minSize} 人，差距 ≥ 2 人），暫停自主申請加入。\n` +
+            `建議加入人數較少的陣營，可獲得最高 ×1.6 少人進攻補償與起義加成！\n\n` +
+            `[${selectedFaction.name}] currently has ${targetCount} members (smallest faction: ${pop.minSize}). Self-service joins are paused to prevent imbalance — join a smaller faction for up to x1.6 underdog bonuses!`
+          );
+        }
       }
 
       const reqKey = `${st.id}_${tagKey}`;
@@ -16317,7 +16864,7 @@ else if (mode === 'pvp') {
       } else if (facData && facData.buffType === 'def_boost') {
         calculatedDmg = Math.max(1, Math.round(calculatedDmg * 0.8));
       }
-      calculatedDmg = Math.max(1, Math.round(calculatedDmg * territoryDamageMultiplier(st, myClasses[0])));
+      calculatedDmg = Math.max(1, Math.round(calculatedDmg * territoryDamageMultiplier(st, myClasses[0], 'pvp')));
       const attrHit = attributeStrike(calculatedDmg, myDigi.type, tgtDigi.type);
       const fairStrike = applyPvpFairnessDamage(attrHit.damage, st, target);
       calculatedDmg = fairStrike.damage;
@@ -25670,7 +26217,7 @@ function startStudentExamTimer() {
         }
       }
       const rebirthMultiplier = 1 + ((st.rebirthCount || 0) * 0.1);
-      dmg = Math.max(1, Math.round(dmg * rebirthMultiplier * territoryDamageMultiplier(st, bossClass)));
+      dmg = Math.max(1, Math.round(dmg * rebirthMultiplier * territoryDamageMultiplier(st, bossClass, 'boss')));
       const bossHit = attributeStrike(dmg, myDigi.type, tcDigi.type);
       dmg = bossHit.damage;
       const bossExp = Math.round(15 * territoryExpMultiplier(st, bossClass));
@@ -25979,7 +26526,7 @@ function startStudentExamTimer() {
         else if (fObj && fObj.buffType === 'def_boost') dmg = Math.max(1, Math.round(dmg * 0.8));
       }
       const rebirthMultiplier = 1 + ((me.rebirthCount || 0) * 0.1);
-      dmg = Math.max(1, Math.round(dmg * rebirthMultiplier * territoryDamageMultiplier(me, targetClass)));
+      dmg = Math.max(1, Math.round(dmg * rebirthMultiplier * territoryDamageMultiplier(me, targetClass, 'pvp')));
       const pvpHit = attributeStrike(dmg, myDigi.type, tgtDigi.type);
       const fairPvp = applyPvpFairnessDamage(pvpHit.damage, me, target);
       dmg = fairPvp.damage;
