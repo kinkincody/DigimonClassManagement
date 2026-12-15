@@ -40,7 +40,21 @@
     @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Inter:wght@400;600;700;800;900&family=Noto+Sans+TC:wght@400;500;700;900&display=swap');
     
     .font-pixel { font-family: 'Press Start 2P', monospace; }
-    .quiz-answer-copy { white-space: normal; overflow-wrap: anywhere; word-break: break-word; text-align: left; line-height: 1.4; min-width: 0; }
+    .quiz-answer-copy { white-space: normal; overflow-wrap: anywhere; word-break: break-word; text-align: left; line-height: 1.65; min-width: 0; }
+    /* 📐 數學符號與分數排版系統 (Math & Fraction Typesetting across all quiz modes) */
+    .math-expr { font-family: 'Cambria Math', 'STIX Two Math', 'Inter', 'Noto Sans TC', sans-serif; line-height: 1.75; }
+    .math-mixed { display: inline-flex; align-items: center; gap: 0.14em; vertical-align: middle; margin: 0 0.08em; }
+    .math-whole { font-size: 1.05em; font-weight: 800; line-height: 1; }
+    .math-frac { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; vertical-align: middle; line-height: 1.05; margin: 0 0.14em; font-size: 0.86em; }
+    .math-num { display: block; padding: 0 0.22em 0.1em; border-bottom: 1.6px solid currentColor; text-align: center; min-width: 1em; }
+    .math-den { display: block; padding: 0.1em 0.22em 0; text-align: center; min-width: 1em; }
+    .math-sqrt { display: inline-flex; align-items: baseline; vertical-align: middle; margin: 0 0.08em; }
+    .math-root-idx { font-size: 0.65em; margin-right: -0.18em; position: relative; top: -0.45em; }
+    .math-sqrt-rad { font-size: 1.12em; line-height: 1; margin-right: 0.03em; }
+    .math-sqrt-body { border-top: 1.5px solid currentColor; padding: 0.05em 0.18em 0; line-height: 1.15; }
+    .math-sup { font-size: 0.72em; vertical-align: super; line-height: 0; }
+    .math-sub { font-size: 0.72em; vertical-align: sub; line-height: 0; }
+    .math-op { display: inline-block; margin: 0 0.12em; font-weight: 800; }
     .question-media { margin: 0 auto 0.75rem; text-align: left; }
     .question-media-tools { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
     .question-media-tools button { min-height: 40px; padding: 0 10px; border-radius: 10px; background: #0f172a; color: #e2e8f0; border: 1px solid #475569; font-size: 12px; font-weight: 800; }
@@ -10236,15 +10250,15 @@ function paintWorldRaidOverlay() {
         const answerBox = fill
           ? '<form class="flex gap-2" onsubmit="event.preventDefault(); submitWorldRaidFill();"><input id="worldRaidFill" class="flex-1 min-h-12 rounded-xl bg-slate-900 border border-amber-400 px-3 text-white" autocomplete="off"><button type="submit" class="min-h-12 px-3 rounded-xl bg-amber-400 text-slate-950 font-black">送出 / Submit</button></form>'
           : '';
-        sheet.innerHTML = lower('<div id="worldRaidQuestion" class="min-h-12 rounded-xl px-2 text-base font-black leading-snug">' + questionMediaHtml(question.image) + '<p class="quiz-answer-copy leading-snug">' + escapeHtml(question.question) + '</p></div><div id="worldRaidChoices" class="relative z-10 grid grid-cols-1 gap-2"></div>' + answerBox);
+        sheet.innerHTML = lower('<div id="worldRaidQuestion" class="min-h-12 rounded-xl px-2 text-base font-black leading-snug">' + questionMediaHtml(question.image) + '<p class="quiz-answer-copy math-expr leading-relaxed">' + renderMathHtml(question.question) + '</p></div><div id="worldRaidChoices" class="relative z-10 grid grid-cols-1 gap-2"></div>' + answerBox);
         mountQuestionMedia(sheet);
         if (!fill) {
           const choices = document.getElementById('worldRaidChoices');
           (question.options || []).forEach(option => {
             const button = document.createElement('button');
             button.type = 'button';
-            button.className = 'min-h-12 h-auto rounded-xl border border-cyan-600 bg-slate-900 px-3 text-left font-bold whitespace-normal quiz-answer-copy touch-manipulation';
-            button.textContent = option;
+            button.className = 'min-h-12 h-auto py-2 rounded-xl border border-cyan-600 bg-slate-900 px-3 text-left font-bold whitespace-normal quiz-answer-copy math-expr touch-manipulation';
+            button.innerHTML = renderMathHtml(option);
             button.onclick = () => submitWorldRaidAnswer(option);
             if (choices) choices.appendChild(button);
           });
@@ -11972,12 +11986,128 @@ function escapeHtml(str) {
   });
 }
 
+const MATH_SUP_MAP = { '⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9','⁺':'+','⁻':'-' };
+const MATH_SUB_MAP = { '₀':'0','₁':'1','₂':'2','₃':'3','₄':'4','₅':'5','₆':'6','₇':'7','₈':'8','₉':'9','₊':'+','₋':'-' };
+const MATH_VULGAR_MAP = {
+  '½':['1','2'],'⅓':['1','3'],'⅔':['2','3'],'¼':['1','4'],'¾':['3','4'],
+  '⅕':['1','5'],'⅖':['2','5'],'⅗':['3','5'],'⅘':['4','5'],'⅙':['1','6'],'⅚':['5','6'],
+  '⅐':['1','7'],'⅛':['1','8'],'⅜':['3','8'],'⅝':['5','8'],'⅞':['7','8'],'⅑':['1','9'],'⅒':['1','10']
+};
+const MATH_LATEX_SYMBOLS = {
+  '\\times':'×','\\div':'÷','\\cdot':'·','\\pm':'±','\\mp':'∓',
+  '\\leq':'≤','\\le':'≤','\\geq':'≥','\\ge':'≥','\\neq':'≠','\\ne':'≠',
+  '\\approx':'≈','\\infty':'∞','\\pi':'π','\\theta':'θ','\\alpha':'α','\\beta':'β','\\gamma':'γ','\\delta':'δ',
+  '\\angle':'∠','\\triangle':'△','\\perp':'⊥','\\parallel':'∥','\\therefore':'∴','\\because':'∵',
+  '\\degree':'°','\\circ':'°','\\rightarrow':'→','\\Rightarrow':'⇒','\\to':'→',
+  '\\sum':'∑','\\int':'∫','\\in':'∈','\\subset':'⊂','\\cup':'∪','\\cap':'∩'
+};
+
+function decodeMathDigits(str, map) {
+  return String(str || '').replace(/./g, ch => map[ch] || ch);
+}
+
+function normalizeMathTextForCompare(value) {
+  let s = repairQuestionText(String(value == null ? '' : value));
+  s = s.replace(/\\(?:d|t)?frac\{([^{}]+)\}\{([^{}]+)\}/g, '$1/$2');
+  Object.keys(MATH_VULGAR_MAP).forEach(ch => {
+    if (s.indexOf(ch) >= 0) {
+      const pair = MATH_VULGAR_MAP[ch];
+      s = s.split(ch).join(pair[0] + '/' + pair[1]);
+    }
+  });
+  s = s.replace(/([⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]+)\s*[⁄∕\/]\s*([₀₁₂₃₄₅₆₇₈₉₊₋]+)/g, (_, n, d) => decodeMathDigits(n, MATH_SUP_MAP) + '/' + decodeMathDigits(d, MATH_SUB_MAP));
+  s = s.replace(/[⁄∕]/g, '/');
+  s = s.replace(/(\d)\s*\/\s*(\d)/g, '$1/$2');
+  return s;
+}
+
+function mathFracHtml(numHtml, denHtml) {
+  return `<span class="math-frac"><span class="math-num">${numHtml}</span><span class="math-den">${denHtml}</span></span>`;
+}
+
+function mathMixedHtml(wholeHtml, numHtml, denHtml) {
+  return `<span class="math-mixed"><span class="math-whole">${wholeHtml}</span>${mathFracHtml(numHtml, denHtml)}</span>`;
+}
+
+function transformOutsideHtmlTags(html, fn) {
+  return html.split(/(<[^>]+>)/g).map((part, i) => (i % 2 === 1 ? part : fn(part))).join('');
+}
+
+function renderMathHtml(value) {
+  let raw = repairQuestionText(String(value == null ? '' : value));
+  if (!raw) return '';
+  // Strip optional $$...$$, \(...\), or $...$ math delimiters (preserving currency like "$10 and $20")
+  raw = raw.replace(/\$\$([^$]+)\$\$/g, '$1')
+    .replace(/\\\(([\s\S]*?)\\\)/g, '$1')
+    .replace(/\$([^$\n]+)\$/g, (m, inner) => (/[\\^_=×÷√⁄∕]|(?:\d+\s*\/\s*\d+)/.test(inner) ? inner : m));
+  let html = escapeHtml(raw);
+
+  // 1. LaTeX fractions & roots
+  html = html.replace(/(\d+)\s*\\(?:d|t)?frac\{([^{}]+)\}\{([^{}]+)\}/g, (_, w, n, d) => mathMixedHtml(w, n, d));
+  html = html.replace(/\\(?:d|t)?frac\{([^{}]+)\}\{([^{}]+)\}/g, (_, n, d) => mathFracHtml(n, d));
+  html = html.replace(/\\sqrt\[([^\]]+)\]\{([^{}]+)\}/g, '<span class="math-sqrt"><sup class="math-root-idx">$1</sup><span class="math-sqrt-rad">√</span><span class="math-sqrt-body">$2</span></span>');
+  html = html.replace(/\\sqrt\{([^{}]+)\}/g, '<span class="math-sqrt"><span class="math-sqrt-rad">√</span><span class="math-sqrt-body">$1</span></span>');
+  html = html.replace(/\^\\circ/g, '°');
+  html = html.replace(/\\(?:times|div|cdot|pm|mp|leq|le|geq|ge|neq|ne|approx|infty|pi|theta|alpha|beta|gamma|delta|angle|triangle|perp|parallel|therefore|because|degree|circ|rightarrow|Rightarrow|to|sum|int|in|subset|cup|cap)\b/g, m => MATH_LATEX_SYMBOLS[m] || m);
+
+  // 2. Unicode superscript/subscript fractions (e.g. ⁷⁄₈, 5 ⁴⁄₆)
+  html = transformOutsideHtmlTags(html, seg => {
+    seg = seg.replace(/(\d+)\s*([⁰¹²³⁴⁵⁶⁷⁸⁹]+)\s*[⁄∕\/]\s*([₀₁₂₃₄₅₆₇₈₉]+)/g, (_, w, n, d) =>
+      mathMixedHtml(w, decodeMathDigits(n, MATH_SUP_MAP), decodeMathDigits(d, MATH_SUB_MAP))
+    );
+    seg = seg.replace(/([⁰¹²³⁴⁵⁶⁷⁸⁹]+)\s*[⁄∕\/]\s*([₀₁₂₃₄₅₆₇₈₉]+)/g, (_, n, d) =>
+      mathFracHtml(decodeMathDigits(n, MATH_SUP_MAP), decodeMathDigits(d, MATH_SUB_MAP))
+    );
+    return seg;
+  });
+
+  // 3. Precomposed vulgar fractions (e.g. 5 ½, ¾)
+  html = transformOutsideHtmlTags(html, seg => {
+    seg = seg.replace(/(\d+)\s*([½⅓⅔¼¾⅕⅖⅗⅘⅙⅚⅐⅛⅜⅝⅞⅑⅒])/g, (_, w, ch) => {
+      const p = MATH_VULGAR_MAP[ch];
+      return p ? mathMixedHtml(w, p[0], p[1]) : (w + ch);
+    });
+    seg = seg.replace(/[½⅓⅔¼¾⅕⅖⅗⅘⅙⅚⅐⅛⅜⅝⅞⅑⅒]/g, ch => {
+      const p = MATH_VULGAR_MAP[ch];
+      return p ? mathFracHtml(p[0], p[1]) : ch;
+    });
+    return seg;
+  });
+
+  // 4. ASCII mixed & simple numeric fractions (e.g. 5 4/6, 119/36), skipping dates like 2026/12/15
+  html = transformOutsideHtmlTags(html, seg => {
+    seg = seg.replace(/(^|[^\d/])(\d{1,4})\s+(\d{1,4})\/(\d{1,4})(?![\d/])/g, (_, pre, w, n, d) =>
+      pre + mathMixedHtml(w, n, d)
+    );
+    seg = seg.replace(/(^|[^\d/])(\d{1,5})\/(\d{1,5})(?![\d/])/g, (full, pre, n, d) => {
+      if (n.length === 4 && Number(n) >= 1900 && Number(n) <= 2100 && Number(d) <= 12) return full;
+      return pre + mathFracHtml(n, d);
+    });
+    return seg;
+  });
+
+  // 5. Plain square roots, exponents (x^2, 10^{-3}), subscripts (a_1)
+  html = transformOutsideHtmlTags(html, seg => {
+    seg = seg.replace(/√\(([^()]+)\)/g, '<span class="math-sqrt"><span class="math-sqrt-rad">√</span><span class="math-sqrt-body">$1</span></span>');
+    seg = seg.replace(/√(\d+(?:\.\d+)?|[a-zA-Z])/g, '<span class="math-sqrt"><span class="math-sqrt-rad">√</span><span class="math-sqrt-body">$1</span></span>');
+    seg = seg.replace(/\^\{([^{}]+)\}/g, '<sup class="math-sup">$1</sup>');
+    seg = seg.replace(/([0-9a-zA-Z\)\]])\^(-?\d+|[a-zA-Z])/g, '$1<sup class="math-sup">$2</sup>');
+    seg = seg.replace(/_\{([^{}]+)\}/g, '<sub class="math-sub">$1</sub>');
+    seg = seg.replace(/([a-zA-Z])_(\d+|[a-zA-Z])/g, '$1<sub class="math-sub">$2</sub>');
+    return seg;
+  });
+
+  // 6. Preserve explicit newlines
+  html = html.replace(/\r?\n/g, '<br>');
+  return html;
+}
+
 function quizRevealHtml(answer, explanation) {
   const ans = repairQuestionText(String(answer == null ? '' : answer)).trim();
   const why = repairQuestionText(String(explanation == null ? '' : explanation)).trim();
-  return '<div class="mt-2 rounded-xl border border-emerald-500/40 bg-emerald-950/40 px-3 py-2 text-left text-xs leading-relaxed">'
-    + '<div class="text-emerald-300">正確答案 / Correct answer: <span class="font-black break-words">' + escapeHtml(ans || '沒有設定 / Not set') + '</span></div>'
-    + '<div class="mt-1 text-slate-200">題解 / Explanation: <span class="break-words">' + escapeHtml(why || '沒有題解 / No explanation') + '</span></div>'
+  return '<div class="mt-2 rounded-xl border border-emerald-500/40 bg-emerald-950/40 px-3 py-2 text-left text-xs leading-relaxed math-expr">'
+    + '<div class="text-emerald-300">正確答案 / Correct answer: <span class="font-black break-words">' + (ans ? renderMathHtml(ans) : escapeHtml('沒有設定 / Not set')) + '</span></div>'
+    + '<div class="mt-1 text-slate-200">題解 / Explanation: <span class="break-words">' + (why ? renderMathHtml(why) : escapeHtml('沒有題解 / No explanation')) + '</span></div>'
     + '</div>';
 }
 
@@ -18032,11 +18162,13 @@ function publishEvoEdges() {
         return;
       }
       (pending && pending.options || []).forEach(opt => {
+        const rawText = typeof opt === 'string' ? opt : opt.text;
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = 'w-full min-h-[48px] h-auto px-3 py-3 rounded-xl bg-slate-950 border border-emerald-500/50 text-emerald-100 text-sm font-bold quiz-answer-copy hover:bg-emerald-950 cursor-pointer active:scale-95';
-        btn.textContent = typeof opt === 'string' ? opt : opt.text;
-        btn.onclick = () => onPick(btn.textContent);
+        btn.dataset.rawAnswer = rawText;
+        btn.className = 'w-full min-h-[48px] h-auto px-3 py-3 rounded-xl bg-slate-950 border border-emerald-500/50 text-emerald-100 text-sm font-bold quiz-answer-copy math-expr hover:bg-emerald-950 cursor-pointer active:scale-95';
+        btn.innerHTML = renderMathHtml(rawText);
+        btn.onclick = () => onPick(rawText);
         optionsEl.appendChild(btn);
       });
     }
@@ -18495,7 +18627,7 @@ function publishEvoEdges() {
       const buttons = document.querySelectorAll('#reviveQuizOptions button, #deathReviveOptions button');
       buttons.forEach(btn => {
         btn.disabled = true;
-        if (btn.textContent === answerText) {
+        if ((btn.dataset.rawAnswer || btn.textContent) === answerText) {
           btn.style.background = '#f59e0b';
           btn.style.color = '#020617';
         }
@@ -19573,7 +19705,7 @@ function publishEvoEdges() {
     }
 
     function fillAnswerKey(value) {
-      return repairQuestionText(String(value == null ? '' : value)).replace(/[，,]/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase();
+      return normalizeMathTextForCompare(value).replace(/[，,]/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase();
     }
 
     function fillAnswersMatch(expected, given) {
@@ -19636,10 +19768,10 @@ function publishEvoEdges() {
       el.dataset.mediastamp = stamp;
       const picture = questionMediaHtml(path);
       if (!picture) {
-        el.textContent = body;
+        el.innerHTML = '<div class="quiz-question-text math-expr">' + renderMathHtml(body) + '</div>';
         return;
       }
-      el.innerHTML = picture + '<div class="quiz-question-text">' + escapeHtml(body) + '</div>';
+      el.innerHTML = picture + '<div class="quiz-question-text math-expr">' + renderMathHtml(body) + '</div>';
       mountQuestionMedia(el);
     }
 
@@ -24590,7 +24722,7 @@ function teacherToggleClassSpy(studentId, event) {
       }
 
       if (qSnippet) {
-        qSnippet.textContent = `目前問題: ${repairQuestionText(activeQuizInstance.question || '')}`;
+        qSnippet.innerHTML = '<span class="math-expr">目前問題: ' + renderMathHtml(activeQuizInstance.question || '') + '</span>';
       }
 
       const winners = activeQuizInstance.winners || {};
@@ -24664,7 +24796,7 @@ function teacherToggleClassSpy(studentId, event) {
               ansDisplay = `<span class="px-2 py-0.5 rounded bg-slate-800 border border-slate-700 text-slate-400 font-mono text-[10px] select-none"><i class="fa-solid fa-lock mr-1 text-amber-400"></i>已作答保密</span>`;
               resultBadge = `<span class="px-2 py-0.5 rounded bg-cyan-950 border border-cyan-700 text-cyan-300 font-bold text-[10px]"><i class="fa-solid fa-check-double mr-1"></i>已提交</span>`;
             } else {
-              ansDisplay = `<span class="text-slate-200 font-bold">${sub.answerText || '--'}</span>`;
+              ansDisplay = `<span class="text-slate-200 font-bold math-expr">${sub.answerText ? renderMathHtml(sub.answerText) : '--'}</span>`;
 
               if (sub.isTimeout) {
                 resultBadge = `<span class="px-2 py-0.5 rounded bg-rose-950 border border-rose-600 text-rose-300 font-bold text-[10px]"><i class="fa-solid fa-clock mr-1"></i>逾時未答 (錯誤)</span>`;
@@ -24826,7 +24958,10 @@ function teacherToggleClassSpy(studentId, event) {
           <span class="quiz-answer-copy flex-1"></span>
         `;
         const copy = btn.querySelector('.quiz-answer-copy');
-        if (copy) copy.textContent = repairQuestionText(optText);
+        if (copy) {
+          copy.classList.add('math-expr');
+          copy.innerHTML = renderMathHtml(optText);
+        }
         btn.onclick = () => submitQuizAnswer(optIdx, false);
         grid.appendChild(btn);
       });
@@ -25611,7 +25746,7 @@ function renderStudentExamQuestion() {
             : 'bg-slate-950 border-slate-800 text-slate-300 hover:border-indigo-500/50'
         }`;
         btn.innerHTML = `
-          <span class="quiz-answer-copy flex-1">${String.fromCharCode(65 + idx)}. ${escapeHtml(opt)}</span>
+          <span class="quiz-answer-copy math-expr flex-1">${String.fromCharCode(65 + idx)}. ${renderMathHtml(opt)}</span>
           ${isSelected ? '<i class="fa-solid fa-circle-check text-indigo-400 text-sm"></i>' : '<i class="fa-regular fa-circle text-slate-600 text-sm"></i>'}
         `;
         btn.onclick = () => selectExamMCQOption(opt);
@@ -25675,7 +25810,7 @@ function renderStudentExamResultView(sub) {
           ${item.isCorrect ? '✔ 正確 (CORRECT)' : '✘ 錯誤 (INCORRECT)'}
         </span>
       </div>
-      <div class="text-slate-300">你的答案: <span class="font-bold ${item.isCorrect ? 'text-emerald-300' : 'text-rose-300'}">${escapeHtml(item.userAns || '(未作答)')}</span></div>
+      <div class="text-slate-300 math-expr">你的答案: <span class="font-bold ${item.isCorrect ? 'text-emerald-300' : 'text-rose-300'}">${item.userAns ? renderMathHtml(item.userAns) : '(未作答)'}</span></div>
       ${quizRevealHtml(item.correctAns, item.explanation)}
     `;
     explanationsList.appendChild(card);
@@ -25809,7 +25944,7 @@ function startStudentExamTimer() {
               <span class="w-6 h-6 rounded-lg ${isSelected ? 'bg-indigo-500 text-white' : 'bg-slate-900 text-slate-400'} flex items-center justify-center font-mono text-[11px] font-black">
                 ${String.fromCharCode(65 + optIdx)}
               </span>
-              <span class="quiz-answer-copy flex-1">${escapeHtml(String(optText))}</span>
+              <span class="quiz-answer-copy math-expr flex-1">${renderMathHtml(String(optText))}</span>
             </div>
             ${isSelected ? '<i class="fa-solid fa-check text-indigo-400"></i>' : ''}
           `;
@@ -25962,20 +26097,20 @@ function startStudentExamTimer() {
 
         item.innerHTML = `
           <div class="flex items-start justify-between gap-2">
-            <div class="font-bold text-white leading-relaxed">
+            <div class="font-bold text-white leading-relaxed math-expr">
               <span class="${d.isCorrect ? 'text-emerald-400' : 'text-rose-400'} font-black mr-1">第 ${idx + 1} 題:</span>
-              ${d.question}
+              ${renderMathHtml(d.question || '')}
             </div>
             <span class="px-2 py-0.5 rounded text-[10px] font-bold shrink-0 ${d.isCorrect ? 'bg-emerald-950 text-emerald-300 border border-emerald-500' : 'bg-rose-950 text-rose-300 border border-rose-500'}">
               ${d.isCorrect ? '正確 (Correct)' : '錯誤 (Wrong)'}
             </span>
           </div>
-          <div class="flex flex-wrap gap-4 text-[11px] font-mono mt-1">
-            <span class="text-slate-400">你的回答: <b class="${d.isCorrect ? 'text-emerald-300' : 'text-rose-300'}">${d.studentAns}</b></span>
-            <span class="text-slate-400">正確答案: <b class="text-emerald-300">${d.correctAns}</b></span>
+          <div class="flex flex-wrap gap-4 text-[11px] font-mono mt-1 math-expr">
+            <span class="text-slate-400">你的回答: <b class="${d.isCorrect ? 'text-emerald-300' : 'text-rose-300'}">${renderMathHtml(d.studentAns || '')}</b></span>
+            <span class="text-slate-400">正確答案: <b class="text-emerald-300">${renderMathHtml(d.correctAns || '')}</b></span>
           </div>
-          <div class="text-[11px] text-slate-300 bg-slate-950/80 p-2 rounded-lg border border-slate-800 leading-relaxed mt-1">
-            <b class="text-cyan-400"><i class="fa-solid fa-lightbulb mr-1"></i>題解解析:</b> ${d.explanation}
+          <div class="text-[11px] text-slate-300 bg-slate-950/80 p-2 rounded-lg border border-slate-800 leading-relaxed mt-1 math-expr">
+            <b class="text-cyan-400"><i class="fa-solid fa-lightbulb mr-1"></i>題解解析:</b> ${renderMathHtml(d.explanation || '')}
           </div>
         `;
         listContainer.appendChild(item);

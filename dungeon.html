@@ -138,8 +138,20 @@
     }
     .quiz-choice {
       min-height: 48px; width: 100%; flex: 0 0 auto; position: relative; z-index: 1;
-      white-space: normal; overflow-wrap: anywhere; height: auto;
+      white-space: normal; overflow-wrap: anywhere; height: auto; padding-top: 8px; padding-bottom: 8px;
     }
+    .math-expr { font-family: 'Cambria Math', 'STIX Two Math', 'Inter', 'Noto Sans TC', sans-serif; line-height: 1.75; }
+    .math-mixed { display: inline-flex; align-items: center; gap: 0.14em; vertical-align: middle; margin: 0 0.08em; }
+    .math-whole { font-size: 1.05em; font-weight: 800; line-height: 1; }
+    .math-frac { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; vertical-align: middle; line-height: 1.05; margin: 0 0.14em; font-size: 0.86em; }
+    .math-num { display: block; padding: 0 0.22em 0.1em; border-bottom: 1.6px solid currentColor; text-align: center; min-width: 1em; }
+    .math-den { display: block; padding: 0.1em 0.22em 0; text-align: center; min-width: 1em; }
+    .math-sqrt { display: inline-flex; align-items: baseline; vertical-align: middle; margin: 0 0.08em; }
+    .math-root-idx { font-size: 0.65em; margin-right: -0.18em; position: relative; top: -0.45em; }
+    .math-sqrt-rad { font-size: 1.12em; line-height: 1; margin-right: 0.03em; }
+    .math-sqrt-body { border-top: 1.5px solid currentColor; padding: 0.05em 0.18em 0; line-height: 1.15; }
+    .math-sup { font-size: 0.72em; vertical-align: super; line-height: 0; }
+    .math-sub { font-size: 0.72em; vertical-align: sub; line-height: 0; }
     .quiz-sheet { width: min(960px, 100%); }
     .question-media { margin: 0 auto 0.75rem; text-align: left; }
     .question-media-tools { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
@@ -400,8 +412,98 @@
     function esc(value) {
       return String(value == null ? '' : value).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
     }
+    const MATH_SUP_MAP = { '⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9','⁺':'+','⁻':'-' };
+    const MATH_SUB_MAP = { '₀':'0','₁':'1','₂':'2','₃':'3','₄':'4','₅':'5','₆':'6','₇':'7','₈':'8','₉':'9','₊':'+','₋':'-' };
+    const MATH_VULGAR_MAP = {
+      '½':['1','2'],'⅓':['1','3'],'⅔':['2','3'],'¼':['1','4'],'¾':['3','4'],
+      '⅕':['1','5'],'⅖':['2','5'],'⅗':['3','5'],'⅘':['4','5'],'⅙':['1','6'],'⅚':['5','6'],
+      '⅐':['1','7'],'⅛':['1','8'],'⅜':['3','8'],'⅝':['5','8'],'⅞':['7','8'],'⅑':['1','9'],'⅒':['1','10']
+    };
+    const MATH_LATEX_SYMBOLS = {
+      '\\times':'×','\\div':'÷','\\cdot':'·','\\pm':'±','\\mp':'∓',
+      '\\leq':'≤','\\le':'≤','\\geq':'≥','\\ge':'≥','\\neq':'≠','\\ne':'≠',
+      '\\approx':'≈','\\infty':'∞','\\pi':'π','\\theta':'θ','\\alpha':'α','\\beta':'β','\\gamma':'γ','\\delta':'δ',
+      '\\angle':'∠','\\triangle':'△','\\perp':'⊥','\\parallel':'∥','\\therefore':'∴','\\because':'∵',
+      '\\degree':'°','\\circ':'°','\\rightarrow':'→','\\Rightarrow':'⇒','\\to':'→',
+      '\\sum':'∑','\\int':'∫','\\in':'∈','\\subset':'⊂','\\cup':'∪','\\cap':'∩'
+    };
+    function decodeMathDigits(str, map) {
+      return String(str || '').replace(/./g, ch => map[ch] || ch);
+    }
+    function normalizeMathTextForCompare(value) {
+      let s = repairQuestionText(String(value == null ? '' : value));
+      s = s.replace(/\\(?:d|t)?frac\{([^{}]+)\}\{([^{}]+)\}/g, '$1/$2');
+      Object.keys(MATH_VULGAR_MAP).forEach(ch => {
+        if (s.indexOf(ch) >= 0) {
+          const pair = MATH_VULGAR_MAP[ch];
+          s = s.split(ch).join(pair[0] + '/' + pair[1]);
+        }
+      });
+      s = s.replace(/([⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]+)\s*[⁄∕\/]\s*([₀₁₂₃₄₅₆₇₈₉₊₋]+)/g, (_, n, d) => decodeMathDigits(n, MATH_SUP_MAP) + '/' + decodeMathDigits(d, MATH_SUB_MAP));
+      s = s.replace(/[⁄∕]/g, '/');
+      s = s.replace(/(\d)\s*\/\s*(\d)/g, '$1/$2');
+      return s;
+    }
+    function mathFracHtml(numHtml, denHtml) {
+      return '<span class="math-frac"><span class="math-num">' + numHtml + '</span><span class="math-den">' + denHtml + '</span></span>';
+    }
+    function mathMixedHtml(wholeHtml, numHtml, denHtml) {
+      return '<span class="math-mixed"><span class="math-whole">' + wholeHtml + '</span>' + mathFracHtml(numHtml, denHtml) + '</span>';
+    }
+    function transformOutsideHtmlTags(html, fn) {
+      return html.split(/(<[^>]+>)/g).map((part, i) => (i % 2 === 1 ? part : fn(part))).join('');
+    }
+    function renderMathHtml(value) {
+      let raw = repairQuestionText(String(value == null ? '' : value));
+      if (!raw) return '';
+      raw = raw.replace(/\$\$([^$]+)\$\$/g, '$1')
+        .replace(/\\\(([\s\S]*?)\\\)/g, '$1')
+        .replace(/\$([^$\n]+)\$/g, (m, inner) => (/[\\^_=×÷√⁄∕]|(?:\d+\s*\/\s*\d+)/.test(inner) ? inner : m));
+      let html = esc(raw);
+      html = html.replace(/(\d+)\s*\\(?:d|t)?frac\{([^{}]+)\}\{([^{}]+)\}/g, (_, w, n, d) => mathMixedHtml(w, n, d));
+      html = html.replace(/\\(?:d|t)?frac\{([^{}]+)\}\{([^{}]+)\}/g, (_, n, d) => mathFracHtml(n, d));
+      html = html.replace(/\\sqrt\[([^\]]+)\]\{([^{}]+)\}/g, '<span class="math-sqrt"><sup class="math-root-idx">$1</sup><span class="math-sqrt-rad">√</span><span class="math-sqrt-body">$2</span></span>');
+      html = html.replace(/\\sqrt\{([^{}]+)\}/g, '<span class="math-sqrt"><span class="math-sqrt-rad">√</span><span class="math-sqrt-body">$1</span></span>');
+      html = html.replace(/\^\\circ/g, '°');
+      html = html.replace(/\\(?:times|div|cdot|pm|mp|leq|le|geq|ge|neq|ne|approx|infty|pi|theta|alpha|beta|gamma|delta|angle|triangle|perp|parallel|therefore|because|degree|circ|rightarrow|Rightarrow|to|sum|int|in|subset|cup|cap)\b/g, m => MATH_LATEX_SYMBOLS[m] || m);
+      html = transformOutsideHtmlTags(html, seg => {
+        seg = seg.replace(/(\d+)\s*([⁰¹²³⁴⁵⁶⁷⁸⁹]+)\s*[⁄∕\/]\s*([₀₁₂₃₄₅₆₇₈₉]+)/g, (_, w, n, d) => mathMixedHtml(w, decodeMathDigits(n, MATH_SUP_MAP), decodeMathDigits(d, MATH_SUB_MAP)));
+        seg = seg.replace(/([⁰¹²³⁴⁵⁶⁷⁸⁹]+)\s*[⁄∕\/]\s*([₀₁₂₃₄₅₆₇₈₉]+)/g, (_, n, d) => mathFracHtml(decodeMathDigits(n, MATH_SUP_MAP), decodeMathDigits(d, MATH_SUB_MAP)));
+        return seg;
+      });
+      html = transformOutsideHtmlTags(html, seg => {
+        seg = seg.replace(/(\d+)\s*([½⅓⅔¼¾⅕⅖⅗⅘⅙⅚⅐⅛⅜⅝⅞⅑⅒])/g, (_, w, ch) => {
+          const p = MATH_VULGAR_MAP[ch];
+          return p ? mathMixedHtml(w, p[0], p[1]) : (w + ch);
+        });
+        seg = seg.replace(/[½⅓⅔¼¾⅕⅖⅗⅘⅙⅚⅐⅛⅜⅝⅞⅑⅒]/g, ch => {
+          const p = MATH_VULGAR_MAP[ch];
+          return p ? mathFracHtml(p[0], p[1]) : ch;
+        });
+        return seg;
+      });
+      html = transformOutsideHtmlTags(html, seg => {
+        seg = seg.replace(/(^|[^\d/])(\d{1,4})\s+(\d{1,4})\/(\d{1,4})(?![\d/])/g, (_, pre, w, n, d) => pre + mathMixedHtml(w, n, d));
+        seg = seg.replace(/(^|[^\d/])(\d{1,5})\/(\d{1,5})(?![\d/])/g, (full, pre, n, d) => {
+          if (n.length === 4 && Number(n) >= 1900 && Number(n) <= 2100 && Number(d) <= 12) return full;
+          return pre + mathFracHtml(n, d);
+        });
+        return seg;
+      });
+      html = transformOutsideHtmlTags(html, seg => {
+        seg = seg.replace(/√\(([^()]+)\)/g, '<span class="math-sqrt"><span class="math-sqrt-rad">√</span><span class="math-sqrt-body">$1</span></span>');
+        seg = seg.replace(/√(\d+(?:\.\d+)?|[a-zA-Z])/g, '<span class="math-sqrt"><span class="math-sqrt-rad">√</span><span class="math-sqrt-body">$1</span></span>');
+        seg = seg.replace(/\^\{([^{}]+)\}/g, '<sup class="math-sup">$1</sup>');
+        seg = seg.replace(/([0-9a-zA-Z\)\]])\^(-?\d+|[a-zA-Z])/g, '$1<sup class="math-sup">$2</sup>');
+        seg = seg.replace(/_\{([^{}]+)\}/g, '<sub class="math-sub">$1</sub>');
+        seg = seg.replace(/([a-zA-Z])_(\d+|[a-zA-Z])/g, '$1<sub class="math-sub">$2</sub>');
+        return seg;
+      });
+      html = html.replace(/\r?\n/g, '<br>');
+      return html;
+    }
     function answerRevealHtml(answer, explanation) {
-      return '<div class="mt-2 rounded-xl border border-emerald-500/40 bg-emerald-950/40 px-3 py-2 text-left text-xs leading-relaxed"><div class="text-emerald-300">正確答案 / Correct answer: <span class="font-black break-words">' + esc(answer || '沒有設定 / Not set') + '</span></div><div class="mt-1 text-slate-200">題解 / Explanation: <span class="break-words">' + esc(explanation || '沒有題解 / No explanation') + '</span></div></div>';
+      return '<div class="mt-2 rounded-xl border border-emerald-500/40 bg-emerald-950/40 px-3 py-2 text-left text-xs leading-relaxed math-expr"><div class="text-emerald-300">正確答案 / Correct answer: <span class="font-black break-words">' + (answer ? renderMathHtml(answer) : esc('沒有設定 / Not set')) + '</span></div><div class="mt-1 text-slate-200">題解 / Explanation: <span class="break-words">' + (explanation ? renderMathHtml(explanation) : esc('沒有題解 / No explanation')) + '</span></div></div>';
     }
     function digiSources(name, img) {
       const raw = String(img || '');
@@ -2583,7 +2685,7 @@
       return text;
     }
     function fillAnswersMatch(expected, given) {
-      const key = value => repairQuestionText(String(value == null ? '' : value)).replace(/[，,]/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase();
+      const key = value => normalizeMathTextForCompare(value).replace(/[，,]/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase();
       const answer = key(expected);
       return !!answer && answer === key(given);
     }
@@ -2880,8 +2982,8 @@
         const fill = String(mine.type || '').toUpperCase() === 'FILL';
         const options = fill
           ? '<form class="flex gap-2" onsubmit="event.preventDefault();document.querySelector(\'[data-act=fill]\')?.click();"><input id="dungeonFill" value="' + esc(fillDraft) + '" placeholder="輸入答案 / Type answer..." class="flex-1 min-h-12 rounded-2xl bg-slate-950 border border-cyan-400 px-3 text-white" autocomplete="off"><button type="button" data-act="fill" class="min-h-12 px-3 rounded-2xl bg-cyan-500 text-slate-950 font-black">送出 / Submit</button></form>'
-          : optionList(mine.options).map((option, index) => '<button type="button" data-act="choice" data-index="' + index + '" class="quiz-choice tap rounded-2xl bg-slate-900 border border-cyan-700 text-left px-3 font-bold">' + esc(repairQuestionText(option)) + '</button>').join('');
-        body = questionMediaHtml(mine.image) + '<h2 class="text-base font-black leading-snug">' + esc(repairQuestionText(mine.text)) + '</h2><div class="hp-bar"><div id="quizTimerFill" class="hp-fill" style="width:' + pct + '%"></div></div><p id="quizTimerLabel" class="text-[11px] text-slate-400">' + Math.ceil(left / 1000) + 's · 答錯不會倒下。 / A wrong answer does not faint you.</p><div id="quizChoices" class="quiz-choices">' + options + '</div>';
+          : optionList(mine.options).map((option, index) => '<button type="button" data-act="choice" data-index="' + index + '" class="quiz-choice tap rounded-2xl bg-slate-900 border border-cyan-700 text-left px-3 font-bold math-expr">' + renderMathHtml(option) + '</button>').join('');
+        body = questionMediaHtml(mine.image) + '<h2 class="text-base font-black leading-snug math-expr">' + renderMathHtml(mine.text) + '</h2><div class="hp-bar"><div id="quizTimerFill" class="hp-fill" style="width:' + pct + '%"></div></div><p id="quizTimerLabel" class="text-[11px] text-slate-400">' + Math.ceil(left / 1000) + 's · 答錯不會倒下。 / A wrong answer does not faint you.</p><div id="quizChoices" class="quiz-choices">' + options + '</div>';
       }
       const timeoutBtn = '<button type="button" id="btnRiddleTimeoutClose" data-act="close-riddle" class="' + (left > 0 ? 'hidden ' : '') + 'tap w-full rounded-2xl bg-amber-500 text-slate-950 font-black text-xs mt-1">時間到，繼續下一層 / Time up — Continue</button>';
       return '<section id="riddleBox" class="sheet-wrap quiz-wrap fixed inset-0 z-30 bg-slate-950/80 flex items-center justify-center"><div class="sheet quiz-sheet panel"><div class="quiz-head"><div class="quiz-mark"><i class="fa-solid fa-question"></i></div><div class="min-w-0"><p class="text-xs font-black text-cyan-300">知識測驗 / Quiz</p><p class="text-[11px] text-slate-300 truncate">' + esc(cast.name || 'Quiz') + '</p></div></div>' + body + timeoutBtn + '<ul class="space-y-1">' + roster + '</ul></div></section>';
