@@ -11,6 +11,9 @@
   <link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAYAAABS3GwHAAACUUlEQVR42u3ToRGAUAxEwS9xSHrAYGmBoukLBz0wDDPJrXgNXLJj2o5bSm0YQQBIAEgASABIAEgASOEA5mWVygaAAABAAAAgAAAQAAAIAAAEAAACAAABAIAAAEAAACAAABAAAAgAIwoACQAJAAkACQAJAAkACQAJAAkACQAJAAkACQAJAAkACQAJAAkACQAJAAkACQAJAAkACQAJAAkACQAJAAkACQAJAAkACQAJAAkACYD37efVJgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACgZwAA8AmAqlABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIDfH6tKAAAQBSD1hgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAABAAAAgAIwoACQAJAAkACQAJAAkACQAJAAkACQAJAAkACQAJAAkACQAJAAkACQAJAAkACQAJAAkACQAJAAkACQAJAAkACQAJAAkACQAJAAkACQABAIAAAEAAACAAABAAAAgAAAQAAAIAAAEAgACQogJAAEgASABIAEgASABIzXsA2J24YjfILmYAAAAASUVORK5CYII=">
   <link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAYAAABS3GwHAAACUUlEQVR42u3ToRGAUAxEwS9xSHrAYGmBoukLBz0wDDPJrXgNXLJj2o5bSm0YQQBIAEgASABIAEgASOEA5mWVygaAAABAAAAgAAAQAAAIAAAEAAACAAABAIAAAEAAACAAABAAAAgAIwoACQAJAAkACQAJAAkACQAJAAkACQAJAAkACQAJAAkACQAJAAkACQAJAAkACQAJAAkACQAJAAkACQAJAAkACQAJAAkACQAJAAkACYD37efVJgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACgZwAA8AmAqlABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIDfH6tKAAAQBSD1hgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAABAAAAgAIwoACQAJAAkACQAJAAkACQAJAAkACQAJAAkACQAJAAkACQAJAAkACQAJAAkACQAJAAkACQAJAAkACQAJAAkACQAJAAkACQAJAAkACQABAIAAAEAAACAAABAAAAgAAAQAAAIAAAEAgACQogJAAEgASABIAEgASABIzXsA2J24YjfILmYAAAAASUVORK5CYII=">
   <meta charset="UTF-8">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   
   <!-- Tailwind CSS CDN -->
@@ -2515,10 +2518,63 @@
     // ⚙️ 系統版本號管理與自動強制更新機制
     // 每當您修改或發布此 html 時，將 CURRENT_APP_VERSION 改大即可 (如 2.5.1, 2.6.0)
     // ==========================================
-    const CURRENT_APP_VERSION = "2.7.102";
+    const CURRENT_APP_VERSION = "2.8.2";
     let isForceUpdating = false;
     let forceUpdateTimer = null;
     let forceUpdateStamp = "";
+    let forceUpdateTargetVersion = "";
+    let lastRemoteVersionCheckAt = 0;
+
+    // 🧹 開機自動清理舊版 pwabuilder-sw.js 與舊 CacheStorage（避免 iPad / iPhone PWA 卡在舊快取）
+    (function purgeLegacyPwaCacheOnBoot() {
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.getRegistrations().then((regs) => {
+          regs.forEach((reg) => {
+            const scriptUrl = String((reg.active && reg.active.scriptURL) || (reg.waiting && reg.waiting.scriptURL) || (reg.installing && reg.installing.scriptURL) || '');
+            if (scriptUrl.includes('pwabuilder-sw.js')) {
+              reg.unregister().catch(() => {});
+            } else {
+              reg.update().catch(() => {});
+            }
+          });
+        }).catch(() => {});
+      }
+      if ('caches' in window) {
+        caches.keys().then((names) => {
+          names.forEach((name) => {
+            if (/pwabuilder|workbox/i.test(String(name || ''))) {
+              caches.delete(name).catch(() => {});
+            }
+          });
+        }).catch(() => {});
+      }
+    })();
+
+    // 🔍 主動檢查伺服器 version.json（免登入、iPad/手機背景喚醒也能立刻偵測新版）
+    async function checkRemoteAppVersion(force) {
+      if (isForceUpdating || !window.fetch) return;
+      const nowMs = Date.now();
+      if (!force && nowMs - lastRemoteVersionCheckAt < 45000) return;
+      lastRemoteVersionCheckAt = nowMs;
+      try {
+        const resp = await fetch('./version.json?_t=' + nowMs, { cache: 'no-store' });
+        if (!resp || !resp.ok) return;
+        const info = await resp.json();
+        const remoteVer = info && info.version ? String(info.version).trim() : '';
+        if (remoteVer && compareVersions(CURRENT_APP_VERSION, remoteVer) < 0) {
+          triggerForceUpdateScreen(remoteVer, String(info.build || remoteVer));
+        }
+      } catch (e) {}
+    }
+
+    window.addEventListener('load', () => { checkRemoteAppVersion(true); });
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') checkRemoteAppVersion(false);
+    });
+    window.addEventListener('pageshow', (ev) => {
+      if (ev && ev.persisted) checkRemoteAppVersion(true);
+    });
+    window.addEventListener('focus', () => { checkRemoteAppVersion(false); });
 
     // 比對版本號函數 (返回 1: a > b, -1: a < b, 0: a == b)
     function compareVersions(v1, v2) {
@@ -2586,15 +2642,18 @@
         }
       }
 
-      // 3. 加上不重複的時間戳與版本 query，強制繞過手機端快取
+      // 3. 加上不重複的時間戳與目標版本 query，強制繞過 iPad / 手機端快取
       const cleanUrl = window.location.origin + window.location.pathname;
-      const targetUrl = cleanUrl + '?_reload=' + syncedNow() + '&v=' + encodeURIComponent(CURRENT_APP_VERSION);
+      const nextVer = forceUpdateTargetVersion || CURRENT_APP_VERSION;
+      const stampMs = typeof syncedNow === 'function' ? syncedNow() : Date.now();
+      const targetUrl = cleanUrl + '?_reload=' + stampMs + '&v=' + encodeURIComponent(nextVer);
       
-      window.location.href = targetUrl;
+      window.location.replace(targetUrl);
     }
 
     // 觸發全螢幕強制更新倒數
     function triggerForceUpdateScreen(reqVersion, stamp) {
+      forceUpdateTargetVersion = String(reqVersion || CURRENT_APP_VERSION);
       forceUpdateStamp = String(stamp || reqVersion || CURRENT_APP_VERSION);
       if (forceUpdateAlreadyHandled()) return;
       if (isForceUpdating) return;
@@ -2624,6 +2683,24 @@
     }
 
     // 老師在後台手動一鍵廣播最新版本
+    let autoSyncedTeacherVersion = false;
+    function syncLatestAppVersionIfTeacher() {
+      if (autoSyncedTeacherVersion || !dbRootRef || !currentUser || (currentUser.role !== 'teacher' && currentUser.role !== 'superadmin')) return;
+      autoSyncedTeacherVersion = true;
+      dbRootRef.child('systemSettings/forceReloadSignal').once('value').then((snap) => {
+        const sig = snap && snap.val ? snap.val() : null;
+        const sv = sig && sig.version ? String(sig.version) : '';
+        if (!sv || compareVersions(CURRENT_APP_VERSION, sv) > 0) {
+          dbRootRef.child('systemSettings/forceReloadSignal').set({
+            version: CURRENT_APP_VERSION,
+            timestamp: syncedNow(),
+            by: currentUser.id,
+            auto: true
+          }).catch(() => {});
+        }
+      }).catch(() => { autoSyncedTeacherVersion = false; });
+    }
+
     // 老師在後台手動一鍵廣播強制更新（寫入時間戳與版本號）
     function teacherBroadcastLatestVersion() {
       if (!currentUser || (currentUser.role !== 'teacher' && currentUser.role !== 'superadmin')) return;
@@ -8728,10 +8805,13 @@ const PASSWORD_KDF_ITERS = 40000;
         let forceReloadSeenStamp = null;
         dbRootRef.child('systemSettings/forceReloadSignal').on('value', (snap) => {
           const signal = snap.val();
+          const isTeacherOrAdmin = currentUser && (currentUser.role === 'teacher' || currentUser.role === 'superadmin');
+          const serverVersion = (signal && signal.version) ? String(signal.version) : '';
+          if (isTeacherOrAdmin && (!serverVersion || compareVersions(CURRENT_APP_VERSION, serverVersion) > 0)) {
+            syncLatestAppVersionIfTeacher();
+          }
           if (!signal || !signal.timestamp) return;
           const stamp = Number(signal.timestamp);
-          const isTeacherOrAdmin = currentUser && (currentUser.role === 'teacher' || currentUser.role === 'superadmin');
-          const serverVersion = signal.version || '';
           const pageIsOlder = !!(serverVersion && compareVersions(CURRENT_APP_VERSION, serverVersion) < 0);
           if (forceReloadSeenStamp == null) {
             forceReloadSeenStamp = stamp;
@@ -8740,7 +8820,7 @@ const PASSWORD_KDF_ITERS = 40000;
           }
           if (!stamp || stamp === forceReloadSeenStamp) return;
           forceReloadSeenStamp = stamp;
-          if (isTeacherOrAdmin) return;
+          if (isTeacherOrAdmin && !pageIsOlder) return;
           triggerForceUpdateScreen(serverVersion || CURRENT_APP_VERSION, stamp);
         });
         let forceLogoutReady = false;
@@ -9878,8 +9958,107 @@ function rememberWorldRaid(classKey, snap) {
   return saved;
 }
 
+const WORLD_RAID_BOSSES = {
+  apocalymon: {
+    id: 'apocalymon',
+    name: '😈 啟示錄獸 / Apocalymon',
+    shortName: 'Apocalymon',
+    img: './images/Apocalymon.png',
+    winImg: './images/Apocalymon_Win.png',
+    loseImg: './images/Apocalymon_Lose.png',
+    trait: '🌑 經典黑暗領域（10 秒記憶封鎖）',
+    stunMult: 2.0,
+    shieldGoalMult: 1.0
+  },
+  megidramon: {
+    id: 'megidramon',
+    name: '🔥 滅世魔龍獸 / Megidramon',
+    shortName: 'Megidramon',
+    img: './images/Megidramon.png',
+    winImg: './images/Megidramon.png',
+    loseImg: './images/Megidramon.png',
+    trait: '🔥 狂暴魔龍（破盾暈眩時承受傷害 ×2.5！）',
+    stunMult: 2.5,
+    shieldGoalMult: 1.0
+  },
+  gigaseadramon: {
+    id: 'gigaseadramon',
+    name: '❄️ 千兆海龍獸 / GigaSeadramon',
+    shortName: 'GigaSeadramon',
+    img: './images/GigaSeadramon.png',
+    winImg: './images/GigaSeadramon.png',
+    loseImg: './images/GigaSeadramon.png',
+    trait: '❄️ 冰封浪潮（死亡進化改為重點冰凍前三連擊王！）',
+    stunMult: 2.0,
+    shieldGoalMult: 1.0
+  },
+  chaospiedmon: {
+    id: 'chaospiedmon',
+    name: '🃏 混沌小丑皇 / ChaosPiedmon',
+    shortName: 'ChaosPiedmon',
+    img: './images/ChaosPiedmon.png',
+    winImg: './images/ChaosPiedmon.png',
+    loseImg: './images/ChaosPiedmon.png',
+    trait: '🃏 幻影護盾（護盾更厚，破防考驗高年級團隊合作！）',
+    stunMult: 2.2,
+    shieldGoalMult: 1.35
+  }
+};
+
+const WORLD_RAID_ROLES = [
+  { id: 'striker', icon: '⚔️', name: '強攻手 / Striker', short: '連擊 ≥3 額外 +1 傷' },
+  { id: 'support', icon: '🛡️', name: '支援手 / Support', short: '每對 2 題救人解凍＋合體+15%' },
+  { id: 'breaker', icon: '💥', name: '破盾手 / Breaker', short: '危機／破盾傷害 ×2.5' }
+];
+
+function worldRaidBossMeta(raid) {
+  const id = String((raid && raid.bossId) || 'apocalymon').toLowerCase();
+  return WORLD_RAID_BOSSES[id] || WORLD_RAID_BOSSES.apocalymon;
+}
+
 function blankWorldRaidScore(name, key) {
-  return { name: name || key, correct: 0, wrong: 0, answered: 0, damage: 0, lockUntil: 0, cursor: 0, joined: true };
+  return { name: name || key, correct: 0, wrong: 0, answered: 0, damage: 0, lockUntil: 0, cursor: 0, joined: true, streak: 0, ultCharge: 0, role: 'striker', reviewedMiss: false, chests: {} };
+}
+
+function worldRaidComboMult(streak) {
+  const s = Number(streak) || 0;
+  if (s >= 8) return 3;
+  if (s >= 5) return 2;
+  if (s >= 3) return 1.5;
+  return 1;
+}
+
+function checkWorldRaidPhaseTriggers(next, now) {
+  const goal = Math.max(1, Number(next.goal) || 1);
+  const pct = (Math.max(0, Number(next.hp) || 0) / goal) * 100;
+  if (!next.triggeredPhases || typeof next.triggeredPhases !== 'object') next.triggeredPhases = {};
+  if (!next.chests || typeof next.chests !== 'object') next.chests = {};
+  const bossMeta = worldRaidBossMeta(next);
+  const crisisActive = !!(next.crisis && now < Number(next.crisis.endsAt || 0));
+
+  if (pct <= 75 && !next.triggeredPhases.p75) {
+    next.triggeredPhases.p75 = true;
+    next.chests.c75 = true;
+    if (!crisisActive) {
+      const target = Math.max(4, Math.round(goal * 0.06 * (bossMeta.shieldGoalMult || 1)));
+      next.crisis = { kind: 'shield', title: '🛡️ 75% 危機：絕對防禦罩！20 秒內合力破盾！', goal: target, progress: 0, startedAt: now, endsAt: now + 20000 };
+    }
+  }
+  if (pct <= 50 && !next.triggeredPhases.p50) {
+    next.triggeredPhases.p50 = true;
+    next.chests.c50 = true;
+    if (!next.crisis || now >= Number(next.crisis.endsAt || 0)) {
+      const target = Math.max(5, Math.round(goal * 0.07));
+      next.crisis = { kind: 'bomb', title: '💣 50% 危機：數碼核心炸彈！答題拆彈炸 Boss 10% 血！', goal: target, progress: 0, startedAt: now, endsAt: now + 20000 };
+    }
+  }
+  if (pct <= 25 && !next.triggeredPhases.p25) {
+    next.triggeredPhases.p25 = true;
+    next.chests.c25 = true;
+    next.overdriveUntil = Math.max(Number(next.overdriveUntil) || 0, now + 25000);
+    next.lastEventBanner = { seq: (Number(next.eventSeq) || 0) + 1, text: '⚡ 25% 終極衝刺 OVERDRIVE！全班傷害 ×2（25秒）！', at: now };
+    next.eventSeq = next.lastEventBanner.seq;
+  }
 }
 
 function reduceWorldRaidAnswer(raid, student, submission, now, nextIndex) {
@@ -9895,6 +10074,7 @@ function reduceWorldRaidAnswer(raid, student, submission, now, nextIndex) {
   if (index < 0) return null;
   const question = questions[index];
   const right = raidAnswerMatches(question, submission);
+  const bossMeta = worldRaidBossMeta(next);
   row.answered = (Number(row.answered) || 0) + 1;
   row.cursor = (Number(row.cursor) || 0) + 1;
   row.joined = true;
@@ -9906,9 +10086,9 @@ function reduceWorldRaidAnswer(raid, student, submission, now, nextIndex) {
   row.questionIndex = upcoming;
   if (right) {
     row.correct = (Number(row.correct) || 0) + 1;
-    row.damage = (Number(row.damage) || 0) + 1;
-    next.correctTotal = (Number(next.correctTotal) || 0) + 1;
-    next.hp = Math.max(0, (Number(next.hp) || 0) - 1);
+    row.streak = (Number(row.streak) || 0) + 1;
+    row.ultCharge = Math.min(4, (Number(row.ultCharge) || 0) + 1);
+    const role = String(row.role || 'striker');
     const feverWin = Number(next.feverWindowAt) || 0;
     let feverCnt = Number(next.feverCount) || 0;
     if (!feverWin || now - feverWin > 12000) {
@@ -9925,6 +10105,72 @@ function reduceWorldRaidAnswer(raid, student, submission, now, nextIndex) {
       next.feverCount = feverCnt;
     }
     const isFever = now < (Number(next.feverUntil) || 0);
+    const isDouble = now < (Number(next.doubleDmgUntil) || 0);
+    const isOverdrive = now < (Number(next.overdriveUntil) || 0);
+    const isStunned = now < (Number(next.stunUntil) || 0);
+    const crisis = next.crisis && now < Number(next.crisis.endsAt || 0) ? next.crisis : null;
+    const shieldUp = !!(crisis && crisis.kind === 'shield');
+
+    let dmg = worldRaidComboMult(row.streak);
+    if (role === 'striker' && row.streak >= 3) dmg += 1;
+    if (shieldUp) dmg *= (role === 'breaker' ? 2.5 : 0.5);
+    else if (crisis && crisis.kind === 'bomb' && role === 'breaker') dmg *= 2.5;
+    if (isStunned) dmg *= (bossMeta.stunMult || 2.0);
+    if (isFever) dmg *= 1.5;
+    if (isOverdrive) dmg *= 2.0;
+    if (isDouble) dmg *= 2.0;
+    const finalDmg = Math.max(1, Math.round(dmg));
+
+    row.damage = (Number(row.damage) || 0) + finalDmg;
+    next.correctTotal = (Number(next.correctTotal) || 0) + 1;
+    next.hp = Math.max(0, (Number(next.hp) || 0) - finalDmg);
+
+    // R4: Crisis progress
+    if (crisis) {
+      crisis.progress = (Number(crisis.progress) || 0) + (role === 'breaker' ? 2 : 1);
+      if (crisis.progress >= crisis.goal) {
+        const goalHp = Math.max(1, Number(next.goal) || 1);
+        if (crisis.kind === 'shield') {
+          next.stunUntil = now + 15000;
+          next.lastEventBanner = { seq: (Number(next.eventSeq) || 0) + 1, text: '💥 破盾成功！' + bossMeta.shortName + ' 暈眩 15 秒（傷害 ×' + (bossMeta.stunMult || 2) + '）！', at: now };
+          next.eventSeq = next.lastEventBanner.seq;
+        } else if (crisis.kind === 'bomb') {
+          const bombDmg = Math.max(5, Math.round(goalHp * 0.1));
+          next.hp = Math.max(0, (Number(next.hp) || 0) - bombDmg);
+          next.lastEventBanner = { seq: (Number(next.eventSeq) || 0) + 1, text: '💣 拆彈成功！反炸首領 -10% HP（-' + bombDmg + '）！', at: now };
+          next.eventSeq = next.lastEventBanner.seq;
+        }
+        next.crisis = null;
+      }
+    }
+
+    // R5: Shared Class Spirit Bomb charge
+    if (!next.spiritRush || now >= Number(next.spiritRush.endsAt || 0)) {
+      const addSp = (role === 'support' ? 15 : 8) + (isFever ? 4 : 0);
+      next.spiritCharge = Math.min(100, (Number(next.spiritCharge) || 0) + addSp);
+      if (next.spiritCharge >= 100) {
+        next.spiritCharge = 0;
+        next.spiritRush = { seq: (Number(next.spiritSeq) || 0) + 1, endsAt: now + 4500, taps: 0, fired: false };
+        next.spiritSeq = next.spiritRush.seq;
+      }
+    }
+
+    // R2: Teammate Rescue (thaw frozen classmates)
+    const frozenKeys = Object.keys(next.scores).filter(k => k !== key && Number(next.scores[k] && next.scores[k].lockUntil) > now);
+    if (frozenKeys.length) {
+      const targetKey = frozenKeys[Math.floor(Math.random() * frozenKeys.length)];
+      const targetRow = next.scores[targetKey];
+      if (role === 'support' && row.correct % 2 === 0) {
+        targetRow.lockUntil = 0;
+        next.lastRescue = { seq: (Number(next.rescueSeq) || 0) + 1, text: '🛡️ 支援手 ' + row.name + ' 幫 ' + (targetRow.name || targetKey) + ' 完全解除凍結！', at: now };
+        next.rescueSeq = next.lastRescue.seq;
+      } else if (Math.random() < 0.35) {
+        targetRow.lockUntil = Math.max(0, Number(targetRow.lockUntil) - 8000);
+        next.lastRescue = { seq: (Number(next.rescueSeq) || 0) + 1, text: '💚 ' + row.name + ' 順手幫 ' + (targetRow.name || targetKey) + ' 減免 8 秒凍結！', at: now };
+        next.rescueSeq = next.lastRescue.seq;
+      }
+    }
+
     const digiObj = (typeof DIGIMON_DB !== 'undefined' && student.currentDigiId) ? DIGIMON_DB[student.currentDigiId] : null;
     const hitSeq = (Number(next.hitSeq) || 0) + 1;
     next.hitSeq = hitSeq;
@@ -9934,20 +10180,27 @@ function reduceWorldRaidAnswer(raid, student, submission, now, nextIndex) {
       name: student.name || row.name || key,
       digiName: digiObj ? digiObj.name : '',
       type: digiObj ? (digiObj.type || 'Free') : 'Free',
-      isFever: isFever,
+      dmg: finalDmg,
+      streak: row.streak,
+      isFever: isFever || isOverdrive || isDouble,
       at: now
     };
     const prevHits = Array.isArray(next.recentHits) ? next.recentHits.slice(-4) : [];
     prevHits.push(hitItem);
     next.recentHits = prevHits;
     next.lastHit = hitItem;
+
+    checkWorldRaidPhaseTriggers(next, now);
+
     if (next.hp <= 0) {
       next.status = 'won';
       next.finalBlow = { id: key, name: hitItem.name, digiName: hitItem.digiName, digiId: student.currentDigiId || '', at: now };
     }
   } else {
     row.wrong = (Number(row.wrong) || 0) + 1;
+    row.streak = 0;
     row.lockUntil = now + 30000;
+    row.reviewedMiss = false;
     row.missIndex = index;
     next.wrongTotal = (Number(next.wrongTotal) || 0) + 1;
     if (next.wrongTotal % 10 === 0) {
@@ -9973,9 +10226,219 @@ function reduceWorldRaidAnswer(raid, student, submission, now, nextIndex) {
 function reduceWorldRaidClock(raid, now) {
   if (!raid || raid.status !== 'live') return raid;
   const next = JSON.parse(JSON.stringify(raid));
-  if ((Number(next.hp) || 0) <= 0) next.status = 'won';
-  else if (now >= Number(next.endsAt || 0)) next.status = 'lost';
-  return next;
+  let changed = false;
+  if (next.crisis && now >= Number(next.crisis.endsAt || 0)) {
+    const goal = Math.max(1, Number(next.goal) || 1);
+    if (next.crisis.kind === 'bomb') {
+      const heal = Math.round(goal * 0.08);
+      next.hp = Math.min(goal, (Number(next.hp) || 0) + heal);
+      next.lastEventBanner = { seq: (Number(next.eventSeq) || 0) + 1, text: '💥 炸彈引爆！首領回復 +8% HP！', at: now };
+      next.eventSeq = next.lastEventBanner.seq;
+    } else {
+      next.lastEventBanner = { seq: (Number(next.eventSeq) || 0) + 1, text: '🛡️ 護盾時間結束！繼續輸出！', at: now };
+      next.eventSeq = next.lastEventBanner.seq;
+    }
+    next.crisis = null;
+    changed = true;
+  }
+  if (next.spiritRush && !next.spiritRush.fired && now >= Number(next.spiritRush.endsAt || 0)) {
+    const goal = Math.max(1, Number(next.goal) || 1);
+    const taps = Math.max(0, Number(next.spiritRush.taps) || 0);
+    const pct = Math.min(0.16, 0.12 + Math.min(40, taps) * 0.001);
+    const dmg = Math.max(8, Math.round(goal * pct));
+    next.hp = Math.max(0, (Number(next.hp) || 0) - dmg);
+    next.spiritRush.fired = true;
+    next.spiritRush = null;
+    next.lastEventBanner = { seq: (Number(next.eventSeq) || 0) + 1, text: '⚡ 奧米加合體巨炮發射！（全班 ' + taps + ' 次連點）轟出 -' + dmg + ' 巨傷！', at: now };
+    next.eventSeq = next.lastEventBanner.seq;
+    const hitSeq = (Number(next.hitSeq) || 0) + 1;
+    next.hitSeq = hitSeq;
+    next.lastHit = { seq: hitSeq, id: 'class_spirit', name: '⚡ 奧米加合體巨炮', digiName: 'Omega Cannon', type: 'Vaccine', dmg: dmg, isFever: true, isUlt: true, at: now };
+    next.recentHits = (Array.isArray(next.recentHits) ? next.recentHits.slice(-3) : []).concat([next.lastHit]);
+    checkWorldRaidPhaseTriggers(next, now);
+    changed = true;
+  }
+  if ((Number(next.hp) || 0) <= 0) {
+    next.status = 'won';
+    changed = true;
+  } else if (now >= Number(next.endsAt || 0)) {
+    next.status = 'lost';
+    changed = true;
+  }
+  return changed ? next : raid;
+}
+
+function selectWorldRaidRole(roleId) {
+  if (!currentUser || currentUser.role !== 'student') return;
+  if (!WORLD_RAID_ROLES.some(r => r.id === roleId)) return;
+  const raid = studentWorldRaid();
+  const student = appData.students && appData.students[currentUser.id];
+  if (!raid || !student || raid.status !== 'live') return;
+  const storageKey = worldRaidStorageKey(raid);
+  raidTransaction(storageKey, cur => {
+    if (!cur || cur.status !== 'live') return null;
+    if (!cur.scores || typeof cur.scores !== 'object') cur.scores = {};
+    const k = raidScoreKey(cur.scores, student.id);
+    const r = Object.assign(blankWorldRaidScore(student.name, k), cur.scores[k] || {});
+    r.role = roleId;
+    cur.scores[k] = r;
+    return cur;
+  }, (err, committed, snap) => {
+    if (committed) rememberWorldRaid(storageKey, snap);
+    worldRaidPaintKey = '';
+    paintWorldRaidOverlay();
+  });
+}
+
+function castWorldRaidPersonalUlt() {
+  if (worldRaidBusy || !currentUser || currentUser.role !== 'student') return;
+  const raid = studentWorldRaid();
+  const student = appData.students && appData.students[currentUser.id];
+  if (!raid || !student || raid.status !== 'live' || worldRaidFrozen(raid)) return;
+  const storageKey = worldRaidStorageKey(raid);
+  const now = syncedNow();
+  worldRaidBusy = true;
+  raidTransaction(storageKey, cur => {
+    if (!cur || cur.status !== 'live') return null;
+    if (!cur.scores || typeof cur.scores !== 'object') return null;
+    const k = raidScoreKey(cur.scores, student.id);
+    const r = Object.assign(blankWorldRaidScore(student.name, k), cur.scores[k] || {});
+    if ((Number(r.ultCharge) || 0) < 4 || Number(r.lockUntil) > now) return null;
+    r.ultCharge = 0;
+    const boosted = now < (Number(cur.feverUntil) || 0) || now < (Number(cur.stunUntil) || 0) || now < (Number(cur.doubleDmgUntil) || 0) || now < (Number(cur.overdriveUntil) || 0);
+    const ultDmg = boosted ? 8 : 5;
+    r.damage = (Number(r.damage) || 0) + ultDmg;
+    cur.hp = Math.max(0, (Number(cur.hp) || 0) - ultDmg);
+    cur.scores[k] = r;
+    const digiObj = (typeof DIGIMON_DB !== 'undefined' && student.currentDigiId) ? DIGIMON_DB[student.currentDigiId] : null;
+    const skillName = (digiObj && digiObj.skills && digiObj.skills[0] && digiObj.skills[0].name) || '究極必殺技';
+    const hitSeq = (Number(cur.hitSeq) || 0) + 1;
+    cur.hitSeq = hitSeq;
+    const hitItem = { seq: hitSeq, id: k, name: student.name || k, digiName: digiObj ? digiObj.name : '', type: digiObj ? (digiObj.type || 'Free') : 'Free', dmg: ultDmg, isFever: true, isUlt: true, skillName: skillName, at: now };
+    cur.recentHits = (Array.isArray(cur.recentHits) ? cur.recentHits.slice(-4) : []).concat([hitItem]);
+    cur.lastHit = hitItem;
+    cur.lastEventBanner = { seq: (Number(cur.eventSeq) || 0) + 1, text: '🔥 ' + (student.name || k) + ' 施放【' + skillName + '】轟出 -' + ultDmg + ' 暴擊！', at: now };
+    cur.eventSeq = cur.lastEventBanner.seq;
+    checkWorldRaidPhaseTriggers(cur, now);
+    if (cur.hp <= 0) {
+      cur.status = 'won';
+      cur.finalBlow = { id: k, name: hitItem.name, digiName: hitItem.digiName, digiId: student.currentDigiId || '', at: now };
+    }
+    return cur;
+  }, (err, committed, snap) => {
+    worldRaidBusy = false;
+    if (committed) {
+      const saved = rememberWorldRaid(storageKey, snap);
+      playWorldRaidSfx('fever');
+      if (saved && saved.status === 'won') claimWorldRaidRewards(saved);
+    }
+    worldRaidPaintKey = '';
+    paintWorldRaidOverlay();
+  });
+}
+
+function ackWorldRaidExplanation() {
+  if (!currentUser || currentUser.role !== 'student') return;
+  const raid = studentWorldRaid();
+  const student = appData.students && appData.students[currentUser.id];
+  if (!raid || !student || raid.status !== 'live') return;
+  const storageKey = worldRaidStorageKey(raid);
+  const now = syncedNow();
+  raidTransaction(storageKey, cur => {
+    if (!cur || cur.status !== 'live' || !cur.scores) return null;
+    const k = raidScoreKey(cur.scores, student.id);
+    const r = cur.scores[k];
+    if (!r || r.reviewedMiss || Number(r.lockUntil) <= now) return null;
+    r.reviewedMiss = true;
+    r.lockUntil = Math.max(now, Number(r.lockUntil) - 10000);
+    cur.scores[k] = r;
+    return cur;
+  }, (err, committed, snap) => {
+    if (committed) {
+      rememberWorldRaid(storageKey, snap);
+      if (typeof showToast === 'function') showToast('📖 訂正解凍 -10s！', '冷卻時間已立即縮短 10 秒！', 'heal');
+    }
+    worldRaidPaintKey = '';
+    paintWorldRaidOverlay();
+  });
+}
+
+function tapWorldRaidSpirit() {
+  if (!currentUser || currentUser.role !== 'student') return;
+  const raid = studentWorldRaid();
+  if (!raid || raid.status !== 'live' || !raid.spiritRush || syncedNow() >= Number(raid.spiritRush.endsAt || 0)) return;
+  playWorldRaidSfx('laser');
+  const storageKey = worldRaidStorageKey(raid);
+  raidTransaction(storageKey, cur => {
+    if (!cur || cur.status !== 'live' || !cur.spiritRush || cur.spiritRush.fired) return null;
+    cur.spiritRush.taps = (Number(cur.spiritRush.taps) || 0) + 1;
+    return cur;
+  }, (err, committed, snap) => {
+    if (committed) rememberWorldRaid(storageKey, snap);
+    paintWorldRaidNumbers();
+  });
+}
+
+async function claimWorldRaidChest(stageKey) {
+  if (!currentUser || currentUser.role !== 'student') return;
+  const raid = studentWorldRaid();
+  const st = appData.students && appData.students[currentUser.id];
+  if (!raid || !st || !raid.chests || !raid.chests[stageKey]) return;
+  if (st.isFainted || Number(st.hp) <= 0 || isStudentBanned(st)) return;
+  const k = raidScoreKey(raid.scores || {}, st.id);
+  const row = raid.scores && raid.scores[k];
+  if (!row || (Number(row.correct) || 0) < 1) return showToast('尚未參與輸出', '先答對至少 1 題就能領取階段寶箱！', 'info');
+  if (row.chests && row.chests[stageKey]) return;
+  const storageKey = worldRaidStorageKey(raid);
+  raidTransaction(storageKey, cur => {
+    if (!cur || !cur.scores || !cur.scores[k]) return null;
+    if (!cur.scores[k].chests || typeof cur.scores[k].chests !== 'object') cur.scores[k].chests = {};
+    if (cur.scores[k].chests[stageKey]) return null;
+    cur.scores[k].chests[stageKey] = true;
+    return cur;
+  }, async (err, committed, snap) => {
+    if (!committed) return;
+    rememberWorldRaid(storageKey, snap);
+    try {
+      const patch = { coins: (Number(st.coins) || 0) + 15, exp: (Number(st.exp) || 0) + 60, statPool: (Number(st.statPool) || 0) + 60 };
+      if (typeof buildWeeklyAndMilestonePatch === 'function') Object.assign(patch, buildWeeklyAndMilestonePatch(st, 'battle', 1));
+      await dbRootRef.child('students/' + studentSaveKey(st)).update(patch);
+      Object.assign(st, patch);
+      playWorldRaidSfx('recover');
+      showToast('🎁 階段寶箱已領取！', '獲得 +15 金幣與 +60 EXP！', 'heal');
+    } catch (e) {}
+    worldRaidPaintKey = '';
+    paintWorldRaidOverlay();
+  });
+}
+
+function teacherCastWorldRaidBoost(kind) {
+  if (!currentUser || currentUser.role !== 'teacher') return;
+  const raid = teacherWorldRaid();
+  if (!raid || raid.status !== 'live') return alert('世界首領事件進行中才能使用！');
+  const now = syncedNow();
+  raidTransaction(raid.classKey, cur => {
+    if (!cur || cur.status !== 'live') return null;
+    if (kind === 'double') {
+      cur.doubleDmgUntil = now + 20000;
+      cur.lastEventBanner = { seq: (Number(cur.eventSeq) || 0) + 1, text: '🔥 老師發動【全班雙倍狂熱 20s】！所有攻擊傷害 ×2！', at: now };
+      cur.eventSeq = cur.lastEventBanner.seq;
+    } else if (kind === 'thaw') {
+      if (cur.scores && typeof cur.scores === 'object') {
+        Object.keys(cur.scores).forEach(k => { if (cur.scores[k]) cur.scores[k].lockUntil = 0; });
+      }
+      cur.freezeUntil = 0;
+      cur.lastEventBanner = { seq: (Number(cur.eventSeq) || 0) + 1, text: '💚 老師一鍵全班解凍！所有人立即恢復作答！', at: now };
+      cur.eventSeq = cur.lastEventBanner.seq;
+    } else return null;
+    return cur;
+  }, (err, committed, snap) => {
+    if (committed) rememberWorldRaid(raid.classKey, snap);
+    worldRaidPaintKey = '';
+    teacherRaidPaintKey = '';
+    paintWorldRaidOverlay();
+    paintTeacherWorldRaid();
+  });
 }
 
 function studentWorldRaid() {
@@ -10090,7 +10553,11 @@ function worldRaidMomentKey(raid) {
   const pop = raid && raid.skillPopup;
   const until = pop ? (Number(pop.at) || 0) + (Number(pop.ms) || 0) : 0;
   const popOn = !!(pop && pop.img && syncedNow() < until);
-  return [popOn ? pop.skill + '@' + pop.at : '', worldRaidFrozen(raid) ? 'F' : '', Number(raid && raid.darknessSeq) || 0].join(':');
+  const now = syncedNow();
+  const crisisOn = raid && raid.crisis && now < Number(raid.crisis.endsAt || 0) ? raid.crisis.kind : '';
+  const spiritOn = raid && raid.spiritRush && !raid.spiritRush.fired && now < Number(raid.spiritRush.endsAt || 0) ? ('SP' + raid.spiritRush.seq) : '';
+  const chests = raid && raid.chests ? Object.keys(raid.chests).filter(k => raid.chests[k]).join(',') : '';
+  return [popOn ? pop.skill + '@' + pop.at : '', worldRaidFrozen(raid) ? 'F' : '', Number(raid && raid.darknessSeq) || 0, crisisOn, spiritOn, chests, now < (Number(raid && raid.doubleDmgUntil) || 0) ? '2X' : '', now < (Number(raid && raid.stunUntil) || 0) ? 'ST' : ''].join(':');
 }
 
 function worldRaidDarknessLeft(raid, row) {
@@ -10107,11 +10574,13 @@ function worldRaidViewKey(raid, studentId) {
   const questions = raidQuestionList(raid.questions);
   const index = worldRaidQuestionIndex(row, questions.length);
   const question = index >= 0 ? questions[index] : null;
-  return [raid.status, raid.classKey, index, locked ? 'L' : 'O', locked ? Number(row.missIndex) : '', question ? question.question : '', question && question.image ? question.image : '', raid.rewardsApplied ? 1 : 0, worldRaidMomentKey(raid)].join('|');
+  const claimedChests = row.chests ? Object.keys(row.chests).filter(k => row.chests[k]).join(',') : '';
+  return [raid.status, raid.classKey, index, locked ? ('L' + (row.reviewedMiss ? '1' : '0')) : 'O', locked ? Number(row.missIndex) : '', question ? question.question : '', question && question.image ? question.image : '', raid.rewardsApplied ? 1 : 0, row.role || 'striker', Number(row.streak) || 0, Number(row.ultCharge) || 0, claimedChests, worldRaidMomentKey(raid)].join('|');
 }
 
 let worldRaidBlackoutMark = '';
 let worldRaidBlackoutTimer = 0;
+let worldRaidBlackoutTick = 0;
 
 let worldRaidSfxMuted = false;
 let worldRaidSfxCtx = null;
@@ -10200,12 +10669,14 @@ function spawnWorldRaidHitFx(hit) {
   stage.appendChild(ring);
   setTimeout(() => ring.remove(), 500);
 
+  const dmgVal = Math.max(1, Number(hit.dmg) || 1);
   const tag = document.createElement('div');
-  tag.className = 'wr-dmg-float ' + (hit.isFever ? 'text-xl sm:text-2xl' : 'text-sm sm:text-lg');
-  tag.style.left = (28 + Math.random() * 44) + '%';
-  tag.style.top = (28 + Math.random() * 24) + '%';
-  tag.style.color = color;
-  tag.textContent = (hit.isFever ? '🌈 FEVER! ' : '⚡ ') + (hit.name || 'Tamer') + ' -1';
+  tag.className = 'wr-dmg-float ' + ((hit.isFever || hit.isUlt || dmgVal >= 3) ? 'text-xl sm:text-2xl' : 'text-sm sm:text-lg');
+  tag.style.left = (26 + Math.random() * 46) + '%';
+  tag.style.top = (26 + Math.random() * 26) + '%';
+  tag.style.color = hit.isUlt ? '#fde047' : color;
+  const prefix = hit.isUlt ? '🔥 必殺! ' : (hit.streak >= 5 ? '💥 ' + hit.streak + '連擊! ' : (hit.isFever ? '🌈 FEVER! ' : '⚡ '));
+  tag.textContent = prefix + (hit.name || 'Tamer') + ' -' + dmgVal;
   stage.appendChild(tag);
   setTimeout(() => tag.remove(), 1100);
 
@@ -10303,24 +10774,32 @@ function worldRaidEndingHtml(raid) {
     const ranked = worldRaidRanking(raid).find(item => String(item.id).toLowerCase() === String(id || '').toLowerCase());
     return worldRaidPlaceCard(raid, place, '傷害 Damage ' + (ranked ? worldRaidDamagePercent(ranked.damage, goal) : '0%'));
   };
+  const bossMeta = worldRaidBossMeta(raid);
+  const winImg = bossMeta.winImg || bossMeta.img || './images/Apocalymon_Win.png';
+  const loseImg = bossMeta.loseImg || bossMeta.img || './images/Apocalymon_Lose.png';
+  const facRace = worldRaidFactionTotals(raid);
+  const facWinnerHtml = facRace.length && facRace[0].damage > 0
+    ? '<div class="mt-2 rounded-2xl border border-indigo-400/70 bg-indigo-950/60 px-4 py-2 text-xs font-black text-indigo-100">⚔️ 陣營輸出冠軍 / Top Faction: ' + escapeHtml(facRace[0].name) + '（累計傷害 ' + facRace[0].damage + '）</div>'
+    : '';
   if (raid.status === 'won') {
     const fb = raid.finalBlow && raid.finalBlow.name
       ? '<div class="mt-3 rounded-2xl border-2 border-yellow-300 bg-gradient-to-r from-amber-500/30 via-yellow-400/20 to-orange-500/30 px-5 py-2.5 shadow-[0_0_28px_rgba(250,204,21,0.45)]"><p class="text-xs font-black tracking-widest text-yellow-200">⚡ 最後一擊終結者 / FINAL BLOW HERO</p><p class="text-2xl sm:text-3xl font-black text-white">' + escapeHtml(raid.finalBlow.name) + (raid.finalBlow.digiName ? ' · ' + escapeHtml(raid.finalBlow.digiName) : '') + '</p></div>'
       : '';
     return '<div class="relative flex min-h-full flex-col items-center bg-gradient-to-b from-amber-950/60 via-slate-950 to-slate-950 px-4 py-6 text-center overflow-hidden">'
       + '<div class="wr-finisher-slash pointer-events-none"></div>'
-      + '<img src="./images/Apocalymon_Win.png" alt="Apocalymon" class="max-h-[34vh] w-full object-contain object-top drop-shadow-[0_0_28px_rgba(251,191,36,0.5)]" onerror="this.remove()">'
+      + '<img src="' + winImg + '" alt="' + escapeHtml(bossMeta.shortName) + '" class="max-h-[34vh] w-full object-contain object-top drop-shadow-[0_0_28px_rgba(251,191,36,0.5)]" onerror="this.remove()">'
       + '<h2 class="mt-2 text-4xl sm:text-5xl font-black text-amber-200 drop-shadow">🏆 討伐成功 / VICTORY!</h2>'
-      + fb
-      + '<p class="mt-2 text-sm font-bold text-slate-300">這次不發獎勵 / No reward is given</p>'
+      + fb + facWinnerHtml
+      + '<p class="mt-2 text-sm font-bold text-slate-300">各階段寶箱獎勵已於戰中發放 / Stage chest drops were awarded during battle!</p>'
       + '<div class="mt-4 grid w-full max-w-4xl grid-cols-1 gap-3 sm:grid-cols-3">'
       + placeLine(1) + placeLine(2) + placeLine(3)
       + '</div>' + back + '</div>';
   }
   return '<div class="flex min-h-full flex-col items-center justify-center bg-slate-950 px-4 py-6 text-center">'
-    + '<img src="./images/Apocalymon_Lose.png" alt="Apocalymon" class="max-h-[50vh] w-full object-contain object-top" onerror="this.remove()">'
+    + '<img src="' + loseImg + '" alt="' + escapeHtml(bossMeta.shortName) + '" class="max-h-[50vh] w-full object-contain object-top" onerror="this.remove()">'
     + '<h2 class="mt-3 text-4xl font-black text-rose-200">失敗 / Defeat</h2>'
-    + '<p class="mt-3 text-xl font-black text-white">這次不扣 HP，也不扣攻擊次數<br>No HP or attacks are taken</p>'
+    + facWinnerHtml
+    + '<p class="mt-3 text-xl font-black text-white">這次不扣 HP，也不扣攻擊次數（階段寶箱獎勵已保留）<br>No HP or attacks are taken</p>'
     + back + '</div>';
 }
 
@@ -10372,7 +10851,7 @@ function paintWorldRaidSkillPop(raid) {
       + '<span class="rounded-full border border-fuchsia-300/80 bg-fuchsia-950/80 px-4 py-1 text-xs font-black tracking-[0.25em] text-fuchsia-200">⚠️ BOSS ULTIMATE SKILL</span>'
       + '<img src="' + info.img + '" alt="" class="mt-3 max-h-[56vh] w-full object-contain drop-shadow-[0_0_45px_rgba(192,132,252,0.95)]" onerror="this.remove()">'
       + '<p class="mt-3 text-4xl sm:text-6xl font-black text-fuchsia-100 drop-shadow-[0_0_24px_#c084fc]">🌑 黑暗領域 / DARKNESS ZONE</p>'
-      + '<p class="mt-2 text-sm sm:text-lg font-black text-purple-200">接下來 3 題將於 3 秒後陷入暗影封鎖！ / Next 3 questions black out after 3s!</p>'
+      + '<p class="mt-2 text-sm sm:text-lg font-black text-purple-200">接下來 3 題將於 10 秒後陷入暗影封鎖！快把握時間讀題！ / Next 3 questions black out after 10s!</p>'
       + '</div></div>';
   } else if (info.skill === 'death') {
     const leftSec = Math.max(1, Math.ceil((until - syncedNow()) / 1000));
@@ -10393,7 +10872,7 @@ function paintWorldRaidSkillPop(raid) {
       + '<span class="rounded-full border border-emerald-300 bg-emerald-950/80 px-4 py-1 text-xs font-black tracking-[0.25em] text-emerald-200">💚 BOSS REGENERATION</span>'
       + '<img src="' + info.img + '" alt="" class="mt-3 max-h-[50vh] w-full object-contain drop-shadow-[0_0_45px_rgba(52,211,153,0.95)]" onerror="this.remove()">'
       + '<p class="mt-3 text-4xl sm:text-6xl font-black text-emerald-200 drop-shadow-[0_0_24px_#10b981]">💚 +20% HP 暗黑再生！</p>'
-      + '<p class="mt-1 text-base sm:text-xl font-black text-emerald-100">Apocalymon 吸收暗黑數據回復 20% 生命！ / Recovered 20% HP!</p>'
+      + '<p class="mt-1 text-base sm:text-xl font-black text-emerald-100">' + escapeHtml(worldRaidBossMeta(raid).shortName) + ' 吸收暗黑數據回復 20% 生命！ / Recovered 20% HP!</p>'
       + '</div></div>';
   } else {
     pop.innerHTML = '<div class="wr-cutin-bg bg-slate-950 px-6"><img src="' + info.img + '" alt="" class="max-h-[70vh] w-full object-contain object-top" onerror="this.remove()"><p class="mt-4 text-4xl font-black text-white sm:text-6xl">' + escapeHtml(info.name || '') + '</p></div>';
@@ -10446,15 +10925,38 @@ function armWorldRaidQuestionBlackout(raid) {
   if (worldRaidBlackoutMark === mark) return;
   worldRaidBlackoutMark = mark;
   clearTimeout(worldRaidBlackoutTimer);
+  clearInterval(worldRaidBlackoutTick);
   worldRaidBlackoutTimer = 0;
+  worldRaidBlackoutTick = 0;
+  const oldPill = document.getElementById('wrDarknessCountdownPill');
+  if (oldPill) oldPill.remove();
   if (left <= 0) return;
+  const pill = document.createElement('div');
+  pill.id = 'wrDarknessCountdownPill';
+  pill.className = 'mb-2 inline-flex items-center gap-1.5 rounded-full border border-fuchsia-400 bg-fuchsia-950/90 px-3 py-1 text-xs font-black text-fuchsia-200 animate-pulse';
+  pill.textContent = '🌑 黑暗領域（剩 ' + left + ' 題）：10s 後題目消失！快記下題目！';
+  question.insertBefore(pill, question.firstChild);
+  const startedAt = Date.now();
+  worldRaidBlackoutTick = setInterval(() => {
+    const p = document.getElementById('wrDarknessCountdownPill');
+    if (!p) { clearInterval(worldRaidBlackoutTick); worldRaidBlackoutTick = 0; return; }
+    const secLeft = Math.max(0, Math.ceil((10000 - (Date.now() - startedAt)) / 1000));
+    if (secLeft > 0) {
+      p.textContent = '🌑 黑暗領域（剩 ' + left + ' 題）：' + secLeft + 's 後題目消失！快記下題目！';
+    } else {
+      p.textContent = '🌑 題目已被黑暗吞噬！請憑記憶選擇答案！ / Question blacked out!';
+      p.className = 'mb-2 inline-flex items-center gap-1.5 rounded-full border border-rose-500 bg-rose-950 px-3 py-1 text-xs font-black text-rose-200';
+      clearInterval(worldRaidBlackoutTick);
+      worldRaidBlackoutTick = 0;
+    }
+  }, 250);
   worldRaidBlackoutTimer = setTimeout(() => {
     worldRaidBlackoutTimer = 0;
     const live = document.getElementById('worldRaidQuestion');
     if (!live) return;
     live.classList.add('wr-darkness-locked');
     live.querySelectorAll('.question-media, img, canvas, p').forEach(node => { node.style.visibility = 'hidden'; });
-  }, 3000);
+  }, 10000);
 }
 
 function paintWorldRaidPresentation(raid) {
@@ -10462,24 +10964,44 @@ function paintWorldRaidPresentation(raid) {
   paintWorldRaidSkillPop(raid);
   paintWorldRaidSkillButtons(raid);
   armWorldRaidQuestionBlackout(raid);
+  const spBar = document.getElementById('worldRaidSpiritBar');
+  const spTxt = document.getElementById('worldRaidSpiritText');
+  const spVal = Math.max(0, Math.min(100, Number(raid.spiritCharge) || 0));
+  if (spBar) spBar.style.width = spVal + '%';
+  if (spTxt) spTxt.textContent = spVal + '%';
+  const spLeft = document.getElementById('worldRaidSpiritLeft');
+  const spTaps = document.getElementById('worldRaidSpiritTaps');
+  if (spLeft && raid.spiritRush) spLeft.textContent = Math.max(0, Math.ceil((Number(raid.spiritRush.endsAt || 0) - syncedNow()) / 1000)) + 's';
+  if (spTaps && raid.spiritRush) spTaps.textContent = String(Number(raid.spiritRush.taps) || 0);
+  const crLeft = document.getElementById('worldRaidCrisisLeft');
+  if (crLeft && raid.crisis) crLeft.textContent = Math.max(0, Math.ceil((Number(raid.crisis.endsAt || 0) - syncedNow()) / 1000)) + 's · ' + (Number(raid.crisis.progress) || 0) + '/' + (Number(raid.crisis.goal) || 5);
   syncWorldRaidLiveFx(raid);
 }
 
 function applyWorldRaidSkill(cur, skill, now) {
   if (!cur || cur.status !== 'live' || (Number(cur.skillCharges) || 0) < 1) return null;
   const next = JSON.parse(JSON.stringify(cur));
+  const bossMeta = worldRaidBossMeta(next);
   next.skillCharges = (Number(next.skillCharges) || 0) - 1;
   if (skill === 'darkness') {
     next.darknessSeq = (Number(next.darknessSeq) || 0) + 1;
     next.darknessReadyAt = now + 3000;
-    next.skillPopup = { skill: 'darkness', name: 'Darkness Zone / 黑暗領域', img: './images/Apocalymon_DarknessZone.png', at: now, ms: 3000 };
+    next.skillPopup = { skill: 'darkness', name: 'Darkness Zone / 黑暗領域', img: bossMeta.id === 'apocalymon' ? './images/Apocalymon_DarknessZone.png' : bossMeta.img, at: now, ms: 3000 };
   } else if (skill === 'death') {
-    next.freezeUntil = now + 10000;
-    next.skillPopup = { skill: 'death', name: 'Death Evolution / 死亡進化', img: './images/Apocalymon_DeathEvolution.png', at: now, ms: 10000 };
+    if (bossMeta.id === 'gigaseadramon' && next.scores && typeof next.scores === 'object') {
+      const top3 = Object.keys(next.scores).sort((a, b) => (Number(next.scores[b].streak) || 0) - (Number(next.scores[a].streak) || 0)).slice(0, 3);
+      top3.forEach(k => { if (next.scores[k]) next.scores[k].lockUntil = Math.max(Number(next.scores[k].lockUntil) || 0, now + 12000); });
+      next.lastEventBanner = { seq: (Number(next.eventSeq) || 0) + 1, text: '❄️ 千兆海龍獸冰封浪潮！連擊前 3 名被凍結 12 秒，隊友快答題救援！', at: now };
+      next.eventSeq = next.lastEventBanner.seq;
+      next.skillPopup = { skill: 'death', name: '❄️ 冰封浪潮 / Frost Surge', img: bossMeta.img, at: now, ms: 3000 };
+    } else {
+      next.freezeUntil = now + 10000;
+      next.skillPopup = { skill: 'death', name: 'Death Evolution / 死亡進化', img: bossMeta.id === 'apocalymon' ? './images/Apocalymon_DeathEvolution.png' : bossMeta.img, at: now, ms: 10000 };
+    }
   } else if (skill === 'recover') {
     const goal = Math.max(1, Number(next.goal) || 1);
     next.hp = Math.min(goal, (Number(next.hp) || 0) + goal * 0.2);
-    next.skillPopup = { skill: 'recover', name: '暗黑再生 +20% HP / Dark Recover', img: './images/Apocalymon.png', at: now, ms: 2600 };
+    next.skillPopup = { skill: 'recover', name: '暗黑再生 +20% HP / Dark Recover', img: bossMeta.img, at: now, ms: 2600 };
   } else return null;
   return next;
 }
@@ -10510,28 +11032,86 @@ function teacherCastWorldRaidSkill(skill) {
 function worldRaidSkillControls() {
   return '<div class="flex flex-wrap items-center justify-between gap-2"><p data-raid-charges class="text-xs font-black text-fuchsia-200">技能次數 / Skill uses 0</p><button type="button" data-raid-wrongheal-btn onclick="teacherToggleWorldRaidWrongHeal()" class="min-h-11 rounded-xl px-3 text-xs font-black border bg-emerald-950/80 border-emerald-400 text-emerald-200">🩺 每 10 錯補血：開啟 / 10-Wrong Heal: ON</button></div>'
     + '<div class="grid grid-cols-1 sm:grid-cols-3 gap-2">'
-    + '<button data-raid-skill="darkness" type="button" onclick="teacherCastWorldRaidSkill(\'darkness\')" class="min-h-12 rounded-xl bg-fuchsia-700 text-xs font-black text-white disabled:opacity-40">🌑 黑暗領域 / Darkness Zone</button>'
-    + '<button data-raid-skill="death" type="button" onclick="teacherCastWorldRaidSkill(\'death\')" class="min-h-12 rounded-xl bg-rose-800 text-xs font-black text-white disabled:opacity-40">💀 死亡進化 / Death Evolution</button>'
+    + '<button data-raid-skill="darkness" type="button" onclick="teacherCastWorldRaidSkill(\'darkness\')" class="min-h-12 rounded-xl bg-fuchsia-700 text-xs font-black text-white disabled:opacity-40">🌑 黑暗領域（10秒） / Darkness</button>'
+    + '<button data-raid-skill="death" type="button" onclick="teacherCastWorldRaidSkill(\'death\')" class="min-h-12 rounded-xl bg-rose-800 text-xs font-black text-white disabled:opacity-40">💀 死亡進化 / Freeze Skill</button>'
     + '<button data-raid-skill="recover" type="button" onclick="teacherCastWorldRaidSkill(\'recover\')" class="min-h-12 rounded-xl bg-emerald-700 text-xs font-black text-white disabled:opacity-40">💚 回復 20% HP / Recover</button>'
+    + '</div>'
+    + '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 border-t border-fuchsia-500/30">'
+    + '<button type="button" onclick="teacherCastWorldRaidBoost(\'double\')" class="min-h-11 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 text-xs font-black cursor-pointer">🔥 老師加碼：全班 20 秒雙倍傷害！ / 2x DMG (20s)</button>'
+    + '<button type="button" onclick="teacherCastWorldRaidBoost(\'thaw\')" class="min-h-11 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 text-slate-950 text-xs font-black cursor-pointer">💚 老師救援：一鍵全班解凍！ / Thaw Everyone</button>'
     + '</div>';
 }
 
+function worldRaidFactionTotals(raid) {
+  if (!raid) return [];
+  const cls = raid.classId || '';
+  const factions = typeof getFactionsForClass === 'function' ? getFactionsForClass(cls) : [];
+  const totals = {};
+  factions.forEach(f => { totals[f.id] = { id: f.id, name: f.name || f.id, color: f.color || '#38bdf8', damage: 0 }; });
+  const scores = (raid.scores && typeof raid.scores === 'object') ? raid.scores : {};
+  Object.keys(scores).forEach(k => {
+    const row = scores[k];
+    if (!row) return;
+    const dmg = Number(row.damage) || Number(row.correct) || 0;
+    if (dmg <= 0) return;
+    const st = appData.students && (appData.students[k] || Object.values(appData.students).find(s => s && String(s.id).toLowerCase() === String(k).toLowerCase()));
+    const facInfo = st && typeof getStudentFactionInClass === 'function' ? getStudentFactionInClass(st, cls) : null;
+    if (facInfo && facInfo.factionId) {
+      if (!totals[facInfo.factionId]) totals[facInfo.factionId] = { id: facInfo.factionId, name: facInfo.factionId, color: '#38bdf8', damage: 0 };
+      totals[facInfo.factionId].damage += dmg;
+    }
+  });
+  return Object.values(totals).sort((a, b) => b.damage - a.damage);
+}
+
+function worldRaidFactionRaceHtml(raid) {
+  const list = worldRaidFactionTotals(raid);
+  if (!list.length) return '';
+  const maxD = Math.max(1, list[0].damage || 1);
+  const rows = list.slice(0, 4).map((f, idx) => {
+    const w = Math.max(4, Math.round((f.damage / maxD) * 100));
+    const medal = idx === 0 && f.damage > 0 ? '👑 ' : '';
+    return '<div class="space-y-0.5"><div class="flex justify-between text-[10px] font-black"><span class="text-white truncate">' + medal + escapeHtml(f.name) + '</span><span class="font-mono text-amber-200">' + f.damage + ' DMG</span></div><div class="h-2 rounded-full bg-slate-900 overflow-hidden"><div class="h-full rounded-full transition-all duration-300" style="width:' + w + '%;background:' + escapeHtml(f.color || '#38bdf8') + '"></div></div></div>';
+  }).join('');
+  return '<div class="mb-3 rounded-2xl border border-indigo-400/50 bg-indigo-950/35 p-2.5 space-y-1.5"><p class="text-[10px] font-black text-indigo-200">⚔️ 陣營輸出爭霸賽 / Faction Damage Race</p>' + rows + '</div>';
+}
+
 function raidBossStage(raid, pct) {
+  const bossMeta = worldRaidBossMeta(raid);
+  const now = syncedNow();
   const phaseCls = pct <= 20 ? ' wr-phase-3' : (pct <= 50 ? ' wr-phase-2' : '');
-  const feverCls = syncedNow() < (Number(raid && raid.feverUntil) || 0) ? ' wr-fever-on' : '';
+  const feverCls = now < (Number(raid && raid.feverUntil) || 0) ? ' wr-fever-on' : '';
+  const spiritPct = Math.max(0, Math.min(100, Number(raid && raid.spiritCharge) || 0));
+  const spiritRush = raid && raid.spiritRush && !raid.spiritRush.fired && now < Number(raid.spiritRush.endsAt || 0) ? raid.spiritRush : null;
+  const crisis = raid && raid.crisis && now < Number(raid.crisis.endsAt || 0) ? raid.crisis : null;
+  const boostBadges = [];
+  if (now < (Number(raid && raid.stunUntil) || 0)) boostBadges.push('<span class="rounded-full bg-yellow-400 text-slate-950 px-2 py-0.5 text-[10px] font-black animate-pulse">💫 破盾暈眩 ×' + (bossMeta.stunMult || 2) + '</span>');
+  if (now < (Number(raid && raid.overdriveUntil) || 0)) boostBadges.push('<span class="rounded-full bg-orange-500 text-white px-2 py-0.5 text-[10px] font-black animate-pulse">⚡ 25% OVERDRIVE ×2</span>');
+  if (now < (Number(raid && raid.doubleDmgUntil) || 0)) boostBadges.push('<span class="rounded-full bg-amber-400 text-slate-950 px-2 py-0.5 text-[10px] font-black animate-pulse">🔥 老師雙倍傷害 ×2</span>');
+  const crisisBar = crisis
+    ? '<div id="worldRaidCrisisBanner" class="mt-1.5 rounded-xl border-2 border-rose-400 bg-rose-950/90 px-3 py-1.5 space-y-1 animate-pulse"><div class="flex justify-between text-[11px] font-black text-amber-200"><span>' + escapeHtml(crisis.title) + '</span><span id="worldRaidCrisisLeft" class="font-mono">' + Math.max(0, Math.ceil((Number(crisis.endsAt) - now) / 1000)) + 's · ' + (Number(crisis.progress) || 0) + '/' + (Number(crisis.goal) || 5) + '</span></div><div class="h-2 rounded-full bg-slate-950 overflow-hidden"><div class="h-full bg-gradient-to-r from-amber-400 to-rose-400" style="width:' + Math.min(100, Math.round(((Number(crisis.progress) || 0) / Math.max(1, Number(crisis.goal) || 1)) * 100)) + '%"></div></div></div>'
+    : '';
+  const spiritBar = spiritRush
+    ? '<div class="mt-1.5 rounded-xl border-2 border-yellow-300 bg-gradient-to-r from-amber-600/90 via-yellow-500/90 to-orange-500/90 px-3 py-1.5 text-slate-950 flex items-center justify-between gap-2 animate-pulse"><span class="text-xs font-black">⚡ 奧米加合體巨炮充能 100%！全班狂點中（<span id="worldRaidSpiritTaps">' + (Number(spiritRush.taps) || 0) + '</span> 次）</span><span id="worldRaidSpiritLeft" class="font-mono text-xs font-black">' + Math.max(0, Math.ceil((Number(spiritRush.endsAt) - now) / 1000)) + 's</span></div>'
+    : '<div class="mt-1.5 flex items-center gap-2"><span class="text-[10px] font-black text-cyan-200 shrink-0">⚡ 全班合體巨炮</span><div class="flex-1 h-2 rounded-full bg-slate-900 border border-cyan-500/40 overflow-hidden"><div id="worldRaidSpiritBar" class="h-full bg-gradient-to-r from-cyan-400 via-sky-300 to-yellow-300 transition-all duration-300" style="width:' + spiritPct + '%"></div></div><span id="worldRaidSpiritText" class="text-[10px] font-mono font-black text-cyan-200 shrink-0">' + spiritPct + '%</span></div>';
+  const latestNote = (raid && raid.lastEventBanner && (now - Number(raid.lastEventBanner.at || 0) < 9000))
+    ? raid.lastEventBanner.text
+    : ((raid && raid.lastRescue && (now - Number(raid.lastRescue.at || 0) < 8000)) ? raid.lastRescue.text : '');
+  const ticker = '<div id="worldRaidLiveTicker" class="' + (latestNote ? '' : 'hidden ') + 'mt-1 rounded-lg bg-indigo-950/90 border border-cyan-400/50 px-2.5 py-1 text-[11px] font-black text-cyan-100 truncate">' + escapeHtml(latestNote) + '</div>';
   return '<section id="worldRaidBoss" class="wr-stage-wrap' + phaseCls + feverCls + ' flex min-h-0 flex-col overflow-hidden">'
     + '<div id="worldRaidBossStage" class="relative min-h-0 flex-1 overflow-hidden">'
     + '<div class="wr-boss-aura"></div>'
     + '<button id="btnWorldRaidSfx" type="button" onclick="toggleWorldRaidSfx()" class="absolute right-2 top-2 z-20 rounded-xl border border-slate-600/80 bg-slate-950/80 px-2.5 py-1 text-[11px] font-black text-amber-200">' + (worldRaidSfxMuted ? '🔇 靜音 / Muted' : '🔊 音效 / SFX') + '</button>'
     + '<div id="worldRaidFeverBanner" class="hidden absolute left-1/2 top-2 z-20 -translate-x-1/2 rounded-full border border-yellow-300 bg-gradient-to-r from-amber-500 via-yellow-400 to-orange-500 px-3 py-1 text-[11px] font-black text-slate-950 shadow-[0_0_20px_#fde047] whitespace-nowrap">🔥 FEVER MODE!</div>'
     + '<i class="fa-solid fa-skull pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-7xl text-rose-300/40"></i>'
-    + '<img id="worldRaidBossImg" src="./images/Apocalymon.png" alt="Apocalymon" class="wr-boss-img absolute inset-0 h-full w-full object-contain object-top" onerror="this.remove()">'
+    + '<img id="worldRaidBossImg" src="' + escapeHtml(bossMeta.img) + '" alt="' + escapeHtml(bossMeta.shortName) + '" class="wr-boss-img absolute inset-0 h-full w-full object-contain object-top" onerror="this.remove()">'
     + '</div>'
-    + '<div class="shrink-0 px-4 pb-3 pt-2 bg-slate-950/75 border-t border-rose-500/30">'
-    + '<div class="flex flex-wrap items-center justify-between gap-2"><h2 class="text-2xl font-black leading-none text-rose-100">Apocalymon</h2><span id="worldRaidPhaseBadge" class="inline-block rounded-full bg-slate-800/90 px-2.5 py-0.5 text-[10px] font-black text-rose-200">👹 世界首領戰 / WORLD BOSS</span></div>'
-    + '<p class="mt-1 text-[11px] text-slate-300">世界首領 / World Raid · ' + escapeHtml(raid.classId || '') + '</p>'
-    + '<div class="relative mt-2 h-9 overflow-hidden rounded-full border border-rose-300/80 bg-slate-950"><div id="worldRaidHpBar" class="h-full bg-gradient-to-r from-rose-600 via-red-500 to-amber-500 transition-all duration-300" style="width:' + pct + '%"></div><p id="worldRaidHpText" class="absolute inset-0 flex items-center justify-center text-sm font-black tracking-wide text-white drop-shadow">' + pct + '%</p></div>'
-    + '<p id="worldRaidWrongMeter" class="mt-1 text-[11px] text-rose-200"></p></div></section>';
+    + '<div class="shrink-0 px-4 pb-2.5 pt-2 bg-slate-950/80 border-t border-rose-500/30">'
+    + '<div class="flex flex-wrap items-center justify-between gap-1.5"><h2 class="text-xl sm:text-2xl font-black leading-none text-rose-100">' + escapeHtml(bossMeta.name) + '</h2><div class="flex flex-wrap items-center gap-1">' + boostBadges.join('') + '<span id="worldRaidPhaseBadge" class="inline-block rounded-full bg-slate-800/90 px-2.5 py-0.5 text-[10px] font-black text-rose-200">👹 世界首領戰 / WORLD BOSS</span></div></div>'
+    + '<p class="mt-0.5 text-[10px] text-slate-300">' + escapeHtml(bossMeta.trait) + ' · ' + escapeHtml(raid.classId || '') + '</p>'
+    + '<div class="relative mt-1.5 h-8 overflow-hidden rounded-full border border-rose-300/80 bg-slate-950"><div id="worldRaidHpBar" class="h-full bg-gradient-to-r from-rose-600 via-red-500 to-amber-500 transition-all duration-300" style="width:' + pct + '%"></div><p id="worldRaidHpText" class="absolute inset-0 flex items-center justify-center text-sm font-black tracking-wide text-white drop-shadow">' + pct + '%</p></div>'
+    + crisisBar + spiritBar + ticker
+    + '<p id="worldRaidWrongMeter" class="mt-1 text-[10px] text-rose-200"></p></div></section>';
 }
 
 let worldRaidTeacherScreen = false;
@@ -10588,7 +11168,7 @@ function paintWorldRaidSide(raid) {
     return;
   }
   worldRaidSideKey = key;
-  side.innerHTML = '<p class="text-[11px] font-black text-amber-200">即時排名 / Live ranking</p><p class="text-sm font-black text-rose-100">首領剩餘 / Boss HP <span id="worldRaidSideHp">' + pct + '%</span></p>' + worldRaidRankHtml(raid);
+  side.innerHTML = '<p class="text-[11px] font-black text-amber-200">即時排名 / Live ranking</p><p class="text-sm font-black text-rose-100 mb-2">首領剩餘 / Boss HP <span id="worldRaidSideHp">' + pct + '%</span></p>' + worldRaidFactionRaceHtml(raid) + worldRaidRankHtml(raid);
 }
 
 function paintWorldRaidNumbers() {
@@ -10619,6 +11199,17 @@ function paintWorldRaidNumbers() {
         : '全班答錯 ' + wrongs + ' · 再錯 ' + (10 - into) + ' 次首領回復 10% HP 並獲 1 次技能 / Class wrong ' + wrongs + '. ' + (10 - into) + ' more wrong answers recover 10% HP.';
     }
   }
+  const spBar = document.getElementById('worldRaidSpiritBar');
+  const spTxt = document.getElementById('worldRaidSpiritText');
+  const spVal = Math.max(0, Math.min(100, Number(raid.spiritCharge) || 0));
+  if (spBar) spBar.style.width = spVal + '%';
+  if (spTxt) spTxt.textContent = spVal + '%';
+  const spLeft = document.getElementById('worldRaidSpiritLeft');
+  const spTaps = document.getElementById('worldRaidSpiritTaps');
+  if (spLeft && raid.spiritRush) spLeft.textContent = Math.max(0, Math.ceil((Number(raid.spiritRush.endsAt || 0) - syncedNow()) / 1000)) + 's';
+  if (spTaps && raid.spiritRush) spTaps.textContent = String(Number(raid.spiritRush.taps) || 0);
+  const crLeft = document.getElementById('worldRaidCrisisLeft');
+  if (crLeft && raid.crisis) crLeft.textContent = Math.max(0, Math.ceil((Number(raid.crisis.endsAt || 0) - syncedNow()) / 1000)) + 's · ' + (Number(raid.crisis.progress) || 0) + '/' + (Number(raid.crisis.goal) || 5);
   syncWorldRaidLiveFx(raid);
   const spot = document.getElementById('worldRaidSpotName');
   if (spot) {
@@ -10689,22 +11280,45 @@ function paintWorldRaidOverlay() {
     const student = appData.students[currentUser.id] || { id: currentUser.id, name: currentUser.name };
     const row = (raid.scores && raid.scores[raidScoreKey(raid.scores, student.id)]) || {};
     const questions = raidQuestionList(raid.questions);
-    if (Number(row.lockUntil) > syncedNow()) {
+    const now = syncedNow();
+    const myRole = String(row.role || 'striker');
+    const myStreak = Number(row.streak) || 0;
+    const myUlt = Math.min(4, Number(row.ultCharge) || 0);
+    const roleStrip = '<div class="grid grid-cols-3 gap-1.5">' + WORLD_RAID_ROLES.map(r => {
+      const on = myRole === r.id;
+      return '<button type="button" onclick="selectWorldRaidRole(\'' + r.id + '\')" class="rounded-xl border px-2 py-1.5 text-left transition ' + (on ? 'border-amber-300 bg-amber-950/60 text-amber-100' : 'border-slate-700 bg-slate-900/80 text-slate-300') + '"><div class="text-[11px] font-black leading-tight">' + r.icon + ' ' + escapeHtml(r.name.split(' / ')[0]) + '</div><div class="text-[9px] opacity-85 truncate">' + escapeHtml(r.short) + '</div></button>';
+    }).join('') + '</div>';
+    const comboMult = worldRaidComboMult(myStreak);
+    const ultBtn = myUlt >= 4 && !(Number(row.lockUntil) > now)
+      ? '<button type="button" onclick="castWorldRaidPersonalUlt()" class="w-full min-h-12 rounded-2xl bg-gradient-to-r from-amber-400 via-yellow-300 to-orange-500 text-slate-950 font-black text-sm shadow-[0_0_24px_rgba(250,204,21,0.65)] animate-pulse">🔥 究極必殺技已滿 4/4！點擊轟出 5 倍爆擊！ / CAST ULTIMATE!</button>'
+      : '<div class="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-900/90 border border-slate-700 px-3 py-1.5 text-[11px]"><span class="font-black ' + (myStreak >= 3 ? 'text-amber-300' : 'text-cyan-200') + '">🔥 連擊 Streak: ' + myStreak + (comboMult > 1 ? (' (傷害 ×' + comboMult + ')') : '') + '</span><span class="font-mono font-black text-fuchsia-200">⚡ 個人必殺 ' + myUlt + '/4</span></div>';
+    const chestBtns = ['c75', 'c50', 'c25'].filter(ck => raid.chests && raid.chests[ck] && !(row.chests && row.chests[ck])).map(ck => {
+      const lbl = ck === 'c75' ? '75%' : (ck === 'c50' ? '50%' : '25%');
+      return '<button type="button" onclick="claimWorldRaidChest(\'' + ck + '\')" class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-300 text-slate-950 text-xs font-black shadow animate-bounce">🎁 領取 ' + lbl + ' 階段寶箱 (+15幣 +60EXP)</button>';
+    }).join('');
+    const chestBar = chestBtns ? '<div class="flex flex-wrap gap-1.5">' + chestBtns + '</div>' : '';
+    const spiritBtn = (raid.spiritRush && !raid.spiritRush.fired && now < Number(raid.spiritRush.endsAt || 0))
+      ? '<button id="btnWorldRaidSpiritTap" type="button" onclick="tapWorldRaidSpirit()" class="w-full min-h-14 rounded-2xl bg-gradient-to-r from-cyan-400 via-yellow-300 to-amber-400 text-slate-950 font-black text-base shadow-[0_0_30px_rgba(56,189,248,0.75)] animate-bounce">⚡ 瘋狂點擊注入奧米加合體炮能量！TAP NOW! ⚡</button>'
+      : '';
+    if (Number(row.lockUntil) > now) {
       const missed = questions[Number(row.missIndex)];
       const reveal = missed ? quizRevealHtml(missed.answer, missed.explanation) : '';
-      sheet.innerHTML = lower('<p class="text-center text-sm font-black text-rose-200">答錯了。30 秒內不能作答。題目先收起，剩下首領 HP。右邊的排名仍會更新。 / Wrong answer. You cannot answer for 30 seconds. The question is hidden and the boss HP stays. The ranking on the right keeps updating.</p><p class="text-center font-mono text-2xl text-amber-200"><span id="worldRaidLockLeft">' + Math.max(0, Math.ceil((Number(row.lockUntil) - syncedNow()) / 1000)) + '</span>s</p>' + reveal);
+      const ackBtn = !row.reviewedMiss
+        ? '<button type="button" onclick="ackWorldRaidExplanation()" class="w-full min-h-12 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm shadow-lg">📖 我看懂題解了！（立刻減免 10 秒凍結！） / Understood (-10s)</button>'
+        : '<p class="text-center text-xs font-bold text-emerald-300">✅ 已減免 10 秒！等待隊友答題救援解凍中… / Waiting for teammate rescue…</p>';
+      sheet.innerHTML = lower(roleStrip + chestBar + spiritBtn + '<p class="text-center text-sm font-black text-rose-200">❄️ 已被首領數據凍結！答錯冷卻中，可閱讀題解縮短 10 秒或等隊友救援解凍！</p><p class="text-center font-mono text-3xl font-black text-amber-200"><span id="worldRaidLockLeft">' + Math.max(0, Math.ceil((Number(row.lockUntil) - now) / 1000)) + '</span>s</p>' + ackBtn + reveal);
     } else {
       const index = worldRaidQuestionIndex(row, questions.length);
       const question = index >= 0 ? questions[index] : null;
       if (!question) {
-        sheet.innerHTML = lower('<p class="text-center text-sm font-black text-amber-100">正在從題庫抽出題目… / Drawing a question from the bank…</p>');
+        sheet.innerHTML = lower(roleStrip + ultBtn + chestBar + spiritBtn + '<p class="text-center text-sm font-black text-amber-100">正在從題庫抽出題目… / Drawing a question from the bank…</p>');
         ensureWorldRaidQuestion(raid, student);
       } else {
         const fill = question.type === 'FILL' || !(question.options || []).length;
         const answerBox = fill
           ? '<form class="flex gap-2" onsubmit="event.preventDefault(); submitWorldRaidFill();"><input id="worldRaidFill" class="flex-1 min-h-12 rounded-xl bg-slate-900 border border-amber-400 px-3 text-white" autocomplete="off"><button type="submit" class="min-h-12 px-3 rounded-xl bg-amber-400 text-slate-950 font-black">送出 / Submit</button></form>'
           : '';
-        sheet.innerHTML = lower('<div id="worldRaidQuestion" class="min-h-12 rounded-xl px-2 text-base font-black leading-snug">' + questionMediaHtml(question.image) + '<p class="quiz-answer-copy math-expr leading-relaxed">' + renderMathHtml(question.question) + '</p></div><div id="worldRaidChoices" class="relative z-10 grid grid-cols-1 gap-2"></div>' + answerBox);
+        sheet.innerHTML = lower(roleStrip + ultBtn + chestBar + spiritBtn + '<div id="worldRaidQuestion" class="min-h-12 rounded-xl px-2 text-base font-black leading-snug">' + questionMediaHtml(question.image) + '<p class="quiz-answer-copy math-expr leading-relaxed">' + renderMathHtml(question.question) + '</p></div><div id="worldRaidChoices" class="relative z-10 grid grid-cols-1 gap-2"></div>' + answerBox);
         mountQuestionMedia(sheet);
         if (!fill) {
           const choices = document.getElementById('worldRaidChoices');
@@ -10740,7 +11354,7 @@ function paintTeacherWorldRaid() {
     return;
   }
   const outcome = raid.status === 'won' ? '勝利 / Victory' : (raid.status === 'lost' ? '失敗 / Defeat' : '進行中 / Live');
-  live.innerHTML = 'Apocalymon · ' + escapeHtml(raid.classId || '') + ' · ' + outcome + '<br>剩餘 HP / HP left ' + worldRaidHpPercent(raid) + '% · 答對 Correct ' + (Number(raid.correctTotal) || 0) + ' · 剩餘 / Left ' + formatRaidClock(raid);
+  live.innerHTML = escapeHtml(worldRaidBossMeta(raid).name) + ' · ' + escapeHtml(raid.classId || '') + ' · ' + outcome + '<br>剩餘 HP / HP left ' + worldRaidHpPercent(raid) + '% · 答對 Correct ' + (Number(raid.correctTotal) || 0) + ' · 全班合體 ' + (Number(raid.spiritCharge) || 0) + '% · 剩餘 / Left ' + formatRaidClock(raid);
   rank.innerHTML = (raid.status === 'won' || raid.status === 'lost' || raid.status === 'live') ? worldRaidRankHtml(raid) : '';
 }
 
@@ -10851,7 +11465,22 @@ function tickWorldRaids() {
     const raid = raids[keys[i]];
     if (!raid || raid.status === 'closed') continue;
     hasActiveOrOpen = true;
-    if (!raid.rewardsApplied && (raid.status === 'won' || raid.status === 'lost' || (raid.status === 'live' && ((Number(raid.hp) || 0) <= 0 || syncedNow() >= Number(raid.endsAt || 0))))) {
+    const nowTick = syncedNow();
+    if (raid.status === 'live' && ((raid.crisis && nowTick >= Number(raid.crisis.endsAt || 0)) || (raid.spiritRush && !raid.spiritRush.fired && nowTick >= Number(raid.spiritRush.endsAt || 0)))) {
+      const k = raid.classKey || keys[i];
+      if (k && !worldRaidClaiming['clk_' + k]) {
+        worldRaidClaiming['clk_' + k] = true;
+        raidTransaction(k, cur => reduceWorldRaidClock(cur, syncedNow()), (err, committed, snap) => {
+          worldRaidClaiming['clk_' + k] = false;
+          if (committed && snap && snap.val()) {
+            rememberWorldRaid(k, snap);
+            worldRaidPaintKey = '';
+            paintWorldRaidOverlay();
+          }
+        });
+      }
+    }
+    if (!raid.rewardsApplied && (raid.status === 'won' || raid.status === 'lost' || (raid.status === 'live' && ((Number(raid.hp) || 0) <= 0 || nowTick >= Number(raid.endsAt || 0))))) {
       claimWorldRaidRewards(raid);
     }
   }
@@ -10961,6 +11590,9 @@ function teacherStartWorldRaid() {
   const goalInput = document.getElementById('worldRaidGoal');
   const minuteInput = document.getElementById('worldRaidMinutes');
   const wrongHealInput = document.getElementById('worldRaidWrongHealToggle');
+  const bossInput = document.getElementById('worldRaidBossSelect');
+  const bossId = (bossInput && WORLD_RAID_BOSSES[bossInput.value]) ? bossInput.value : 'apocalymon';
+  const bossMeta = WORLD_RAID_BOSSES[bossId] || WORLD_RAID_BOSSES.apocalymon;
   const goal = Math.max(1, Math.floor(Number(goalInput && goalInput.value) || 150));
   const minutes = Math.max(1, Math.floor(Number(minuteInput && minuteInput.value) || 10));
   const wrongHealEnabled = wrongHealInput ? !!wrongHealInput.checked : true;
@@ -10970,8 +11602,9 @@ function teacherStartWorldRaid() {
   const payload = {
     classId: classId,
     classKey: classKey,
-    bossName: 'Apocalymon',
-    bossImg: './images/Apocalymon.png',
+    bossId: bossMeta.id,
+    bossName: bossMeta.shortName,
+    bossImg: bossMeta.img,
     goal: goal,
     hp: goal,
     correctTotal: 0,
@@ -10990,7 +11623,11 @@ function teacherStartWorldRaid() {
     hitSeq: 0,
     feverCount: 0,
     feverUntil: 0,
-    feverWindowAt: 0
+    feverWindowAt: 0,
+    spiritCharge: 0,
+    spiritSeq: 0,
+    chests: {},
+    triggeredPhases: {}
   };
   if (!appData.worldRaids) appData.worldRaids = {};
   appData.worldRaids[classKey] = payload;
@@ -11854,7 +12491,7 @@ function openDungeonFromClassroom() {
     return;
   }
   stampDungeonGate(st);
-  location.href = 'dungeon.html';
+  location.href = 'dungeon.html?v=' + encodeURIComponent(CURRENT_APP_VERSION) + '&_t=' + Date.now();
 }
 
 function switchStudentSubTab(tabName) {
@@ -15189,14 +15826,22 @@ function getTeacherTemplate() {
     <div id="teacherSubViewRaid" class="space-y-6 hidden">
       <section class="rounded-2xl border border-rose-500/50 bg-slate-950/80 p-4 space-y-3">
         <div class="text-sm font-black uppercase tracking-wider text-rose-200">世界首領戰 / World Raid Event</div>
-        <p class="text-[11px] text-slate-400 leading-relaxed">老師發起後，Apocalymon 會成為這個班的世界首領。全班一起答題，每答對一題首領 HP 就減 1。學生畫面右邊會即時顯示排名、首領剩餘 HP 百分比，以及每人造成的傷害百分比。發起後老師也會看到同一畫面，可以切回老師介面，再按顯示全班畫面。答錯的人 30 秒不能作答。全班合共每答錯 10 次，首領回復 10% HP，老師獲得 1 次技能。黑暗領域會讓接下來 3 題先顯示 3 秒再把題目變黑，只留下答案。死亡進化會凍結全班 10 秒。回復會讓首領直接回復 20% HP。勝負會顯示全螢幕結算。老師可以點排名裡的一個名字，把那位學生的名字和分數放大顯示。勝利或失敗都不會改變金幣、扭蛋券、迷宮券、HP 或攻擊次數。Excel 欄位跟考卷一樣：A 題目、B 正確答案、C-E 錯誤答案、F 題型（選擇題留空或填 MC，填空填 fill）、G 題解、H 圖片或 PDF 路徑（可留空，有路徑就顯示在題目上面，電腦用滾輪、平板和手機用雙指放大縮小，放大後可以滑動，螢光筆是透明的）。<br>After the teacher starts it, Apocalymon is this class's world boss. The class answers together. Each correct answer removes 1 HP. The right side of every student screen shows the live ranking, the boss HP percentage, and each student's damage percentage. A wrong answer locks that student for 30 seconds. Every 10 wrong answers from the class restore 10% of the boss HP and give the teacher one skill use. Darkness Zone shows the next 3 questions for 3 seconds, then blacks out the question and leaves the answers. Death Evolution freezes the class for 10 seconds. Recover restores 20% HP immediately. Win and loss open a full-screen ending. The teacher can tap a ranking name to enlarge and highlight that student and their score. A win or a loss does not change coins, tickets, HP, or attacks. The Excel columns match the exam file: A question, B correct answer, C-E wrong answers, F type (blank or MC, or fill), G explanation, H picture path. A path in H shows the picture above the question. A blank H shows the question only.</p>
+        <p class="text-[11px] text-slate-400 leading-relaxed">🔥 <b>全面強化 World Raid 派對模式</b>：支援 4 款可選魔王、3 種學生職業定位（強攻手／支援手／破盾手）、個人連擊倍率（最高 ×3）與 5 倍必殺技、看題解 -10s 解凍＋隊友自動救援、75%/50%/25% 限時大危機（防禦罩／拆彈／終極衝刺）與階段寶箱、全班 100% 奧米加合體巨炮狂點、陣營即時輸出爭霸，以及 <b>🌑 黑暗領域（先顯示題目 10 秒後消失）</b>！Excel 欄位與考卷相同（A 題目、B 正解、C-E 錯項、F 題型、G 題解、H 圖片或 PDF 路徑）。</p>
         <div class="flex flex-wrap items-center gap-2">
           <label for="worldRaidExcelInput" class="cursor-pointer min-h-11 px-3 rounded-xl bg-emerald-950 border border-emerald-500 text-emerald-100 text-xs font-black flex items-center">匯入題目 / Import Excel</label>
           <input id="worldRaidExcelInput" type="file" accept=".xlsx,.xls,.csv,text/csv" onchange="handleWorldRaidExcelImport(event)" class="hidden">
           <span id="worldRaidBankStatus" class="text-xs font-mono text-slate-300">已載入 0 題 / 0 questions</span>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-          <label class="space-y-1 text-[11px] font-bold text-rose-100">需要答對的題數 / Correct answers to win
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <label class="space-y-1 text-[11px] font-bold text-rose-100">選擇世界首領 / Choose World Boss
+            <select id="worldRaidBossSelect" class="w-full min-h-12 bg-slate-950 border border-rose-500/50 rounded-lg px-2 text-xs text-amber-200 font-bold">
+              <option value="apocalymon">😈 啟示錄獸 Apocalymon（經典黑暗領域 10s）</option>
+              <option value="megidramon">🔥 滅世魔龍獸 Megidramon（破盾暈眩 ×2.5）</option>
+              <option value="gigaseadramon">❄️ 千兆海龍獸 GigaSeadramon（冰封連擊前 3 名）</option>
+              <option value="chaospiedmon">🃏 混沌小丑皇 ChaosPiedmon（高難幻影厚盾）</option>
+            </select>
+          </label>
+          <label class="space-y-1 text-[11px] font-bold text-rose-100">首領總血量（目標傷害） / Boss HP
             <input id="worldRaidGoal" type="number" min="1" value="150" class="w-full min-h-12 bg-slate-950 border border-rose-500/50 rounded-lg px-2 text-sm text-white">
           </label>
           <label class="space-y-1 text-[11px] font-bold text-rose-100">時限（分鐘） / Time limit in minutes
@@ -15221,9 +15866,13 @@ function getTeacherTemplate() {
             <button type="button" data-raid-wrongheal-btn onclick="teacherToggleWorldRaidWrongHeal()" class="min-h-11 rounded-xl px-3 text-xs font-black border bg-emerald-950/80 border-emerald-400 text-emerald-200">🩺 每 10 錯補血：開啟 / 10-Wrong Heal: ON</button>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-            <button data-raid-skill="darkness" type="button" onclick="teacherCastWorldRaidSkill('darkness')" class="min-h-12 rounded-xl bg-fuchsia-700 text-xs font-black text-white disabled:opacity-40">🌑 黑暗領域 / Darkness Zone</button>
-            <button data-raid-skill="death" type="button" onclick="teacherCastWorldRaidSkill('death')" class="min-h-12 rounded-xl bg-rose-800 text-xs font-black text-white disabled:opacity-40">💀 死亡進化 / Death Evolution</button>
+            <button data-raid-skill="darkness" type="button" onclick="teacherCastWorldRaidSkill('darkness')" class="min-h-12 rounded-xl bg-fuchsia-700 text-xs font-black text-white disabled:opacity-40">🌑 黑暗領域（10秒） / Darkness</button>
+            <button data-raid-skill="death" type="button" onclick="teacherCastWorldRaidSkill('death')" class="min-h-12 rounded-xl bg-rose-800 text-xs font-black text-white disabled:opacity-40">💀 死亡進化 / Freeze Skill</button>
             <button data-raid-skill="recover" type="button" onclick="teacherCastWorldRaidSkill('recover')" class="min-h-12 rounded-xl bg-emerald-700 text-xs font-black text-white disabled:opacity-40">💚 回復 20% HP / Recover</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 border-t border-fuchsia-500/30">
+            <button type="button" onclick="teacherCastWorldRaidBoost('double')" class="min-h-11 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 text-xs font-black cursor-pointer">🔥 老師加碼：全班 20 秒雙倍傷害！ / 2x DMG (20s)</button>
+            <button type="button" onclick="teacherCastWorldRaidBoost('thaw')" class="min-h-11 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 text-slate-950 text-xs font-black cursor-pointer">💚 老師救援：一鍵全班解凍！ / Thaw Everyone</button>
           </div>
         </div>
         <div id="teacherWorldRaidLive" class="text-sm text-amber-100 leading-relaxed"></div>
@@ -15468,6 +16117,7 @@ function getSuperAdminTemplate() {
     paintTeacherTestSetup();
     ensureQuizAutoClock();
     tickQuizAutoRun();
+    syncLatestAppVersionIfTeacher();
 
   } else {
     // 學生端：銷毀所有管理員與教師的 DOM 內容
@@ -16915,7 +17565,7 @@ function logout() {
     function computeClassMilestoneProgress(className, ms) {
       if (!ms || !ms.id) return { total: 0, target: 100, pct: 0, leaders: [] };
       const target = Math.max(1, Math.floor(Number(ms.target) || 100));
-      const all = Object.values(appData.students || {}).filter(s => s && studentBelongsToClass(s, className));
+      const all = Object.values(appData.students || {}).filter(s => s && studentIsInClass(s, className));
       let total = 0;
       const leaders = [];
       all.forEach(s => {
@@ -16998,16 +17648,16 @@ function logout() {
     }
 
     function refreshTeacherClassMilestone() {
-      const className = currentTeacherClassFilter && currentTeacherClassFilter !== 'ALL' ? currentTeacherClassFilter : '';
-      const myStudents = Object.values(appData.students || {}).filter(s => s && (!className || studentBelongsToClass(s, className)));
+      const className = (typeof selectedTeacherClass !== 'undefined' && selectedTeacherClass && selectedTeacherClass !== 'ALL') ? selectedTeacherClass : '';
+      const myStudents = Object.values(appData.students || {}).filter(s => s && (!className || studentIsInClass(s, className)));
       renderTeacherClassMilestone(myStudents);
     }
 
     function renderTeacherClassMilestone(myStudents) {
       const box = document.getElementById('teacherClassMilestoneCard');
       if (!box) return;
-      const className = (currentTeacherClassFilter && currentTeacherClassFilter !== 'ALL')
-        ? currentTeacherClassFilter
+      const className = (typeof selectedTeacherClass !== 'undefined' && selectedTeacherClass && selectedTeacherClass !== 'ALL')
+        ? selectedTeacherClass
         : (myStudents && myStudents[0] ? parseStudentClasses(myStudents[0].classId)[0] : '');
       if (!className) {
         box.innerHTML = '<div class="text-xs text-slate-400">🏆 請先於上方選擇特定班級以設定【全班共同目標進度條】。</div>';
@@ -25618,7 +26268,7 @@ function teacherToggleClassSpy(studentId, event) {
         try {
           await publishClassLiveQuiz(quizData);
           const limitMsg = timeLimitSec > 0 ? `限時 ${timeLimitSec} 秒 (${timeLimitSec}s)` : '無限時間 (No Limit)';
-          addBattleLog(`⚡ [LIVE QUIZ] 老師發布搶答 (${limitMsg}): "${q}"! 1st: +2 次攻擊, 2nd: +1 次攻擊, 3rd: +30 EXP, 其餘答對: +10 EXP!`, "evolution", targetClass);
+          addBattleLog(`⚡ [LIVE QUIZ] 老師發布搶答 (${limitMsg}): "${q}"! 1st: +2攻 +120EXP +40幣, 2nd: +1攻 +90EXP +30幣, 3rd: +70EXP +25幣, 其餘答對: +40EXP +15幣!`, "evolution", targetClass);
           showToast("Quiz Launched", `搶答題目已發布 (${limitMsg})！ / Speed Quiz Launched!`, "evolution");
           renderTeacherQuizLiveDashboard();
         } catch (err) {
@@ -26091,10 +26741,10 @@ function teacherToggleClassSpy(studentId, event) {
           feedbackText.innerHTML = `<span class="text-rose-400 font-black"><i class="fa-solid fa-clock mr-1"></i>回答時間已過！(判定逾時未答) / Time is up.</span>`;
         } else if (mySub.isCorrect) {
           let rankText = "";
-          if (mySub.rank === 1) rankText = "🥇 第一名神速答對！獎勵：+2 次攻擊！";
-          else if (mySub.rank === 2) rankText = "🥈 第二名答對！獎勵：+1 次攻擊！";
-          else if (mySub.rank === 3) rankText = "🥉 第三名答對！獎勵：+30 EXP！";
-          else rankText = "✨ 答對！獎勵：+10 EXP！";
+          if (mySub.rank === 1) rankText = "🥇 第一名神速答對！獎勵：+2 攻擊、+120 EXP、+40 金幣（陣營據點 +50）！";
+          else if (mySub.rank === 2) rankText = "🥈 第二名答對！獎勵：+1 攻擊、+90 EXP、+30 金幣（陣營據點 +50）！";
+          else if (mySub.rank === 3) rankText = "🥉 第三名答對！獎勵：+70 EXP、+25 金幣（陣營據點 +50）！";
+          else rankText = "✨ 答對！獎勵：+40 EXP、+15 金幣！";
           feedbackText.innerHTML = `<span class="text-emerald-400 font-black"><i class="fa-solid fa-circle-check mr-1"></i>回答正確！${rankText}</span>`;
         } else {
           feedbackText.innerHTML = `<span class="text-rose-400 font-black"><i class="fa-solid fa-circle-xmark mr-1"></i>回答錯誤！下次加油！</span>`;

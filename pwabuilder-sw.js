@@ -1,12 +1,8 @@
-// DigimonClassManagement Service Worker PRO
-importScripts('https://storage.googleapis.com/workbox-cdn/releases/5.1.2/workbox-sw.js');
-
-const CACHE = "pwabuilder-page-v3";
-const offlineFallbackPage = "./index.html";
-
-const PRECACHE_ASSETS = [
-  offlineFallbackPage,
+// DigimonClassManagement Service Worker v4 — Network-First No-Cache HTML
+const CACHE = "pwabuilder-page-v4";
+const STATIC_ICONS = [
   './manifest.json',
+  './manifest.webmanifest',
   './icon-192.png',
   './icon-512.png'
 ];
@@ -17,71 +13,49 @@ self.addEventListener("message", (event) => {
   }
 });
 
-// 安裝並預先快取核心離線檔案
+// 立即接管，不再預先快取 index.html 避免 iPad / 手機卡在舊版
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE).then((cache) => {
-      return cache.addAll(PRECACHE_ASSETS);
-    })
+    caches.open(CACHE).then((cache) => cache.addAll(STATIC_ICONS).catch(() => {}))
   );
   self.skipWaiting();
 });
 
-// 清理舊版快取
+// 徹底清除舊版 pwabuilder-page-v1/v2/v3 快取並即時接管所有分頁
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((cacheNames) => {
-      return Promise.all(
-        cacheNames.map((cacheName) => {
-          if (cacheName !== CACHE) {
-            return caches.delete(cacheName);
-          }
-        })
-      );
-    }).then(() => self.clients.claim())
+    caches.keys().then((cacheNames) =>
+      Promise.all(cacheNames.map((name) => (name !== CACHE ? caches.delete(name) : Promise.resolve())))
+    ).then(() => self.clients.claim())
   );
 });
 
-if (workbox && workbox.navigationPreload && workbox.navigationPreload.isSupported()) {
-  workbox.navigationPreload.enable();
-}
-
-// 網路請求處理
 self.addEventListener('fetch', (event) => {
-  const url = new URL(event.request.url);
+  const req = event.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
 
-  // 1. 忽略 Firebase 即時連線與外部 API，確保即時通訊不被快取干擾
-  if (url.hostname.includes('firebaseio.com') || url.hostname.includes('googleapis.com')) {
+  // Firebase、Google API 與 version.json 永遠直連網路不經過快取
+  if (
+    url.hostname.includes('firebaseio.com') ||
+    url.hostname.includes('googleapis.com') ||
+    url.pathname.endsWith('/version.json')
+  ) {
     return;
   }
 
-  // 2. 頁面導航（Network First，斷網退回快取）
-  if (event.request.mode === 'navigate') {
-    event.respondWith((async () => {
-      try {
-        const preloadResp = await event.preloadResponse;
-        if (preloadResp) {
-          return preloadResp;
-        }
-        const networkResp = await fetch(event.request);
-        const cache = await caches.open(CACHE);
-        cache.put(event.request, networkResp.clone());
-        return networkResp;
-      } catch (error) {
-        const cache = await caches.open(CACHE);
-        const cachedResp = await cache.match(offlineFallbackPage);
-        return cachedResp;
-      }
-    })());
-    return;
-  }
-
-  // 3. 本地圖示與靜態資源（Cache First）
-  if (PRECACHE_ASSETS.some(asset => event.request.url.includes(asset.replace('./', '')))) {
+  // HTML 頁面（index.html / dungeon.html）一律強制 Network-Only (no-store)
+  if (req.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname.endsWith('/')) {
     event.respondWith(
-      caches.match(event.request).then((cachedResponse) => {
-        return cachedResponse || fetch(event.request);
-      })
+      fetch(req, { cache: 'no-store' }).catch(() => caches.match(req))
+    );
+    return;
+  }
+
+  // 僅針對圖示與 manifest 使用快取回退
+  if (STATIC_ICONS.some((asset) => url.pathname.endsWith(asset.replace('./', '/')))) {
+    event.respondWith(
+      caches.match(req).then((cached) => cached || fetch(req))
     );
   }
 });

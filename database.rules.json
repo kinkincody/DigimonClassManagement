@@ -1,0 +1,261 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "sessions": {
+      ".read": false,
+      ".write": false,
+      "$uid": {
+        ".read": "auth != null && auth.uid == $uid",
+        ".write": "auth != null && auth.uid == $uid && (!newData.exists() || (newData.child('userId').isString() && newData.child('proof').isString() && newData.child('proof').val() != '' && ((newData.child('role').val() == 'student' && (newData.child('proof').val() == root.child('authVault').child('students').child(newData.child('userId').val()).val() || (!root.child('authVault').child('students').child(newData.child('userId').val()).exists() && newData.child('proof').val() == root.child('students').child(newData.child('userId').val()).child('passwordHash').val()) || (root.child('students').child(newData.child('userId').val()).child('password').exists() && newData.child('proof').val() + '' == root.child('students').child(newData.child('userId').val()).child('password').val() + ''))) || (newData.child('role').val() == 'teacher' && (newData.child('proof').val() == root.child('authVault').child('teachers').child(newData.child('userId').val()).val() || (!root.child('authVault').child('teachers').child(newData.child('userId').val()).exists() && newData.child('proof').val() == root.child('teachers').child(newData.child('userId').val()).child('passwordHash').val()) || (root.child('teachers').child(newData.child('userId').val()).child('password').exists() && newData.child('proof').val() + '' == root.child('teachers').child(newData.child('userId').val()).child('password').val() + ''))) || (newData.child('role').val() == 'superadmin' && root.child('superAdmins').child(newData.child('userId').val()).child('password').exists() && newData.child('proof').val() + '' == root.child('superAdmins').child(newData.child('userId').val()).child('password').val() + ''))))"
+      }
+    },
+    "authVault": {
+      ".read": false,
+      "teachers": {
+        "$teacherId": {
+          ".write": "auth != null && (!newData.exists() || (root.child('sessions').child(auth.uid).child('role').val() == 'superadmin' || (root.child('authGate').child('adminProof').child('id').exists() && root.child('superAdmins').child(root.child('authGate').child('adminProof').child('id').val()).child('password').exists() && root.child('superAdmins').child(root.child('authGate').child('adminProof').child('id').val()).child('password').val() + '' == root.child('authGate').child('adminProof').child('proof').val() + '') || (!data.exists() && newData.isString() && newData.val() != '' && (newData.val() == root.child('teachers').child($teacherId).child('passwordHash').val() || (root.child('teachers').child($teacherId).child('password').exists() && newData.val() + '' == root.child('teachers').child($teacherId).child('password').val() + '')))))"
+        }
+      },
+      "students": {
+        "$studentId": {
+          ".write": "auth != null && (root.child('sessions').child(auth.uid).child('role').val() == 'superadmin' || root.child('sessions').child(auth.uid).child('role').val() == 'teacher' || (root.child('sessions').child(auth.uid).child('role').val() == 'student' && root.child('sessions').child(auth.uid).child('userId').val() == $studentId && root.child('systemSettings').child('studentPasswordChange').child(root.child('students').child($studentId).child('teacherId').val()).val() == true && root.child('authGate').child('students').child($studentId).val() == data.val())) || (!data.exists() && newData.isString() && newData.val() != '' && auth != null && (newData.val() == root.child('students').child($studentId).child('passwordHash').val() || (root.child('students').child($studentId).child('password').exists() && newData.val() + '' == root.child('students').child($studentId).child('password').val() + '')))"
+        }
+      }
+    },
+    "authGate": {
+      ".read": false,
+      "superAdmins": {
+        "$adminId": {
+          ".write": "auth != null && (!newData.exists() || (newData.isString() && root.child('superAdmins').child($adminId).child('password').exists() && newData.val() + '' == root.child('superAdmins').child($adminId).child('password').val() + ''))"
+        }
+      },
+      "teachers": {
+        "$teacherId": {
+          ".write": "auth != null && (!newData.exists() || (newData.isString() && newData.val() != '' && (newData.val() == root.child('authVault').child('teachers').child($teacherId).val() || (!root.child('authVault').child('teachers').child($teacherId).exists() && newData.val() == root.child('teachers').child($teacherId).child('passwordHash').val()) || (root.child('teachers').child($teacherId).child('password').exists() && newData.val() + '' == root.child('teachers').child($teacherId).child('password').val() + ''))))"
+        }
+      },
+      "students": {
+        "$studentId": {
+          ".write": "auth != null && (!newData.exists() || (newData.isString() && newData.val() != '' && (newData.val() == root.child('authVault').child('students').child($studentId).val() || (!root.child('authVault').child('students').child($studentId).exists() && newData.val() == root.child('students').child($studentId).child('passwordHash').val()) || (root.child('students').child($studentId).child('password').exists() && newData.val() + '' == root.child('students').child($studentId).child('password').val() + ''))))"
+        }
+      },
+      "staffProof": {
+        ".write": "auth != null && (!newData.exists() || (newData.child('id').isString() && newData.child('hash').isString() && newData.child('hash').val() != '' && (newData.child('hash').val() == root.child('authVault').child('teachers').child(newData.child('id').val()).val() || (!root.child('authVault').child('teachers').child(newData.child('id').val()).exists() && newData.child('hash').val() == root.child('teachers').child(newData.child('id').val()).child('passwordHash').val()) || (root.child('teachers').child(newData.child('id').val()).child('password').exists() && newData.child('hash').val() + '' == root.child('teachers').child(newData.child('id').val()).child('password').val() + ''))))"
+      },
+      "adminProof": {
+        ".write": "auth != null && (!newData.exists() || (newData.child('id').isString() && newData.child('proof').isString() && root.child('superAdmins').child(newData.child('id').val()).child('password').exists() && root.child('superAdmins').child(newData.child('id').val()).child('password').val() + '' == newData.child('proof').val() + ''))"
+      }
+    },
+    "superAdmins": {
+      ".read": false,
+      ".write": false,
+      "$adminId": {
+        "password": {
+          ".write": "auth != null && root.child('sessions').child(auth.uid).child('role').val() == 'superadmin' && root.child('sessions').child(auth.uid).child('userId').val() == $adminId && newData.isString() && newData.val().length >= 4"
+        }
+      }
+    },
+    "teachers": {
+      ".read": "auth != null",
+      "$teacherId": {
+        ".write": "auth != null && (root.child('sessions').child(auth.uid).child('role').val() == 'superadmin' || (root.child('sessions').child(auth.uid).child('role').val() == 'teacher' && root.child('sessions').child(auth.uid).child('userId').val() == $teacherId))",
+        "hp": {
+          ".write": "auth != null && root.child('sessions').child(auth.uid).child('role').val() == 'student' && newData.isNumber() && newData.val() >= 0 && (newData.val() <= 20000000 || (data.isNumber() && newData.val() < data.val())) && (!data.isNumber() || newData.val() <= data.val())"
+        }
+      }
+    },
+    "students": {
+      ".read": "auth != null",
+      "$studentId": {
+        ".write": "auth != null && ((root.child('sessions').child(auth.uid).child('role').val() == 'student' && root.child('sessions').child(auth.uid).child('userId').val() == $studentId && data.child('classId').val() == newData.child('classId').val() && data.child('isBanned').val() == newData.child('isBanned').val() && data.child('coins').val() == newData.child('coins').val() && data.child('attackQuota').val() == newData.child('attackQuota').val() && data.child('gachaTickets').val() == newData.child('gachaTickets').val() && newData.child('penaltyCount').val() == 0 && newData.child('exp').isNumber() && newData.child('exp').val() >= 0 && newData.child('currentDigiId').isString() && data.child('currentDigiId').isString() && newData.child('devoCount').isNumber() && newData.child('devoCount').val() == (data.child('devoCount').isNumber() ? data.child('devoCount').val() : 0) + 1 && ((data.child('isFainted').val() == true && data.child('faintedAt').isNumber() && data.child('faintedAt').val() + 86400000 <= now && newData.child('isFainted').val() == false && newData.child('faintedAt').val() == 0 && newData.child('hp').isNumber() && newData.child('hp').val() > 0 && newData.child('currentDigiId').val() != data.child('currentDigiId').val() && newData.child('devoImmuneUntil').isNumber() && newData.child('devoImmuneUntil').val() > now && newData.child('devoImmuneUntil').val() <= now + 173700000 && (!data.child('devoImmuneUntil').isNumber() || data.child('devoImmuneUntil').val() <= now)) || (data.child('penaltyCount').isNumber() && data.child('penaltyCount').val() >= 3 && ((newData.child('currentDigiId').val() != data.child('currentDigiId').val() && newData.child('isFainted').val() == false && newData.child('faintedAt').val() == 0 && newData.child('hp').isNumber() && newData.child('hp').val() > 0) || (newData.child('currentDigiId').val() == data.child('currentDigiId').val() && newData.child('exp').val() == 0))))) || root.child('sessions').child(auth.uid).child('role').val() == 'teacher' || root.child('sessions').child(auth.uid).child('role').val() == 'superadmin' || (root.child('sessions').child(auth.uid).child('role').val() == 'student' && root.child('sessions').child(auth.uid).child('userId').val() == $studentId && data.child('isBanned').val() != true && data.child('isFainted').val() != true && newData.child('isBanned').val() == data.child('isBanned').val() && (!newData.child('gachaTickets').exists() || newData.child('gachaTickets').val() == data.child('gachaTickets').val() || (newData.child('gachaTickets').isNumber() && ((!data.child('gachaTickets').isNumber() && newData.child('gachaTickets').val() >= 0 && newData.child('gachaTickets').val() <= 500) || (data.child('gachaTickets').isNumber() && newData.child('gachaTickets').val() <= data.child('gachaTickets').val() + 30)))) && (!newData.child('hp').exists() || newData.child('hp').val() == data.child('hp').val() || (newData.child('hp').isNumber() && newData.child('hp').val() >= 0 && newData.child('hp').val() <= 4000)) && (((!newData.child('coins').exists() || newData.child('coins').val() == data.child('coins').val() || (newData.child('coins').isNumber() && ((!data.child('coins').isNumber() && newData.child('coins').val() >= 0 && newData.child('coins').val() <= 2000000) || (data.child('coins').isNumber() && newData.child('coins').val() <= data.child('coins').val() + 40)))) && (!newData.child('exp').exists() || (newData.child('exp').isNumber() && ((!data.child('exp').isNumber() && newData.child('exp').val() >= 0 && newData.child('exp').val() <= 2000000) || (data.child('exp').isNumber() && newData.child('exp').val() <= data.child('exp').val() + 500)))) && ((!newData.child('territoryDailyEpoch').exists() && !data.child('territoryDailyEpoch').exists()) || newData.child('territoryDailyEpoch').val() == data.child('territoryDailyEpoch').val())) || (newData.child('examClaim').val() == root.child('activeExam').child('examId').val() && newData.child('examClaim').val() != data.child('examClaim').val() && newData.child('coins').val() <= (data.child('coins').exists() ? data.child('coins').val() : 0) + 1500 && newData.child('exp').val() <= (data.child('exp').exists() ? data.child('exp').val() : 0) + 6000 && ((!newData.child('territoryDailyEpoch').exists() && !data.child('territoryDailyEpoch').exists()) || newData.child('territoryDailyEpoch').val() == data.child('territoryDailyEpoch').val())) || (newData.child('dungeonRewardCode').isString() && newData.child('dungeonRewardCode').val() != data.child('dungeonRewardCode').val() && root.child('systemSettings').child('labyrinthRooms').child(newData.child('dungeonRewardCode').val()).child('result').child('kind').val() == 'victory' && newData.child('coins').val() <= (data.child('coins').exists() ? data.child('coins').val() : 0) + 1000 && newData.child('exp').val() <= (data.child('exp').exists() ? data.child('exp').val() : 0) + 1000 && ((!newData.child('territoryDailyEpoch').exists() && !data.child('territoryDailyEpoch').exists()) || newData.child('territoryDailyEpoch').val() == data.child('territoryDailyEpoch').val())) || (newData.child('attackQuota').isNumber() && newData.child('attackQuota').val() >= 0 && ((data.child('attackQuota').isNumber() && newData.child('attackQuota').val() == data.child('attackQuota').val() - 1) || (!data.child('attackQuota').isNumber() && newData.child('attackQuota').val() <= 100)) && (!newData.child('coins').exists() || newData.child('coins').val() == data.child('coins').val() || (newData.child('coins').isNumber() && ((!data.child('coins').isNumber() && newData.child('coins').val() >= 0 && newData.child('coins').val() <= 2000000) || (data.child('coins').isNumber() && newData.child('coins').val() <= data.child('coins').val() + 95)))) && (!newData.child('exp').exists() || (newData.child('exp').isNumber() && ((!data.child('exp').isNumber() && newData.child('exp').val() >= 0 && newData.child('exp').val() <= 2000000) || (data.child('exp').isNumber() && newData.child('exp').val() <= data.child('exp').val() + 2500)))) && (!newData.child('gachaTickets').exists() || newData.child('gachaTickets').val() == data.child('gachaTickets').val() || (newData.child('gachaTickets').isNumber() && ((!data.child('gachaTickets').isNumber() && newData.child('gachaTickets').val() >= 0 && newData.child('gachaTickets').val() <= 500) || (data.child('gachaTickets').isNumber() && newData.child('gachaTickets').val() <= data.child('gachaTickets').val() + 1)))) && ((!newData.child('territoryDailyEpoch').exists() && !data.child('territoryDailyEpoch').exists()) || newData.child('territoryDailyEpoch').val() == data.child('territoryDailyEpoch').val())) || (newData.child('territoryDailyEpoch').isNumber() && newData.child('territoryDailyEpoch').val() <= ((now + 28800000) / 86400000) && newData.child('territoryDailyEpoch').val() + 1 > ((now + 28800000) / 86400000) && (!data.child('territoryDailyEpoch').isNumber() || newData.child('territoryDailyEpoch').val() != data.child('territoryDailyEpoch').val()) && newData.child('classId').val() == data.child('classId').val() && newData.child('factionId').val() == data.child('factionId').val() && newData.child('isBanned').val() == data.child('isBanned').val() && newData.child('isFainted').val() == data.child('isFainted').val() && newData.child('attackQuota').val() == data.child('attackQuota').val() && newData.child('exp').val() == data.child('exp').val() && newData.child('gachaTickets').val() == data.child('gachaTickets').val() && newData.child('shieldCharges').val() == data.child('shieldCharges').val() && newData.child('hasShield').val() == data.child('hasShield').val() && newData.child('inventory').child('item_auto_revive').val() == data.child('inventory').child('item_auto_revive').val() && (((!newData.child('coins').exists() && !data.child('coins').exists()) || (newData.child('coins').isNumber() && newData.child('coins').val() == (data.child('coins').isNumber() ? data.child('coins').val() : 0))) || (newData.child('territoryCoreClass').isString() && newData.child('classId').isString() && (newData.child('classId').val() == newData.child('territoryCoreClass').val() || newData.child('classId').val().beginsWith(newData.child('territoryCoreClass').val() + ',') || newData.child('classId').val().endsWith(',' + newData.child('territoryCoreClass').val()) || newData.child('classId').val().endsWith(', ' + newData.child('territoryCoreClass').val()) || newData.child('classId').val().contains(',' + newData.child('territoryCoreClass').val() + ',') || newData.child('classId').val().contains(', ' + newData.child('territoryCoreClass').val() + ',') || newData.child('classId').val().contains(', ' + newData.child('territoryCoreClass').val() + ', ') || newData.child('classId').val().beginsWith(newData.child('territoryCoreClass').val() + '，') || newData.child('classId').val().endsWith('，' + newData.child('territoryCoreClass').val()) || newData.child('classId').val().endsWith('， ' + newData.child('territoryCoreClass').val()) || newData.child('classId').val().contains('，' + newData.child('territoryCoreClass').val() + '，') || newData.child('classId').val().contains('， ' + newData.child('territoryCoreClass').val() + '，') || newData.child('classId').val().contains('， ' + newData.child('territoryCoreClass').val() + '， ') || newData.child('classId').val().beginsWith(newData.child('territoryCoreClass').val() + '、') || newData.child('classId').val().endsWith('、' + newData.child('territoryCoreClass').val()) || newData.child('classId').val().endsWith('、 ' + newData.child('territoryCoreClass').val()) || newData.child('classId').val().contains('、' + newData.child('territoryCoreClass').val() + '、') || newData.child('classId').val().contains('、 ' + newData.child('territoryCoreClass').val() + '、') || newData.child('classId').val().contains('、 ' + newData.child('territoryCoreClass').val() + '、 ') || newData.child('classId').val().beginsWith(newData.child('territoryCoreClass').val() + ';') || newData.child('classId').val().endsWith(';' + newData.child('territoryCoreClass').val()) || newData.child('classId').val().endsWith('; ' + newData.child('territoryCoreClass').val()) || newData.child('classId').val().contains(';' + newData.child('territoryCoreClass').val() + ';') || newData.child('classId').val().contains('; ' + newData.child('territoryCoreClass').val() + ';') || newData.child('classId').val().contains('; ' + newData.child('territoryCoreClass').val() + '; ') || newData.child('classId').val().beginsWith(newData.child('territoryCoreClass').val() + '；') || newData.child('classId').val().endsWith('；' + newData.child('territoryCoreClass').val()) || newData.child('classId').val().endsWith('； ' + newData.child('territoryCoreClass').val()) || newData.child('classId').val().contains('；' + newData.child('territoryCoreClass').val() + '；') || newData.child('classId').val().contains('； ' + newData.child('territoryCoreClass').val() + '；') || newData.child('classId').val().contains('； ' + newData.child('territoryCoreClass').val() + '； ') || newData.child('classId').val().beginsWith(newData.child('territoryCoreClass').val() + '/') || newData.child('classId').val().endsWith('/' + newData.child('territoryCoreClass').val()) || newData.child('classId').val().endsWith('/ ' + newData.child('territoryCoreClass').val()) || newData.child('classId').val().contains('/' + newData.child('territoryCoreClass').val() + '/') || newData.child('classId').val().contains('/ ' + newData.child('territoryCoreClass').val() + '/') || newData.child('classId').val().contains('/ ' + newData.child('territoryCoreClass').val() + '/ ')) && newData.child('classFactions').child(newData.child('territoryCoreClass').val()).child('factionId').val() == data.child('classFactions').child(newData.child('territoryCoreClass').val()).child('factionId').val() && ((data.child('classFactions').child(newData.child('territoryCoreClass').val()).child('factionId').isString() && root.child('systemSettings').child('territoryNodes').child(newData.child('territoryCoreClass').val()).child('core').child('controllerFactionId').isString() && data.child('classFactions').child(newData.child('territoryCoreClass').val()).child('factionId').val().toLowerCase() == root.child('systemSettings').child('territoryNodes').child(newData.child('territoryCoreClass').val()).child('core').child('controllerFactionId').val().toLowerCase()) || (!data.child('classFactions').child(newData.child('territoryCoreClass').val()).child('factionId').isString() && data.child('factionId').isString() && root.child('systemSettings').child('territoryNodes').child(newData.child('territoryCoreClass').val()).child('core').child('controllerFactionId').isString() && data.child('factionId').val().toLowerCase() == root.child('systemSettings').child('territoryNodes').child(newData.child('territoryCoreClass').val()).child('core').child('controllerFactionId').val().toLowerCase())) && newData.child('coins').isNumber() && newData.child('coins').val() >= (data.child('coins').isNumber() ? data.child('coins').val() : 0) && newData.child('coins').val() <= (data.child('coins').isNumber() ? data.child('coins').val() : 0) + 80)) && (((!newData.child('hp').exists() && !data.child('hp').exists()) || (newData.child('hp').isNumber() && newData.child('hp').val() == (data.child('hp').isNumber() ? data.child('hp').val() : 0))) || (newData.child('territoryFileClass').isString() && newData.child('classId').isString() && (newData.child('classId').val() == newData.child('territoryFileClass').val() || newData.child('classId').val().beginsWith(newData.child('territoryFileClass').val() + ',') || newData.child('classId').val().endsWith(',' + newData.child('territoryFileClass').val()) || newData.child('classId').val().endsWith(', ' + newData.child('territoryFileClass').val()) || newData.child('classId').val().contains(',' + newData.child('territoryFileClass').val() + ',') || newData.child('classId').val().contains(', ' + newData.child('territoryFileClass').val() + ',') || newData.child('classId').val().contains(', ' + newData.child('territoryFileClass').val() + ', ') || newData.child('classId').val().beginsWith(newData.child('territoryFileClass').val() + '，') || newData.child('classId').val().endsWith('，' + newData.child('territoryFileClass').val()) || newData.child('classId').val().endsWith('， ' + newData.child('territoryFileClass').val()) || newData.child('classId').val().contains('，' + newData.child('territoryFileClass').val() + '，') || newData.child('classId').val().contains('， ' + newData.child('territoryFileClass').val() + '，') || newData.child('classId').val().contains('， ' + newData.child('territoryFileClass').val() + '， ') || newData.child('classId').val().beginsWith(newData.child('territoryFileClass').val() + '、') || newData.child('classId').val().endsWith('、' + newData.child('territoryFileClass').val()) || newData.child('classId').val().endsWith('、 ' + newData.child('territoryFileClass').val()) || newData.child('classId').val().contains('、' + newData.child('territoryFileClass').val() + '、') || newData.child('classId').val().contains('、 ' + newData.child('territoryFileClass').val() + '、') || newData.child('classId').val().contains('、 ' + newData.child('territoryFileClass').val() + '、 ') || newData.child('classId').val().beginsWith(newData.child('territoryFileClass').val() + ';') || newData.child('classId').val().endsWith(';' + newData.child('territoryFileClass').val()) || newData.child('classId').val().endsWith('; ' + newData.child('territoryFileClass').val()) || newData.child('classId').val().contains(';' + newData.child('territoryFileClass').val() + ';') || newData.child('classId').val().contains('; ' + newData.child('territoryFileClass').val() + ';') || newData.child('classId').val().contains('; ' + newData.child('territoryFileClass').val() + '; ') || newData.child('classId').val().beginsWith(newData.child('territoryFileClass').val() + '；') || newData.child('classId').val().endsWith('；' + newData.child('territoryFileClass').val()) || newData.child('classId').val().endsWith('； ' + newData.child('territoryFileClass').val()) || newData.child('classId').val().contains('；' + newData.child('territoryFileClass').val() + '；') || newData.child('classId').val().contains('； ' + newData.child('territoryFileClass').val() + '；') || newData.child('classId').val().contains('； ' + newData.child('territoryFileClass').val() + '； ') || newData.child('classId').val().beginsWith(newData.child('territoryFileClass').val() + '/') || newData.child('classId').val().endsWith('/' + newData.child('territoryFileClass').val()) || newData.child('classId').val().endsWith('/ ' + newData.child('territoryFileClass').val()) || newData.child('classId').val().contains('/' + newData.child('territoryFileClass').val() + '/') || newData.child('classId').val().contains('/ ' + newData.child('territoryFileClass').val() + '/') || newData.child('classId').val().contains('/ ' + newData.child('territoryFileClass').val() + '/ ')) && newData.child('classFactions').child(newData.child('territoryFileClass').val()).child('factionId').val() == data.child('classFactions').child(newData.child('territoryFileClass').val()).child('factionId').val() && ((data.child('classFactions').child(newData.child('territoryFileClass').val()).child('factionId').isString() && root.child('systemSettings').child('territoryNodes').child(newData.child('territoryFileClass').val()).child('file_island').child('controllerFactionId').isString() && data.child('classFactions').child(newData.child('territoryFileClass').val()).child('factionId').val().toLowerCase() == root.child('systemSettings').child('territoryNodes').child(newData.child('territoryFileClass').val()).child('file_island').child('controllerFactionId').val().toLowerCase()) || (!data.child('classFactions').child(newData.child('territoryFileClass').val()).child('factionId').isString() && data.child('factionId').isString() && root.child('systemSettings').child('territoryNodes').child(newData.child('territoryFileClass').val()).child('file_island').child('controllerFactionId').isString() && data.child('factionId').val().toLowerCase() == root.child('systemSettings').child('territoryNodes').child(newData.child('territoryFileClass').val()).child('file_island').child('controllerFactionId').val().toLowerCase())) && newData.child('hp').isNumber() && newData.child('hp').val() >= (data.child('hp').isNumber() ? data.child('hp').val() : 0) && newData.child('hp').val() <= 4000)))))) && (!newData.child('shieldCharges').exists() || newData.child('shieldCharges').val() == data.child('shieldCharges').val() || (newData.child('shieldCharges').isNumber() && newData.child('shieldCharges').val() >= 0 && (newData.child('shieldCharges').val() <= 10 || (data.child('shieldCharges').isNumber() && newData.child('shieldCharges').val() <= data.child('shieldCharges').val()))))",
+        "hp": {
+          ".write": "auth != null && root.child('sessions').child(auth.uid).child('role').val() == 'student' && newData.isNumber() && newData.val() >= 0 && (newData.val() <= 4000 || (data.isNumber() && newData.val() < data.val())) && (!data.isNumber() || newData.val() <= data.val() || (data.parent().child('isFainted').val() == true && newData.parent().child('isFainted').val() == false && data.parent().child('inventory').child('item_auto_revive').isNumber() && newData.parent().child('inventory').child('item_auto_revive').isNumber() && data.parent().child('inventory').child('item_auto_revive').val() > newData.parent().child('inventory').child('item_auto_revive').val() && newData.parent().child('inventory').child('item_auto_revive').val() <= 1) || (root.child('sessions').child(auth.uid).child('userId').val() == $studentId && newData.val() > 0 && newData.parent().child('isFainted').val() == false && (data.parent().child('isFainted').val() == true || (data.isNumber() && data.val() <= 0)) && newData.parent().child('reviveDailyUsed').isNumber() && newData.parent().child('reviveDailyUsed').val() >= 1 && newData.parent().child('reviveDailyUsed').val() <= 3 && newData.parent().child('reviveDailyEpoch').isNumber() && newData.parent().child('reviveDailyEpoch').val() <= ((now + 28800000) / 86400000) && newData.parent().child('reviveDailyEpoch').val() + 1 > ((now + 28800000) / 86400000) && ((newData.parent().child('reviveDailyDay').val() == data.parent().child('reviveDailyDay').val() && newData.parent().child('reviveDailyUsed').val() == (data.parent().child('reviveDailyUsed').exists() ? data.parent().child('reviveDailyUsed').val() + 0 : 0) + 1) || (newData.parent().child('reviveDailyDay').val() != data.parent().child('reviveDailyDay').val() && newData.parent().child('reviveDailyUsed').val() == 1 && (!data.parent().child('reviveDailyEpoch').isNumber() || data.parent().child('reviveDailyEpoch').val() + 1 <= ((now + 28800000) / 86400000) || data.parent().child('reviveDailyEpoch').val() > ((now + 28800000) / 86400000))))))"
+        },
+        "isFainted": {
+          ".write": "auth != null && root.child('sessions').child(auth.uid).child('role').val() == 'student' && newData.isBoolean() && (newData.val() == true || (newData.parent().child('hp').isNumber() && newData.parent().child('hp').val() > 0))"
+        },
+        "killedById": {
+          ".write": "auth != null && root.child('sessions').child(auth.uid).child('role').val() == 'student'"
+        },
+        "killedByName": {
+          ".write": "auth != null && root.child('sessions').child(auth.uid).child('role').val() == 'student'"
+        },
+        "reviveQuizPending": {
+          ".write": "auth != null && root.child('sessions').child(auth.uid).child('role').val() == 'student'"
+        },
+        "reviveQuizClosed": {
+          ".write": "auth != null && root.child('sessions').child(auth.uid).child('role').val() == 'student'"
+        },
+        "reviveDailyDay": {
+          ".write": "auth != null && root.child('sessions').child(auth.uid).child('role').val() == 'student' && root.child('sessions').child(auth.uid).child('userId').val() == $studentId && (data.parent().child('isFainted').val() == true || (data.parent().child('hp').isNumber() && data.parent().child('hp').val() <= 0)) && newData.isString() && newData.val().length == 10 && newData.parent().child('reviveDailyEpoch').isNumber() && newData.parent().child('reviveDailyEpoch').val() <= ((now + 28800000) / 86400000) && newData.parent().child('reviveDailyEpoch').val() + 1 > ((now + 28800000) / 86400000) && (data.val() == newData.val() || !data.exists() || (newData.parent().child('reviveDailyUsed').val() == 1 && (!data.parent().child('reviveDailyEpoch').isNumber() || data.parent().child('reviveDailyEpoch').val() + 1 <= ((now + 28800000) / 86400000) || data.parent().child('reviveDailyEpoch').val() > ((now + 28800000) / 86400000))))"
+        },
+        "reviveDailyEpoch": {
+          ".write": "auth != null && root.child('sessions').child(auth.uid).child('role').val() == 'student' && root.child('sessions').child(auth.uid).child('userId').val() == $studentId && (data.parent().child('isFainted').val() == true || (data.parent().child('hp').isNumber() && data.parent().child('hp').val() <= 0)) && newData.isNumber() && newData.val() <= ((now + 28800000) / 86400000) && newData.val() + 1 > ((now + 28800000) / 86400000) && ((data.isNumber() && data.val() == newData.val() && newData.parent().child('reviveDailyDay').val() == data.parent().child('reviveDailyDay').val() && newData.parent().child('reviveDailyUsed').isNumber() && newData.parent().child('reviveDailyUsed').val() == (data.parent().child('reviveDailyUsed').exists() ? data.parent().child('reviveDailyUsed').val() + 0 : 0) + 1) || ((!data.isNumber() || data.val() + 1 <= ((now + 28800000) / 86400000) || data.val() > ((now + 28800000) / 86400000)) && newData.parent().child('reviveDailyUsed').val() == 1 && newData.parent().child('reviveDailyDay').isString()))"
+        },
+        "reviveDailyUsed": {
+          ".write": "auth != null && root.child('sessions').child(auth.uid).child('role').val() == 'student' && root.child('sessions').child(auth.uid).child('userId').val() == $studentId && (data.parent().child('isFainted').val() == true || (data.parent().child('hp').isNumber() && data.parent().child('hp').val() <= 0)) && newData.isNumber() && newData.val() >= 1 && newData.val() <= 3 && newData.parent().child('reviveDailyEpoch').isNumber() && newData.parent().child('reviveDailyEpoch').val() <= ((now + 28800000) / 86400000) && newData.parent().child('reviveDailyEpoch').val() + 1 > ((now + 28800000) / 86400000) && ((newData.parent().child('reviveDailyDay').val() == data.parent().child('reviveDailyDay').val() && newData.val() == (data.exists() ? data.val() + 0 : 0) + 1) || (newData.parent().child('reviveDailyDay').val() != data.parent().child('reviveDailyDay').val() && newData.val() == 1 && (!data.parent().child('reviveDailyEpoch').isNumber() || data.parent().child('reviveDailyEpoch').val() + 1 <= ((now + 28800000) / 86400000) || data.parent().child('reviveDailyEpoch').val() > ((now + 28800000) / 86400000))))"
+        },
+        "shieldCharges": {
+          ".write": "auth != null && root.child('sessions').child(auth.uid).child('role').val() == 'student' && newData.isNumber() && newData.val() >= 0 && (newData.val() <= 10 || (data.isNumber() && newData.val() <= data.val())) && (!data.isNumber() || newData.val() <= data.val())"
+        },
+        "hasShield": {
+          ".write": "auth != null && root.child('sessions').child(auth.uid).child('role').val() == 'student' && newData.isBoolean()"
+        },
+        "inventory": {
+          "item_auto_revive": {
+            ".write": "auth != null && root.child('sessions').child(auth.uid).child('role').val() == 'student' && newData.isNumber() && newData.val() >= 0 && newData.val() <= 1 && (!data.isNumber() || newData.val() == data.val() || newData.val() == data.val() - 1 || (data.isNumber() && data.val() > 1 && newData.val() == 1))",
+            ".validate": "!newData.exists() || (newData.isNumber() && newData.val() >= 0 && newData.val() <= 1)"
+          },
+          "energy_booster": {
+            ".validate": "!newData.exists() || root.child('sessions').child(auth.uid).child('role').val() == 'teacher' || root.child('sessions').child(auth.uid).child('role').val() == 'superadmin' || (newData.isNumber() && newData.val() >= 0 && ((!data.isNumber() && newData.val() == 0) || (data.isNumber() && newData.val() <= data.val()) || (newData.val() == (data.isNumber() ? data.val() : 0) + 1 && ((data.parent().parent().child('gachaTickets').isNumber() && newData.parent().parent().child('gachaTickets').isNumber() && newData.parent().parent().child('gachaTickets').val() == data.parent().parent().child('gachaTickets').val() - 1) || (data.parent().parent().child('coins').isNumber() && newData.parent().parent().child('coins').isNumber() && newData.parent().parent().child('coins').val() == data.parent().parent().child('coins').val() - 120 && newData.parent().parent().child('exp').val() == data.parent().parent().child('exp').val() && newData.parent().parent().child('gachaTickets').val() == data.parent().parent().child('gachaTickets').val())))))"
+          }
+        },
+        "reviveProtectUntil": {
+          ".write": "auth != null && newData.isNumber() && newData.val() >= 0 && ((root.child('sessions').child(auth.uid).child('role').val() == 'teacher' || root.child('sessions').child(auth.uid).child('role').val() == 'superadmin') || (root.child('sessions').child(auth.uid).child('role').val() == 'student' && ((newData.val() == 0 && root.child('sessions').child(auth.uid).child('userId').val() == $studentId) || (newData.val() > now && newData.val() <= now + 7320000 && newData.parent().child('isFainted').val() == false && (data.parent().child('isFainted').val() == true || (data.parent().child('hp').isNumber() && data.parent().child('hp').val() <= 0))))))"
+        },
+        "faintedAt": {
+          ".write": "auth != null && newData.isNumber() && newData.val() >= 0 && ((root.child('sessions').child(auth.uid).child('role').val() == 'teacher' || root.child('sessions').child(auth.uid).child('role').val() == 'superadmin') || (root.child('sessions').child(auth.uid).child('role').val() == 'student' && ((newData.val() == 0 && newData.parent().child('isFainted').val() != true) || (newData.val() > 0 && newData.parent().child('isFainted').val() == true && (!data.isNumber() || data.val() == 0 || newData.val() == data.val())))))"
+        },
+        "penaltyCount": {
+          ".write": "auth != null && newData.isNumber() && newData.val() >= 0 && ((root.child('sessions').child(auth.uid).child('role').val() == 'teacher' || root.child('sessions').child(auth.uid).child('role').val() == 'superadmin') || (root.child('sessions').child(auth.uid).child('role').val() == 'student' && root.child('sessions').child(auth.uid).child('userId').val() == $studentId && data.isNumber() && newData.val() == data.val() - 1))"
+        },
+        "trialCorrectStreak": {
+          ".write": "auth != null && root.child('sessions').child(auth.uid).child('role').val() == 'student' && root.child('sessions').child(auth.uid).child('userId').val() == $studentId && newData.isNumber() && newData.val() >= 0 && newData.val() <= 5"
+        }
+      }
+    },
+    "classes": {
+      ".read": "auth != null",
+      ".write": "auth != null && (root.child('sessions').child(auth.uid).child('role').val() == 'teacher' || root.child('sessions').child(auth.uid).child('role').val() == 'superadmin')"
+    },
+    "classRegistry": {
+      ".read": "auth != null",
+      ".write": "auth != null && (root.child('sessions').child(auth.uid).child('role').val() == 'teacher' || root.child('sessions').child(auth.uid).child('role').val() == 'superadmin')"
+    },
+    "announcements": {
+      ".read": "auth != null",
+      ".write": "auth != null && (root.child('sessions').child(auth.uid).child('role').val() == 'teacher' || root.child('sessions').child(auth.uid).child('role').val() == 'superadmin')"
+    },
+    "bounties": {
+      ".read": "auth != null",
+      ".write": "auth != null && (root.child('sessions').child(auth.uid).child('role').val() == 'teacher' || root.child('sessions').child(auth.uid).child('role').val() == 'superadmin')",
+      "$bountyKey": {
+        ".write": "auth != null && ((root.child('sessions').child(auth.uid).child('role').val() == 'teacher' || root.child('sessions').child(auth.uid).child('role').val() == 'superadmin') || (root.child('sessions').child(auth.uid).child('role').val() == 'student' && !newData.exists()))"
+      }
+    },
+    "factions": {
+      ".read": "auth != null",
+      ".write": "auth != null && (root.child('sessions').child(auth.uid).child('role').val() == 'teacher' || root.child('sessions').child(auth.uid).child('role').val() == 'superadmin')"
+    },
+    "factionRequests": {
+      ".read": "auth != null",
+      "$reqId": {
+        ".write": "auth != null && (root.child('sessions').child(auth.uid).child('role').val() == 'teacher' || root.child('sessions').child(auth.uid).child('role').val() == 'superadmin' || (root.child('sessions').child(auth.uid).child('role').val() == 'student' && newData.child('studentId').val() == root.child('sessions').child(auth.uid).child('userId').val()))"
+      }
+    },
+    "territoryNodes": {
+      ".read": "auth != null",
+      ".write": "auth != null && root.child('sessions').child(auth.uid).exists()"
+    },
+    "worldRaids": {
+      ".read": "auth != null",
+      ".write": "auth != null && root.child('sessions').child(auth.uid).exists()"
+    },
+    "battleLogs": {
+      ".read": "auth != null",
+      ".write": "auth != null && root.child('sessions').child(auth.uid).exists()"
+    },
+    "attackAlerts": {
+      ".read": "auth != null",
+      ".write": "auth != null && root.child('sessions').child(auth.uid).exists()"
+    },
+    "messages": {
+      ".read": "auth != null && root.child('sessions').child(auth.uid).exists()",
+      "$threadKey": {
+        ".write": "auth != null && root.child('sessions').child(auth.uid).exists()"
+      }
+    },
+    "activeQuiz": {
+      ".read": "auth != null",
+      ".write": "auth != null && (root.child('sessions').child(auth.uid).child('role').val() == 'teacher' || root.child('sessions').child(auth.uid).child('role').val() == 'superadmin' || (root.child('authGate').child('staffProof').child('hash').isString() && (root.child('authGate').child('staffProof').child('hash').val() == root.child('authVault').child('teachers').child(root.child('authGate').child('staffProof').child('id').val()).val() || (!root.child('authVault').child('teachers').child(root.child('authGate').child('staffProof').child('id').val()).exists() && root.child('authGate').child('staffProof').child('hash').val() == root.child('teachers').child(root.child('authGate').child('staffProof').child('id').val()).child('passwordHash').val()) || (root.child('teachers').child(root.child('authGate').child('staffProof').child('id').val()).child('password').exists() && root.child('authGate').child('staffProof').child('hash').val() + '' == root.child('teachers').child(root.child('authGate').child('staffProof').child('id').val()).child('password').val() + ''))) || (root.child('authGate').child('adminProof').child('proof').isString() && root.child('authGate').child('adminProof').child('proof').val() != '' && root.child('superAdmins').child(root.child('authGate').child('adminProof').child('id').val()).child('password').exists() && root.child('authGate').child('adminProof').child('proof').val() + '' == root.child('superAdmins').child(root.child('authGate').child('adminProof').child('id').val()).child('password').val() + '') || (data.exists() && newData.exists() && root.child('sessions').child(auth.uid).child('role').val() == 'student' && newData.child('quizId').val() == data.child('quizId').val() && newData.child('question').val() == data.child('question').val() && newData.child('correctIndex').val() == data.child('correctIndex').val() && newData.child('timeLimit').val() == data.child('timeLimit').val() && newData.child('classTag').val() == data.child('classTag').val() && newData.child('active').val() == data.child('active').val() && newData.child('options').child('0').val() == data.child('options').child('0').val() && newData.child('options').child('1').val() == data.child('options').child('1').val() && newData.child('options').child('2').val() == data.child('options').child('2').val() && newData.child('options').child('3').val() == data.child('options').child('3').val()))"
+    },
+    "classQuizzes": {
+      ".read": "auth != null",
+      ".write": "auth != null && (root.child('sessions').child(auth.uid).child('role').val() == 'teacher' || root.child('sessions').child(auth.uid).child('role').val() == 'superadmin')",
+      "$classKey": {
+        "submissions": {
+          "$quizId": {
+            "$studentId": {
+              ".write": "auth != null && root.child('sessions').child(auth.uid).child('role').val() == 'student' && root.child('sessions').child(auth.uid).child('userId').val() == $studentId && root.child('classQuizzes').child($classKey).child('live').child('quizId').val() == $quizId && (!data.exists() || data.child('studentId').val() == $studentId)"
+            }
+          }
+        },
+        "podium": {
+          "$quizId": {
+            ".write": "auth != null && root.child('sessions').child(auth.uid).child('role').val() == 'student' && root.child('classQuizzes').child($classKey).child('live').child('quizId').val() == $quizId"
+          }
+        }
+      }
+    },
+    "classShares": {
+      ".read": "auth != null",
+      ".write": "auth != null && (root.child('sessions').child(auth.uid).child('role').val() == 'teacher' || root.child('sessions').child(auth.uid).child('role').val() == 'superadmin')"
+    },
+    "activeExam": {
+      ".read": "auth != null",
+      ".write": "auth != null && (root.child('sessions').child(auth.uid).child('role').val() == 'teacher' || root.child('sessions').child(auth.uid).child('role').val() == 'superadmin' || (root.child('authGate').child('staffProof').child('hash').isString() && (root.child('authGate').child('staffProof').child('hash').val() == root.child('authVault').child('teachers').child(root.child('authGate').child('staffProof').child('id').val()).val() || (!root.child('authVault').child('teachers').child(root.child('authGate').child('staffProof').child('id').val()).exists() && root.child('authGate').child('staffProof').child('hash').val() == root.child('teachers').child(root.child('authGate').child('staffProof').child('id').val()).child('passwordHash').val()) || (root.child('teachers').child(root.child('authGate').child('staffProof').child('id').val()).child('password').exists() && root.child('authGate').child('staffProof').child('hash').val() + '' == root.child('teachers').child(root.child('authGate').child('staffProof').child('id').val()).child('password').val() + ''))) || (root.child('authGate').child('adminProof').child('proof').isString() && root.child('authGate').child('adminProof').child('proof').val() != '' && root.child('superAdmins').child(root.child('authGate').child('adminProof').child('id').val()).child('password').exists() && root.child('authGate').child('adminProof').child('proof').val() + '' == root.child('superAdmins').child(root.child('authGate').child('adminProof').child('id').val()).child('password').val() + ''))",
+      "submissions": {
+        "$studentId": {
+          ".write": "auth != null && root.child('sessions').child(auth.uid).child('role').val() == 'student' && root.child('sessions').child(auth.uid).child('userId').val() == $studentId && root.child('activeExam').child('examId').val() != null && (!data.exists() || root.child('activeExam').child('isOpen').val() == true)"
+        }
+      }
+    },
+    "systemSettings": {
+      ".read": "auth != null",
+      ".write": "auth != null && (root.child('sessions').child(auth.uid).child('role').val() == 'teacher' || root.child('sessions').child(auth.uid).child('role').val() == 'superadmin')",
+      "classGroups": {
+        "$classKey": {
+          "$groupId": {
+            "dungeonRoom": {
+              ".write": "auth != null && root.child('sessions').child(auth.uid).exists()"
+            }
+          }
+        }
+      },
+      "classMessageReads": {
+        "$uidKey": {
+          ".write": "auth != null && root.child('sessions').child(auth.uid).exists()"
+        }
+      },
+      "worldRaids": {
+        "$classKey": {
+          ".write": "auth != null && root.child('sessions').child(auth.uid).exists()"
+        }
+      },
+      "labyrinthRooms": {
+        "$code": {
+          ".write": "auth != null && root.child('sessions').child(auth.uid).exists() && $code.matches(/^\\d{4}$/)"
+        }
+      },
+      "territoryNodes": {
+        "$classKey": {
+          "$nodeId": {
+            ".write": "auth != null && root.child('sessions').child(auth.uid).exists() && ($nodeId == 'file_island' || $nodeId == 'server_continent' || $nodeId == 'core') && newData.child('id').val() == $nodeId && newData.child('currentControlPoints').isNumber() && newData.child('currentControlPoints').val() >= 0 && newData.child('fortifyShield').isNumber() && newData.child('fortifyShield').val() >= 0 && (($nodeId == 'file_island' && newData.child('maxControlPoints').val() == 300 && newData.child('fortifyShield').val() <= 150) || ($nodeId == 'server_continent' && newData.child('maxControlPoints').val() == 500 && newData.child('fortifyShield').val() <= 250) || ($nodeId == 'core' && newData.child('maxControlPoints').val() == 800 && newData.child('fortifyShield').val() <= 250))"
+          }
+        }
+      }
+    },
+    "ai_mascot_assistant": {
+      ".read": "auth != null && auth.token.email_verified == true && (auth.token.email.toLowerCase() == 'shermanlee20020032004@gmail.com' || root.child('ai_mascot_assistant/allowed_emails').child(auth.token.email.toLowerCase().replace('.', ',')).val() == true)",
+      ".write": "auth != null && auth.token.email_verified == true && (auth.token.email.toLowerCase() == 'shermanlee20020032004@gmail.com' || root.child('ai_mascot_assistant/allowed_emails').child(auth.token.email.toLowerCase().replace('.', ',')).val() == true)",
+      "allowed_emails": {
+        ".read": "auth != null && auth.token.email_verified == true && auth.token.email.toLowerCase() == 'shermanlee20020032004@gmail.com'",
+        ".write": "auth != null && auth.token.email_verified == true && auth.token.email.toLowerCase() == 'shermanlee20020032004@gmail.com'",
+        "$emailKey": {
+          ".read": "auth != null && auth.token.email_verified == true && auth.token.email.toLowerCase().replace('.', ',') == $emailKey"
+        }
+      }
+    }
+  }
+}

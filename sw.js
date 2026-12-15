@@ -1,5 +1,22 @@
+// DigimonClass Service Worker — Notifications & Legacy Cache Purge (v2.8.0)
+self.addEventListener('install', () => {
+  self.skipWaiting();
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys().then((names) =>
+      Promise.all(names.map((name) => caches.delete(name)))
+    ).then(() => self.clients.claim())
+  );
+});
+
 self.addEventListener('message', (event) => {
   const data = event.data || {};
+  if (data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+    return;
+  }
   if (data.type !== 'announcement-notify') return;
   const title = String(data.title || 'DigimonClass');
   const body = String(data.body || '');
