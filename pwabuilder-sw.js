@@ -1,10 +1,13 @@
-// DigimonClassManagement Service Worker v4 — Network-First No-Cache HTML
-const CACHE = "pwabuilder-page-v4";
+// DigimonClassManagement Service Worker v5 — Network-First No-Cache HTML & Fresh Icons
+const CACHE = "pwabuilder-page-v5";
 const STATIC_ICONS = [
   './manifest.json',
   './manifest.webmanifest',
+  './apple-touch-icon.png',
+  './apple-touch-icon-167.png',
+  './apple-touch-icon-152.png',
   './icon-192.png',
-  './icon-512.png'
+  './icon-512-app.png'
 ];
 
 self.addEventListener("message", (event) => {
@@ -52,10 +55,16 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 僅針對圖示與 manifest 使用快取回退
+  // 圖示與 manifest 改為 Network-First，確保更新圖示即時生效
   if (STATIC_ICONS.some((asset) => url.pathname.endsWith(asset.replace('./', '/')))) {
     event.respondWith(
-      caches.match(req).then((cached) => cached || fetch(req))
+      fetch(req).then((res) => {
+        if (res && res.ok) {
+          const clone = res.clone();
+          caches.open(CACHE).then((c) => c.put(req, clone)).catch(() => {});
+        }
+        return res;
+      }).catch(() => caches.match(req))
     );
   }
 });
