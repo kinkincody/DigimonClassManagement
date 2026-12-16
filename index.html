@@ -2576,7 +2576,7 @@
     // ⚙️ 系統版本號管理與自動強制更新機制
     // 每當您修改或發布此 html 時，將 CURRENT_APP_VERSION 改大即可 (如 2.5.1, 2.6.0)
     // ==========================================
-    const CURRENT_APP_VERSION = "2.9.1";
+    const CURRENT_APP_VERSION = "2.9.3";
     let isForceUpdating = false;
     let forceUpdateTimer = null;
     let forceUpdateStamp = "";
@@ -8845,6 +8845,22 @@ const PASSWORD_KDF_ITERS = 40000;
           appData.systemSettings.dungeonQuestions = snap.val() || {};
           saveLocalCache();
           if (currentUser && currentUser.role === 'teacher' && typeof updateDungeonTeacherPanel === 'function') updateDungeonTeacherPanel();
+        }, () => {});
+
+        dbRootRef.child('systemSettings/towerQuestions').on('value', (snap) => {
+          if (!appData.systemSettings) appData.systemSettings = { bannedClasses: {} };
+          appData.systemSettings.towerQuestions = snap.val() || {};
+          saveLocalCache();
+          if (currentUser && currentUser.role === 'teacher' && typeof updateArcadeBanksTeacherPanel === 'function') updateArcadeBanksTeacherPanel();
+          if (currentUser && currentUser.role === 'student') updateStudentUI();
+        }, () => {});
+
+        dbRootRef.child('systemSettings/duelQuestions').on('value', (snap) => {
+          if (!appData.systemSettings) appData.systemSettings = { bannedClasses: {} };
+          appData.systemSettings.duelQuestions = snap.val() || {};
+          saveLocalCache();
+          if (currentUser && currentUser.role === 'teacher' && typeof updateArcadeBanksTeacherPanel === 'function') updateArcadeBanksTeacherPanel();
+          if (currentUser && currentUser.role === 'student') updateStudentUI();
         }, () => {});
 
         dbRootRef.child('systemSettings/bannedClasses').on('value', (snap) => {
@@ -16122,10 +16138,40 @@ function getTeacherTemplate() {
         <summary class="flex items-center justify-between cursor-pointer select-none list-none">
           <div class="flex items-center gap-2">
             <i class="fa-solid fa-book-open text-emerald-400"></i>
-            <span class="text-xs sm:text-sm font-black text-emerald-200 uppercase tracking-wider font-pixel">題庫管理中心（復活答題 · 每日試煉 · 迷宮石碑） / Question Banks</span>
+            <span class="text-xs sm:text-sm font-black text-emerald-200 uppercase tracking-wider font-pixel">題庫管理中心（🚀 一鍵全題庫 · 復活 · 試煉 · 迷宮 · 之塔 · 1v1） / Question Banks</span>
           </div>
           <span class="text-[10px] text-slate-400 font-mono">點擊展開/收合</span>
         </summary>
+        <!-- 🚀 一鍵更新全題庫橫幅 -->
+        <div class="mt-3 rounded-2xl border-2 border-cyan-400/70 bg-gradient-to-r from-cyan-950/70 via-indigo-950/60 to-fuchsia-950/60 p-3.5 sm:p-4 space-y-2.5 shadow-lg">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h4 class="text-xs sm:text-sm font-black text-cyan-200 flex items-center gap-1.5">
+                <i class="fa-solid fa-rocket text-amber-300"></i> 一鍵上載 Excel，同步更新全部題庫 / 1-Click Update ALL Question Banks
+              </h4>
+              <p class="text-[11px] text-slate-300 mt-0.5 leading-relaxed">只需上載 <b>1 份 Excel / CSV</b>，即可一次更新本班（或所負責全部班級）的復活答題、每日試煉、數碼迷宮、無盡試煉之塔、1v1 決鬥場、Pop-up Quiz 及世界首領／搶分大亂鬥！</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="downloadQuizExcelTemplate('all')" class="min-h-10 px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-cyan-400/70 text-cyan-200 text-xs font-black cursor-pointer active:scale-95 flex items-center gap-1.5">
+                <i class="fa-solid fa-file-arrow-down"></i> 下載通用範本 / Template
+              </button>
+              <label for="allBanksExcelInput" class="min-h-10 px-4 py-2 rounded-xl bg-gradient-to-r from-cyan-400 via-emerald-400 to-amber-300 hover:brightness-110 text-slate-950 text-xs font-black cursor-pointer active:scale-95 shadow-lg flex items-center gap-1.5">
+                <i class="fa-solid fa-cloud-arrow-up"></i> 🚀 一鍵上載更新全題庫 / Upload ALL
+              </label>
+              <input id="allBanksExcelInput" type="file" accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv" onchange="handleAllBanksExcelImport(event)" class="hidden">
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-2 text-[11px] font-bold text-slate-200 pt-1 border-t border-cyan-500/30">
+            <label class="inline-flex items-center gap-1.5 bg-slate-950/70 border border-emerald-500/40 rounded-lg px-2 py-1 cursor-pointer"><input id="allBankChkRevive" type="checkbox" checked class="accent-emerald-400"> ❤️ 自動復活</label>
+            <label class="inline-flex items-center gap-1.5 bg-slate-950/70 border border-amber-500/40 rounded-lg px-2 py-1 cursor-pointer"><input id="allBankChkTrial" type="checkbox" checked class="accent-amber-400"> 📜 每日試煉</label>
+            <label class="inline-flex items-center gap-1.5 bg-slate-950/70 border border-violet-500/40 rounded-lg px-2 py-1 cursor-pointer"><input id="allBankChkDungeon" type="checkbox" checked class="accent-violet-400"> 🏰 地下城石碑</label>
+            <label class="inline-flex items-center gap-1.5 bg-slate-950/70 border border-orange-500/40 rounded-lg px-2 py-1 cursor-pointer"><input id="allBankChkTower" type="checkbox" checked class="accent-orange-400"> ⚡ 無盡試煉之塔</label>
+            <label class="inline-flex items-center gap-1.5 bg-slate-950/70 border border-rose-500/40 rounded-lg px-2 py-1 cursor-pointer"><input id="allBankChkDuel" type="checkbox" checked class="accent-rose-400"> ⚔️ 1v1 決鬥場</label>
+            <label class="inline-flex items-center gap-1.5 bg-slate-950/70 border border-yellow-500/40 rounded-lg px-2 py-1 cursor-pointer"><input id="allBankChkPopup" type="checkbox" checked class="accent-yellow-400"> ⚡ Pop-up Quiz</label>
+            <label class="inline-flex items-center gap-1.5 bg-slate-950/70 border border-cyan-500/40 rounded-lg px-2 py-1 cursor-pointer"><input id="allBankChkRaid" type="checkbox" checked class="accent-cyan-400"> 👹 世界首領 / 搶分大亂鬥</label>
+          </div>
+          <div id="allBanksSyncStatus" class="text-[11px] font-mono text-cyan-200/90">提示：上方選擇「單一班級」只更新該班；選擇「全部班級」可一次同步更新您負責的所有班級！ / Select 1 class or ALL classes above, then upload 1 Excel!</div>
+        </div>
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-3 pt-3 mt-2 border-t border-slate-800">
           <div class="bg-slate-950/80 border border-emerald-500/40 rounded-xl p-3.5 space-y-2.5 flex flex-col justify-between">
             <div class="space-y-2">
@@ -16187,6 +16233,50 @@ function getTeacherTemplate() {
                 <span><i class="fa-solid fa-file-excel"></i> 上傳題庫</span><small>Upload</small>
               </label>
               <input id="dungeonExcelInput" type="file" accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv" onchange="handleDungeonExcelImport(event)" class="hidden">
+            </div>
+          </div>
+
+          <div class="bg-slate-950/80 border border-orange-500/45 rounded-xl p-3.5 space-y-2.5 flex flex-col justify-between">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <h4 class="text-xs font-black text-orange-300 font-pixel"><i class="fa-solid fa-bolt mr-1"></i>無盡試煉之塔 / Survival Tower</h4>
+              </div>
+              <div id="towerBankStatus" class="text-[11px] text-orange-200 font-mono">請先選擇班級或上傳通用題庫。 / Select a class or upload shared bank.</div>
+              <details class="rounded-lg bg-slate-900/80 border border-slate-800 px-2.5">
+                <summary class="min-h-9 flex items-center cursor-pointer text-[11px] font-bold text-orange-200">說明 / Rules</summary>
+                <p class="text-[11px] text-slate-400 pb-2 leading-relaxed">無盡試煉之塔專屬題庫（僅出老師上傳的題目！）。支援分班上傳，或在「全部班級」下上傳通用題庫。Excel 格式相同（A 題目、B 正解、C-E 錯項、F fill 填空、G 題解、H 圖片路徑）。</p>
+              </details>
+            </div>
+            <div class="grid grid-cols-2 gap-1.5 pt-1">
+              <button type="button" onclick="downloadQuizExcelTemplate('tower')" class="pair-btn bg-slate-900 border border-orange-500/60 text-orange-200 active:scale-95"><span><i class="fa-solid fa-file-arrow-down"></i> 下載範本</span><small>Template</small></button>
+              <label for="towerExcelInput" class="pair-btn cursor-pointer bg-orange-950 border border-orange-500 text-orange-100 active:scale-95">
+                <span><i class="fa-solid fa-file-excel"></i> 上傳題庫</span><small>Upload</small>
+              </label>
+              <button type="button" onclick="copyBankToArcade('tower', 'trial')" class="pair-btn bg-slate-900 border border-amber-500/50 text-amber-200 active:scale-95"><span>📋 套用試煉題</span><small>Copy Trial</small></button>
+              <button type="button" onclick="clearArcadeBank('tower')" class="pair-btn bg-slate-900 border border-rose-700/70 text-rose-300 active:scale-95"><span>🗑️ 清空題庫</span><small>Clear</small></button>
+              <input id="towerExcelInput" type="file" accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv" onchange="handleArcadeBankExcelImport(event, 'tower')" class="hidden">
+            </div>
+          </div>
+
+          <div class="bg-slate-950/80 border border-rose-500/45 rounded-xl p-3.5 space-y-2.5 flex flex-col justify-between">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <h4 class="text-xs font-black text-rose-300 font-pixel"><i class="fa-solid fa-swords mr-1"></i>1v1 知識決鬥場 / 1v1 Speed Duel</h4>
+              </div>
+              <div id="duelBankStatus" class="text-[11px] text-rose-200 font-mono">請先選擇班級或上傳通用題庫。 / Select a class or upload shared bank.</div>
+              <details class="rounded-lg bg-slate-900/80 border border-slate-800 px-2.5">
+                <summary class="min-h-9 flex items-center cursor-pointer text-[11px] font-bold text-rose-200">說明 / Rules</summary>
+                <p class="text-[11px] text-slate-400 pb-2 leading-relaxed">1v1 知識決鬥場專屬題庫（僅出老師上傳的題目！）。每次開房隨機抽出 5 題給雙方即時競速 PK，支援選擇題、填空題、數學分數與圖片題。Excel 格式相同。</p>
+              </details>
+            </div>
+            <div class="grid grid-cols-2 gap-1.5 pt-1">
+              <button type="button" onclick="downloadQuizExcelTemplate('duel')" class="pair-btn bg-slate-900 border border-rose-500/60 text-rose-200 active:scale-95"><span><i class="fa-solid fa-file-arrow-down"></i> 下載範本</span><small>Template</small></button>
+              <label for="duelExcelInput" class="pair-btn cursor-pointer bg-rose-950 border border-rose-500 text-rose-100 active:scale-95">
+                <span><i class="fa-solid fa-file-excel"></i> 上傳題庫</span><small>Upload</small>
+              </label>
+              <button type="button" onclick="copyBankToArcade('duel', 'tower')" class="pair-btn bg-slate-900 border border-orange-500/50 text-orange-200 active:scale-95"><span>📋 套用之塔題</span><small>Copy Tower</small></button>
+              <button type="button" onclick="clearArcadeBank('duel')" class="pair-btn bg-slate-900 border border-rose-700/70 text-rose-300 active:scale-95"><span>🗑️ 清空題庫</span><small>Clear</small></button>
+              <input id="duelExcelInput" type="file" accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv" onchange="handleArcadeBankExcelImport(event, 'duel')" class="hidden">
             </div>
           </div>
         </div>
@@ -18715,9 +18805,73 @@ function logout() {
       if (modal) { modal.classList.add('hidden'); modal.innerHTML = ''; }
     }
 
-    function studentArcadeQuestionPool(st) {
+    function normalizeArcadeBankList(raw) {
+      const list = Array.isArray(raw) ? raw : Object.values(raw || {});
+      const out = [];
+      list.forEach(q => {
+        if (!q || !q.question || (q.correct == null && q.answer == null)) return;
+        const ans = repairQuestionText(String(q.correct != null ? q.correct : q.answer).trim());
+        const qText = repairQuestionText(String(q.question).trim());
+        if (!qText || !ans) return;
+        const wrongs = Array.isArray(q.wrongs) ? q.wrongs : (Array.isArray(q.options) ? q.options.filter(o => repairQuestionText(String(o).trim()) !== ans) : []);
+        out.push({
+          question: qText,
+          correct: ans,
+          wrongs: wrongs.map(w => repairQuestionText(String(w).trim())).filter(Boolean),
+          type: String(q.type || '').toUpperCase() === 'FILL' ? 'FILL' : 'MCQ',
+          explanation: repairQuestionText(String(q.explanation || '')),
+          image: String(q.image || '').trim()
+        });
+      });
+      return out;
+    }
+
+    function classArcadeBankQuestions(bankKind, className) {
+      const storeKey = bankKind === 'duel' ? 'duelQuestions' : 'towerQuestions';
+      const map = appData.systemSettings && appData.systemSettings[storeKey];
+      if (!map || typeof map !== 'object') return [];
+      const keys = [];
+      if (className && className !== 'ALL') {
+        const dk = typeof dungeonQuestionKey === 'function' ? dungeonQuestionKey(className) : '';
+        const rk = typeof reviveSettingKey === 'function' ? reviveSettingKey(className) : '';
+        if (dk) keys.push(dk);
+        if (rk && rk !== dk) keys.push(rk);
+      } else {
+        keys.push('ALL');
+      }
+      for (let i = 0; i < keys.length; i++) {
+        if (map[keys[i]]) {
+          const rows = normalizeArcadeBankList(map[keys[i]]);
+          if (rows.length) return rows;
+        }
+      }
+      return [];
+    }
+
+    function studentDedicatedArcadePool(st, bankKind) {
       const clsList = parseStudentClasses(st && st.classId);
       let pool = [];
+      clsList.forEach(c => {
+        pool = pool.concat(classArcadeBankQuestions(bankKind, c));
+      });
+      if (!pool.length) {
+        pool = classArcadeBankQuestions(bankKind, 'ALL');
+      }
+      return pool;
+    }
+
+    function studentTowerQuestionPool(st) {
+      return studentDedicatedArcadePool(st, 'tower');
+    }
+
+    function studentDuelQuestionPool(st) {
+      return studentDedicatedArcadePool(st, 'duel');
+    }
+
+    function studentArcadeQuestionPool(st) {
+      let pool = [];
+      pool = pool.concat(studentTowerQuestionPool(st), studentDuelQuestionPool(st));
+      const clsList = parseStudentClasses(st && st.classId);
       clsList.forEach(c => {
         if (typeof classDailyTrialQuestions === 'function') {
           pool = pool.concat(classDailyTrialQuestions(c) || []);
@@ -18725,37 +18879,334 @@ function logout() {
         const dqMap = appData.systemSettings && appData.systemSettings.dungeonQuestions;
         const dk = typeof dungeonQuestionKey === 'function' ? dungeonQuestionKey(c) : '';
         if (dqMap && dk && dqMap[dk]) {
-          const raw = dqMap[dk];
-          const list = Array.isArray(raw) ? raw : Object.values(raw || {});
-          list.forEach(q => {
-            if (q && q.question && (q.correct != null || q.answer != null)) {
-              const ans = repairQuestionText(String(q.correct != null ? q.correct : q.answer).trim());
-              const wrongs = Array.isArray(q.wrongs) ? q.wrongs : (Array.isArray(q.options) ? q.options.filter(o => repairQuestionText(String(o).trim()) !== ans) : []);
-              pool.push({
-                question: repairQuestionText(String(q.question).trim()),
-                correct: ans,
-                wrongs: wrongs.map(w => repairQuestionText(String(w).trim())).filter(Boolean),
-                type: String(q.type || '').toUpperCase() === 'FILL' ? 'FILL' : 'MCQ',
-                explanation: repairQuestionText(String(q.explanation || '')),
-                image: q.image || ''
-              });
-            }
-          });
+          pool = pool.concat(normalizeArcadeBankList(dqMap[dk]));
         }
       });
       if (!pool.length) {
         pool = [
           { question: '12 × 8 = ?', correct: '96', wrongs: ['84', '88', '104'], type: 'MCQ', explanation: '12 × 8 = 96' },
           { question: '1/2 + 1/4 = ?', correct: '3/4', wrongs: ['2/6', '1/3', '2/4'], type: 'MCQ', explanation: '2/4 + 1/4 = 3/4' },
-          { question: 'Which Digimon attribute beats Virus? / 哪種屬性剋制病毒？', correct: 'Vaccine / 疫苗', wrongs: ['Data / 數據', 'Virus / 病毒', 'Free / 自由'], type: 'MCQ', explanation: 'Vaccine > Virus > Data > Vaccine' },
-          { question: '15 × 6 = ?', correct: '90', wrongs: ['75', '85', '95'], type: 'MCQ', explanation: '15 × 6 = 90' },
-          { question: '3/5 × 5/6 = ?', correct: '1/2', wrongs: ['15/11', '2/3', '3/6'], type: 'MCQ', explanation: '15/30 = 1/2' },
-          { question: 'What is 144 ÷ 12?', correct: '12', wrongs: ['11', '13', '14'], type: 'MCQ', explanation: '12 × 12 = 144' },
-          { question: '2/3 + 1/6 = ?', correct: '5/6', wrongs: ['3/9', '1/2', '4/6'], type: 'MCQ', explanation: '4/6 + 1/6 = 5/6' },
-          { question: '7 × 9 = ?', correct: '63', wrongs: ['56', '64', '72'], type: 'MCQ', explanation: '7 × 9 = 63' }
+          { question: 'Which Digimon attribute beats Virus? / 哪種屬性剋制病毒？', correct: 'Vaccine / 疫苗', wrongs: ['Data / 數據', 'Virus / 病毒', 'Free / 自由'], type: 'MCQ', explanation: 'Vaccine > Virus > Data > Vaccine' }
         ];
       }
       return pool;
+    }
+
+    function updateArcadeBanksTeacherPanel() {
+      const cls = selectedTeacherClass || 'ALL';
+      const towerEl = document.getElementById('towerBankStatus');
+      const duelEl = document.getElementById('duelBankStatus');
+      const fmt = (kind) => {
+        const own = classArcadeBankQuestions(kind, cls).length;
+        const allShared = cls !== 'ALL' ? classArcadeBankQuestions(kind, 'ALL').length : 0;
+        if (cls === 'ALL') {
+          return own > 0
+            ? `全部班級通用題庫：${own} 題 / Shared ALL bank: ${own} Qs`
+            : `全部班級通用題庫：0 題（選班級可分班上傳，或直接上傳通用題庫） / 0 Qs`;
+        }
+        if (own > 0) return `${cls}：已上傳 ${own} 題 / ${own} questions ready`;
+        if (allShared > 0) return `${cls}：0 題（目前套用通用題庫 ${allShared} 題） / Using shared ${allShared} Qs`;
+        return `${cls}：尚未上傳題庫（0 題） / No questions uploaded yet`;
+      };
+      if (towerEl) towerEl.textContent = fmt('tower');
+      if (duelEl) duelEl.textContent = fmt('duel');
+    }
+
+    function saveArcadeBankQuestions(bankKind, className, questions) {
+      const storeKey = bankKind === 'duel' ? 'duelQuestions' : 'towerQuestions';
+      const label = bankKind === 'duel' ? '1v1 知識決鬥場 / 1v1 Speed Duel' : '無盡試煉之塔 / Survival Tower';
+      const slot = (!className || className === 'ALL') ? 'ALL' : (dungeonQuestionKey(className) || reviveSettingKey(className));
+      if (!slot) return Promise.resolve(false);
+      const rows = normalizeArcadeBankList(questions);
+      if (!rows.length) return Promise.resolve(false);
+      const payload = {};
+      rows.forEach((q, i) => {
+        payload['q' + i] = {
+          question: q.question,
+          correct: q.correct,
+          wrongs: Array.isArray(q.wrongs) ? q.wrongs : [],
+          type: q.type === 'FILL' ? 'FILL' : 'MCQ'
+        };
+        if (q.explanation) payload['q' + i].explanation = q.explanation;
+        if (q.image) payload['q' + i].image = q.image;
+      });
+      if (!appData.systemSettings) appData.systemSettings = { bannedClasses: {} };
+      if (!appData.systemSettings[storeKey]) appData.systemSettings[storeKey] = {};
+      appData.systemSettings[storeKey][slot] = payload;
+      updateArcadeBanksTeacherPanel();
+      const targetName = slot === 'ALL' ? '全部班級通用' : className;
+      const write = dbRootRef ? dbRootRef.child(`systemSettings/${storeKey}/${slot}`).set(payload) : Promise.resolve();
+      return write.then(() => {
+        showToast(`${label} 題庫已更新`, `【${targetName}】已上傳 ${rows.length} 題！學生立即可遊玩。 / Uploaded ${rows.length} questions!`, 'evolution');
+        return true;
+      }).catch(err => {
+        alert('題庫儲存失敗 / Could not save questions: ' + (err && err.message ? err.message : err));
+        return false;
+      });
+    }
+
+    function handleArcadeBankExcelImport(event, bankKind) {
+      const input = event.target;
+      const file = input.files && input.files[0];
+      if (input) input.value = '';
+      if (!file || !currentUser || currentUser.role !== 'teacher') return;
+      if (typeof XLSX === 'undefined') return alert('Excel 讀取工具尚未載入，請重新整理後再試。 / Excel reader not loaded yet.');
+      const cls = selectedTeacherClass || 'ALL';
+      const label = bankKind === 'duel' ? '1v1 知識決鬥場' : '無盡試煉之塔';
+      const existing = classArcadeBankQuestions(bankKind, cls).length;
+      if (cls === 'ALL') {
+        if (!confirm(`目前選擇「全部班級」，上傳將寫入【全校通用 ${label} 題庫】（未獨立上傳的班級皆會使用）。確定繼續？\nUpload to the shared ALL-Classes ${label} bank?`)) return;
+      } else if (existing > 0) {
+        if (!confirm(`上傳會取代【${cls}】目前的 ${existing} 題${label}題庫。確定取代？\nReplace ${existing} existing questions for [${cls}]?`)) return;
+      }
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const bytes = new Uint8Array(e.target.result);
+          const workbook = readDungeonQuestionWorkbook(bytes, file.name);
+          const sheet = workbook.Sheets[workbook.SheetNames[0]];
+          const jsonRows = questionSheetRows(sheet);
+          const questions = [];
+          for (let i = 1; i < jsonRows.length; i++) {
+            const item = sheetQuestion(jsonRows[i]);
+            if (item) questions.push(item);
+          }
+          if (!questions.length) {
+            return alert('沒有讀到有效題目！請使用範本格式：A 題目、B 正確答案、C-E 錯誤選項、F 題型（fill=填空）、G 題解、H 圖片路徑。 / No valid questions found in Excel.');
+          }
+          saveArcadeBankQuestions(bankKind, cls, questions);
+        } catch (err) {
+          alert('題庫讀取失敗 / Could not read Excel: ' + (err && err.message ? err.message : err));
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    function copyBankToArcade(targetKind, sourceKind) {
+      if (!currentUser || currentUser.role !== 'teacher') return;
+      const cls = selectedTeacherClass || 'ALL';
+      let src = [];
+      let srcName = '';
+      if (sourceKind === 'trial') {
+        if (!cls || cls === 'ALL') return alert('請先選擇一個班級再套用該班每日試煉題庫！ / Select one class first to copy its Daily Trial bank.');
+        src = typeof classDailyTrialQuestions === 'function' ? (classDailyTrialQuestions(cls) || []) : [];
+        srcName = '每日試煉';
+      } else if (sourceKind === 'tower') {
+        src = classArcadeBankQuestions('tower', cls);
+        if (!src.length && cls !== 'ALL') src = classArcadeBankQuestions('tower', 'ALL');
+        srcName = '無盡試煉之塔';
+      }
+      if (!src.length) return alert(`找不到【${cls}】的${srcName}題庫可套用，請先上傳 Excel！ / No ${srcName} questions found to copy.`);
+      const targetName = targetKind === 'duel' ? '1v1 知識決鬥場' : '無盡試煉之塔';
+      if (!confirm(`將【${srcName}】的 ${src.length} 題複製到【${cls === 'ALL' ? '全部班級通用' : cls} - ${targetName}】？\nCopy ${src.length} questions from ${srcName} to ${targetName}?`)) return;
+      saveArcadeBankQuestions(targetKind, cls, src);
+    }
+
+    function clearArcadeBank(bankKind) {
+      if (!currentUser || currentUser.role !== 'teacher' || !dbRootRef) return;
+      const cls = selectedTeacherClass || 'ALL';
+      const slot = cls === 'ALL' ? 'ALL' : (dungeonQuestionKey(cls) || reviveSettingKey(cls));
+      const storeKey = bankKind === 'duel' ? 'duelQuestions' : 'towerQuestions';
+      const label = bankKind === 'duel' ? '1v1 知識決鬥場' : '無盡試煉之塔';
+      const existing = classArcadeBankQuestions(bankKind, cls).length;
+      if (!existing) return showToast('題庫已是空的 / Already Empty', `【${cls}】沒有${label}題目。`, 'info');
+      if (!confirm(`確定清空【${cls === 'ALL' ? '全部班級通用' : cls}】的 ${existing} 題${label}題庫？\nClear all ${existing} ${label} questions?`)) return;
+      if (appData.systemSettings && appData.systemSettings[storeKey]) delete appData.systemSettings[storeKey][slot];
+      updateArcadeBanksTeacherPanel();
+      dbRootRef.child(`systemSettings/${storeKey}/${slot}`).remove().then(() => {
+        showToast('🗑️ 已清空題庫 / Bank Cleared', `【${cls}】${label}題庫已清空。`, 'info');
+      }).catch(() => {});
+    }
+
+    function handleAllBanksExcelImport(event) {
+      const input = event.target;
+      const file = input && input.files ? input.files[0] : null;
+      if (input) input.value = '';
+      if (!file || !currentUser || currentUser.role !== 'teacher') return;
+      if (typeof XLSX === 'undefined') return alert('Excel 讀取工具尚未載入，請重新整理後再試。 / Excel reader not loaded yet.');
+
+      const chk = (id) => { const el = document.getElementById(id); return el ? !!el.checked : true; };
+      const targets = {
+        revive: chk('allBankChkRevive'),
+        trial: chk('allBankChkTrial'),
+        dungeon: chk('allBankChkDungeon'),
+        tower: chk('allBankChkTower'),
+        duel: chk('allBankChkDuel'),
+        popup: chk('allBankChkPopup'),
+        raid: chk('allBankChkRaid')
+      };
+      const pickedNames = [];
+      if (targets.revive) pickedNames.push('自動復活');
+      if (targets.trial) pickedNames.push('每日試煉');
+      if (targets.dungeon) pickedNames.push('地下城石碑');
+      if (targets.tower) pickedNames.push('無盡試煉之塔');
+      if (targets.duel) pickedNames.push('1v1 決鬥場');
+      if (targets.popup) pickedNames.push('Pop-up Quiz');
+      if (targets.raid) pickedNames.push('世界首領／搶分大亂鬥');
+      if (!pickedNames.length) return alert('請至少勾選一個要更新的題庫！ / Please check at least one question bank.');
+
+      // Determine target classes: single class or all classes listed in teacherClassFilter
+      let targetClasses = [];
+      const curCls = selectedTeacherClass || 'ALL';
+      if (curCls !== 'ALL') {
+        targetClasses = [curCls];
+      } else {
+        const sel = document.getElementById('teacherClassFilter');
+        if (sel) {
+          targetClasses = Array.from(sel.options).map(o => o.value).filter(v => v && v !== 'ALL');
+        }
+      }
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const bytes = new Uint8Array(e.target.result);
+          const workbook = readDungeonQuestionWorkbook(bytes, file.name);
+          const sheet = workbook.Sheets[workbook.SheetNames[0]];
+          const jsonRows = questionSheetRows(sheet);
+          const questions = [];
+          for (let i = 1; i < jsonRows.length; i++) {
+            const item = sheetQuestion(jsonRows[i]);
+            if (item) questions.push(item);
+          }
+          if (!questions.length) {
+            return alert('沒有讀到有效題目！請用標準範本格式：A 題目、B 正確答案、C-E 錯誤選項、F 題型（fill=填空）、G 題解、H 圖片/PDF 路徑。 / No valid questions found.');
+          }
+
+          const scopeLabel = curCls !== 'ALL'
+            ? `班級【${curCls}】`
+            : (targetClasses.length ? `全部 ${targetClasses.length} 個班級（${targetClasses.join('、')}）＋通用題庫` : '全部班級通用題庫');
+          if (!confirm(`已讀取 ${questions.length} 題！\n確定一鍵同步更新 ${scopeLabel} 的以下題庫？\n• ${pickedNames.join('、')}\n\nSync ${questions.length} questions to all selected banks?`)) return;
+
+          const basePayload = {};
+          questions.forEach((q, i) => {
+            const rowObj = {
+              question: q.question,
+              correct: q.correct,
+              wrongs: Array.isArray(q.wrongs) ? q.wrongs : [],
+              type: q.type === 'FILL' ? 'FILL' : 'MCQ'
+            };
+            if (q.explanation) rowObj.explanation = q.explanation;
+            if (q.image) rowObj.image = q.image;
+            basePayload['q' + i] = rowObj;
+          });
+          const clonePayload = () => JSON.parse(JSON.stringify(basePayload));
+
+          if (!appData.systemSettings) appData.systemSettings = { bannedClasses: {} };
+          const updates = {};
+
+          const applyClassCloudBanks = (clsName) => {
+            const revKey = reviveSettingKey(clsName);
+            const dunKey = dungeonQuestionKey(clsName);
+            if (targets.revive && revKey) {
+              if (!appData.systemSettings.reviveQuestions) appData.systemSettings.reviveQuestions = {};
+              const cp = clonePayload();
+              appData.systemSettings.reviveQuestions[revKey] = cp;
+              updates['systemSettings/reviveQuestions/' + revKey] = cp;
+            }
+            if (targets.trial && revKey) {
+              if (!appData.systemSettings.dailyTrialQuestions) appData.systemSettings.dailyTrialQuestions = {};
+              const cp = clonePayload();
+              appData.systemSettings.dailyTrialQuestions[revKey] = cp;
+              updates['systemSettings/dailyTrialQuestions/' + revKey] = cp;
+            }
+            if (targets.dungeon && dunKey) {
+              if (!appData.systemSettings.dungeonQuestions) appData.systemSettings.dungeonQuestions = {};
+              const bank = appData.systemSettings.dungeonQuestions;
+              const keep = {};
+              keep[dunKey] = true;
+              if (revKey && revKey !== 'ALL') keep[revKey] = true;
+              Object.keys(bank).forEach(existing => {
+                if (!keep[existing] && dungeonQuestionKey(existing) === dunKey) {
+                  updates['systemSettings/dungeonQuestions/' + existing] = null;
+                  delete bank[existing];
+                }
+              });
+              Object.keys(keep).forEach(slot => {
+                const cp = clonePayload();
+                bank[slot] = cp;
+                updates['systemSettings/dungeonQuestions/' + slot] = cp;
+              });
+            }
+            if (targets.tower && (dunKey || revKey)) {
+              const slot = dunKey || revKey;
+              if (!appData.systemSettings.towerQuestions) appData.systemSettings.towerQuestions = {};
+              const cp = clonePayload();
+              appData.systemSettings.towerQuestions[slot] = cp;
+              updates['systemSettings/towerQuestions/' + slot] = cp;
+            }
+            if (targets.duel && (dunKey || revKey)) {
+              const slot = dunKey || revKey;
+              if (!appData.systemSettings.duelQuestions) appData.systemSettings.duelQuestions = {};
+              const cp = clonePayload();
+              appData.systemSettings.duelQuestions[slot] = cp;
+              updates['systemSettings/duelQuestions/' + slot] = cp;
+            }
+          };
+
+          targetClasses.forEach(applyClassCloudBanks);
+
+          // If ALL classes selected, also populate shared 'ALL' slot for Tower & Duel
+          if (curCls === 'ALL') {
+            if (targets.tower) {
+              if (!appData.systemSettings.towerQuestions) appData.systemSettings.towerQuestions = {};
+              const cp = clonePayload();
+              appData.systemSettings.towerQuestions['ALL'] = cp;
+              updates['systemSettings/towerQuestions/ALL'] = cp;
+            }
+            if (targets.duel) {
+              if (!appData.systemSettings.duelQuestions) appData.systemSettings.duelQuestions = {};
+              const cp = clonePayload();
+              appData.systemSettings.duelQuestions['ALL'] = cp;
+              updates['systemSettings/duelQuestions/ALL'] = cp;
+            }
+          }
+
+          // Local in-session banks: Pop-up Quiz & World Raid / Speed Dash
+          if (targets.popup) {
+            importedQuizBank = questions.map(q => Object.assign({}, q));
+            if (typeof populateQuizBankDropdown === 'function') populateQuizBankDropdown();
+          }
+          if (targets.raid) {
+            worldRaidQuestions = questions.map(q => {
+              const fill = String(q.type || '').toUpperCase() === 'FILL';
+              const opts = fill ? [] : [q.correct].concat(q.wrongs || []).filter(Boolean).sort(() => Math.random() - 0.5);
+              const item = {
+                question: q.question,
+                answer: q.correct,
+                options: opts,
+                type: fill ? 'FILL' : 'MCQ',
+                explanation: q.explanation || ''
+              };
+              if (q.image) item.image = q.image;
+              return item;
+            });
+            const wrStatus = document.getElementById('worldRaidBankStatus');
+            if (wrStatus) wrStatus.textContent = '已載入 ' + worldRaidQuestions.length + ' 題 / ' + worldRaidQuestions.length + ' questions';
+            if (typeof paintTeacherSpeedDash === 'function') paintTeacherSpeedDash();
+          }
+
+          const hasCloudUpdates = Object.keys(updates).length > 0;
+          const writePromise = (dbRootRef && hasCloudUpdates) ? dbRootRef.update(updates) : Promise.resolve();
+          writePromise.then(() => {
+            if (typeof updateReviveQuizTeacherPanel === 'function') updateReviveQuizTeacherPanel();
+            if (typeof updateDailyTrialTeacherPanel === 'function') updateDailyTrialTeacherPanel();
+            if (typeof updateDungeonTeacherPanel === 'function') updateDungeonTeacherPanel();
+            if (typeof updateArcadeBanksTeacherPanel === 'function') updateArcadeBanksTeacherPanel();
+            const statusEl = document.getElementById('allBanksSyncStatus');
+            if (statusEl) {
+              statusEl.textContent = `✅ 已一鍵更新 ${scopeLabel}（${questions.length} 題）：${pickedNames.join('、')} / Synced ${questions.length} Qs!`;
+              statusEl.className = 'text-[11px] font-mono font-bold text-emerald-300';
+            }
+            showToast('🚀 一鍵全題庫更新完成！ / All Banks Synced!', `已同步 ${questions.length} 題至：${pickedNames.join('、')}！`, 'evolution');
+          }).catch(err => {
+            alert('一鍵更新儲存失敗 / Could not save banks: ' + (err && err.message ? err.message : err));
+          });
+        } catch (err) {
+          alert('Excel 讀取失敗 / Could not read Excel: ' + (err && err.message ? err.message : err));
+        }
+      };
+      reader.readAsArrayBuffer(file);
     }
 
     function arcadeShuffledOptions(q) {
@@ -18778,16 +19229,18 @@ function logout() {
       const gymDone = st.gymClearedDay === day;
       const gymLead = dailyGymLeaderOf(day);
       const liveDash = typeof studentSpeedDash === 'function' ? studentSpeedDash() : null;
+      const towerQCount = studentTowerQuestionPool(st).length;
+      const duelQCount = studentDuelQuestionPool(st).length;
 
       grid.innerHTML = `
         <button type="button" onclick="openSurvivalTowerModal()" class="text-left rounded-2xl border-2 border-amber-500/60 bg-gradient-to-br from-amber-950/60 to-slate-950 hover:border-amber-300 p-3 space-y-1.5 cursor-pointer transition active:scale-[0.98]">
-          <div class="flex items-center justify-between"><span class="text-lg">⚡</span><span class="px-2 py-0.5 rounded-full bg-amber-950 border border-amber-400/70 text-[9px] font-mono font-black text-amber-200">本週最高 F${bestF}</span></div>
+          <div class="flex items-center justify-between"><span class="text-lg">⚡</span><span class="px-2 py-0.5 rounded-full bg-amber-950 border border-amber-400/70 text-[9px] font-mono font-black text-amber-200">${towerQCount > 0 ? ('本週最高 F' + bestF + ' · ' + towerQCount + '題') : '待老師上載題庫'}</span></div>
           <div class="text-xs font-black text-amber-200">無盡試煉之塔<br><span class="text-[10px] font-bold text-slate-300">Endless Survival Tower</span></div>
           <p class="text-[10px] text-slate-400 leading-snug">3 愛心答題爬塔衝班榜！今日有獎場次 ${Math.min(3, towerRuns)}/3 / 3 hearts solo climb!</p>
         </button>
 
         <button type="button" onclick="openSpeedDuelModal()" class="text-left rounded-2xl border-2 border-rose-500/60 bg-gradient-to-br from-rose-950/60 to-slate-950 hover:border-rose-300 p-3 space-y-1.5 cursor-pointer transition active:scale-[0.98]">
-          <div class="flex items-center justify-between"><span class="text-lg">⚔️</span><span class="px-2 py-0.5 rounded-full bg-rose-950 border border-rose-400/70 text-[9px] font-mono font-black text-rose-200">勝場 Wins ${st.duelWins || 0}</span></div>
+          <div class="flex items-center justify-between"><span class="text-lg">⚔️</span><span class="px-2 py-0.5 rounded-full bg-rose-950 border border-rose-400/70 text-[9px] font-mono font-black text-rose-200">${duelQCount > 0 ? ('勝場 ' + (st.duelWins || 0) + ' · ' + duelQCount + '題') : '待老師上載題庫'}</span></div>
           <div class="text-xs font-black text-rose-200">1v1 知識決鬥場<br><span class="text-[10px] font-bold text-slate-300">Live 1v1 Speed Duel</span></div>
           <p class="text-[10px] text-slate-400 leading-snug">4 位房號雙人 5 題同步對決！不扣教室 HP / 5-Q real-time PK, 0 HP lost!</p>
         </button>
@@ -18833,12 +19286,17 @@ function logout() {
       if (!st || st.isFainted || Number(st.hp) <= 0 || isStudentBanned(st)) {
         return showToast('無法進入 / Unavailable', '復活並解除鎖定後才能挑戰試煉之塔！ / Revive first to enter Survival Tower!', 'damage');
       }
-      towerState = { phase: 'lobby', floor: 1, hearts: 3, bossHits: 0, pool: studentArcadeQuestionPool(st), q: null, opts: [], secLeft: 20, feedback: '' };
+      towerState = { phase: 'lobby', floor: 1, hearts: 3, bossHits: 0, pool: studentTowerQuestionPool(st), q: null, opts: [], secLeft: 20, feedback: '' };
       paintSurvivalTower();
     }
 
     function startSurvivalTowerRun() {
       if (!towerState) return;
+      const st = appData.students && appData.students[currentUser.id];
+      towerState.pool = studentTowerQuestionPool(st);
+      if (!towerState.pool.length) {
+        return showToast('尚未上載題庫 / No Questions Yet', '老師尚未為本班上載「無盡試煉之塔」題庫！ / Your teacher has not uploaded Tower questions yet.', 'info');
+      }
       towerState.phase = 'play';
       towerState.floor = 1;
       towerState.hearts = 3;
@@ -18943,13 +19401,15 @@ function logout() {
 
       let body = '';
       if (towerState.phase === 'lobby') {
+        const hasQ = towerState.pool && towerState.pool.length > 0;
         body = `<div class="rounded-2xl border border-amber-400/50 bg-amber-950/30 p-3 text-xs text-amber-100 space-y-1">
           <div class="font-black text-amber-300">❓ 玩法說明 / How to Play</div>
           <p>• 免消耗迷宮券！共有 <b>❤️❤️❤️ 3 顆愛心</b>，每答對 1 題擊倒怪物前進 1 層；每 5 層出現守門 Boss 需連對 2 題！</p>
           <p class="text-slate-300">• No tickets needed! Climb floors with 3 hearts; Boss every 5th floor needs 2 hits. First 3 runs/day grant Coins, Bond XP & Crystals!</p>
+          <div class="pt-1 text-[11px] font-mono ${hasQ ? 'text-emerald-300' : 'text-rose-300'}">${hasQ ? `📚 已載入老師題庫：${towerState.pool.length} 題 / Teacher Bank: ${towerState.pool.length} questions` : '⚠️ 老師尚未為本班上載「無盡試煉之塔」題庫！ / Teacher has not uploaded Tower questions for your class yet.'}</div>
         </div>
         <div class="rounded-2xl bg-slate-950 border border-slate-800 p-3 space-y-1"><div class="text-xs font-black text-cyan-300">🏆 本週全班爬塔榜 / Weekly Class Tower Top 5</div>${boardHtml}</div>
-        <button type="button" onclick="startSurvivalTowerRun()" class="w-full py-3 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-black text-sm cursor-pointer">⚡ 開始挑戰第 1 層 / Start Floor 1!</button>`;
+        <button type="button" onclick="startSurvivalTowerRun()" ${hasQ ? '' : 'disabled'} class="w-full py-3 rounded-2xl ${hasQ ? 'bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 cursor-pointer' : 'bg-slate-800 text-slate-500 cursor-not-allowed'} font-black text-sm">${hasQ ? '⚡ 開始挑戰第 1 層 / Start Floor 1!' : '⏳ 等待老師上載題庫 / Waiting for Teacher Bank'}</button>`;
       } else if (towerState.phase === 'play') {
         const foe = TOWER_FOES[Math.min(TOWER_FOES.length - 1, Math.floor((towerState.floor - 1) / 3))];
         const isBoss = towerState.floor % 5 === 0;
@@ -18966,6 +19426,7 @@ function logout() {
           <img src="${foe.img}" class="w-16 h-16 object-contain shrink-0">
           <div class="min-w-0 flex-1">
             <div class="text-xs font-black text-rose-300">${escapeHtml(foe.name)}</div>
+            ${towerState.q.image ? `<img src="${escapeHtml(towerState.q.image)}" class="max-h-36 rounded-xl border border-slate-700 my-1.5 object-contain">` : ''}
             <div class="text-sm font-black text-white math-expr mt-1">${renderMathHtml(towerState.q.question)}</div>
           </div>
         </div>
@@ -19010,11 +19471,21 @@ function logout() {
     async function createSpeedDuelRoom() {
       const st = appData.students && appData.students[currentUser.id];
       if (!st || !dbRootRef) return;
-      const pool = studentArcadeQuestionPool(st);
+      const pool = studentDuelQuestionPool(st);
+      if (!pool.length) {
+        return showToast('尚未上載題庫 / No Questions Yet', '老師尚未為本班上載「1v1 知識決鬥場」題庫！ / Your teacher has not uploaded 1v1 Speed Duel questions yet.', 'info');
+      }
+      const shuffled = pool.slice().sort(() => Math.random() - 0.5);
       const picked = [];
       for (let i = 0; i < 5; i++) {
-        const q = pool[Math.floor(Math.random() * pool.length)];
-        picked.push({ question: q.question, correct: q.correct, options: arcadeShuffledOptions(q), type: q.type || 'MCQ' });
+        const q = shuffled[i % shuffled.length];
+        picked.push({
+          question: q.question,
+          correct: q.correct,
+          options: String(q.type || '').toUpperCase() === 'FILL' ? [] : arcadeShuffledOptions(q),
+          type: q.type || 'MCQ',
+          image: q.image || ''
+        });
       }
       const code = String(Math.floor(7000 + Math.random() * 2999));
       const digi = DIGIMON_DB[st.currentDigiId] || DIGIMON_DB.agumon;
@@ -19134,12 +19605,14 @@ function logout() {
       const st = appData.students && appData.students[currentUser.id];
       let body = '';
       if (!duelRoomData) {
+        const duelCount = studentDuelQuestionPool(st).length;
         body = `<div class="rounded-2xl border border-rose-400/50 bg-rose-950/30 p-3 text-xs text-rose-100 space-y-1">
           <div class="font-black text-rose-300">❓ 玩法說明 / How to Play</div>
           <p>• 公平 5 題同步知識決鬥！開房把 4 位房號給同學，雙方同時看同一題，越快答對越先打中對手！</p>
           <p class="text-slate-300">• Fair 5-question live quiz duel! Zero classroom HP lost. Winner gets +1 Duel Win, +20 Coins & +25 Bond XP (both earn Bond XP)!</p>
+          <div class="pt-1 text-[11px] font-mono ${duelCount > 0 ? 'text-emerald-300' : 'text-amber-300'}">${duelCount > 0 ? `📚 已載入老師決鬥題庫：${duelCount} 題 / Teacher Duel Bank: ${duelCount} questions` : '⚠️ 老師尚未為本班上載「1v1 知識決鬥場」題庫（仍可輸入房號加入其他已開房同學）。 / No teacher Duel questions uploaded yet.'}</div>
         </div>
-        <button type="button" onclick="createSpeedDuelRoom()" class="w-full py-3 rounded-2xl bg-gradient-to-r from-rose-600 to-orange-500 text-white font-black text-sm cursor-pointer">⚔️ 建立 1v1 決鬥房 / Create Duel Room</button>
+        <button type="button" onclick="createSpeedDuelRoom()" ${duelCount > 0 ? '' : 'disabled'} class="w-full py-3 rounded-2xl ${duelCount > 0 ? 'bg-gradient-to-r from-rose-600 to-orange-500 text-white cursor-pointer' : 'bg-slate-800 text-slate-500 cursor-not-allowed'} font-black text-sm">${duelCount > 0 ? '⚔️ 建立 1v1 決鬥房 / Create Duel Room' : '⏳ 等待老師上載題庫 / Waiting for Teacher Bank'}</button>
         <div class="flex gap-2">
           <input id="duelJoinCodeInput" inputmode="numeric" maxlength="4" placeholder="輸入 4 位決鬥房號 / 4-digit code" class="flex-1 min-h-12 rounded-xl bg-slate-950 border border-slate-700 px-3 text-white font-mono">
           <button type="button" onclick="joinSpeedDuelRoom()" class="px-5 rounded-xl bg-emerald-600 text-white font-black text-sm cursor-pointer">加入 / Join</button>
@@ -19161,10 +19634,14 @@ function logout() {
           <div class="rounded-2xl bg-slate-950 border border-cyan-500/60 p-2.5 text-center"><img src="${p1.img}" class="w-12 h-12 mx-auto object-contain"><div class="text-xs font-black text-white truncate">${escapeHtml(p1.name)}</div><div class="text-[11px] font-mono text-emerald-300">HP ${p1.hp}/100</div></div>
           <div class="rounded-2xl bg-slate-950 border border-rose-500/60 p-2.5 text-center"><img src="${p2.img}" class="w-12 h-12 mx-auto object-contain"><div class="text-xs font-black text-white truncate">${escapeHtml(p2.name)}</div><div class="text-[11px] font-mono text-rose-300">HP ${p2.hp}/100</div></div>
         </div>`;
+        const isDuelFill = q && String(q.type || '').toUpperCase() === 'FILL';
+        const duelInputHtml = isDuelFill
+          ? `<form class="flex gap-2" onsubmit="event.preventDefault();submitSpeedDuelAnswer(document.getElementById('duelFillInput').value)"><input id="duelFillInput" class="flex-1 min-h-12 rounded-xl bg-slate-950 border border-amber-400 px-3 text-white" placeholder="輸入答案 / Type answer..." autocomplete="off"><button type="submit" class="px-4 rounded-xl bg-amber-400 text-slate-950 font-black">送出 / Go</button></form>`
+          : `<div class="grid grid-cols-1 gap-2">${(q && q.options ? q.options : []).map(o => `<button type="button" onclick="submitSpeedDuelAnswer(this.dataset.ans)" data-ans="${escapeHtml(o)}" class="min-h-12 py-2 px-3 rounded-xl bg-slate-950 border border-amber-400/70 hover:bg-slate-800 text-left font-bold text-white quiz-answer-copy math-expr cursor-pointer">${renderMathHtml(o)}</button>`).join('')}</div>`;
         const qHtml = myAns
           ? `<div class="rounded-2xl bg-cyan-950/60 border border-cyan-400 p-4 text-center text-sm font-black text-cyan-200">${myAns.right ? '✅ 你答對了！等待對手作答… / Correct! Waiting for opponent…' : '❌ 答錯了！等待對手作答… / Wrong! Waiting for opponent…'}</div>`
-          : `<div class="rounded-2xl bg-slate-950 border border-slate-700 p-3 text-sm font-black text-white math-expr">Q${rIdx + 1}/5 · ${renderMathHtml(q ? q.question : '')}</div>
-             <div class="grid grid-cols-1 gap-2">${(q && q.options ? q.options : []).map(o => `<button type="button" onclick="submitSpeedDuelAnswer(this.dataset.ans)" data-ans="${escapeHtml(o)}" class="min-h-12 py-2 px-3 rounded-xl bg-slate-950 border border-amber-400/70 hover:bg-slate-800 text-left font-bold text-white quiz-answer-copy math-expr cursor-pointer">${renderMathHtml(o)}</button>`).join('')}</div>`;
+          : `<div class="rounded-2xl bg-slate-950 border border-slate-700 p-3 text-sm font-black text-white math-expr space-y-2">${q && q.image ? `<img src="${escapeHtml(q.image)}" class="max-h-36 mx-auto rounded-xl border border-slate-700 object-contain">` : ''}<div>Q${rIdx + 1}/5 · ${renderMathHtml(q ? q.question : '')}</div></div>
+             ${duelInputHtml}`;
         body = hud + qHtml;
       } else {
         const won = duelRoomData.winnerId === st.id;
@@ -21172,6 +21649,7 @@ else if (mode === 'pvp') {
       updateReviveQuizTeacherPanel();
       updateDailyTrialTeacherPanel();
       if (typeof updateDungeonTeacherPanel === 'function') updateDungeonTeacherPanel();
+      if (typeof updateArcadeBanksTeacherPanel === 'function') updateArcadeBanksTeacherPanel();
 
       populateQuizLaneClasses();
       fillShareClassSelect();
@@ -21204,6 +21682,7 @@ else if (mode === 'pvp') {
       updateReviveQuizTeacherPanel();
       updateDailyTrialTeacherPanel();
       if (typeof updateDungeonTeacherPanel === 'function') updateDungeonTeacherPanel();
+      if (typeof updateArcadeBanksTeacherPanel === 'function') updateArcadeBanksTeacherPanel();
 
       const lane = document.getElementById('quizLaneClass');
       if (lane && val && val !== 'ALL' && Array.from(lane.options).some(option => option.value === val)) lane.value = val;
@@ -26865,7 +27344,10 @@ function teacherToggleClassSpy(studentId, event) {
         popup: { file: 'PopUp_Quiz_Template', sheet: '搶答題庫 Quiz', tip: 'Pop-up Quiz 搶答管理中心' },
         revive: { file: 'ReviveQuiz_Template', sheet: '復活題庫 Revive', tip: '自動復活答題題庫' },
         trial: { file: 'DailyTrial_Template', sheet: '每日試煉 Trial', tip: '馴獸師每日試煉題庫' },
-        dungeon: { file: 'DungeonShrine_Template', sheet: '迷宮石碑 Shrine', tip: '數碼迷宮石碑題庫' }
+        dungeon: { file: 'DungeonShrine_Template', sheet: '迷宮石碑 Shrine', tip: '數碼迷宮石碑題庫' },
+        tower: { file: 'SurvivalTower_Template', sheet: '無盡之塔 Tower', tip: '無盡試煉之塔題庫' },
+        duel: { file: 'SpeedDuel_1v1_Template', sheet: '1v1決鬥 Duel', tip: '1v1 知識決鬥場題庫' },
+        all: { file: 'All_QuestionBanks_Template', sheet: '全題庫通用 All', tip: '一鍵同步更新全題庫（復活/試煉/迷宮/之塔/1v1/搶答/首領）' }
       }[bankKind] || { file: 'PopUp_Quiz_Template', sheet: '搶答題庫 Quiz', tip: 'Pop-up Quiz 搶答管理中心' };
       const quizRows = [
         [
