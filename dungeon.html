@@ -15,12 +15,12 @@
         var gate = raw ? JSON.parse(raw) : null;
         var fresh = gate && gate.role === 'student' && gate.id && gate.issuedAt && (Date.now() - Number(gate.issuedAt)) < 18 * 60 * 60 * 1000;
         if (!fresh) {
-          location.replace('index.html?v=2.8.0&_r=' + Date.now());
+          location.replace('index.html?v=2.9.0&_r=' + Date.now());
           return;
         }
         window.__DUNGEON_GATE = gate;
       } catch (err) {
-        location.replace('index.html?v=2.8.0&_r=' + Date.now());
+        location.replace('index.html?v=2.9.0&_r=' + Date.now());
       }
     })();
   </script>
@@ -1207,6 +1207,13 @@
       room.floatSeq = (room.floatSeq || 0) + 1;
       room.lastFloats = bucket.slice();
     }
+    function bondLvOf(student) {
+      const xp = Math.max(0, Math.floor(Number(student && student.bondXp) || 0));
+      const th = [0, 60, 140, 240, 380, 560, 780, 1050, 1400, 1850];
+      let lv = 1;
+      for (let i = th.length - 1; i >= 0; i--) { if (xp >= th[i]) { lv = i + 1; break; } }
+      return lv;
+    }
     function damageMember(member, amount) {
       let dealt = Math.max(0, Math.round(amount));
       if (dealt > 0 && member.shieldHits > 0) {
@@ -1220,6 +1227,13 @@
         member.hp = Math.max(1, Math.round((member.maxHp || 100) * 0.08 * undyingLv));
         member.fainted = false;
         member._undyingJustTriggered = true;
+        return dealt;
+      }
+      if (member.hp <= 0 && (Number(member.bondLv) || 0) >= 5 && !member.bondMiracleUsed) {
+        member.bondMiracleUsed = true;
+        member.hp = Math.max(1, Math.round((member.maxHp || 100) * 0.2));
+        member.fainted = false;
+        member._bondMiracleJustTriggered = true;
         return dealt;
       }
       member.fainted = member.hp <= 0;
@@ -1710,6 +1724,11 @@
             floats.push({ text: '🛡️ 不屈意志！殘血復活！ / UNDYING!', who: member.id, cls: 'is-burst' });
             pushFeed(room, '🛡️ ' + member.name + ' 觸發【不屈意志】天賦，抵擋致命一擊保留生命！');
           }
+          if (member._bondMiracleJustTriggered) {
+            delete member._bondMiracleJustTriggered;
+            floats.push({ text: '💖 羈絆奇蹟！為了主人絕不倒下！ / BOND MIRACLE!', who: member.id, cls: 'is-burst' });
+            pushFeed(room, '💖 ' + member.name + ' 觸發【羈絆奇蹟】(Lv.' + (member.bondLv || 5) + ')！搭檔以 20% HP 奇蹟生還！ / Bond Miracle!');
+          }
           if (member.hp > 0 && !member.fainted && !guarded && intent) {
             if (intent.kind === 'dot') {
               if (!member.statuses) member.statuses = { poison: 0, burn: 0 };
@@ -1910,6 +1929,7 @@
       const talents = (student && student.dungeonTalents && typeof student.dungeonTalents === 'object') ? clone(student.dungeonTalents) : {};
       const eqChips = Array.isArray(student && student.equippedChips) ? student.equippedChips : (student && student.equippedChips ? Object.values(student.equippedChips) : []);
       const partnerCat = (student && student.partnerDigiId) ? catalogDigi(student.partnerDigiId) : null;
+      const bondLv = bondLvOf(student);
       const gearBonus = {
         stars: Math.max(0, Math.min(5, Math.floor(Number(student && student.limitBreakStars) || 0))),
         chipAtk: eqChips.includes('chip_atk'),
@@ -1946,7 +1966,9 @@
         acted: false,
         atkBuffTurns: 0,
         bits: talentLvOf({ talents: talents }, 'bit_pouch') * 15,
-        shieldHits: gearBonus.chipShield ? 1 : 0,
+        shieldHits: (gearBonus.chipShield ? 1 : 0) + (bondLv >= 8 ? 1 : 0),
+        bondLv: bondLv,
+        bondMiracleUsed: false,
         talents: talents,
         undyingUsed: false,
         gearBonus: gearBonus,
@@ -3437,7 +3459,7 @@
         render();
         return;
       }
-      location.replace('index.html?v=2.8.0&_r=' + Date.now());
+      location.replace('index.html?v=2.9.0&_r=' + Date.now());
     }
     function rememberDungeonDefeat(killer) {
       try {
@@ -3967,10 +3989,12 @@
       const eqChips = Array.isArray(meStudent.equippedChips) ? meStudent.equippedChips : (meStudent.equippedChips ? Object.values(meStudent.equippedChips) : []);
       const partnerCat = meStudent.partnerDigiId ? catalogDigi(meStudent.partnerDigiId) : null;
       const stars = Math.max(0, Math.min(5, Math.floor(Number(meStudent.limitBreakStars) || 0)));
+      const bondLv = bondLvOf(meStudent);
       const gearNotes = [];
-      if (stars > 0) gearNotes.push('⭐ 界限突破 ★' + stars + ' (+' + (stars * 3) + '% 全屬性)');
-      if (eqChips.length) gearNotes.push('🧩 教室晶片 ×' + eqChips.length + ' 生效中');
-      if (partnerCat) gearNotes.push('🤝 援護夥伴：' + partnerCat.name + ' (' + (partnerCat.type || 'Free') + ' 光環)');
+      if (bondLv >= 5) gearNotes.push('💖 羈絆 Lv.' + bondLv + (bondLv >= 8 ? ' (瀕死生還＋開場護盾 / Miracle + Shield)' : ' (瀕死奇蹟生還 / Bond Miracle)'));
+      if (stars > 0) gearNotes.push('⭐ 界限突破 ★' + stars + ' (+' + (stars * 3) + '% 全屬性 / All Stats)');
+      if (eqChips.length) gearNotes.push('🧩 教室晶片 ×' + eqChips.length + ' 生效中 / Chips Active');
+      if (partnerCat) gearNotes.push('🤝 援護夥伴 / Partner: ' + partnerCat.name + ' (' + (partnerCat.type || 'Free') + ')');
       const gearLine = gearNotes.length ? '<div class="rounded-xl bg-indigo-950/70 border border-indigo-400/50 px-3 py-1.5 text-[11px] font-bold text-indigo-100 flex flex-wrap gap-2">' + gearNotes.map(n => '<span>' + esc(n) + '</span>').join('') + '</div>' : '';
       const rows = DUNGEON_TALENTS.map(t => {
         const lv = talentLvOf(meStudent, t.id);
@@ -4027,7 +4051,8 @@
         return '<section class="space-y-4">' +
           '<div class="rounded-3xl border border-violet-500/40 bg-slate-900 p-4 space-y-2">' +
           '<h1 class="text-lg font-black text-cyan-200">數碼區域進程 / Digital Sector</h1>' +
-          '<p class="text-sm text-slate-300">共 20 層，每層 3 個房間。內建<b>一秒看懂戰術教練</b>、<b>⚡ 節奏精準打擊條</b>、<b>樓層戰場異象</b>、<b>💎 黃金鼻涕獸亂入</b>與<b>🔮 永久天賦樹</b>！</p>' +
+          '<p class="text-sm text-slate-300">共 20 層，每層 3 個房間。內建<b>一秒看懂戰術教練</b>、<b>⚡ 節奏精準打擊條</b>、<b>樓層戰場異象</b>、<b>💎 黃金鼻涕獸亂入</b>與<b>🔮 永久天賦樹</b>！<br><span class="text-xs text-slate-400">20 floors × 3 rooms with Tactical Coach, Timing Strike Bar, Floor Anomalies, Golden Numemon &amp; Permanent Talent Tree!</span></p>' +
+          '<details class="rounded-2xl border border-cyan-500/40 bg-slate-950/80 px-3 py-2 text-xs text-slate-200"><summary class="cursor-pointer font-black text-cyan-300">❓ 迷宮玩法與羈絆加成說明 / How to Play &amp; Bond Perks</summary><div class="mt-1.5 space-y-1 text-[11px] text-slate-300 leading-relaxed"><div>• <b>探索與答題 / Explore &amp; Quiz</b>：每回合依敵人意圖選擇攻擊、防禦反擊或答題補血／破盾；高連擊可觸發必殺技！</div><div>• <b>💖 羈絆系統聯動 / Bond Synergy</b>：教室羈絆達 <b>Lv.5+</b> 每場自動觸發 1 次【羈絆奇蹟】殘血 20% 生還；<b>Lv.8+</b> 開場多 1 層免費護盾！</div><div>• <b>🔮 永久天賦 / Permanent Talents</b>：每次探索不論勝負都會獲得迷宮結晶，可在下方永久升級血量、傷害、火把與不屈意志。</div></div></details>' +
           '<p id="ticketCount" class="text-sm font-mono text-cyan-200">迷宮券 / Dungeon Tickets: ' + mine + '</p>' +
           '</div>' +
           difficultyPickerHtml(selectedDifficulty, true, false) +
@@ -5336,7 +5361,7 @@
         sessionStorage.removeItem('DIGIMON_DUNGEON_ROOM_V1');
         sessionStorage.removeItem('DIGIMON_DUNGEON_JOIN_V1');
       } catch (err) {}
-      location.replace('index.html?v=2.8.0&_r=' + Date.now());
+      location.replace('index.html?v=2.9.0&_r=' + Date.now());
     }
 
     async function onAppClick(event) {
@@ -5652,7 +5677,7 @@
           sessionStorage.removeItem('DIGIMON_DUNGEON_ROOM_V1');
           sessionStorage.removeItem('DIGIMON_DUNGEON_DEFEAT_V1');
         } catch (err) {}
-        location.replace('index.html?v=2.8.0&_r=' + Date.now());
+        location.replace('index.html?v=2.9.0&_r=' + Date.now());
       });
       let bannedClasses = {};
       db.child('systemSettings/bannedClasses').on('value', snap => {

@@ -372,6 +372,8 @@
     body.student-class-locked #modalExamStudent,
     body.student-class-locked #modalDailyTrial,
     body.student-class-locked #modalReviveQuiz,
+    body.student-class-locked #modalArcadeGeneric,
+    body.student-class-locked #modalSpeedDash,
     body.student-class-locked #modalWorldRaid,
     body.student-class-locked #modalCounterAttack,
     body.student-class-locked #modalPvpTargetPicker,
@@ -766,6 +768,7 @@
     .digi-star-aura-1, .digi-star-aura-2 { box-shadow: 0 0 24px rgba(250, 204, 21, 0.35), inset 0 0 20px rgba(250, 204, 21, 0.15); border-radius: 9999px; }
     .digi-star-aura-3, .digi-star-aura-4 { box-shadow: 0 0 36px rgba(245, 158, 11, 0.55), 0 0 60px rgba(168, 85, 247, 0.35), inset 0 0 24px rgba(250, 204, 21, 0.25); border-radius: 9999px; }
     .digi-star-aura-5 { box-shadow: 0 0 46px rgba(250, 204, 21, 0.8), 0 0 80px rgba(236, 72, 153, 0.5), inset 0 0 32px rgba(254, 240, 138, 0.35); border-radius: 9999px; }
+    .digi-bond-aura-10 { box-shadow: 0 0 38px rgba(244, 114, 182, 0.78), 0 0 70px rgba(251, 191, 36, 0.45), inset 0 0 26px rgba(244, 114, 182, 0.3); border-radius: 9999px; }
     .digi-tactile-btn {
       position: relative;
       overflow: hidden;
@@ -1589,13 +1592,31 @@
               <span id="stTypeTag" class="text-[10px] px-2.5 py-0.5 rounded-full bg-slate-900/90 text-slate-200 border border-slate-600 font-mono">Free</span>
             </h2>
             <p id="stDigiTitle" class="text-xs text-slate-300/80 mt-0.5 text-center">A mysterious egg full of potential</p>
-            <!-- 💖 夥伴今日羈絆條 (Tamagotchi Bond Meter) -->
-            <div id="stBondMeter" class="mt-2 flex items-center gap-2 px-3 py-1 rounded-full bg-slate-950/75 border border-pink-500/40 text-[10px] shadow">
-              <span class="text-pink-300 font-black">💖 羈絆 Bond</span>
-              <div class="w-20 bg-slate-900 rounded-full h-1.5 border border-pink-500/30 overflow-hidden">
-                <div id="stBondBar" class="bg-gradient-to-r from-pink-500 via-rose-400 to-amber-300 h-full rounded-full transition-all duration-300" style="width: 15%"></div>
+            <!-- 💖 B1-B5 雲端羈絆育成系統 2.0 (Cloud Bond System 2.0) -->
+            <div class="mt-2.5 w-full max-w-md space-y-2">
+              <div id="stBondMeter" class="flex flex-wrap items-center justify-between gap-2 px-3 py-1.5 rounded-2xl bg-slate-950/85 border border-pink-500/50 text-[10px] shadow">
+                <span class="text-pink-300 font-black">💖 雲端羈絆 / Cloud Bond</span>
+                <div class="flex-1 min-w-[80px] bg-slate-900 rounded-full h-2 border border-pink-500/30 overflow-hidden">
+                  <div id="stBondBar" class="bg-gradient-to-r from-pink-500 via-rose-400 to-amber-300 h-full rounded-full transition-all duration-300" style="width: 15%"></div>
+                </div>
+                <span id="stBondLabel" class="font-mono font-bold text-pink-200">Lv.1 初遇 / New</span>
+                <button type="button" onclick="toggleStudentSectionGuide('stBondGuideBox')" class="px-1.5 py-0.5 rounded-lg bg-pink-950/90 border border-pink-400/60 text-pink-200 text-[9px] font-black cursor-pointer hover:bg-pink-900">❓ 說明 / Info</button>
               </div>
-              <span id="stBondLabel" class="font-mono font-bold text-pink-200">初遇 New</span>
+              <div id="stBondGuideBox" class="hidden rounded-2xl border border-pink-400/50 bg-slate-950/95 p-3 text-[11px] text-slate-200 space-y-1 text-left leading-relaxed">
+                <div class="font-black text-pink-300">💖 羈絆系統 2.0 說明 / Bond System 2.0 Guide</div>
+                <p>• <b>雲端永久等級 (Lv.1→10)</b>：跨 iPad／手機永久保存！Lv.4 每日試煉額外 +5 金幣、Lv.6 戰鬥 12% 觸發羈絆暴擊 ×1.3、Lv.8 迷宮開局自帶護盾、Lv.5+ 危機觸發【💖 羈絆奇蹟】免死保命、Lv.10 解鎖粉金愛心氣場與稱號！<br><span class="text-slate-400">Permanent cloud Lv.1–10! Lv.4: +5 Coins on Daily Trial · Lv.5+: Bond Miracle survival in Dungeon · Lv.6: 12% Bond Crit ×1.3 · Lv.8: Free Dungeon start shield · Lv.10: Pink-Gold Aura & Title!</span></p>
+                <p>• <b>電子雞互動照護 / Tamagotchi Care</b>：每日免費餵食、特訓、清潔安撫（提升絕佳心情全攻 +5%）或贈送遠征／道館取得的羈絆禮物！</p>
+                <p>• <b>雙獸宿命羈絆 / Destiny Bond</b>：裝備特定搭檔或同屬性究極援護夥伴時，激活 +8% 宿命連線加成！</p>
+              </div>
+              <div id="stDestinyBondBadge" class="hidden rounded-xl border border-fuchsia-400/70 bg-gradient-to-r from-pink-950/80 via-purple-950/80 to-amber-950/70 px-3 py-1 text-[10px] font-black text-amber-200 text-center shadow"></div>
+              <div id="stBondCareRow" class="grid grid-cols-5 gap-1">
+                <button type="button" onclick="doBondCare('feed')" class="py-1.5 px-1 rounded-xl bg-amber-950/80 hover:bg-amber-900 border border-amber-500/50 text-amber-100 text-[10px] font-black flex flex-col items-center leading-tight cursor-pointer active:scale-95"><span>🍖 餵食</span><span class="text-[8px] opacity-80">Feed</span></button>
+                <button type="button" onclick="doBondCare('train')" class="py-1.5 px-1 rounded-xl bg-cyan-950/80 hover:bg-cyan-900 border border-cyan-500/50 text-cyan-100 text-[10px] font-black flex flex-col items-center leading-tight cursor-pointer active:scale-95"><span>🏋️ 特訓</span><span class="text-[8px] opacity-80">Train</span></button>
+                <button type="button" onclick="doBondCare('soothe')" class="py-1.5 px-1 rounded-xl bg-emerald-950/80 hover:bg-emerald-900 border border-emerald-500/50 text-emerald-100 text-[10px] font-black flex flex-col items-center leading-tight cursor-pointer active:scale-95"><span>🫧 安撫</span><span class="text-[8px] opacity-80">Soothe</span></button>
+                <button type="button" onclick="doBondCare('gift')" class="py-1.5 px-1 rounded-xl bg-pink-950/80 hover:bg-pink-900 border border-pink-500/50 text-pink-100 text-[10px] font-black flex flex-col items-center leading-tight cursor-pointer active:scale-95"><span>🎁 送禮</span><span id="stBondGiftCount" class="text-[8px] text-amber-300 font-mono">0</span></button>
+                <button type="button" onclick="openBondDiaryModal()" class="py-1.5 px-1 rounded-xl bg-indigo-950/80 hover:bg-indigo-900 border border-indigo-400/50 text-indigo-100 text-[10px] font-black flex flex-col items-center leading-tight cursor-pointer active:scale-95"><span>📖 日記</span><span class="text-[8px] opacity-80">Diary</span></button>
+              </div>
+              <div id="stPartnerWishBar" class="rounded-2xl border border-pink-400/40 bg-pink-950/25 px-3 py-2 text-[11px] flex flex-wrap items-center justify-between gap-2"></div>
             </div>
           </div>
 
@@ -1794,6 +1815,27 @@
       <!-- 🏆 T1. 全班共同目標進度條 (Class Milestone Goal Bar) -->
       <div id="stClassMilestoneCard" class="hidden"></div>
 
+      <!-- 🕹️ M1, M2, M4, M5 數碼遊樂場與挑戰中心 (Bilingual Arcade & Play Modes Hub) -->
+      <div id="stArcadeHubCard" class="bg-gradient-to-br from-slate-900 via-cyan-950/35 to-indigo-950/50 border border-cyan-500/50 rounded-3xl p-4 shadow-xl space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2.5">
+          <div>
+            <h3 class="text-sm font-black text-cyan-200 flex items-center gap-1.5">
+              <i class="fa-solid fa-gamepad text-amber-300"></i>
+              <span>數碼遊樂場與多元挑戰 / Digital Arcade & Play Modes</span>
+            </h3>
+            <p class="text-[11px] text-slate-400 mt-0.5">無須等待開局！隨時單人爬塔、雙人知識 PK、圖鑑派遣收菜與每日道館挑戰 / Play anytime: Solo Tower, 1v1 Quiz Duel, Idle Expeditions & Daily Gym!</p>
+          </div>
+          <button type="button" onclick="toggleStudentSectionGuide('stArcadeGuideBox')" class="px-2.5 py-1 rounded-xl bg-cyan-950 border border-cyan-400/70 text-cyan-200 text-[11px] font-black cursor-pointer hover:bg-cyan-900">❓ 模式說明 / Modes Guide</button>
+        </div>
+        <div id="stArcadeGuideBox" class="hidden rounded-2xl border border-cyan-400/50 bg-slate-950/90 p-3 text-[11px] text-slate-200 space-y-1.5 leading-relaxed">
+          <p>⚡ <b>無盡試煉之塔 / Survival Tower</b>：3 顆愛心連續答題爬塔，每 5 層挑戰守門 Boss！每日首 3 場送金幣、羈絆與結晶，並記入全班每週爬塔榜！ / Climb floors with 3 hearts & Boss every 5F. First 3 runs/day grant rewards!</p>
+          <p>⚔️ <b>1v1 即時知識決鬥 / 1v1 Speed Duel</b>：與同學輸入 4 位房號同步搶答 5 題！答越快扣對方決鬥血越多，不扣教室 HP！ / Enter a 4-digit code to race 5 synced questions! Zero classroom HP lost!</p>
+          <p>🧭 <b>數碼派遣遠征 / Idle Expedition</b>：派出圖鑑閒置數碼獸探險（2h/4h/8h），時間到回來領取羈絆禮物、結晶、金幣與 EXP！ / Dispatch unlocked Digimon (2h/4h/8h) for Bond Gifts, Crystals, Coins & EXP!</p>
+          <p>🏟️ <b>每日屬性道館 / Daily Attribute Gym</b>：每日輪換 NPC 屬性館主，答對 3 題蓄力配合屬性克制與晶片擊敗館主，贏取道館徽章與羈絆禮物！ / Rotating daily NPC Gym Leader: answer 3 questions to charge up & win a Gym Badge + Bond Gift!</p>
+        </div>
+        <div id="stArcadeModesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5"></div>
+      </div>
+
       <!-- 🎮 E1-E4. 終局養成與每週賽季中心 (Endgame & Weekly Pass Hub) -->
       <div id="stEndgameHubCard" class="bg-slate-900/95 border border-indigo-500/45 rounded-3xl p-4 shadow-xl space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2.5">
@@ -1802,14 +1844,21 @@
               <i class="fa-solid fa-microchip text-cyan-400"></i>
               <span>終局養成與每週賽季中心 / Endgame & Season Hub</span>
             </h3>
-            <p class="text-[11px] text-slate-400 mt-0.5">強化晶片、指派援護夥伴、究極界限突破升星，並衝刺每週 10 級賽季獎勵！</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">強化晶片、指派援護夥伴、究極界限突破升星，並衝刺每週 10 級賽季獎勵！ / Craft Chips, equip Support Partner, Limit Break ★1–5 & claim Weekly Pass!</p>
           </div>
-          <div class="flex flex-wrap gap-1.5 text-[11px] font-black">
-            <button type="button" data-eg-tab="chips" onclick="switchEndgameTab('chips')" class="px-3 py-1.5 rounded-xl bg-cyan-600 text-white cursor-pointer active:scale-95">🧩 晶片插槽</button>
-            <button type="button" data-eg-tab="partner" onclick="switchEndgameTab('partner')" class="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300 hover:text-white cursor-pointer active:scale-95">🤝 援護夥伴</button>
-            <button type="button" data-eg-tab="stars" onclick="switchEndgameTab('stars')" class="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300 hover:text-white cursor-pointer active:scale-95">⭐ 星級突破</button>
-            <button type="button" data-eg-tab="pass" onclick="switchEndgameTab('pass')" class="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300 hover:text-white cursor-pointer active:scale-95">🎫 每週賽季</button>
+          <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-black">
+            <button type="button" onclick="toggleStudentSectionGuide('stEndgameGuideBox')" class="px-2.5 py-1.5 rounded-xl bg-indigo-950 border border-indigo-400/70 text-indigo-200 cursor-pointer hover:bg-indigo-900">❓ 說明 / Info</button>
+            <button type="button" data-eg-tab="chips" onclick="switchEndgameTab('chips')" class="px-3 py-1.5 rounded-xl bg-cyan-600 text-white cursor-pointer active:scale-95">🧩 晶片 / Chips</button>
+            <button type="button" data-eg-tab="partner" onclick="switchEndgameTab('partner')" class="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300 hover:text-white cursor-pointer active:scale-95">🤝 援護 / Partner</button>
+            <button type="button" data-eg-tab="stars" onclick="switchEndgameTab('stars')" class="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300 hover:text-white cursor-pointer active:scale-95">⭐ 突破 / Stars</button>
+            <button type="button" data-eg-tab="pass" onclick="switchEndgameTab('pass')" class="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300 hover:text-white cursor-pointer active:scale-95">🎫 賽季 / Pass</button>
           </div>
+        </div>
+        <div id="stEndgameGuideBox" class="hidden rounded-2xl border border-indigo-400/50 bg-slate-950/90 p-3 text-[11px] text-slate-200 space-y-1 leading-relaxed">
+          <p>🧩 <b>晶片插槽 / Chips</b>：花金幣打造永久晶片並裝備（成長期 1 槽／完全體 2 槽／究極體 3 槽），課堂戰鬥與地下城同時生效！</p>
+          <p>🤝 <b>援護夥伴 / Support Partner</b>：究極體解鎖，從圖鑑指派第二隻數碼獸並排登場並啟用屬性光環（搭配經典拍檔可觸發 +8% 宿命羈絆）！</p>
+          <p>⭐ <b>星級突破 / Limit Break ★1–★5</b>：究極體／超究極體不須轉生也能花多餘 EXP 與金幣升星，最高 +15% 全屬性與專屬皇環！</p>
+          <p>🎫 <b>每週賽季 / Weekly Pass</b>：每週一自動刷新，答題、迷宮、道館與對戰皆會累分，共 10 級免費獎勵可領！</p>
         </div>
         <div id="stEndgameHubBody" class="space-y-3"></div>
       </div>
@@ -1943,6 +1992,10 @@
       </div>
     </div>
   </div>
+  <!-- 🕹️ Arcade Generic Modal (Bond Diary, M1 Tower, M2 1v1 Duel, M4 Expedition, M5 Daily Gym) -->
+  <div id="modalArcadeGeneric" class="fixed inset-0 z-[100016] hidden bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-2 sm:p-4"></div>
+  <!-- 🏃 M3 Classroom Speed Dash Full-Screen Live Overlay -->
+  <div id="modalSpeedDash" class="fixed inset-0 z-[100017] hidden bg-slate-950/95 p-2 sm:p-4 overflow-y-auto"></div>
   <div id="modalWorldRaid" class="fixed inset-0 z-[2000] hidden bg-slate-950/95 p-2 sm:p-3">
     <div class="relative h-full w-full">
       <div class="h-full w-full flex items-stretch gap-2">
@@ -2518,7 +2571,7 @@
     // ⚙️ 系統版本號管理與自動強制更新機制
     // 每當您修改或發布此 html 時，將 CURRENT_APP_VERSION 改大即可 (如 2.5.1, 2.6.0)
     // ==========================================
-    const CURRENT_APP_VERSION = "2.8.2";
+    const CURRENT_APP_VERSION = "2.9.0";
     let isForceUpdating = false;
     let forceUpdateTimer = null;
     let forceUpdateStamp = "";
@@ -8299,7 +8352,21 @@ const PASSWORD_KDF_ITERS = 40000;
     limitBreakStars: Math.max(0, Math.min(5, Math.floor(Number(s.limitBreakStars) || 0))),
     weeklyPass: (s.weeklyPass && typeof s.weeklyPass === 'object') ? s.weeklyPass : null,
     milestoneContrib: (s.milestoneContrib && typeof s.milestoneContrib === 'object') ? s.milestoneContrib : null,
-    milestoneClaimed: (s.milestoneClaimed && typeof s.milestoneClaimed === 'object') ? s.milestoneClaimed : {}
+    milestoneClaimed: (s.milestoneClaimed && typeof s.milestoneClaimed === 'object') ? s.milestoneClaimed : {},
+    bondXp: Math.max(0, Math.floor(Number(s.bondXp) || 0)),
+    bondCareDay: s.bondCareDay ? String(s.bondCareDay) : '',
+    bondCareCounts: (s.bondCareCounts && typeof s.bondCareCounts === 'object') ? s.bondCareCounts : {},
+    bondMoodBoostUntil: Math.max(0, Number(s.bondMoodBoostUntil) || 0),
+    bondGifts: Math.max(0, Math.floor(Number(s.bondGifts) || 0)),
+    bondWishClaimedDay: s.bondWishClaimedDay ? String(s.bondWishClaimedDay) : '',
+    towerBest: Math.max(0, Math.floor(Number(s.towerBest) || 0)),
+    towerWeek: s.towerWeek ? String(s.towerWeek) : '',
+    towerDailyDay: s.towerDailyDay ? String(s.towerDailyDay) : '',
+    towerDailyRuns: Math.max(0, Math.floor(Number(s.towerDailyRuns) || 0)),
+    duelWins: Math.max(0, Math.floor(Number(s.duelWins) || 0)),
+    expeditions: (s.expeditions && typeof s.expeditions === 'object') ? s.expeditions : {},
+    gymClearedDay: s.gymClearedDay ? String(s.gymClearedDay) : '',
+    gymBadges: Math.max(0, Math.floor(Number(s.gymBadges) || 0))
   };
 }
 
@@ -8903,7 +8970,11 @@ const PASSWORD_KDF_ITERS = 40000;
         dbRootRef.child('systemSettings/worldRaids').on('value', (snap) => {
           appData.worldRaids = snap.val() || {};
           paintWorldRaidOverlay();
-          if (currentUser && currentUser.role === 'teacher') paintTeacherWorldRaid();
+          if (typeof paintSpeedDashOverlay === 'function') paintSpeedDashOverlay();
+          if (currentUser && currentUser.role === 'teacher') {
+            paintTeacherWorldRaid();
+            if (typeof paintTeacherSpeedDash === 'function') paintTeacherSpeedDash();
+          }
         }, () => {});
       // 🛡️ 在線被攻擊與反擊通知即時監聽 (attackAlerts)
         dbRootRef.child('attackAlerts').on('value', (snap) => {
@@ -9044,7 +9115,7 @@ function sanitizeClassKey(cls) {
       }
       if (typeof isQuizTimeoutSubmitting !== 'undefined') isQuizTimeoutSubmitting = false;
       if (typeof quizAnswerInFlight !== 'undefined') quizAnswerInFlight = false;
-      ['modalQuizOverlay', 'modalExamStudent', 'modalDailyTrial', 'modalReviveQuiz', 'modalWorldRaid', 'modalCounterAttack', 'modalPvpTargetPicker', 'modalShop', 'modalItemBag', 'modalGacha', 'modalEvoTree', 'modalLeaderboard', 'modalFactionWar', 'modalFactionBuffGuide', 'modalDigiDex', 'modalStudentPassword', 'evoCutsceneOverlay'].forEach(id => {
+      ['modalQuizOverlay', 'modalExamStudent', 'modalDailyTrial', 'modalReviveQuiz', 'modalArcadeGeneric', 'modalSpeedDash', 'modalWorldRaid', 'modalCounterAttack', 'modalPvpTargetPicker', 'modalShop', 'modalItemBag', 'modalGacha', 'modalEvoTree', 'modalLeaderboard', 'modalFactionWar', 'modalFactionBuffGuide', 'modalDigiDex', 'modalStudentPassword', 'evoCutsceneOverlay'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.classList.add('hidden');
       });
@@ -10449,7 +10520,7 @@ function studentWorldRaid() {
   const keys = parseStudentClasses(student.classId).map(dungeonQuestionKey).filter(Boolean);
   for (let i = 0; i < keys.length; i++) {
     const raid = raids[keys[i]];
-    if (raid && raid.status && raid.status !== 'closed') return raid;
+    if (raid && raid.mode !== 'dash' && raid.status && raid.status !== 'closed') return raid;
   }
   return null;
 }
@@ -10458,7 +10529,7 @@ function teacherWorldRaid() {
   const key = dungeonQuestionKey(selectedTeacherClass);
   if (!key || !appData.worldRaids) return null;
   const raid = appData.worldRaids[key];
-  return raid && raid.status && raid.status !== 'closed' ? raid : null;
+  return raid && raid.mode !== 'dash' && raid.status && raid.status !== 'closed' ? raid : null;
 }
 
 function worldRaidParticipants(raid) {
@@ -11461,11 +11532,25 @@ function tickWorldRaids() {
   const raids = appData.worldRaids || {};
   const keys = Object.keys(raids);
   let hasActiveOrOpen = false;
+  let hasDashActive = false;
   for (let i = 0; i < keys.length; i++) {
     const raid = raids[keys[i]];
     if (!raid || raid.status === 'closed') continue;
-    hasActiveOrOpen = true;
     const nowTick = syncedNow();
+    if (raid.mode === 'dash' || String(keys[i]).startsWith('dash_')) {
+      hasDashActive = true;
+      if (raid.status === 'live' && nowTick >= Number(raid.endsAt || 0) && dbRootRef) {
+        const dk = raid.storageKey || keys[i];
+        if (dk && !speedDashFinishing[dk]) {
+          speedDashFinishing[dk] = true;
+          dbRootRef.child('systemSettings/worldRaids/' + dk + '/status').set('done')
+            .catch(() => {})
+            .finally(() => { speedDashFinishing[dk] = false; });
+        }
+      }
+      continue;
+    }
+    hasActiveOrOpen = true;
     if (raid.status === 'live' && ((raid.crisis && nowTick >= Number(raid.crisis.endsAt || 0)) || (raid.spiritRush && !raid.spiritRush.fired && nowTick >= Number(raid.spiritRush.endsAt || 0)))) {
       const k = raid.classKey || keys[i];
       if (k && !worldRaidClaiming['clk_' + k]) {
@@ -11486,7 +11571,13 @@ function tickWorldRaids() {
   }
   const modal = document.getElementById('modalWorldRaid');
   const modalVisible = modal && !modal.classList.contains('hidden');
+  const dashModal = document.getElementById('modalSpeedDash');
+  const dashVisible = dashModal && !dashModal.classList.contains('hidden');
   const onTeacherRaidTab = currentUser && currentUser.role === 'teacher' && activeTeacherSubTab === 'raid';
+  if (hasDashActive || dashVisible) {
+    if (typeof paintSpeedDashOverlay === 'function') paintSpeedDashOverlay();
+  }
+  if (onTeacherRaidTab && typeof paintTeacherSpeedDash === 'function') paintTeacherSpeedDash();
   if (!hasActiveOrOpen && !modalVisible && !onTeacherRaidTab) return;
   if (hasActiveOrOpen || modalVisible) {
     paintWorldRaidNumbers();
@@ -11574,6 +11665,7 @@ function handleWorldRaidExcelImport(event) {
       worldRaidQuestions = questions;
       const status = document.getElementById('worldRaidBankStatus');
       if (status) status.textContent = '已載入 ' + questions.length + ' 題 / ' + questions.length + ' questions';
+      if (typeof paintTeacherSpeedDash === 'function') paintTeacherSpeedDash();
     } catch (err) {
       alert('世界首領題目匯入失敗 / World Raid import failed: ' + err.message);
     }
@@ -11664,6 +11756,627 @@ function teacherEndWorldRaid() {
     teacherRaidPaintKey = '';
     worldRaidPaintKey = '';
   });
+}
+
+// =========================================================================
+// 🏃 M3: 全班數碼搶分大亂鬥 (Classroom Speed Dash — Gimkit-Style Live Race)
+// =========================================================================
+let speedDashTeacherScreen = false;
+let speedDashBusy = false;
+let speedDashQuestionState = {}; // { [dashId]: { idx, opts } }
+let speedDashFeedback = '';
+let speedDashSettledId = '';
+let speedDashFinishing = {};
+
+function classSpeedDashQuestions(classId) {
+  if (Array.isArray(worldRaidQuestions) && worldRaidQuestions.length) {
+    return worldRaidQuestions.map(q => ({
+      question: q.question,
+      answer: q.answer,
+      options: Array.isArray(q.options) ? q.options.slice() : [],
+      type: q.type === 'FILL' ? 'FILL' : 'MCQ',
+      explanation: q.explanation || '',
+      image: q.image || ''
+    }));
+  }
+  const out = [];
+  if (classId && typeof classDailyTrialQuestions === 'function') {
+    (classDailyTrialQuestions(classId) || []).forEach(q => {
+      if (!q || !q.question) return;
+      const ans = String(q.correct != null ? q.correct : (q.answer || '')).trim();
+      if (!ans) return;
+      const wrongs = Array.isArray(q.wrongs) ? q.wrongs : [];
+      const opts = [ans].concat(wrongs).filter(Boolean);
+      out.push({ question: q.question, answer: ans, options: opts, type: q.type === 'FILL' ? 'FILL' : 'MCQ', explanation: q.explanation || '', image: q.image || '' });
+    });
+  }
+  const dk = dungeonQuestionKey(classId);
+  const dqMap = appData.systemSettings && appData.systemSettings.dungeonQuestions;
+  if (!out.length && dk && dqMap && dqMap[dk]) {
+    const raw = Array.isArray(dqMap[dk]) ? dqMap[dk] : Object.values(dqMap[dk] || {});
+    raw.forEach(q => {
+      if (!q || !q.question) return;
+      const ans = repairQuestionText(String(q.correct != null ? q.correct : (q.answer || '')).trim());
+      if (!ans) return;
+      const wrongs = Array.isArray(q.wrongs) ? q.wrongs : (Array.isArray(q.options) ? q.options.filter(o => repairQuestionText(String(o).trim()) !== ans) : []);
+      const opts = [ans].concat(wrongs.map(w => repairQuestionText(String(w).trim()))).filter(Boolean);
+      out.push({ question: repairQuestionText(String(q.question).trim()), answer: ans, options: opts, type: String(q.type || '').toUpperCase() === 'FILL' ? 'FILL' : 'MCQ', explanation: repairQuestionText(String(q.explanation || '')), image: q.image || '' });
+    });
+  }
+  return out;
+}
+
+function studentSpeedDash() {
+  if (!currentUser || currentUser.role !== 'student') return null;
+  const student = appData.students && appData.students[currentUser.id];
+  if (!student) return null;
+  const raids = appData.worldRaids || {};
+  const keys = parseStudentClasses(student.classId).map(dungeonQuestionKey).filter(Boolean);
+  for (let i = 0; i < keys.length; i++) {
+    const dash = raids['dash_' + keys[i]];
+    if (dash && dash.mode === 'dash' && dash.status && dash.status !== 'closed') return dash;
+  }
+  return null;
+}
+
+function teacherSpeedDash() {
+  const key = dungeonQuestionKey(selectedTeacherClass);
+  if (!key || !appData.worldRaids) return null;
+  const dash = appData.worldRaids['dash_' + key];
+  return dash && dash.mode === 'dash' && dash.status && dash.status !== 'closed' ? dash : null;
+}
+
+function shownSpeedDash() {
+  if (!currentUser) return null;
+  if (currentUser.role === 'student') {
+    if (studentClassLockActive()) return null;
+    return studentSpeedDash();
+  }
+  if (currentUser.role === 'teacher' && speedDashTeacherScreen) {
+    return teacherSpeedDash();
+  }
+  return null;
+}
+
+function setTeacherSpeedDashScreen(on) {
+  const dash = teacherSpeedDash();
+  if (on && !dash) {
+    showToast('未啟動搶分大亂鬥 / No Active Dash', '請先選擇班級並按「發起搶分大亂鬥」。 / Start a Speed Dash for this class first.', 'info');
+    return;
+  }
+  speedDashTeacherScreen = !!on;
+  paintSpeedDashOverlay();
+}
+
+function teacherStartSpeedDash() {
+  if (!currentUser || currentUser.role !== 'teacher' || !dbRootRef) return;
+  const classId = selectedTeacherClass;
+  const classKey = dungeonQuestionKey(classId);
+  if (!classKey) return alert('請先選擇一個班級（不可選「全部班級」）。 / Choose one class first (All Classes cannot start Speed Dash).');
+  const qList = classSpeedDashQuestions(classId);
+  if (!qList.length) return alert('本班尚無題目！請先在上方匯入 Excel 題庫，或先為本班匯入每日試煉／迷宮題庫。 / No questions found for this class. Import an Excel bank above (or Daily Trial / Dungeon bank) first.');
+  const minEl = document.getElementById('speedDashMinutes');
+  const minutes = Math.max(1, Math.min(15, Math.floor(Number(minEl && minEl.value) || 5)));
+  const storageKey = 'dash_' + classKey;
+  const existing = appData.worldRaids && appData.worldRaids[storageKey];
+  if (existing && existing.status && existing.status !== 'closed' && !confirm('本班已有搶分大亂鬥正在進行，重新發起會取代它。確定繼續？ / Replace the active Speed Dash for this class?')) return;
+  const now = syncedNow();
+  const payload = {
+    mode: 'dash',
+    dashId: 'dash_' + now,
+    classId: classId,
+    classKey: classKey,
+    storageKey: storageKey,
+    status: 'live',
+    startedAt: now,
+    endsAt: now + minutes * 60000,
+    durationMs: minutes * 60000,
+    teacherId: currentUser.id,
+    questions: qList.slice(0, 120),
+    players: {},
+    ticker: [{ text: '🏁 搶分大亂鬥開始！ / Classroom Speed Dash STARTED!', at: now }]
+  };
+  if (!appData.worldRaids) appData.worldRaids = {};
+  appData.worldRaids[storageKey] = payload;
+  speedDashTeacherScreen = true;
+  paintSpeedDashOverlay();
+  paintTeacherSpeedDash();
+  dbRootRef.child('systemSettings/worldRaids/' + storageKey).set(payload).catch(err => {
+    alert('發起失敗 / Failed to start Speed Dash: ' + (err && err.message ? err.message : ''));
+  });
+}
+
+function teacherEndSpeedDash() {
+  const dash = teacherSpeedDash();
+  if (!dash || !dbRootRef) return showToast('無進行中賽事 / No Active Dash', '目前班級沒有進行中的搶分大亂鬥。 / No Speed Dash active for this class.', 'info');
+  const ref = dbRootRef.child('systemSettings/worldRaids/' + dash.storageKey);
+  if (dash.status === 'live') {
+    ref.child('status').set('done').then(() => {
+      showToast('🏁 賽事已結算 / Match Finished', '已顯示最終頒獎台！再按一次可關閉全班畫面。 / Final Podium shown! Press again to close student screens.', 'heal');
+      paintSpeedDashOverlay();
+      paintTeacherSpeedDash();
+    }).catch(() => {});
+  } else {
+    speedDashTeacherScreen = false;
+    ref.child('status').set('closed').then(() => {
+      paintSpeedDashOverlay();
+      paintTeacherSpeedDash();
+    }).catch(() => {});
+  }
+}
+
+function speedDashSortedPlayers(dash) {
+  const map = (dash && dash.players && typeof dash.players === 'object') ? dash.players : {};
+  return Object.keys(map).map(k => ({ key: k, ...(map[k] || {}) }))
+    .sort((a, b) => (Number(b.score) || 0) - (Number(a.score) || 0) || (Number(b.correct) || 0) - (Number(a.correct) || 0));
+}
+
+function speedDashPushTicker(storageKey, text) {
+  if (!dbRootRef || !storageKey) return;
+  dbRootRef.child('systemSettings/worldRaids/' + storageKey + '/ticker').transaction(cur => {
+    const arr = Array.isArray(cur) ? cur.slice(-5) : [];
+    arr.push({ text, at: syncedNow() });
+    return arr;
+  }).catch(() => {});
+}
+
+function getSpeedDashQuestionForStudent(dash) {
+  const qList = Array.isArray(dash.questions) ? dash.questions : Object.values(dash.questions || {});
+  if (!qList.length) return null;
+  const id = dash.dashId || dash.storageKey;
+  let state = speedDashQuestionState[id];
+  if (!state || state.idx < 0 || state.idx >= qList.length) {
+    const idx = Math.floor(Math.random() * qList.length);
+    const q = qList[idx];
+    const opts = q.type === 'FILL' ? [] : arcadeShuffledOptions({ correct: q.answer, options: q.options || [] });
+    state = { idx, opts };
+    speedDashQuestionState[id] = state;
+  }
+  return { q: qList[state.idx], opts: state.opts, total: qList.length, idx: state.idx };
+}
+
+function advanceSpeedDashQuestion(dash) {
+  const qList = Array.isArray(dash.questions) ? dash.questions : Object.values(dash.questions || {});
+  if (!qList.length) return;
+  const id = dash.dashId || dash.storageKey;
+  const prev = speedDashQuestionState[id] ? speedDashQuestionState[id].idx : -1;
+  let idx = Math.floor(Math.random() * qList.length);
+  if (qList.length > 1 && idx === prev) idx = (idx + 1) % qList.length;
+  const q = qList[idx];
+  const opts = q.type === 'FILL' ? [] : arcadeShuffledOptions({ correct: q.answer, options: q.options || [] });
+  speedDashQuestionState[id] = { idx, opts };
+}
+
+function submitSpeedDashAnswer(choiceText) {
+  if (speedDashBusy || !currentUser || currentUser.role !== 'student' || !dbRootRef) return;
+  if (studentClassLockActive()) return;
+  const dash = studentSpeedDash();
+  const st = appData.students && appData.students[currentUser.id];
+  if (!dash || !st || dash.status !== 'live') return;
+  const now = syncedNow();
+  const pKey = studentSaveKey(st);
+  const myRow = (dash.players && dash.players[pKey]) || {};
+  if (Number(myRow.freezeUntil || 0) > now) {
+    showToast('❄️ 冰凍中 / Frozen!', '你暫時被對手冰封了，稍等幾秒解凍！ / You are frozen for a few seconds!', 'damage');
+    return;
+  }
+  const curQ = getSpeedDashQuestionForStudent(dash);
+  if (!curQ || !curQ.q) return;
+  const ans = String(curQ.q.answer || '').trim();
+  const picked = String(choiceText || '').trim();
+  const ok = curQ.q.type === 'FILL' ? fillAnswersMatch(picked, ans) : (picked === ans);
+  speedDashBusy = true;
+
+  if (ok) {
+    const newStreak = (Number(myRow.streak) || 0) + 1;
+    const isDouble = Number(myRow.doubleUntil || 0) > now;
+    const pts = (100 + Math.min(newStreak - 1, 5) * 20) * (isDouble ? 2 : 1);
+    const eng = 25 + Math.min(newStreak - 1, 4) * 5;
+    playSound('heal');
+    speedDashFeedback = `✅ 答對 Correct！+${pts} 分 Score · +${eng} ⚡ 能量 Energy${isDouble ? ' (🔥2×)' : ''}`;
+    advanceSpeedDashQuestion(dash);
+    const prevTop = speedDashSortedPlayers(dash)[0];
+    const nextScore = (Number(myRow.score) || 0) + pts;
+    dbRootRef.child('systemSettings/worldRaids/' + dash.storageKey + '/players/' + pKey).transaction(cur => {
+      const base = cur && typeof cur === 'object' ? cur : {};
+      return {
+        id: st.id,
+        name: st.name || st.id,
+        digiId: st.currentDigiId || 'digitama1',
+        score: (Number(base.score) || 0) + pts,
+        energy: (Number(base.energy) || 0) + eng,
+        streak: (Number(base.streak) || 0) + 1,
+        correct: (Number(base.correct) || 0) + 1,
+        wrong: Number(base.wrong) || 0,
+        doubleUntil: Number(base.doubleUntil) || 0,
+        freezeUntil: Number(base.freezeUntil) || 0,
+        shieldCount: Number(base.shieldCount) || 0
+      };
+    }).then(() => {
+      if (prevTop && prevTop.key !== pKey && nextScore > (Number(prevTop.score) || 0)) {
+        speedDashPushTicker(dash.storageKey, `👑 ${st.name} 超越奪下第 1 名！ / ${st.name} took #1!`);
+      } else if (newStreak === 5 || newStreak === 10) {
+        speedDashPushTicker(dash.storageKey, `🔥 ${st.name} 達成 ${newStreak} 連勝！ / ${newStreak}-streak!`);
+      }
+    }).catch(() => {}).finally(() => {
+      speedDashBusy = false;
+      paintSpeedDashOverlay();
+    });
+  } else {
+    playSound('faint');
+    speedDashFeedback = `❌ 答錯 Wrong！正解 Answer：${ans}${curQ.q.explanation ? ' — ' + curQ.q.explanation : ''}`;
+    advanceSpeedDashQuestion(dash);
+    dbRootRef.child('systemSettings/worldRaids/' + dash.storageKey + '/players/' + pKey).transaction(cur => {
+      const base = cur && typeof cur === 'object' ? cur : {};
+      return {
+        id: st.id,
+        name: st.name || st.id,
+        digiId: st.currentDigiId || 'digitama1',
+        score: Number(base.score) || 0,
+        energy: Number(base.energy) || 0,
+        streak: 0,
+        correct: Number(base.correct) || 0,
+        wrong: (Number(base.wrong) || 0) + 1,
+        doubleUntil: Number(base.doubleUntil) || 0,
+        freezeUntil: Number(base.freezeUntil) || 0,
+        shieldCount: Number(base.shieldCount) || 0
+      };
+    }).catch(() => {}).finally(() => {
+      speedDashBusy = false;
+      paintSpeedDashOverlay();
+    });
+  }
+}
+
+function submitSpeedDashFill() {
+  const inp = document.getElementById('speedDashFillInput');
+  if (inp) submitSpeedDashAnswer(inp.value);
+}
+
+function buySpeedDashPowerup(kind) {
+  if (speedDashBusy || !currentUser || currentUser.role !== 'student' || !dbRootRef) return;
+  const dash = studentSpeedDash();
+  const st = appData.students && appData.students[currentUser.id];
+  if (!dash || !st || dash.status !== 'live') return;
+  const costs = { double: 50, freeze: 75, shield: 40, mystery: 60 };
+  const cost = costs[kind] || 9999;
+  const pKey = studentSaveKey(st);
+  const myRow = (dash.players && dash.players[pKey]) || {};
+  const myEnergy = Number(myRow.energy) || 0;
+  if (myEnergy < cost) {
+    showToast('⚡ 能量不足 / Need More Energy', `需要 ${cost} ⚡，繼續答題儲能量！ / Need ${cost} ⚡. Keep answering!`, 'info');
+    return;
+  }
+  const now = syncedNow();
+  if (kind === 'shield' && (Number(myRow.shieldCount) || 0) >= 2) {
+    showToast('🛡️ 護盾已滿 / Max Shields', '最多同時持有 2 層防冰護盾。 / Max 2 Ice Shields at once.', 'info');
+    return;
+  }
+  speedDashBusy = true;
+
+  if (kind === 'double') {
+    dbRootRef.child('systemSettings/worldRaids/' + dash.storageKey + '/players/' + pKey).transaction(cur => {
+      const base = cur && typeof cur === 'object' ? cur : {};
+      if ((Number(base.energy) || 0) < cost) return;
+      base.energy = (Number(base.energy) || 0) - cost;
+      base.doubleUntil = Math.max(Number(base.doubleUntil) || 0, now) + 20000;
+      return base;
+    }).then(() => {
+      playSound('heal');
+      speedDashFeedback = '🔥 已啟動 20 秒【雙倍得分】！ / 2x Score active for 20s!';
+      speedDashPushTicker(dash.storageKey, `🔥 ${st.name} 開啟了 2× 雙倍得分！ / activated 2× Score!`);
+    }).catch(() => {}).finally(() => { speedDashBusy = false; paintSpeedDashOverlay(); });
+    return;
+  }
+
+  if (kind === 'shield') {
+    dbRootRef.child('systemSettings/worldRaids/' + dash.storageKey + '/players/' + pKey).transaction(cur => {
+      const base = cur && typeof cur === 'object' ? cur : {};
+      if ((Number(base.energy) || 0) < cost) return;
+      base.energy = (Number(base.energy) || 0) - cost;
+      base.shieldCount = Math.min(2, (Number(base.shieldCount) || 0) + 1);
+      return base;
+    }).then(() => {
+      playSound('heal');
+      speedDashFeedback = '🛡️ 獲得 1 層【防冰護盾】！ / +1 Ice Shield gained!';
+    }).catch(() => {}).finally(() => { speedDashBusy = false; paintSpeedDashOverlay(); });
+    return;
+  }
+
+  if (kind === 'mystery') {
+    const roll = Math.random();
+    const bonusPts = roll < 0.25 ? 300 : (roll < 0.6 ? 180 : 80);
+    const grantDouble = roll >= 0.6 && roll < 0.82;
+    const grantShield = roll >= 0.82;
+    dbRootRef.child('systemSettings/worldRaids/' + dash.storageKey + '/players/' + pKey).transaction(cur => {
+      const base = cur && typeof cur === 'object' ? cur : {};
+      if ((Number(base.energy) || 0) < cost) return;
+      base.energy = (Number(base.energy) || 0) - cost;
+      base.score = (Number(base.score) || 0) + bonusPts;
+      if (grantDouble) base.doubleUntil = Math.max(Number(base.doubleUntil) || 0, now) + 15000;
+      if (grantShield) base.shieldCount = Math.min(2, (Number(base.shieldCount) || 0) + 1);
+      return base;
+    }).then(() => {
+      playSound('heal');
+      const msg = grantDouble
+        ? `🎲 盲盒抽中：+${bonusPts} 分 ＋ 15 秒 2×！ / Mystery: +${bonusPts} pts & 15s 2×!`
+        : (grantShield ? `🎲 盲盒抽中：+${bonusPts} 分 ＋ 🛡️護盾！ / Mystery: +${bonusPts} pts & Shield!` : `🎲 盲盒大獎：+${bonusPts} 分！ / Mystery Jackpot: +${bonusPts} pts!`);
+      speedDashFeedback = msg;
+      if (bonusPts >= 300) speedDashPushTicker(dash.storageKey, `🎲 ${st.name} 抽中盲盒大獎 +300 分！ / Mystery +300!`);
+    }).catch(() => {}).finally(() => { speedDashBusy = false; paintSpeedDashOverlay(); });
+    return;
+  }
+
+  if (kind === 'freeze') {
+    const ranked = speedDashSortedPlayers(dash).filter(p => p.key !== pKey);
+    if (!ranked.length) {
+      speedDashBusy = false;
+      showToast('❄️ 尚無可冰封對手 / No Target Yet', '等其他同學答題上榜後即可冰封領先者！ / Wait for another player to join first!', 'info');
+      return;
+    }
+    const target = ranked[0];
+    dbRootRef.child('systemSettings/worldRaids/' + dash.storageKey + '/players/' + pKey).transaction(cur => {
+      const base = cur && typeof cur === 'object' ? cur : {};
+      if ((Number(base.energy) || 0) < cost) return;
+      base.energy = (Number(base.energy) || 0) - cost;
+      return base;
+    }).then(res => {
+      if (!res || !res.committed) return;
+      return dbRootRef.child('systemSettings/worldRaids/' + dash.storageKey + '/players/' + target.key).transaction(t => {
+        if (!t || typeof t !== 'object') return t;
+        if ((Number(t.shieldCount) || 0) > 0) {
+          t.shieldCount = (Number(t.shieldCount) || 0) - 1;
+          t._blockedFreeze = true;
+        } else {
+          t.freezeUntil = Math.max(Number(t.freezeUntil) || 0, now) + 6000;
+          t._blockedFreeze = false;
+        }
+        return t;
+      }).then(tRes => {
+        const blocked = tRes && tRes.snapshot && tRes.snapshot.val() && tRes.snapshot.val()._blockedFreeze;
+        if (blocked) {
+          speedDashFeedback = `🛡️ ${target.name} 用護盾擋下了你的冰封！ / ${target.name}'s Shield blocked Freeze!`;
+          speedDashPushTicker(dash.storageKey, `🛡️ ${target.name} 擋下 ${st.name} 的冰封！ / blocked Freeze!`);
+        } else {
+          playSound('vfxAttack');
+          speedDashFeedback = `❄️ 成功冰封領先者 ${target.name} 6 秒！ / Froze ${target.name} for 6s!`;
+          speedDashPushTicker(dash.storageKey, `❄️ ${st.name} 冰封了 ${target.name} 6 秒！ / froze ${target.name}!`);
+        }
+      });
+    }).catch(() => {}).finally(() => { speedDashBusy = false; paintSpeedDashOverlay(); });
+  }
+}
+
+function settleSpeedDashStudentReward(dash) {
+  if (!dash || dash.status !== 'done' || !currentUser || currentUser.role !== 'student' || !dbRootRef) return;
+  const id = dash.dashId || dash.storageKey;
+  if (speedDashSettledId === id) return;
+  const st = appData.students && appData.students[currentUser.id];
+  if (!st) return;
+  const pKey = studentSaveKey(st);
+  const ranked = speedDashSortedPlayers(dash);
+  const myIdx = ranked.findIndex(p => p.key === pKey);
+  if (myIdx < 0) return;
+  speedDashSettledId = id;
+  const coinReward = myIdx === 0 ? 40 : (myIdx === 1 ? 35 : (myIdx === 2 ? 30 : 20));
+  const expReward = myIdx === 0 ? 250 : (myIdx === 1 ? 200 : (myIdx === 2 ? 160 : 100));
+  const bondGain = myIdx === 0 ? 30 : (myIdx === 1 ? 25 : (myIdx === 2 ? 20 : 15));
+  const updates = {};
+  updates[`students/${pKey}/coins`] = Math.floor(Number(st.coins) || 0) + coinReward;
+  updates[`students/${pKey}/exp`] = Math.floor(Number(st.exp) || 0) + expReward;
+  updates[`students/${pKey}/bondXp`] = (Number(st.bondXp) || 0) + bondGain;
+  dbRootRef.update(updates).then(() => {
+    showToast(`🏁 搶分大亂鬥第 ${myIdx + 1} 名！ / Rank #${myIdx + 1}`, `已領取 +${coinReward} 金幣、+${expReward} EXP、+${bondGain} 羈絆！ / Claimed +${coinReward} Coins, +${expReward} EXP, +${bondGain} Bond!`, 'heal');
+  }).catch(() => {});
+}
+
+function paintTeacherSpeedDash() {
+  const box = document.getElementById('teacherSpeedDashLive');
+  const bankBadge = document.getElementById('speedDashBankReady');
+  const cls = selectedTeacherClass;
+  if (bankBadge) {
+    const qCount = cls && cls !== 'ALL' ? classSpeedDashQuestions(cls).length : 0;
+    bankBadge.textContent = qCount
+      ? `✅ 本班可用題庫：${qCount} 題（自動套用 World Raid／試煉／迷宮題庫） / ${qCount} questions ready`
+      : '⚠️ 請選擇單一班級並先匯入上方 Excel（或每日試煉／迷宮題庫） / Select 1 class & import questions';
+  }
+  if (!box) return;
+  const dash = teacherSpeedDash();
+  if (!dash) {
+    box.innerHTML = '<div class="text-xs text-slate-400">目前未啟動搶分大亂鬥。選擇時限後按「發起搶分大亂鬥」，全班學生會即時進入 100% 同步答題賽道！ / No active Speed Dash. Pick duration and click Start!</div>';
+    return;
+  }
+  const rem = Math.max(0, Math.ceil((Number(dash.endsAt || 0) - syncedNow()) / 1000));
+  const mm = String(Math.floor(rem / 60)).padStart(2, '0');
+  const ss = String(rem % 60).padStart(2, '0');
+  const ranked = speedDashSortedPlayers(dash);
+  box.innerHTML = `
+    <div class="rounded-xl border border-cyan-500/50 bg-slate-900/90 p-3 space-y-2">
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+        <span class="font-black ${dash.status === 'live' ? 'text-emerald-300' : 'text-amber-300'}">${dash.status === 'live' ? '🟢 進行中 LIVE' : '🏁 已結算 FINISHED'} · ${escapeHtml(dash.classId || '')}</span>
+        <span class="font-mono font-black text-amber-200">⏱ ${mm}:${ss} · 參賽 ${ranked.length} 人</span>
+      </div>
+      <div class="space-y-1">${ranked.slice(0, 5).map((p, i) => `
+        <div class="flex items-center justify-between text-[11px] bg-slate-950/70 rounded-lg px-2.5 py-1 border border-slate-800">
+          <span class="font-bold text-slate-200">${i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : '#' + (i + 1)} ${escapeHtml(p.name || p.id)}</span>
+          <span class="font-mono font-black text-cyan-300">${p.score || 0} pts <span class="text-slate-400 font-normal">(${p.correct || 0}✓)</span></span>
+        </div>`).join('') || '<div class="text-[11px] text-slate-400">等待學生答題中... / Waiting for students...</div>'}
+      </div>
+    </div>`;
+}
+
+function paintSpeedDashOverlay() {
+  const modal = document.getElementById('modalSpeedDash');
+  if (!modal) return;
+  const dash = shownSpeedDash();
+  if (!dash) {
+    modal.classList.add('hidden');
+    return;
+  }
+  modal.classList.remove('hidden');
+  const now = syncedNow();
+  const rem = Math.max(0, Math.ceil((Number(dash.endsAt || 0) - now) / 1000));
+  const mm = String(Math.floor(rem / 60)).padStart(2, '0');
+  const ss = String(rem % 60).padStart(2, '0');
+  const ranked = speedDashSortedPlayers(dash);
+  const topScore = Math.max(300, ranked[0] ? (Number(ranked[0].score) || 0) : 300);
+  const ticker = Array.isArray(dash.ticker) ? dash.ticker.slice(-4).reverse() : [];
+  const isTeacher = currentUser && currentUser.role === 'teacher';
+
+  if (!isTeacher && dash.status === 'done') {
+    settleSpeedDashStudentReward(dash);
+  }
+
+  // Big-Screen Race Track (Teacher view OR Finished Podium for everyone)
+  if (isTeacher || dash.status === 'done') {
+    const podium = ranked.slice(0, 3);
+    modal.innerHTML = `
+      <div class="max-w-5xl mx-auto rounded-3xl border-2 border-cyan-400/70 bg-slate-950/95 p-4 sm:p-6 space-y-4 shadow-2xl">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+          <div>
+            <div class="text-lg sm:text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 via-amber-300 to-fuchsia-300">🏃 全班數碼搶分大亂鬥 / Classroom Speed Dash</div>
+            <div class="text-xs text-slate-400">班級 Class: ${escapeHtml(dash.classId || '')} · 參賽人數 Players: ${ranked.length}</div>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="px-3 py-1.5 rounded-xl bg-amber-950 border border-amber-400/70 text-sm sm:text-base font-mono font-black text-amber-200">${dash.status === 'done' ? '🏁 FINAL' : ('⏱ ' + mm + ':' + ss)}</span>
+            ${isTeacher ? `
+              <button type="button" onclick="setTeacherSpeedDashScreen(false)" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-black text-slate-200 cursor-pointer">縮小 / Minimize</button>
+              <button type="button" onclick="teacherEndSpeedDash()" class="px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-xs font-black text-white cursor-pointer">${dash.status === 'live' ? '🏁 結算 / Finish' : '✕ 關閉 / Close'}</button>
+            ` : `<span class="text-[11px] text-emerald-300 font-bold">等待老師關閉畫面 / Waiting for teacher to close</span>`}
+          </div>
+        </div>
+
+        ${dash.status === 'done' ? `
+          <div class="rounded-2xl border-2 border-amber-400/70 bg-gradient-to-b from-amber-950/50 to-slate-900 p-4 space-y-3">
+            <div class="text-center text-lg font-black text-amber-300">🏆 榮耀頒獎台 / FINAL PODIUM 🏆</div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              ${podium.map((p, i) => {
+                const dg = DIGIMON_DB[p.digiId] || DIGIMON_DB['digitama1'];
+                const medals = ['🥇 冠軍 1ST', '🥈 亞軍 2ND', '🥉 季軍 3RD'];
+                const rewards = ['+40幣 +250EXP +30羈絆', '+35幣 +200EXP +25羈絆', '+30幣 +160EXP +20羈絆'];
+                return `<div class="rounded-2xl border ${i === 0 ? 'border-amber-400 bg-amber-950/50' : 'border-slate-700 bg-slate-950/80'} p-3 text-center space-y-1.5">
+                  <div class="text-xs font-black text-amber-300">${medals[i]}</div>
+                  <img src="${escapeHtml(dg.img || '')}" class="w-16 h-16 object-contain mx-auto">
+                  <div class="text-sm font-black text-white truncate">${escapeHtml(p.name || p.id)}</div>
+                  <div class="text-lg font-mono font-black text-cyan-300">${p.score || 0} pts</div>
+                  <div class="text-[10px] text-emerald-300 font-bold">${rewards[i]}</div>
+                </div>`;
+              }).join('') || '<div class="col-span-3 text-center text-xs text-slate-400">尚無得分紀錄 / No scores yet</div>'}
+            </div>
+          </div>` : ''}
+
+        ${ticker.length ? `
+          <div class="rounded-xl border border-fuchsia-500/40 bg-fuchsia-950/25 px-3 py-2 flex flex-wrap gap-2 items-center">
+            <span class="text-[10px] font-black text-fuchsia-300">📢 即時戰報 LIVE:</span>
+            ${ticker.map(t => `<span class="text-[11px] font-bold text-slate-100 bg-slate-900/80 px-2 py-0.5 rounded-lg border border-slate-700">${escapeHtml(t.text || '')}</span>`).join('')}
+          </div>` : ''}
+
+        <div class="space-y-2">
+          <div class="text-xs font-black text-cyan-300">🏁 即時數碼衝刺賽道（前 10 名） / Live Digimon Race Track (Top 10)</div>
+          ${ranked.slice(0, 10).map((p, i) => {
+            const pct = Math.max(6, Math.min(100, Math.round(((Number(p.score) || 0) / topScore) * 100)));
+            const dg = DIGIMON_DB[p.digiId] || DIGIMON_DB['digitama1'];
+            const frozen = Number(p.freezeUntil || 0) > now;
+            const dbl = Number(p.doubleUntil || 0) > now;
+            return `
+              <div class="rounded-xl border border-slate-800 bg-slate-900/85 p-2 space-y-1">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="font-black text-white">${i === 0 ? '👑' : '#' + (i + 1)} ${escapeHtml(p.name || p.id)} ${frozen ? '<span class="text-cyan-300">❄️冰封</span>' : ''} ${dbl ? '<span class="text-amber-300">🔥2×</span>' : ''} ${(Number(p.shieldCount) || 0) > 0 ? '<span class="text-emerald-300">🛡️</span>' : ''}</span>
+                  <span class="font-mono font-black text-amber-300">${p.score || 0} pts · ${p.correct || 0}✓</span>
+                </div>
+                <div class="relative h-7 rounded-full bg-slate-950 border border-slate-800 overflow-hidden">
+                  <div class="h-full bg-gradient-to-r ${i === 0 ? 'from-amber-500 to-yellow-300' : i === 1 ? 'from-cyan-500 to-sky-300' : 'from-indigo-600 to-fuchsia-500'} transition-all duration-500 flex items-center justify-end pr-1" style="width:${pct}%">
+                    <img src="${escapeHtml(dg.img || '')}" class="w-6 h-6 object-contain drop-shadow">
+                  </div>
+                </div>
+              </div>`;
+          }).join('') || '<div class="text-center py-8 text-sm text-slate-400">🏃 等待同學答題出發！ / Waiting for students to answer and launch!</div>'}
+        </div>
+      </div>`;
+    return;
+  }
+
+  // Student Live Play View
+  const st = appData.students && appData.students[currentUser.id];
+  if (!st) return;
+  const pKey = studentSaveKey(st);
+  const myRow = (dash.players && dash.players[pKey]) || { score: 0, energy: 0, streak: 0, correct: 0, doubleUntil: 0, freezeUntil: 0, shieldCount: 0 };
+  const myRankIdx = ranked.findIndex(p => p.key === pKey);
+  const myRank = myRankIdx >= 0 ? (myRankIdx + 1) : (ranked.length + 1);
+  const freezeSec = Math.max(0, Math.ceil((Number(myRow.freezeUntil || 0) - now) / 1000));
+  const dblSec = Math.max(0, Math.ceil((Number(myRow.doubleUntil || 0) - now) / 1000));
+  const curQ = getSpeedDashQuestionForStudent(dash);
+  const myEnergy = Number(myRow.energy) || 0;
+
+  // Preserve fill-in input value during 1-second timer repaints
+  const existingFill = document.getElementById('speedDashFillInput');
+  const savedFillVal = existingFill ? existingFill.value : '';
+  const fillWasFocused = existingFill && document.activeElement === existingFill;
+
+  modal.innerHTML = `
+    <div class="max-w-2xl mx-auto rounded-3xl border-2 border-cyan-400/70 bg-slate-950/95 p-3.5 sm:p-5 space-y-3 shadow-2xl">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2.5">
+        <div>
+          <div class="text-sm sm:text-base font-black text-cyan-300">🏃 全班數碼搶分大亂鬥 / Speed Dash</div>
+          <div class="text-[10px] text-slate-400">即時排名 Rank: <b class="text-amber-300">#${myRank}</b> / ${Math.max(1, ranked.length)} · 連勝 Streak: <b class="text-emerald-300">${myRow.streak || 0}</b></div>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <span class="px-2.5 py-1 rounded-xl bg-amber-950 border border-amber-400/70 text-xs font-mono font-black text-amber-200">🏆 ${myRow.score || 0}</span>
+          <span class="px-2.5 py-1 rounded-xl bg-cyan-950 border border-cyan-400/70 text-xs font-mono font-black text-cyan-200">⚡ ${myEnergy}</span>
+          <span class="px-2.5 py-1 rounded-xl bg-rose-950 border border-rose-400/70 text-xs font-mono font-black text-rose-200">⏱ ${mm}:${ss}</span>
+        </div>
+      </div>
+
+      <details class="rounded-xl border border-cyan-500/40 bg-slate-900/70 px-3 py-1.5 text-[11px] text-slate-200">
+        <summary class="cursor-pointer font-black text-cyan-300">❓ 玩法說明 / How to Play Speed Dash</summary>
+        <div class="mt-1.5 space-y-1 text-slate-300 leading-relaxed">
+          <div>• <b>極速答題賺分與能量</b>：每答對 1 題獲得分數與 ⚡ 能量，連勝越高分越多！（答錯不鎖 30 秒，立即下一題）</div>
+          <div>• <b>中場策略道具</b>：用 ⚡ 能量購買 <b>🔥 2×雙倍(50)</b>、<b>❄️ 冰封第1名(75)</b>、<b>🛡️ 防冰護盾(40)</b>、<b>🎲 盲盒(60)</b> 逆轉排名！</div>
+          <div class="text-slate-400">• Answer fast to earn Score & ⚡ Energy! Spend Energy on 2× Score, Freeze #1, Ice Shield, or Mystery Box to overtake classmates!</div>
+        </div>
+      </details>
+
+      ${dblSec > 0 ? `<div class="rounded-xl bg-amber-500/20 border border-amber-400 px-3 py-1.5 text-xs font-black text-amber-200 text-center animate-pulse">🔥 雙倍得分啟動中！剩餘 ${dblSec} 秒 / 2× SCORE ACTIVE (${dblSec}s)</div>` : ''}
+      ${(Number(myRow.shieldCount) || 0) > 0 ? `<div class="rounded-xl bg-emerald-950/60 border border-emerald-500/50 px-3 py-1 text-[11px] font-bold text-emerald-200 text-center">🛡️ 防冰護盾有效：${myRow.shieldCount} 層 / Ice Shields Active: ${myRow.shieldCount}</div>` : ''}
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+        <button type="button" onclick="buySpeedDashPowerup('double')" class="px-2 py-2 rounded-xl border ${myEnergy >= 50 ? 'bg-amber-950/80 border-amber-400 text-amber-200 hover:bg-amber-900' : 'bg-slate-900 border-slate-800 text-slate-500'} text-[10px] font-black cursor-pointer">🔥 2× 雙倍 (20s)<br><span class="font-mono">⚡ 50</span></button>
+        <button type="button" onclick="buySpeedDashPowerup('freeze')" class="px-2 py-2 rounded-xl border ${myEnergy >= 75 ? 'bg-cyan-950/80 border-cyan-400 text-cyan-200 hover:bg-cyan-900' : 'bg-slate-900 border-slate-800 text-slate-500'} text-[10px] font-black cursor-pointer">❄️ 冰封領先者<br><span class="font-mono">⚡ 75</span></button>
+        <button type="button" onclick="buySpeedDashPowerup('shield')" class="px-2 py-2 rounded-xl border ${myEnergy >= 40 ? 'bg-emerald-950/80 border-emerald-400 text-emerald-200 hover:bg-emerald-900' : 'bg-slate-900 border-slate-800 text-slate-500'} text-[10px] font-black cursor-pointer">🛡️ 防冰護盾<br><span class="font-mono">⚡ 40</span></button>
+        <button type="button" onclick="buySpeedDashPowerup('mystery')" class="px-2 py-2 rounded-xl border ${myEnergy >= 60 ? 'bg-fuchsia-950/80 border-fuchsia-400 text-fuchsia-200 hover:bg-fuchsia-900' : 'bg-slate-900 border-slate-800 text-slate-500'} text-[10px] font-black cursor-pointer">🎲 神秘盲盒<br><span class="font-mono">⚡ 60</span></button>
+      </div>
+
+      ${speedDashFeedback ? `<div class="rounded-xl bg-slate-900 border border-slate-700 px-3 py-1.5 text-xs font-bold text-cyan-200 text-center">${escapeHtml(speedDashFeedback)}</div>` : ''}
+
+      ${freezeSec > 0 ? `
+        <div class="rounded-2xl border-2 border-cyan-400 bg-cyan-950/70 p-6 text-center space-y-2">
+          <div class="text-4xl">❄️🥶❄️</div>
+          <div class="text-lg font-black text-cyan-200">你被對手冰封了！ / YOU ARE FROZEN!</div>
+          <div class="text-sm font-mono font-black text-white">剩餘 ${freezeSec} 秒解凍 / Thawing in ${freezeSec}s...</div>
+        </div>` : (curQ && curQ.q ? `
+        <div class="rounded-2xl border border-slate-700 bg-slate-900/90 p-4 space-y-3">
+          ${curQ.q.image ? `<img src="${escapeHtml(curQ.q.image)}" class="max-h-40 mx-auto rounded-xl border border-slate-700 object-contain">` : ''}
+          <div class="text-base sm:text-lg font-black text-white leading-relaxed">${renderMathHtml(curQ.q.question)}</div>
+          ${curQ.q.type === 'FILL' ? `
+            <div class="flex gap-2">
+              <input id="speedDashFillInput" type="text" value="${escapeHtml(savedFillVal)}" placeholder="輸入答案 / Type answer..." onkeydown="if(event.key==='Enter')submitSpeedDashFill()" class="flex-1 min-h-12 bg-slate-950 border border-cyan-500/60 rounded-xl px-3 text-sm text-white outline-none">
+              <button type="button" onclick="submitSpeedDashFill()" class="px-5 min-h-12 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-black cursor-pointer">送出 / Submit</button>
+            </div>` : `
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              ${curQ.opts.map(opt => `
+                <button type="button" onclick="submitSpeedDashAnswer(${JSON.stringify(opt).replace(/"/g, '&quot;')})" class="min-h-12 px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-cyan-900/70 border border-slate-600 hover:border-cyan-400 text-left text-sm font-bold text-white cursor-pointer active:scale-[0.98] transition">${renderMathHtml(opt)}</button>
+              `).join('')}
+            </div>`}
+        </div>` : '<div class="text-center py-6 text-slate-400 text-xs">載入題目中... / Loading questions...</div>')}
+    </div>`;
+
+  if (fillWasFocused) {
+    const newInp = document.getElementById('speedDashFillInput');
+    if (newInp) {
+      newInp.focus();
+      try { newInp.setSelectionRange(savedFillVal.length, savedFillVal.length); } catch (e) {}
+    }
+  }
 }
 
 setInterval(() => { try { tickWorldRaids(); } catch (err) {} }, 1000);
@@ -15878,6 +16591,28 @@ function getTeacherTemplate() {
         <div id="teacherWorldRaidLive" class="text-sm text-amber-100 leading-relaxed"></div>
         <div id="teacherWorldRaidRank"></div>
       </section>
+      <section class="rounded-2xl border border-cyan-500/50 bg-slate-950/80 p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="text-sm font-black uppercase tracking-wider text-cyan-200">🏃 全班數碼搶分大亂鬥 / Classroom Speed Dash (Gimkit Style)</div>
+          <span class="px-2 py-0.5 rounded-full bg-cyan-950 border border-cyan-400/70 text-[10px] font-black text-cyan-200">NEW MODE M3</span>
+        </div>
+        <p class="text-[11px] text-slate-400 leading-relaxed">⚡ <b>即時全班限時搶分賽</b>：學生無間斷答題賺分數與 ⚡ 能量，可在比賽中花能量購買<b>「🔥 2倍得分」「❄️ 冰封第1名」「🛡️ 防冰護盾」「🎲 神秘盲盒」</b>互相牽制逆轉！老師投影「大螢幕賽道」可即時看到全班數碼獸衝刺與超車戰報。<br>Launch a fast-paced 3–10 min live quiz race with mid-match powerups and a big-screen Digimon race track!</p>
+        <div id="speedDashBankReady" class="text-xs font-bold text-emerald-300"></div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <label class="space-y-1 text-[11px] font-bold text-cyan-100">比賽時限 / Duration
+            <select id="speedDashMinutes" class="w-full min-h-11 bg-slate-950 border border-cyan-500/50 rounded-lg px-2 text-xs text-amber-200 font-bold">
+              <option value="3">3 分鐘 / 3 min (極速快打)</option>
+              <option value="5" selected>5 分鐘 / 5 min (標準推薦)</option>
+              <option value="8">8 分鐘 / 8 min (深度逆轉)</option>
+              <option value="10">10 分鐘 / 10 min (馬拉松賽)</option>
+            </select>
+          </label>
+          <button type="button" onclick="teacherStartSpeedDash()" class="min-h-11 self-end rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 text-xs font-black cursor-pointer">🚀 發起搶分大亂鬥 / Start Speed Dash</button>
+          <button type="button" onclick="setTeacherSpeedDashScreen(true)" class="min-h-11 self-end rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-black cursor-pointer">📺 顯示大螢幕賽道 / Big-Screen Race</button>
+        </div>
+        <button type="button" onclick="teacherEndSpeedDash()" class="w-full min-h-11 rounded-xl bg-slate-800 hover:bg-slate-700 border border-cyan-400/60 text-cyan-100 text-xs font-black cursor-pointer">🏁 結算頒獎台／關閉大亂鬥 / Finish &amp; Close Dash</button>
+        <div id="teacherSpeedDashLive" class="text-xs text-slate-300"></div>
+      </section>
     </div>
     <div id="teacherSubViewShare" class="space-y-6 hidden">
       <section class="rounded-2xl border border-amber-500/50 bg-slate-950/80 p-4 space-y-3">
@@ -16746,6 +17481,7 @@ function logout() {
       updateStudentDigiviceAtmosphere(st, digi, req);
       if (typeof renderStudentEndgameVisuals === 'function') renderStudentEndgameVisuals(st, digi);
       if (typeof renderStudentEndgameHub === 'function') renderStudentEndgameHub(st, digi);
+      if (typeof renderStudentArcadeHub === 'function') renderStudentArcadeHub(st, digi);
       if (typeof renderStudentClassMilestone === 'function') renderStudentClassMilestone(st);
     }
 
@@ -16772,7 +17508,9 @@ function logout() {
       const rank = digimonStageRank(digi && digi.id);
       const rebirths = Math.max(0, Number(st && st.rebirthCount) || 0);
       const stars = Math.max(0, Math.min(5, Math.floor(Number(st && st.limitBreakStars) || 0)));
+      const bLv = typeof bondInfoOf === 'function' ? bondInfoOf(st).level : 1;
       if (stars >= 5) return { icon: 'fa-crown', label: '🌟 數碼神明 ★5 / Digital Deity', color: 'text-yellow-100 border-yellow-300 from-amber-800 via-pink-900 to-purple-950' };
+      if (bLv >= 10) return { icon: 'fa-heart', label: '💖 命運羈絆拍檔 Lv.10 / Soulmate Tamer', color: 'text-pink-100 border-pink-300 from-pink-900 via-rose-900 to-amber-950' };
       if (rebirths >= 2) return { icon: 'fa-crown', label: `轉生宗師 / Grandmaster Lv.${rebirths}`, color: 'text-yellow-200 border-yellow-400/80 from-amber-900 to-purple-950' };
       if (stars >= 3) return { icon: 'fa-sun', label: `✨ 界限突破者 ★${stars} / Limit Breaker`, color: 'text-amber-100 border-amber-300 from-indigo-900 to-fuchsia-950' };
       if (rebirths >= 1) return { icon: 'fa-crown', label: '轉生傳說 / Reborn Legend', color: 'text-amber-200 border-amber-400/80 from-amber-950 to-fuchsia-950' };
@@ -17016,13 +17754,75 @@ function logout() {
         return new Date().toISOString().slice(0, 10);
       }
     }
+    const BOND_LEVEL_THRESHOLDS = [0, 60, 140, 240, 380, 560, 780, 1050, 1400, 1850];
+    const BOND_LEVEL_NAMES = [
+      '初遇 / New',
+      '熟悉 / Friendly',
+      '默契 / Synced',
+      '信賴 / Trusted',
+      '靈魂拍檔 / Soulmate',
+      '炙熱共鳴 / Blazing',
+      '光輝羈絆 / Radiant',
+      '奇蹟守護 / Miracle',
+      '永恆盟誓 / Eternal',
+      '命運羈絆 / Fate Bond'
+    ];
+    const BOND_PERKS = [
+      { lv: 1, text: '開啟雲端羈絆記錄 / Cloud Bond Tracking Unlocked' },
+      { lv: 2, text: '解鎖進階夥伴對白 / Expanded Partner Dialogues' },
+      { lv: 4, text: '每日試煉答對額外 +5 金幣 / +5 Bonus Coins on Daily Trial' },
+      { lv: 5, text: '迷宮危機觸發【💖 羈絆奇蹟】免死保命 / Bond Miracle Survival in Dungeon' },
+      { lv: 6, text: '戰鬥 12% 觸發【💖 羈絆暴擊 ×1.3】 / 12% Bond Crit ×1.3 in Battle' },
+      { lv: 8, text: '地下城開局自動附帶 1 層減傷護盾 / Free Opening Shield in Dungeon' },
+      { lv: 10, text: '粉金愛心氣場 ＋【命運羈絆拍檔】稱號 / Pink-Gold Aura & Fate Title' }
+    ];
+    const DESTINY_BOND_PAIRS = [
+      ['wargreymon', 'metalgarurumon', '🔥❄️ 勇氣與友情·奧米加雙星 / Courage & Friendship Duo'],
+      ['agumon', 'gabumon', '🔥❄️ 初心拍檔 / Original Partner Duo'],
+      ['seraphimon', 'ophanimon', '✨ 天使神聖雙翼 / Celestial Angel Wings'],
+      ['magnaangemon', 'angewomon', '✨ 希望與光明 / Hope & Light Duo'],
+      ['omnimon', 'alphamonouryuken', '👑 皇家騎士雙皇 / Royal Knights Sovereign'],
+      ['imperialdramon', 'vikemon', '⚡ 裝甲奇蹟拍檔 / Armor Miracle Duo'],
+      ['gallantmoncrimsonmode', 'shinegreymon', '🔥 紅蓮太陽共振 / Crimson Sun Resonance']
+    ];
+
+    function toggleStudentSectionGuide(elId) {
+      const el = document.getElementById(elId);
+      if (el) el.classList.toggle('hidden');
+    }
+
+    function bondInfoOf(st) {
+      const xp = Math.max(0, Math.floor(Number(st && st.bondXp) || 0));
+      let lv = 1;
+      for (let i = BOND_LEVEL_THRESHOLDS.length - 1; i >= 0; i--) {
+        if (xp >= BOND_LEVEL_THRESHOLDS[i]) { lv = i + 1; break; }
+      }
+      const curBase = BOND_LEVEL_THRESHOLDS[lv - 1] || 0;
+      const nextReq = BOND_LEVEL_THRESHOLDS[lv] || curBase;
+      const pct = lv >= 10 ? 100 : Math.max(5, Math.min(100, Math.round(((xp - curBase) / Math.max(1, nextReq - curBase)) * 100)));
+      return { level: lv, xp: xp, nextReq: nextReq, pct: pct, label: 'Lv.' + lv + ' ' + (BOND_LEVEL_NAMES[lv - 1] || 'Fate Bond') };
+    }
+
+    function hasDestinyBond(st) {
+      if (!st || !st.partnerDigiId || st.partnerDigiId === st.currentDigiId) return null;
+      const a = String(st.currentDigiId || '').toLowerCase();
+      const b = String(st.partnerDigiId || '').toLowerCase();
+      for (let i = 0; i < DESTINY_BOND_PAIRS.length; i++) {
+        const p = DESTINY_BOND_PAIRS[i];
+        if ((a === p[0] && b === p[1]) || (a === p[1] && b === p[0])) return p[2];
+      }
+      const dA = DIGIMON_DB[a];
+      const dB = DIGIMON_DB[b];
+      if (dA && dB && digimonStageRank(a) >= 6 && digimonStageRank(b) >= 6 && dA.type && dA.type === dB.type) {
+        return '💞 同屬性究極共鳴 (+8% 攻擊) / Same-Type Mega Resonance (+8% ATK)';
+      }
+      return null;
+    }
+
     function getStudentBondPoints(stId) {
-      if (!stId) return 15;
-      try {
-        const key = `DIGIMON_BOND_${String(stId).toLowerCase()}_${hktBondDateKey()}`;
-        const raw = Number(localStorage.getItem(key));
-        return Number.isFinite(raw) ? Math.max(0, Math.min(100, raw)) : 15;
-      } catch (e) { return 15; }
+      const st = stId && appData.students && appData.students[String(stId).toLowerCase()];
+      if (st) return bondInfoOf(st).pct;
+      return 15;
     }
     function bondTierInfo(pts) {
       if (pts >= 95) return { label: '靈魂共鳴 / Soul Sync', pct: 100 };
@@ -17033,17 +17833,168 @@ function logout() {
     }
     function addStudentBond(stId, delta) {
       if (!stId) return 15;
-      const before = getStudentBondPoints(stId);
-      const after = Math.max(0, Math.min(100, before + delta));
-      try {
-        const key = `DIGIMON_BOND_${String(stId).toLowerCase()}_${hktBondDateKey()}`;
-        localStorage.setItem(key, String(after));
-      } catch (e) {}
-      if (bondTierInfo(before).label !== bondTierInfo(after).label) {
-        spawnFloatingReward(`💖 羈絆提升！${bondTierInfo(after).label}`, 'text-pink-300');
-        playSound('achievement');
+      const key = String(stId).toLowerCase();
+      const st = appData.students && appData.students[key];
+      const addXp = Math.max(1, Math.round(Number(delta) || 4));
+      if (st && dbRootRef && currentUser && currentUser.role === 'student' && String(currentUser.id).toLowerCase() === key && !st.isFainted && Number(st.hp) > 0 && !isStudentBanned(st)) {
+        const beforeLv = bondInfoOf(st).level;
+        const nextXp = (Number(st.bondXp) || 0) + addXp;
+        st.bondXp = nextXp;
+        const afterInfo = bondInfoOf(st);
+        dbRootRef.child('students/' + studentSaveKey(st)).update({ bondXp: nextXp }).catch(() => {});
+        if (afterInfo.level > beforeLv) {
+          spawnFloatingReward(`💖 羈絆升級！${afterInfo.label} / Bond Level Up!`, 'text-pink-300');
+          playSound('achievement');
+        }
+        return afterInfo.pct;
       }
-      return after;
+      return st ? bondInfoOf(st).pct : 15;
+    }
+
+    function getDailyPartnerWish(st) {
+      const day = hktBondDateKey();
+      const dayHash = day.split('').reduce((acc, ch) => acc + ch.charCodeAt(0), 0) + String((st && st.id) || '').length;
+      const careToday = (st && st.bondCareDay === day && st.bondCareCounts) ? st.bondCareCounts : {};
+      const totalCare = (Number(careToday.feed) || 0) + (Number(careToday.train) || 0) + (Number(careToday.soothe) || 0) + (Number(careToday.gift) || 0);
+      const trialUsedToday = (st && st.dailyTrialDay === day) ? (Number(st.dailyTrialUsed) || 0) : 0;
+      const towerToday = (st && st.towerDailyDay === day) ? (Number(st.towerDailyRuns) || 0) : 0;
+      const expCount = Object.keys((st && st.expeditions) || {}).length;
+      const pool = [
+        { id: 'wish_trial', text: '「主人，今天陪我挑戰 2 題每日試煉好嗎？」 / "Tamer, do 2 Daily Trials with me today!"', cur: trialUsedToday, need: 2 },
+        { id: 'wish_care', text: '「主人，今天幫我餵食／特訓／安撫共 2 次吧！」 / "Care for me 2 times today (Feed/Train/Soothe)!"', cur: totalCare, need: 2 },
+        { id: 'wish_tower', text: '「一起去爬 1 次【無盡試煉之塔】測試實力吧！」 / "Climb the Endless Survival Tower once with me!"', cur: towerToday, need: 1 },
+        { id: 'wish_exp', text: '「派 1 隻圖鑑夥伴出發【數碼遠征】尋寶吧！」 / "Dispatch 1 Digimon on an Expedition today!"', cur: expCount, need: 1 }
+      ];
+      const picked = pool[dayHash % pool.length];
+      const done = picked.cur >= picked.need;
+      const claimed = !!(st && st.bondWishClaimedDay === day);
+      return Object.assign({}, picked, { day: day, done: done, claimed: claimed });
+    }
+
+    async function doBondCare(action) {
+      if (!currentUser || currentUser.role !== 'student') return;
+      const st = appData.students && appData.students[currentUser.id];
+      if (!st || st.isFainted || Number(st.hp) <= 0 || isStudentBanned(st)) {
+        return showToast('無法互動 / Unavailable', '復活並解除鎖定後才能照顧夥伴。 / Revive first to care for your partner.', 'damage');
+      }
+      const day = hktBondDateKey();
+      const counts = (st.bondCareDay === day && st.bondCareCounts) ? Object.assign({}, st.bondCareCounts) : { feed: 0, train: 0, soothe: 0, gift: 0 };
+      const patch = { bondCareDay: day };
+      let xpGain = 0;
+      let msg = '';
+      if (action === 'feed') {
+        const used = Number(counts.feed) || 0;
+        if (used >= 5) return showToast('吃飽啦 / Full!', '今日已餵食 5 次，明天再餵吧！ / Fed 5/5 times today. Come back tomorrow!', 'info');
+        const cost = used < 2 ? 0 : 15;
+        if (cost > 0 && (Number(st.coins) || 0) < cost) return showToast('金幣不足 / Low Coins', '免費日糧已用完，加餐需 15 金幣。 / Free rations used; extra snack costs 15 Coins.', 'damage');
+        counts.feed = used + 1;
+        xpGain = cost > 0 ? 25 : 15;
+        if (cost > 0) patch.coins = Math.max(0, (Number(st.coins) || 0) - cost);
+        msg = cost > 0 ? `🍖 餵食高級數碼肉 (-15幣)！羈絆 +${xpGain} XP / Premium snack! +${xpGain} Bond XP` : `🍖 餵食免費日糧 (${counts.feed}/2 免費)！羈絆 +${xpGain} XP / Free snack! +${xpGain} Bond XP`;
+      } else if (action === 'train') {
+        const used = Number(counts.train) || 0;
+        if (used >= 3) return showToast('特訓完成 / Trained Enough!', '今日已完成 3/3 次迷你特訓！ / Completed 3/3 daily training sessions!', 'info');
+        counts.train = used + 1;
+        xpGain = 18;
+        patch.statPool = (Number(st.statPool) || 0) + 15;
+        msg = `🏋️ 迷你特訓完成 (${counts.train}/3)！羈絆 +18 XP · 特質點 +15 / Training done! +18 Bond XP & +15 Trait Pts`;
+      } else if (action === 'soothe') {
+        const used = Number(counts.soothe) || 0;
+        if (used >= 2) return showToast('非常乾淨開心 / Sparkling Clean!', '今日已清潔安撫 2/2 次！ / Already soothed 2/2 times today!', 'info');
+        counts.soothe = used + 1;
+        xpGain = 20;
+        patch.bondMoodBoostUntil = Date.now() + 2 * 60 * 60 * 1000;
+        msg = `🫧 清潔安撫完成！2 小時內「😄 絕佳心情（攻擊 +5%）」＋ 羈絆 +20 XP / Great Mood (+5% ATK for 2h) & +20 Bond XP!`;
+      } else if (action === 'gift') {
+        const gifts = Math.max(0, Math.floor(Number(st.bondGifts) || 0));
+        if (gifts < 1) return showToast('沒有羈絆禮物 / No Bond Gifts', '可透過【🧭 數碼派遣遠征】或【🏟️ 每日屬性道館】免費獲得羈絆禮物！ / Earn Bond Gifts from Expeditions or Daily Gym!', 'info');
+        counts.gift = (Number(counts.gift) || 0) + 1;
+        xpGain = 60;
+        patch.bondGifts = gifts - 1;
+        msg = `🎁 贈送羈絆禮物！夥伴超感動，羈絆大幅 +60 XP！ / Gift given! +60 Bond XP!`;
+      } else return;
+
+      const beforeLv = bondInfoOf(st).level;
+      patch.bondCareCounts = counts;
+      patch.bondXp = (Number(st.bondXp) || 0) + xpGain;
+      try {
+        await dbRootRef.child('students/' + studentSaveKey(st)).update(patch);
+        Object.assign(st, patch);
+        spawnPetBurstParticles();
+        playSound('evolve');
+        showToast('💖 夥伴互動 / Partner Care', msg, 'heal');
+        const afterInfo = bondInfoOf(st);
+        if (afterInfo.level > beforeLv) {
+          spawnFloatingReward(`💖 羈絆升至 ${afterInfo.label}!`, 'text-pink-300');
+          playSound('achievement');
+        }
+        updateStudentUI();
+      } catch (err) {
+        showToast('互動未儲存 / Save Failed', '請稍後再試 / Please try again.', 'damage');
+      }
+    }
+
+    async function claimDailyPartnerWish() {
+      if (!currentUser || currentUser.role !== 'student') return;
+      const st = appData.students && appData.students[currentUser.id];
+      if (!st || st.isFainted || Number(st.hp) <= 0 || isStudentBanned(st)) return;
+      const wish = getDailyPartnerWish(st);
+      if (!wish.done || wish.claimed) return;
+      const patch = {
+        bondWishClaimedDay: wish.day,
+        bondXp: (Number(st.bondXp) || 0) + 50,
+        coins: (Number(st.coins) || 0) + 20,
+        dungeonCrystals: (Number(st.dungeonCrystals) || 0) + 10
+      };
+      try {
+        await dbRootRef.child('students/' + studentSaveKey(st)).update(patch);
+        Object.assign(st, patch);
+        spawnPetBurstParticles();
+        playSound('achievement');
+        showToast('🌟 達成夥伴小願望！ / Partner Wish Complete!', '獲得 +50 羈絆 XP、+20 金幣、+10 迷宮結晶！ / +50 Bond XP, +20 Coins, +10 Crystals!', 'evolution');
+        updateStudentUI();
+      } catch (err) {
+        showToast('領取失敗 / Claim Failed', '請稍後再試 / Try again.', 'damage');
+      }
+    }
+
+    function openBondDiaryModal() {
+      if (!currentUser || currentUser.role !== 'student') return;
+      const st = appData.students && appData.students[currentUser.id];
+      if (!st) return;
+      const digi = DIGIMON_DB[st.currentDigiId] || DIGIMON_DB.digitama1;
+      const info = bondInfoOf(st);
+      const destiny = hasDestinyBond(st);
+      const perkRows = BOND_PERKS.map(p => {
+        const on = info.level >= p.lv;
+        return `<div class="rounded-xl border ${on ? 'border-pink-400/70 bg-pink-950/35 text-pink-100' : 'border-slate-800 bg-slate-950/80 text-slate-400'} px-3 py-2 text-xs flex items-center justify-between gap-2">
+          <span><b>Lv.${p.lv}</b> · ${p.text}</span>
+          <span class="shrink-0 font-black">${on ? '✅ 已解鎖 / Unlocked' : '🔒 未解鎖'}</span>
+        </div>`;
+      }).join('');
+      const modal = document.getElementById('modalArcadeGeneric');
+      if (!modal) return;
+      modal.innerHTML = `<div class="bg-slate-900 border-2 border-pink-400/80 rounded-3xl max-w-xl w-full max-h-[88vh] overflow-y-auto p-5 space-y-4 shadow-2xl">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+          <div>
+            <h3 class="text-base font-black text-pink-200">📖 羈絆成長日記 / Bond Growth Diary</h3>
+            <p class="text-[11px] text-slate-400">${escapeHtml(digi.name)} · ${info.label} (${info.xp} Bond XP)</p>
+          </div>
+          <button type="button" onclick="closeArcadeModal()" class="px-3 py-1 rounded-xl bg-slate-800 text-slate-200 font-black cursor-pointer">✕</button>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-xs">
+          <div class="rounded-2xl bg-slate-950 border border-slate-800 p-2.5"><div class="text-[10px] text-slate-400">迷宮通關 / Clears</div><div class="text-lg font-black text-cyan-300 font-mono">${st.dungeonClears || 0}</div></div>
+          <div class="rounded-2xl bg-slate-950 border border-slate-800 p-2.5"><div class="text-[10px] text-slate-400">試煉之塔 / Tower</div><div class="text-lg font-black text-amber-300 font-mono">F${st.towerBest || 0}</div></div>
+          <div class="rounded-2xl bg-slate-950 border border-slate-800 p-2.5"><div class="text-[10px] text-slate-400">知識決鬥勝 / Duels</div><div class="text-lg font-black text-emerald-300 font-mono">${st.duelWins || 0}</div></div>
+          <div class="rounded-2xl bg-slate-950 border border-slate-800 p-2.5"><div class="text-[10px] text-slate-400">道館徽章 / Gym</div><div class="text-lg font-black text-fuchsia-300 font-mono">${st.gymBadges || 0}</div></div>
+        </div>
+        <div class="rounded-2xl border border-fuchsia-400/50 bg-fuchsia-950/30 p-3 text-xs">
+          <div class="font-black text-fuchsia-200">💞 雙獸宿命羈絆 / Twin Destiny Bond</div>
+          <div class="mt-1 text-slate-200">${destiny ? ('✅ 已啟動 / Active: ' + destiny) : '尚未啟動。於【援護夥伴】裝備經典搭檔（如戰鬥暴龍獸＋鋼鐵加魯魯、天女獸＋神聖天使獸）或同屬性究極體即可啟動 +8% 攻擊！ / Equip a classic partner pair or same-type Mega support for +8% ATK!'}</div>
+        </div>
+        <div class="space-y-1.5"><div class="text-xs font-black text-pink-200">🌟 等級解鎖被動一覽 / Bond Level Perks</div>${perkRows}</div>
+      </div>`;
+      modal.classList.remove('hidden');
     }
     function spawnPetBurstParticles() {
       const layer = document.getElementById('stPetBurstLayer');
@@ -17069,10 +18020,33 @@ function logout() {
       const moodEl = document.getElementById('stMoodBadge');
       const bondBar = document.getElementById('stBondBar');
       const bondLabel = document.getElementById('stBondLabel');
-      const pts = getStudentBondPoints(st.id);
-      const tier = bondTierInfo(pts);
-      if (bondBar) bondBar.style.width = `${tier.pct}%`;
-      if (bondLabel) bondLabel.textContent = `${tier.label} (${pts}%)`;
+      const info = bondInfoOf(st);
+      if (bondBar) bondBar.style.width = `${info.pct}%`;
+      if (bondLabel) bondLabel.textContent = info.level >= 10 ? `${info.label} (MAX)` : `${info.label} (${info.xp}/${info.nextReq})`;
+      const giftBadge = document.getElementById('stBondGiftCount');
+      if (giftBadge) giftBadge.textContent = '×' + Math.max(0, Math.floor(Number(st.bondGifts) || 0));
+      const box = document.getElementById('digiImageContainer');
+      if (box) box.classList.toggle('digi-bond-aura-10', info.level >= 10);
+      const destEl = document.getElementById('stDestinyBondBadge');
+      const destText = hasDestinyBond(st);
+      if (destEl) {
+        if (destText) {
+          destEl.textContent = destText;
+          destEl.classList.remove('hidden');
+        } else {
+          destEl.classList.add('hidden');
+        }
+      }
+      const wishBar = document.getElementById('stPartnerWishBar');
+      if (wishBar) {
+        const w = getDailyPartnerWish(st);
+        const btn = w.claimed
+          ? '<span class="px-2 py-0.5 rounded-lg bg-emerald-950 text-emerald-300 text-[10px] font-black">✅ 今日願望已達成 / Done</span>'
+          : (w.done
+            ? '<button type="button" onclick="claimDailyPartnerWish()" class="px-2.5 py-1 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-[10px] font-black animate-pulse cursor-pointer">🎁 領取願望獎 / Claim (+50💖 +20🪙)</button>'
+            : `<span class="font-mono text-[10px] text-pink-200 font-bold">進度 Progress: ${Math.min(w.cur, w.need)}/${w.need}</span>`);
+        wishBar.innerHTML = `<div class="min-w-0 flex-1 text-left"><div class="text-[10px] font-black text-pink-300">🌠 今日夥伴願望 / Partner's Daily Wish</div><div class="text-[11px] text-slate-100 leading-snug">${w.text}</div></div><div class="shrink-0">${btn}</div>`;
+      }
       if (!moodEl) return;
 
       const maxHp = digi.maxHp || 100;
@@ -17080,6 +18054,7 @@ function logout() {
       const isDead = st.isFainted || !(Number(st.hp) > 0);
       const streak = Math.floor(Number(st.trialCorrectStreak) || 0);
       const penalty = Math.floor(Number(st.penaltyCount) || 0);
+      const moodBoost = Number(st.bondMoodBoostUntil) > Date.now();
 
       if (isDead) {
         moodEl.className = 'absolute top-1 left-1 z-20 px-2 py-0.5 rounded-full bg-rose-950/90 border border-rose-500 text-[10px] font-black text-rose-200 shadow pointer-events-none';
@@ -17089,14 +18064,17 @@ function logout() {
         moodEl.textContent = '⚡ 蓄勢進化 / Ready!';
       } else if (penalty >= 2) {
         moodEl.className = 'absolute top-1 left-1 z-20 px-2 py-0.5 rounded-full bg-rose-950/90 border border-rose-400 text-[10px] font-black text-rose-200 shadow animate-pulse pointer-events-none';
-        moodEl.textContent = '⚠️ 不安 / Alert';
+        moodEl.textContent = '😢 低落(需安撫) / Sad';
+      } else if (moodBoost) {
+        moodEl.className = 'absolute top-1 left-1 z-20 px-2 py-0.5 rounded-full bg-emerald-950/90 border border-emerald-400 text-[10px] font-black text-emerald-200 shadow pointer-events-none';
+        moodEl.textContent = '😄 絕佳心情 +5% / Great!';
       } else if (hpRatio < 0.45) {
         moodEl.className = 'absolute top-1 left-1 z-20 px-2 py-0.5 rounded-full bg-sky-950/90 border border-sky-400 text-[10px] font-black text-sky-200 shadow pointer-events-none';
         moodEl.textContent = '💧 虛弱 / Low HP';
       } else if (streak >= 3) {
         moodEl.className = 'absolute top-1 left-1 z-20 px-2 py-0.5 rounded-full bg-orange-950/90 border border-orange-400 text-[10px] font-black text-orange-200 shadow animate-pulse pointer-events-none';
         moodEl.textContent = '🔥 連勝燃燒 / On Fire!';
-      } else if (pts >= 75) {
+      } else if (info.level >= 5) {
         moodEl.className = 'absolute top-1 left-1 z-20 px-2 py-0.5 rounded-full bg-pink-950/90 border border-pink-400 text-[10px] font-black text-pink-200 shadow pointer-events-none';
         moodEl.textContent = '💖 超開心 / Happy!';
       } else {
@@ -17232,6 +18210,9 @@ function logout() {
       const stars = Math.max(0, Math.min(5, Math.floor(Number(st.limitBreakStars) || 0)));
       if (stars > 0) mult *= (1 + stars * 0.03);
       if (st.partnerDigiId && DIGIMON_DB[st.partnerDigiId] && DIGIMON_DB[st.partnerDigiId].type === 'Virus') mult *= 1.06;
+      if (Number(st.bondMoodBoostUntil) > Date.now()) mult *= 1.05;
+      if (typeof hasDestinyBond === 'function' && hasDestinyBond(st)) mult *= 1.08;
+      if (typeof bondInfoOf === 'function' && bondInfoOf(st).level >= 6 && Math.random() < 0.12) mult *= 1.3;
       return mult;
     }
 
@@ -17719,6 +18700,721 @@ function logout() {
         await dbRootRef.child('systemSettings/classMilestones/' + clsKey).set(null);
         showToast('已結束班級目標', `${className} 全班目標已關閉。`, 'info');
       } catch (err) {}
+    }
+
+    function closeArcadeModal() {
+      if (towerTimerId) { clearInterval(towerTimerId); towerTimerId = 0; }
+      if (duelRoomRef) { duelRoomRef.off(); duelRoomRef = null; duelRoomCode = ''; }
+      if (duelTickId) { clearInterval(duelTickId); duelTickId = 0; }
+      const modal = document.getElementById('modalArcadeGeneric');
+      if (modal) { modal.classList.add('hidden'); modal.innerHTML = ''; }
+    }
+
+    function studentArcadeQuestionPool(st) {
+      const clsList = parseStudentClasses(st && st.classId);
+      let pool = [];
+      clsList.forEach(c => {
+        if (typeof classDailyTrialQuestions === 'function') {
+          pool = pool.concat(classDailyTrialQuestions(c) || []);
+        }
+        const dqMap = appData.systemSettings && appData.systemSettings.dungeonQuestions;
+        const dk = typeof dungeonQuestionKey === 'function' ? dungeonQuestionKey(c) : '';
+        if (dqMap && dk && dqMap[dk]) {
+          const raw = dqMap[dk];
+          const list = Array.isArray(raw) ? raw : Object.values(raw || {});
+          list.forEach(q => {
+            if (q && q.question && (q.correct != null || q.answer != null)) {
+              const ans = repairQuestionText(String(q.correct != null ? q.correct : q.answer).trim());
+              const wrongs = Array.isArray(q.wrongs) ? q.wrongs : (Array.isArray(q.options) ? q.options.filter(o => repairQuestionText(String(o).trim()) !== ans) : []);
+              pool.push({
+                question: repairQuestionText(String(q.question).trim()),
+                correct: ans,
+                wrongs: wrongs.map(w => repairQuestionText(String(w).trim())).filter(Boolean),
+                type: String(q.type || '').toUpperCase() === 'FILL' ? 'FILL' : 'MCQ',
+                explanation: repairQuestionText(String(q.explanation || '')),
+                image: q.image || ''
+              });
+            }
+          });
+        }
+      });
+      if (!pool.length) {
+        pool = [
+          { question: '12 × 8 = ?', correct: '96', wrongs: ['84', '88', '104'], type: 'MCQ', explanation: '12 × 8 = 96' },
+          { question: '1/2 + 1/4 = ?', correct: '3/4', wrongs: ['2/6', '1/3', '2/4'], type: 'MCQ', explanation: '2/4 + 1/4 = 3/4' },
+          { question: 'Which Digimon attribute beats Virus? / 哪種屬性剋制病毒？', correct: 'Vaccine / 疫苗', wrongs: ['Data / 數據', 'Virus / 病毒', 'Free / 自由'], type: 'MCQ', explanation: 'Vaccine > Virus > Data > Vaccine' },
+          { question: '15 × 6 = ?', correct: '90', wrongs: ['75', '85', '95'], type: 'MCQ', explanation: '15 × 6 = 90' },
+          { question: '3/5 × 5/6 = ?', correct: '1/2', wrongs: ['15/11', '2/3', '3/6'], type: 'MCQ', explanation: '15/30 = 1/2' },
+          { question: 'What is 144 ÷ 12?', correct: '12', wrongs: ['11', '13', '14'], type: 'MCQ', explanation: '12 × 12 = 144' },
+          { question: '2/3 + 1/6 = ?', correct: '5/6', wrongs: ['3/9', '1/2', '4/6'], type: 'MCQ', explanation: '4/6 + 1/6 = 5/6' },
+          { question: '7 × 9 = ?', correct: '63', wrongs: ['56', '64', '72'], type: 'MCQ', explanation: '7 × 9 = 63' }
+        ];
+      }
+      return pool;
+    }
+
+    function arcadeShuffledOptions(q) {
+      const ans = String(q.correct != null ? q.correct : (q.answer || '')).trim();
+      const set = new Set([ans]);
+      (q.wrongs || q.options || []).forEach(w => { const s = String(w || '').trim(); if (s) set.add(s); });
+      return Array.from(set).sort(() => Math.random() - 0.5);
+    }
+
+    function renderStudentArcadeHub(st, digi) {
+      const grid = document.getElementById('stArcadeModesGrid');
+      if (!grid || !st) return;
+      const day = hktBondDateKey();
+      const wk = currentIsoWeekKey();
+      const towerRuns = st.towerDailyDay === day ? (Number(st.towerDailyRuns) || 0) : 0;
+      const bestF = st.towerWeek === wk ? (Number(st.towerBest) || 0) : 0;
+      const expMap = st.expeditions || {};
+      const readyExp = Object.values(expMap).filter(e => e && Number(e.endsAt) <= Date.now()).length;
+      const activeExp = Object.keys(expMap).length;
+      const gymDone = st.gymClearedDay === day;
+      const gymLead = dailyGymLeaderOf(day);
+      const liveDash = typeof studentSpeedDash === 'function' ? studentSpeedDash() : null;
+
+      grid.innerHTML = `
+        <button type="button" onclick="openSurvivalTowerModal()" class="text-left rounded-2xl border-2 border-amber-500/60 bg-gradient-to-br from-amber-950/60 to-slate-950 hover:border-amber-300 p-3 space-y-1.5 cursor-pointer transition active:scale-[0.98]">
+          <div class="flex items-center justify-between"><span class="text-lg">⚡</span><span class="px-2 py-0.5 rounded-full bg-amber-950 border border-amber-400/70 text-[9px] font-mono font-black text-amber-200">本週最高 F${bestF}</span></div>
+          <div class="text-xs font-black text-amber-200">無盡試煉之塔<br><span class="text-[10px] font-bold text-slate-300">Endless Survival Tower</span></div>
+          <p class="text-[10px] text-slate-400 leading-snug">3 愛心答題爬塔衝班榜！今日有獎場次 ${Math.min(3, towerRuns)}/3 / 3 hearts solo climb!</p>
+        </button>
+
+        <button type="button" onclick="openSpeedDuelModal()" class="text-left rounded-2xl border-2 border-rose-500/60 bg-gradient-to-br from-rose-950/60 to-slate-950 hover:border-rose-300 p-3 space-y-1.5 cursor-pointer transition active:scale-[0.98]">
+          <div class="flex items-center justify-between"><span class="text-lg">⚔️</span><span class="px-2 py-0.5 rounded-full bg-rose-950 border border-rose-400/70 text-[9px] font-mono font-black text-rose-200">勝場 Wins ${st.duelWins || 0}</span></div>
+          <div class="text-xs font-black text-rose-200">1v1 知識決鬥場<br><span class="text-[10px] font-bold text-slate-300">Live 1v1 Speed Duel</span></div>
+          <p class="text-[10px] text-slate-400 leading-snug">4 位房號雙人 5 題同步對決！不扣教室 HP / 5-Q real-time PK, 0 HP lost!</p>
+        </button>
+
+        <button type="button" onclick="openExpeditionModal()" class="text-left rounded-2xl border-2 ${readyExp ? 'border-emerald-400 shadow-[0_0_16px_rgba(52,211,153,0.4)] animate-pulse' : 'border-emerald-500/50'} bg-gradient-to-br from-emerald-950/55 to-slate-950 hover:border-emerald-300 p-3 space-y-1.5 cursor-pointer transition active:scale-[0.98]">
+          <div class="flex items-center justify-between"><span class="text-lg">🧭</span><span class="px-2 py-0.5 rounded-full ${readyExp ? 'bg-emerald-400 text-slate-950' : 'bg-emerald-950 border border-emerald-400/70 text-emerald-200'} text-[9px] font-mono font-black">${readyExp ? ('🎁 可收成 ' + readyExp) : ('探險中 ' + activeExp + '/3')}</span></div>
+          <div class="text-xs font-black text-emerald-200">數碼派遣遠征<br><span class="text-[10px] font-bold text-slate-300">Idle Digimon Expedition</span></div>
+          <p class="text-[10px] text-slate-400 leading-snug">派圖鑑數碼獸探險賺羈絆禮物與結晶！ / Send Dex Digimon for Bond Gifts!</p>
+        </button>
+
+        <button type="button" onclick="openDailyGymModal()" class="text-left rounded-2xl border-2 ${gymDone ? 'border-slate-700 opacity-85' : 'border-fuchsia-500/60'} bg-gradient-to-br from-fuchsia-950/55 to-slate-950 hover:border-fuchsia-300 p-3 space-y-1.5 cursor-pointer transition active:scale-[0.98]">
+          <div class="flex items-center justify-between"><span class="text-lg">🏟️</span><span class="px-2 py-0.5 rounded-full ${gymDone ? 'bg-emerald-950 text-emerald-300' : 'bg-fuchsia-950 border border-fuchsia-400/70 text-fuchsia-200'} text-[9px] font-mono font-black">${gymDone ? '✅ 今日已通關' : (gymLead.type + ' 館主')}</span></div>
+          <div class="text-xs font-black text-fuchsia-200">每日屬性道館<br><span class="text-[10px] font-bold text-slate-300">Daily Attribute Gym</span></div>
+          <p class="text-[10px] text-slate-400 leading-snug">今日館主：${escapeHtml(gymLead.name)} · 贏徽章＋禮物！ / Win Badge & Gift!</p>
+        </button>
+
+        <button type="button" onclick="${liveDash ? 'paintSpeedDashOverlay()' : "showToast('🏃 全班數碼搶分大亂鬥 / Classroom Speed Dash', '等待老師在課堂發起搶分大亂鬥！開始後會自動彈出全班即時搶分賽道，答題儲 ⚡ 能量買 2× 雙倍、冰封領先者與防冰護盾！ / Wait for your teacher to launch Speed Dash! Answer fast to buy 2× Score, Freeze #1 & Ice Shield!', 'info')"}" class="col-span-2 text-left rounded-2xl border-2 ${liveDash ? 'border-cyan-400 bg-gradient-to-r from-cyan-950/80 via-blue-950/70 to-fuchsia-950/70 shadow-[0_0_18px_rgba(34,211,238,0.45)] animate-pulse' : 'border-cyan-500/40 bg-gradient-to-r from-slate-900 to-cyan-950/35'} p-3 flex items-center justify-between gap-3 cursor-pointer transition active:scale-[0.99]">
+          <div class="space-y-0.5">
+            <div class="text-xs font-black text-cyan-200">🏃 全班數碼搶分大亂鬥 / Classroom Speed Dash <span class="text-[10px] text-amber-300">${liveDash ? '● LIVE 進行中！點擊加入' : '· 老師課堂發起'}</span></div>
+            <p class="text-[10px] text-slate-400 leading-snug">無間斷答題儲 ⚡ 能量，買 🔥2×雙倍、❄️冰封第1名、🛡️護盾、🎲盲盒逆轉！ / Non-stop quiz race with live powerups!</p>
+          </div>
+          <span class="px-2.5 py-1 rounded-xl ${liveDash ? 'bg-cyan-400 text-slate-950' : 'bg-slate-800 text-cyan-200 border border-cyan-500/40'} text-[10px] font-black shrink-0">${liveDash ? '加入 / JOIN' : '玩法 / INFO'}</span>
+        </button>
+      `;
+    }
+
+    // ==================== M1: Endless Survival Tower ====================
+    let towerState = null;
+    let towerTimerId = 0;
+    const TOWER_FOES = [
+      { name: 'DemiDevimon', img: './images/DemiDevimon.png' },
+      { name: 'Ogremon', img: './images/Ogremon.png' },
+      { name: 'Devimon', img: './images/Devimon.png' },
+      { name: 'Myotismon', img: './images/Myotismon.png' },
+      { name: 'SkullGreymon', img: './images/SkullGreymon.png' },
+      { name: 'Piedmon', img: './images/Piedmon.png' },
+      { name: 'Megidramon', img: './images/Megidramon.png' }
+    ];
+
+    function openSurvivalTowerModal() {
+      if (!currentUser || currentUser.role !== 'student') return;
+      const st = appData.students && appData.students[currentUser.id];
+      if (!st || st.isFainted || Number(st.hp) <= 0 || isStudentBanned(st)) {
+        return showToast('無法進入 / Unavailable', '復活並解除鎖定後才能挑戰試煉之塔！ / Revive first to enter Survival Tower!', 'damage');
+      }
+      towerState = { phase: 'lobby', floor: 1, hearts: 3, bossHits: 0, pool: studentArcadeQuestionPool(st), q: null, opts: [], secLeft: 20, feedback: '' };
+      paintSurvivalTower();
+    }
+
+    function startSurvivalTowerRun() {
+      if (!towerState) return;
+      towerState.phase = 'play';
+      towerState.floor = 1;
+      towerState.hearts = 3;
+      towerState.bossHits = 0;
+      towerState.feedback = '';
+      nextSurvivalTowerQuestion();
+    }
+
+    function nextSurvivalTowerQuestion() {
+      if (!towerState) return;
+      const q = towerState.pool[Math.floor(Math.random() * towerState.pool.length)];
+      towerState.q = q;
+      towerState.opts = arcadeShuffledOptions(q);
+      const isBoss = towerState.floor % 5 === 0;
+      towerState.secLeft = Math.max(10, 22 - Math.floor(towerState.floor / 3)) + (isBoss ? 4 : 0);
+      clearInterval(towerTimerId);
+      towerTimerId = setInterval(() => {
+        if (!towerState || towerState.phase !== 'play') { clearInterval(towerTimerId); towerTimerId = 0; return; }
+        towerState.secLeft -= 1;
+        const lbl = document.getElementById('towerTimerText');
+        if (lbl) lbl.textContent = towerState.secLeft + 's';
+        if (towerState.secLeft <= 0) answerSurvivalTower('__TIMEOUT__');
+      }, 1000);
+      paintSurvivalTower();
+    }
+
+    function answerSurvivalTower(choice) {
+      if (!towerState || towerState.phase !== 'play' || !towerState.q) return;
+      clearInterval(towerTimerId);
+      towerTimerId = 0;
+      const correct = repairQuestionText(String(towerState.q.correct || '').trim());
+      const picked = repairQuestionText(String(choice || '').trim());
+      const right = choice !== '__TIMEOUT__' && (String(towerState.q.type || '').toUpperCase() === 'FILL' ? fillAnswersMatch(correct, picked) : (picked === correct));
+      const isBoss = towerState.floor % 5 === 0;
+      if (right) {
+        playSound('evolve');
+        if (isBoss && towerState.bossHits < 1) {
+          towerState.bossHits = 1;
+          towerState.feedback = '💥 命中守門 Boss（1/2）！再答對 1 題擊倒牠！ / Boss Hit 1/2 — 1 more to clear!';
+          return nextSurvivalTowerQuestion();
+        }
+        towerState.bossHits = 0;
+        towerState.floor += 1;
+        towerState.feedback = `✅ 擊倒敵人！前進至第 ${towerState.floor} 層！ / Defeated! Advancing to Floor ${towerState.floor}!`;
+        return nextSurvivalTowerQuestion();
+      } else {
+        playSound('attack');
+        towerState.hearts -= 1;
+        towerState.feedback = `❌ ${choice === '__TIMEOUT__' ? '時間到！ / Time up!' : '答錯！ / Wrong!'} 正解 Correct: ${correct}`;
+        if (towerState.hearts <= 0) return finishSurvivalTower();
+        return nextSurvivalTowerQuestion();
+      }
+    }
+
+    async function finishSurvivalTower() {
+      clearInterval(towerTimerId);
+      towerTimerId = 0;
+      if (!towerState || !currentUser) return;
+      towerState.phase = 'over';
+      const cleared = Math.max(0, towerState.floor - 1);
+      const st = appData.students && appData.students[currentUser.id];
+      let rewardText = '今日前 3 場獎勵已領完（仍會更新最高層數紀錄！） / Daily 3 reward runs used (best floor still saved!).';
+      if (st && dbRootRef) {
+        const day = hktBondDateKey();
+        const wk = currentIsoWeekKey();
+        const prevRuns = st.towerDailyDay === day ? (Number(st.towerDailyRuns) || 0) : 0;
+        const prevBest = st.towerWeek === wk ? (Number(st.towerBest) || 0) : 0;
+        const patch = { towerWeek: wk, towerBest: Math.max(prevBest, cleared), towerDailyDay: day, towerDailyRuns: prevRuns + 1 };
+        if (prevRuns < 3 && cleared > 0) {
+          const cAdd = Math.min(35, 6 + cleared * 2);
+          const bAdd = Math.min(45, 10 + cleared * 3);
+          const crAdd = Math.min(20, 2 + Math.floor(cleared / 2));
+          patch.coins = (Number(st.coins) || 0) + cAdd;
+          patch.bondXp = (Number(st.bondXp) || 0) + bAdd;
+          patch.dungeonCrystals = (Number(st.dungeonCrystals) || 0) + crAdd;
+          if (typeof buildWeeklyAndMilestonePatch === 'function') Object.assign(patch, buildWeeklyAndMilestonePatch(st, 'quiz', Math.min(5, cleared)));
+          rewardText = `🎁 獲得獎勵 / Earned: 🪙 +${cAdd} 金幣 · 💖 +${bAdd} 羈絆 XP · 🔮 +${crAdd} 迷宮結晶！`;
+        }
+        try {
+          await dbRootRef.child('students/' + studentSaveKey(st)).update(patch);
+          Object.assign(st, patch);
+          updateStudentUI();
+        } catch (e) {}
+      }
+      towerState.rewardText = rewardText;
+      paintSurvivalTower();
+    }
+
+    function paintSurvivalTower() {
+      const modal = document.getElementById('modalArcadeGeneric');
+      if (!modal || !towerState) return;
+      const st = appData.students && appData.students[currentUser.id];
+      const cls = parseStudentClasses(st && st.classId)[0] || '';
+      const wk = currentIsoWeekKey();
+      const board = Object.values(appData.students || {})
+        .filter(s => s && studentIsInClass(s, cls) && s.towerWeek === wk && (Number(s.towerBest) || 0) > 0)
+        .sort((a, b) => (Number(b.towerBest) || 0) - (Number(a.towerBest) || 0))
+        .slice(0, 5);
+      const boardHtml = board.length
+        ? board.map((s, i) => `<div class="flex justify-between text-xs py-1 border-b border-slate-800"><span>${['🥇','🥈','🥉','4.','5.'][i]} ${escapeHtml(s.name)}</span><span class="font-mono font-black text-amber-300">F${s.towerBest}</span></div>`).join('')
+        : '<p class="text-xs text-slate-500">本週尚無爬塔紀錄，搶先登頂！ / No records this week yet!</p>';
+
+      let body = '';
+      if (towerState.phase === 'lobby') {
+        body = `<div class="rounded-2xl border border-amber-400/50 bg-amber-950/30 p-3 text-xs text-amber-100 space-y-1">
+          <div class="font-black text-amber-300">❓ 玩法說明 / How to Play</div>
+          <p>• 免消耗迷宮券！共有 <b>❤️❤️❤️ 3 顆愛心</b>，每答對 1 題擊倒怪物前進 1 層；每 5 層出現守門 Boss 需連對 2 題！</p>
+          <p class="text-slate-300">• No tickets needed! Climb floors with 3 hearts; Boss every 5th floor needs 2 hits. First 3 runs/day grant Coins, Bond XP & Crystals!</p>
+        </div>
+        <div class="rounded-2xl bg-slate-950 border border-slate-800 p-3 space-y-1"><div class="text-xs font-black text-cyan-300">🏆 本週全班爬塔榜 / Weekly Class Tower Top 5</div>${boardHtml}</div>
+        <button type="button" onclick="startSurvivalTowerRun()" class="w-full py-3 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-black text-sm cursor-pointer">⚡ 開始挑戰第 1 層 / Start Floor 1!</button>`;
+      } else if (towerState.phase === 'play') {
+        const foe = TOWER_FOES[Math.min(TOWER_FOES.length - 1, Math.floor((towerState.floor - 1) / 3))];
+        const isBoss = towerState.floor % 5 === 0;
+        const fill = String(towerState.q.type || '').toUpperCase() === 'FILL';
+        const inputArea = fill
+          ? `<form class="flex gap-2" onsubmit="event.preventDefault();answerSurvivalTower(document.getElementById('towerFillInput').value)"><input id="towerFillInput" class="flex-1 min-h-12 rounded-xl bg-slate-950 border border-amber-400 px-3 text-white" placeholder="輸入答案 / Type answer..." autocomplete="off"><button type="submit" class="px-4 rounded-xl bg-amber-400 text-slate-950 font-black">送出 / Go</button></form>`
+          : `<div class="grid grid-cols-1 gap-2">${towerState.opts.map(o => `<button type="button" onclick="answerSurvivalTower(this.dataset.ans)" data-ans="${escapeHtml(o)}" class="min-h-12 py-2 px-3 rounded-xl bg-slate-950 border border-cyan-500/70 hover:border-amber-400 text-left font-bold text-white quiz-answer-copy math-expr cursor-pointer">${renderMathHtml(o)}</button>`).join('')}</div>`;
+        body = `<div class="flex items-center justify-between text-xs font-black">
+          <span class="px-2.5 py-1 rounded-full ${isBoss ? 'bg-rose-600 text-white animate-pulse' : 'bg-amber-950 border border-amber-400 text-amber-200'}">${isBoss ? '👹 BOSS ' : '⚡ '}Floor ${towerState.floor}${isBoss ? ` (${towerState.bossHits}/2)` : ''}</span>
+          <span class="text-base">${'❤️'.repeat(towerState.hearts)}${'🖤'.repeat(3 - towerState.hearts)}</span>
+          <span id="towerTimerText" class="px-2.5 py-1 rounded-full bg-slate-950 border border-rose-400 text-rose-300 font-mono">${towerState.secLeft}s</span>
+        </div>
+        <div class="flex items-center gap-3 rounded-2xl bg-slate-950/90 border border-slate-800 p-3">
+          <img src="${foe.img}" class="w-16 h-16 object-contain shrink-0">
+          <div class="min-w-0 flex-1">
+            <div class="text-xs font-black text-rose-300">${escapeHtml(foe.name)}</div>
+            <div class="text-sm font-black text-white math-expr mt-1">${renderMathHtml(towerState.q.question)}</div>
+          </div>
+        </div>
+        ${towerState.feedback ? `<div class="text-xs font-bold text-cyan-200 bg-cyan-950/50 border border-cyan-500/40 rounded-xl px-3 py-1.5">${escapeHtml(towerState.feedback)}</div>` : ''}
+        ${inputArea}`;
+      } else {
+        body = `<div class="text-center space-y-3 py-2">
+          <div class="text-4xl">🏆</div>
+          <h4 class="text-xl font-black text-amber-200">挑戰結束！成功突破 ${Math.max(0, towerState.floor - 1)} 層 / Cleared ${Math.max(0, towerState.floor - 1)} Floors!</h4>
+          <p class="text-xs font-bold text-emerald-300">${escapeHtml(towerState.rewardText || '')}</p>
+          <div class="rounded-2xl bg-slate-950 border border-slate-800 p-3 text-left space-y-1"><div class="text-xs font-black text-cyan-300">🏆 本週全班爬塔榜 / Weekly Top 5</div>${boardHtml}</div>
+          <button type="button" onclick="startSurvivalTowerRun()" class="w-full py-3 rounded-2xl bg-amber-400 text-slate-950 font-black text-sm cursor-pointer">🔄 再爬一次 / Play Again</button>
+        </div>`;
+      }
+      modal.innerHTML = `<div class="bg-slate-900 border-2 border-amber-400/80 rounded-3xl max-w-xl w-full max-h-[90vh] overflow-y-auto p-5 space-y-3.5 shadow-2xl">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+          <h3 class="text-base font-black text-amber-200">⚡ 無盡試煉之塔 / Endless Survival Tower</h3>
+          <button type="button" onclick="closeArcadeModal()" class="px-3 py-1 rounded-xl bg-slate-800 text-slate-200 font-black cursor-pointer">✕</button>
+        </div>${body}
+      </div>`;
+      modal.classList.remove('hidden');
+    }
+
+    // ==================== M2: Live 1v1 Speed Duel ====================
+    let duelRoomRef = null;
+    let duelRoomCode = '';
+    let duelRoomData = null;
+    let duelTickId = 0;
+    let duelSettledCode = '';
+
+    function openSpeedDuelModal() {
+      if (!currentUser || currentUser.role !== 'student') return;
+      const st = appData.students && appData.students[currentUser.id];
+      if (!st || st.isFainted || Number(st.hp) <= 0 || isStudentBanned(st)) {
+        return showToast('無法進入 / Unavailable', '復活後才能參加知識決鬥！ / Revive first to enter Speed Duel!', 'damage');
+      }
+      duelRoomData = null;
+      duelRoomCode = '';
+      paintSpeedDuel();
+    }
+
+    async function createSpeedDuelRoom() {
+      const st = appData.students && appData.students[currentUser.id];
+      if (!st || !dbRootRef) return;
+      const pool = studentArcadeQuestionPool(st);
+      const picked = [];
+      for (let i = 0; i < 5; i++) {
+        const q = pool[Math.floor(Math.random() * pool.length)];
+        picked.push({ question: q.question, correct: q.correct, options: arcadeShuffledOptions(q), type: q.type || 'MCQ' });
+      }
+      const code = String(Math.floor(7000 + Math.random() * 2999));
+      const digi = DIGIMON_DB[st.currentDigiId] || DIGIMON_DB.agumon;
+      const room = {
+        mode: 'duel',
+        code: code,
+        status: 'waiting',
+        round: 0,
+        questions: picked,
+        roundAnswers: {},
+        p1: { id: st.id, name: st.name, digiName: digi.name, img: digi.img, hp: 100 },
+        p2: null,
+        updatedAt: Date.now()
+      };
+      await dbRootRef.child('systemSettings/labyrinthRooms/' + code).set(room);
+      listenSpeedDuelRoom(code);
+    }
+
+    async function joinSpeedDuelRoom() {
+      const input = document.getElementById('duelJoinCodeInput');
+      const code = String((input && input.value) || '').replace(/\D/g, '').slice(0, 4);
+      if (code.length !== 4) return showToast('請輸入 4 位房號 / Enter 4-digit code', '請向對手索取 4 位決鬥房號。', 'damage');
+      const st = appData.students && appData.students[currentUser.id];
+      if (!st || !dbRootRef) return;
+      const digi = DIGIMON_DB[st.currentDigiId] || DIGIMON_DB.agumon;
+      const ref = dbRootRef.child('systemSettings/labyrinthRooms/' + code);
+      const res = await ref.transaction(cur => {
+        if (!cur || cur.mode !== 'duel') return;
+        if (cur.p1 && cur.p1.id === st.id) return cur;
+        if (cur.p2 && cur.p2.id === st.id) return cur;
+        if (cur.p2 || cur.status !== 'waiting') return;
+        cur.p2 = { id: st.id, name: st.name, digiName: digi.name, img: digi.img, hp: 100 };
+        cur.status = 'live';
+        cur.round = 0;
+        cur.roundStartedAt = Date.now();
+        cur.updatedAt = Date.now();
+        return cur;
+      });
+      if (!res || !res.committed) return showToast('無法加入 / Cannot Join', '房號不存在、已滿人或已開戰！ / Room not found, full, or already started.', 'damage');
+      listenSpeedDuelRoom(code);
+    }
+
+    function listenSpeedDuelRoom(code) {
+      if (duelRoomRef) duelRoomRef.off();
+      duelRoomCode = code;
+      duelRoomRef = dbRootRef.child('systemSettings/labyrinthRooms/' + code);
+      duelRoomRef.on('value', snap => {
+        duelRoomData = snap.val();
+        if (duelRoomData && duelRoomData.status === 'done') settleSpeedDuelReward(duelRoomData);
+        paintSpeedDuel();
+      });
+    }
+
+    async function submitSpeedDuelAnswer(choice) {
+      if (!duelRoomRef || !duelRoomData || duelRoomData.status !== 'live') return;
+      const st = appData.students && appData.students[currentUser.id];
+      if (!st) return;
+      const rIdx = Number(duelRoomData.round) || 0;
+      const now = Date.now();
+      await duelRoomRef.transaction(cur => {
+        if (!cur || cur.status !== 'live' || Number(cur.round) !== rIdx) return;
+        const q = cur.questions && cur.questions[rIdx];
+        if (!q) return;
+        const slot = (cur.p1 && cur.p1.id === st.id) ? 'p1' : ((cur.p2 && cur.p2.id === st.id) ? 'p2' : '');
+        if (!slot) return;
+        if (!cur.roundAnswers) cur.roundAnswers = {};
+        if (!cur.roundAnswers[rIdx]) cur.roundAnswers[rIdx] = {};
+        if (cur.roundAnswers[rIdx][slot]) return;
+        const correct = repairQuestionText(String(q.correct || '').trim());
+        const picked = repairQuestionText(String(choice || '').trim());
+        const right = String(q.type || '').toUpperCase() === 'FILL' ? fillAnswersMatch(correct, picked) : (picked === correct);
+        cur.roundAnswers[rIdx][slot] = { right: right, at: now };
+        const a1 = cur.roundAnswers[rIdx].p1;
+        const a2 = cur.roundAnswers[rIdx].p2;
+        if (a1 && a2) {
+          if (a1.right && (!a2.right || a1.at <= a2.at)) cur.p2.hp = Math.max(0, cur.p2.hp - (a2.right ? 22 : 28));
+          if (a2.right && (!a1.right || a2.at < a1.at)) cur.p1.hp = Math.max(0, cur.p1.hp - (a1.right ? 22 : 28));
+          if (a1.right && a2.right) {
+            if (a1.at <= a2.at) cur.p1.hp = Math.max(0, cur.p1.hp - 10);
+            else cur.p2.hp = Math.max(0, cur.p2.hp - 10);
+          }
+          if (cur.p1.hp <= 0 || cur.p2.hp <= 0 || rIdx + 1 >= (cur.questions || []).length) {
+            cur.status = 'done';
+            cur.winnerId = cur.p1.hp === cur.p2.hp ? 'draw' : (cur.p1.hp > cur.p2.hp ? cur.p1.id : cur.p2.id);
+          } else {
+            cur.round = rIdx + 1;
+            cur.roundStartedAt = now;
+          }
+        }
+        cur.updatedAt = now;
+        return cur;
+      });
+    }
+
+    async function settleSpeedDuelReward(room) {
+      if (!room || !room.code || duelSettledCode === room.code) return;
+      const st = appData.students && appData.students[currentUser.id];
+      if (!st || !dbRootRef) return;
+      duelSettledCode = room.code;
+      const won = room.winnerId === st.id;
+      const patch = { bondXp: (Number(st.bondXp) || 0) + (won ? 25 : 10) };
+      if (won) {
+        patch.duelWins = (Number(st.duelWins) || 0) + 1;
+        patch.coins = (Number(st.coins) || 0) + 20;
+      }
+      if (typeof buildWeeklyAndMilestonePatch === 'function') Object.assign(patch, buildWeeklyAndMilestonePatch(st, 'battle', 1));
+      try {
+        await dbRootRef.child('students/' + studentSaveKey(st)).update(patch);
+        Object.assign(st, patch);
+        updateStudentUI();
+      } catch (e) {}
+    }
+
+    function paintSpeedDuel() {
+      const modal = document.getElementById('modalArcadeGeneric');
+      if (!modal) return;
+      const st = appData.students && appData.students[currentUser.id];
+      let body = '';
+      if (!duelRoomData) {
+        body = `<div class="rounded-2xl border border-rose-400/50 bg-rose-950/30 p-3 text-xs text-rose-100 space-y-1">
+          <div class="font-black text-rose-300">❓ 玩法說明 / How to Play</div>
+          <p>• 公平 5 題同步知識決鬥！開房把 4 位房號給同學，雙方同時看同一題，越快答對越先打中對手！</p>
+          <p class="text-slate-300">• Fair 5-question live quiz duel! Zero classroom HP lost. Winner gets +1 Duel Win, +20 Coins & +25 Bond XP (both earn Bond XP)!</p>
+        </div>
+        <button type="button" onclick="createSpeedDuelRoom()" class="w-full py-3 rounded-2xl bg-gradient-to-r from-rose-600 to-orange-500 text-white font-black text-sm cursor-pointer">⚔️ 建立 1v1 決鬥房 / Create Duel Room</button>
+        <div class="flex gap-2">
+          <input id="duelJoinCodeInput" inputmode="numeric" maxlength="4" placeholder="輸入 4 位決鬥房號 / 4-digit code" class="flex-1 min-h-12 rounded-xl bg-slate-950 border border-slate-700 px-3 text-white font-mono">
+          <button type="button" onclick="joinSpeedDuelRoom()" class="px-5 rounded-xl bg-emerald-600 text-white font-black text-sm cursor-pointer">加入 / Join</button>
+        </div>`;
+      } else if (duelRoomData.status === 'waiting') {
+        body = `<div class="text-center space-y-3 py-4">
+          <div class="text-xs font-black text-cyan-300">決鬥房號 / Duel Room Code</div>
+          <div class="text-4xl font-mono font-black tracking-widest text-amber-300">${escapeHtml(duelRoomData.code)}</div>
+          <p class="text-xs text-slate-300">把這 4 位數字告訴同學，同學加入後立刻開戰！ / Share this 4-digit code with your opponent!</p>
+        </div>`;
+      } else if (duelRoomData.status === 'live') {
+        const rIdx = Number(duelRoomData.round) || 0;
+        const q = duelRoomData.questions && duelRoomData.questions[rIdx];
+        const slot = duelRoomData.p1 && duelRoomData.p1.id === st.id ? 'p1' : 'p2';
+        const myAns = duelRoomData.roundAnswers && duelRoomData.roundAnswers[rIdx] && duelRoomData.roundAnswers[rIdx][slot];
+        const p1 = duelRoomData.p1 || {};
+        const p2 = duelRoomData.p2 || {};
+        const hud = `<div class="grid grid-cols-2 gap-2">
+          <div class="rounded-2xl bg-slate-950 border border-cyan-500/60 p-2.5 text-center"><img src="${p1.img}" class="w-12 h-12 mx-auto object-contain"><div class="text-xs font-black text-white truncate">${escapeHtml(p1.name)}</div><div class="text-[11px] font-mono text-emerald-300">HP ${p1.hp}/100</div></div>
+          <div class="rounded-2xl bg-slate-950 border border-rose-500/60 p-2.5 text-center"><img src="${p2.img}" class="w-12 h-12 mx-auto object-contain"><div class="text-xs font-black text-white truncate">${escapeHtml(p2.name)}</div><div class="text-[11px] font-mono text-rose-300">HP ${p2.hp}/100</div></div>
+        </div>`;
+        const qHtml = myAns
+          ? `<div class="rounded-2xl bg-cyan-950/60 border border-cyan-400 p-4 text-center text-sm font-black text-cyan-200">${myAns.right ? '✅ 你答對了！等待對手作答… / Correct! Waiting for opponent…' : '❌ 答錯了！等待對手作答… / Wrong! Waiting for opponent…'}</div>`
+          : `<div class="rounded-2xl bg-slate-950 border border-slate-700 p-3 text-sm font-black text-white math-expr">Q${rIdx + 1}/5 · ${renderMathHtml(q ? q.question : '')}</div>
+             <div class="grid grid-cols-1 gap-2">${(q && q.options ? q.options : []).map(o => `<button type="button" onclick="submitSpeedDuelAnswer(this.dataset.ans)" data-ans="${escapeHtml(o)}" class="min-h-12 py-2 px-3 rounded-xl bg-slate-950 border border-amber-400/70 hover:bg-slate-800 text-left font-bold text-white quiz-answer-copy math-expr cursor-pointer">${renderMathHtml(o)}</button>`).join('')}</div>`;
+        body = hud + qHtml;
+      } else {
+        const won = duelRoomData.winnerId === st.id;
+        const draw = duelRoomData.winnerId === 'draw';
+        body = `<div class="text-center space-y-3 py-4">
+          <div class="text-5xl">${draw ? '🤝' : (won ? '🏆' : '💪')}</div>
+          <h4 class="text-2xl font-black ${won ? 'text-amber-300' : 'text-cyan-200'}">${draw ? '勢均力敵平手！ / DRAW!' : (won ? '勝利！知識決鬥王！ / VICTORY!' : '惜敗！下次贏回來！ / GOOD MATCH!')}</h4>
+          <p class="text-xs text-slate-300">${escapeHtml(duelRoomData.p1.name)} (${duelRoomData.p1.hp} HP) vs ${escapeHtml(duelRoomData.p2.name)} (${duelRoomData.p2.hp} HP)</p>
+          <p class="text-xs font-bold text-emerald-300">${won ? '🎁 獲得 +1 決鬥勝場 · +20 金幣 · +25 羈絆 XP！' : '💖 獲得 +10 羈絆 XP（不扣教室 HP）！'}</p>
+          <button type="button" onclick="openSpeedDuelModal()" class="w-full py-3 rounded-2xl bg-cyan-600 text-white font-black text-sm cursor-pointer">🔄 再來一場 / New Duel</button>
+        </div>`;
+      }
+      modal.innerHTML = `<div class="bg-slate-900 border-2 border-rose-400/80 rounded-3xl max-w-xl w-full max-h-[90vh] overflow-y-auto p-5 space-y-3.5 shadow-2xl">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+          <h3 class="text-base font-black text-rose-200">⚔️ 1v1 即時知識決鬥場 / Live 1v1 Speed Duel</h3>
+          <button type="button" onclick="closeArcadeModal()" class="px-3 py-1 rounded-xl bg-slate-800 text-slate-200 font-black cursor-pointer">✕</button>
+        </div>${body}
+      </div>`;
+      modal.classList.remove('hidden');
+    }
+
+    // ==================== M4: Idle Digimon Expedition ====================
+    const EXPEDITION_ROUTES = [
+      { id: 'exp_file', icon: '🌲', name: '檔案島短途巡邏 / File Island Patrol', hours: 2, ms: 2 * 3600 * 1000, coins: 15, exp: 80, crystals: 8, gifts: 1, desc: '2 小時 · 🪙+15 · ⚡+80 · 🔮+8 · 🎁 禮物×1' },
+      { id: 'exp_server', icon: '🏙️', name: '伺服器大陸探勘 / Server Continent Recon', hours: 4, ms: 4 * 3600 * 1000, coins: 25, exp: 160, crystals: 15, gifts: 1, desc: '4 小時 · 🪙+25 · ⚡+160 · 🔮+15 · 🎁 禮物×1' },
+      { id: 'exp_core', icon: '🌌', name: '數碼核心深層遠征 / Digital Core Deep Dive', hours: 8, ms: 8 * 3600 * 1000, coins: 40, exp: 320, crystals: 28, gifts: 2, desc: '8 小時 · 🪙+40 · ⚡+320 · 🔮+28 · 🎁 禮物×2' }
+    ];
+
+    function openExpeditionModal() {
+      if (!currentUser || currentUser.role !== 'student') return;
+      const st = appData.students && appData.students[currentUser.id];
+      if (!st) return;
+      paintExpeditionModal();
+    }
+
+    async function dispatchExpedition(routeId) {
+      const st = appData.students && appData.students[currentUser.id];
+      const route = EXPEDITION_ROUTES.find(r => r.id === routeId);
+      if (!st || !route || !dbRootRef || st.isFainted || Number(st.hp) <= 0 || isStudentBanned(st)) return;
+      const sel = document.getElementById('expDigiPick_' + routeId);
+      const digiId = sel && sel.value;
+      if (!digiId || !DIGIMON_DB[digiId]) return showToast('請選數碼獸 / Pick a Digimon', '先從圖鑑選一隻數碼獸出發！', 'info');
+      const nextExp = Object.assign({}, st.expeditions || {});
+      nextExp[routeId] = { digiId: digiId, digiName: DIGIMON_DB[digiId].name, startedAt: Date.now(), endsAt: Date.now() + route.ms };
+      try {
+        await dbRootRef.child('students/' + studentSaveKey(st)).update({ expeditions: nextExp });
+        st.expeditions = nextExp;
+        playSound('click');
+        showToast('🧭 遠征已出發！ / Dispatched!', `${DIGIMON_DB[digiId].name} 已前往 ${route.name.split(' / ')[0]}！`, 'heal');
+        updateStudentUI();
+        paintExpeditionModal();
+      } catch (e) {}
+    }
+
+    async function claimExpedition(routeId) {
+      const st = appData.students && appData.students[currentUser.id];
+      const route = EXPEDITION_ROUTES.find(r => r.id === routeId);
+      if (!st || !route || !dbRootRef || st.isFainted || Number(st.hp) <= 0 || isStudentBanned(st)) return;
+      const cur = st.expeditions && st.expeditions[routeId];
+      if (!cur || Date.now() < Number(cur.endsAt || 0)) return;
+      const nextExp = Object.assign({}, st.expeditions || {});
+      delete nextExp[routeId];
+      const patch = {
+        expeditions: nextExp,
+        coins: (Number(st.coins) || 0) + route.coins,
+        exp: (Number(st.exp) || 0) + route.exp,
+        statPool: (Number(st.statPool) || 0) + route.exp,
+        dungeonCrystals: (Number(st.dungeonCrystals) || 0) + route.crystals,
+        bondGifts: (Number(st.bondGifts) || 0) + route.gifts
+      };
+      try {
+        await dbRootRef.child('students/' + studentSaveKey(st)).update(patch);
+        Object.assign(st, patch);
+        playSound('evolve');
+        showToast('🎁 遠征大豐收！ / Expedition Complete!', `🪙+${route.coins} · ⚡+${route.exp} · 🔮+${route.crystals} · 🎁羈絆禮物 +${route.gifts}`, 'evolution');
+        updateStudentUI();
+        paintExpeditionModal();
+      } catch (e) {}
+    }
+
+    function paintExpeditionModal() {
+      const modal = document.getElementById('modalArcadeGeneric');
+      const st = appData.students && appData.students[currentUser.id];
+      if (!modal || !st) return;
+      const expMap = st.expeditions || {};
+      const busyIds = new Set(Object.values(expMap).map(e => e && e.digiId).filter(Boolean));
+      const availDex = Object.keys(st.unlockedDex || {}).filter(id => st.unlockedDex[id] && DIGIMON_DB[id] && !busyIds.has(id));
+      const cards = EXPEDITION_ROUTES.map(r => {
+        const cur = expMap[r.id];
+        if (cur) {
+          const leftMs = Math.max(0, Number(cur.endsAt || 0) - Date.now());
+          const done = leftMs <= 0;
+          const hrs = Math.floor(leftMs / 3600000);
+          const mins = Math.ceil((leftMs % 3600000) / 60000);
+          const d = DIGIMON_DB[cur.digiId] || DIGIMON_DB.agumon;
+          return `<div class="rounded-2xl border-2 ${done ? 'border-emerald-400 bg-emerald-950/35' : 'border-cyan-500/40 bg-slate-950'} p-3 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <img src="${d.img}" class="w-12 h-12 object-contain shrink-0">
+              <div class="min-w-0"><div class="text-xs font-black text-white">${r.icon} ${r.name}</div><div class="text-[11px] text-cyan-300">${escapeHtml(d.name)} · ${done ? '✅ 探險完成！/ Ready!' : ('⏳ 剩餘 ' + hrs + 'h ' + mins + 'm')}</div></div>
+            </div>
+            ${done ? `<button type="button" onclick="claimExpedition('${r.id}')" class="shrink-0 px-3 py-2 rounded-xl bg-emerald-400 text-slate-950 text-xs font-black cursor-pointer animate-pulse">🎁 收成 / Claim</button>` : '<span class="text-xs font-mono text-slate-400">進行中…</span>'}
+          </div>`;
+        }
+        const opts = availDex.slice(0, 50).map(id => `<option value="${id}">${escapeHtml(DIGIMON_DB[id].name)} (${DIGIMON_DB[id].stage})</option>`).join('');
+        return `<div class="rounded-2xl border border-slate-800 bg-slate-950 p-3 space-y-2">
+          <div class="flex items-center justify-between gap-2"><div class="text-xs font-black text-emerald-200">${r.icon} ${r.name}</div><span class="text-[10px] text-amber-300 font-mono">${r.desc}</span></div>
+          <div class="flex gap-2">
+            <select id="expDigiPick_${r.id}" class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-xs text-white">${opts || '<option value="">無可用圖鑑數碼獸</option>'}</select>
+            <button type="button" ${availDex.length ? '' : 'disabled'} onclick="dispatchExpedition('${r.id}')" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black cursor-pointer disabled:opacity-40">出發 / Go</button>
+          </div>
+        </div>`;
+      }).join('');
+      modal.innerHTML = `<div class="bg-slate-900 border-2 border-emerald-400/80 rounded-3xl max-w-xl w-full max-h-[90vh] overflow-y-auto p-5 space-y-3.5 shadow-2xl">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+          <h3 class="text-base font-black text-emerald-200">🧭 數碼派遣遠征 / Idle Digimon Expedition</h3>
+          <button type="button" onclick="closeArcadeModal()" class="px-3 py-1 rounded-xl bg-slate-800 text-slate-200 font-black cursor-pointer">✕</button>
+        </div>
+        <div class="rounded-2xl border border-emerald-400/40 bg-emerald-950/25 p-3 text-xs text-emerald-100 space-y-1">
+          <div class="font-black text-emerald-300">❓ 玩法說明 / How to Play</div>
+          <p>• 把圖鑑中已解鎖的數碼獸派往 3 條探險線（不影響主力戰鬥），離線也會自動倒數，時間到回來免費收成【🎁 羈絆禮物】與金幣！ / Dispatch unlocked Digimon on timed quests (offline countdown) for Bond Gifts, Crystals & Coins!</p>
+        </div>
+        <div class="space-y-2.5">${cards}</div>
+      </div>`;
+      modal.classList.remove('hidden');
+    }
+
+    // ==================== M5: Daily Attribute Gym ====================
+    const DAILY_GYM_LEADERS = [
+      { type: 'Vaccine', name: '熾天使獸館主 / Seraphimon', img: './images/seraphimon.png', weak: 'Data / 數據' },
+      { type: 'Virus', name: '紅蓮騎士獸館主 / Gallantmon CM', img: './images/GallantmonCrimsonMode.png', weak: 'Vaccine / 疫苗' },
+      { type: 'Data', name: '鋼鐵加魯魯館主 / MetalGarurumon', img: './images/metalgarurumon.png', weak: 'Virus / 病毒' },
+      { type: 'Free', name: '奧米加獸皇者 / Omnimon', img: './images/Omnimon.png', weak: '全員齊心 / All Types' }
+    ];
+    let gymState = null;
+
+    function dailyGymLeaderOf(dayStr) {
+      const d = new Date((dayStr || hktBondDateKey()) + 'T00:00:00Z');
+      const wd = d.getUTCDay(); // 0=Sun, 1=Mon...
+      if (wd === 0) return DAILY_GYM_LEADERS[3];
+      return DAILY_GYM_LEADERS[(wd - 1) % 3];
+    }
+
+    function openDailyGymModal() {
+      if (!currentUser || currentUser.role !== 'student') return;
+      const st = appData.students && appData.students[currentUser.id];
+      if (!st || st.isFainted || Number(st.hp) <= 0 || isStudentBanned(st)) {
+        return showToast('無法進入 / Unavailable', '復活後才能挑戰每日屬性道館！ / Revive first to challenge Daily Gym!', 'damage');
+      }
+      gymState = { phase: 'select', tier: 'silver', step: 0, right: 0, pool: studentArcadeQuestionPool(st), q: null, opts: [], leader: dailyGymLeaderOf() };
+      paintDailyGym();
+    }
+
+    function startDailyGym(tier) {
+      if (!gymState) return;
+      gymState.tier = tier || 'bronze';
+      gymState.phase = 'quiz';
+      gymState.step = 0;
+      gymState.right = 0;
+      nextDailyGymQuestion();
+    }
+
+    function nextDailyGymQuestion() {
+      if (!gymState) return;
+      const q = gymState.pool[Math.floor(Math.random() * gymState.pool.length)];
+      gymState.q = q;
+      gymState.opts = arcadeShuffledOptions(q);
+      paintDailyGym();
+    }
+
+    async function answerDailyGym(choice) {
+      if (!gymState || gymState.phase !== 'quiz' || !gymState.q) return;
+      const correct = repairQuestionText(String(gymState.q.correct || '').trim());
+      const picked = repairQuestionText(String(choice || '').trim());
+      const ok = String(gymState.q.type || '').toUpperCase() === 'FILL' ? fillAnswersMatch(correct, picked) : (picked === correct);
+      if (ok) { gymState.right += 1; playSound('evolve'); } else { playSound('attack'); }
+      gymState.step += 1;
+      if (gymState.step < 3) return nextDailyGymQuestion();
+      const st = appData.students && appData.students[currentUser.id];
+      const digi = DIGIMON_DB[st.currentDigiId] || DIGIMON_DB.agumon;
+      const mult = typeof endgameDamageMultiplier === 'function' ? endgameDamageMultiplier(st) : 1;
+      const attrBonus = (gymState.leader.type === 'Vaccine' && digi.type === 'Data') || (gymState.leader.type === 'Virus' && digi.type === 'Vaccine') || (gymState.leader.type === 'Data' && digi.type === 'Virus') ? 1.4 : 1.0;
+      const power = Math.round(gymState.right * 100 * mult * attrBonus);
+      const reqPow = gymState.tier === 'gold' ? 280 : (gymState.tier === 'silver' ? 200 : 100);
+      gymState.power = power;
+      gymState.reqPow = reqPow;
+      gymState.won = power >= reqPow;
+      gymState.phase = 'result';
+      const day = hktBondDateKey();
+      if (gymState.won && st.gymClearedDay !== day && dbRootRef) {
+        const cAdd = gymState.tier === 'gold' ? 40 : (gymState.tier === 'silver' ? 30 : 20);
+        const eAdd = gymState.tier === 'gold' ? 240 : (gymState.tier === 'silver' ? 160 : 100);
+        const patch = {
+          gymClearedDay: day,
+          gymBadges: (Number(st.gymBadges) || 0) + 1,
+          bondGifts: (Number(st.bondGifts) || 0) + 1,
+          bondXp: (Number(st.bondXp) || 0) + 30,
+          coins: (Number(st.coins) || 0) + cAdd,
+          exp: (Number(st.exp) || 0) + eAdd,
+          statPool: (Number(st.statPool) || 0) + eAdd
+        };
+        if (typeof buildWeeklyAndMilestonePatch === 'function') Object.assign(patch, buildWeeklyAndMilestonePatch(st, 'battle', 1));
+        try {
+          await dbRootRef.child('students/' + studentSaveKey(st)).update(patch);
+          Object.assign(st, patch);
+          gymState.rewardLine = `🎁 獲得道館徽章 +1 · 🎁 羈絆禮物 +1 · 🪙 +${cAdd} · ⚡ +${eAdd} EXP · 💖 +30 羈絆 XP！`;
+          updateStudentUI();
+        } catch (e) {}
+      } else if (gymState.won) {
+        gymState.rewardLine = '✅ 今日道館首勝獎勵已領取（練習勝利！） / Daily first-win reward already claimed!';
+      }
+      paintDailyGym();
+    }
+
+    function paintDailyGym() {
+      const modal = document.getElementById('modalArcadeGeneric');
+      if (!modal || !gymState) return;
+      const st = appData.students && appData.students[currentUser.id];
+      const doneToday = st && st.gymClearedDay === hktBondDateKey();
+      const L = gymState.leader;
+      let body = '';
+      if (gymState.phase === 'select') {
+        body = `<div class="rounded-2xl border border-fuchsia-400/50 bg-fuchsia-950/30 p-3 text-xs text-fuchsia-100 space-y-1">
+          <div class="font-black text-fuchsia-300">❓ 玩法說明 / How to Play</div>
+          <p>• 回答 3 題蓄力發動總攻擊！你的<b>晶片、星級、援護夥伴、羈絆等級與屬性克制（剋制館主 ×1.4！）</b>全都會加成最終戰力！每天首勝送道館徽章＋羈絆禮物！</p>
+          <p class="text-slate-300">• Answer 3 questions to charge your strike! Your Chips, Stars, Partner, Bond & Type Advantage (×1.4) boost your score. 1st win/day grants Gym Badge + Bond Gift!</p>
+        </div>
+        <div class="flex items-center gap-3 rounded-2xl bg-slate-950 border border-fuchsia-500/40 p-3">
+          <img src="${L.img}" class="w-16 h-16 object-contain shrink-0">
+          <div><div class="text-sm font-black text-white">${escapeHtml(L.name)}</div><div class="text-xs text-cyan-300">屬性 Type: ${L.type} · 弱點 Weak to: ${L.weak}</div><div class="text-[11px] text-amber-300 mt-0.5">${doneToday ? '✅ 今日已通關（可重複練習） / Cleared today' : '🎁 今日首勝獎勵等待領取！ / First-win reward ready!'}</div></div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <button type="button" onclick="startDailyGym('bronze')" class="py-3 px-2 rounded-2xl border border-amber-700 bg-amber-950/40 hover:bg-amber-900/50 text-xs font-black text-amber-200 cursor-pointer">🥉 銅級 Bronze<span class="block text-[10px] font-normal text-slate-300">目標戰力 100 · +20🪙 +禮物</span></button>
+          <button type="button" onclick="startDailyGym('silver')" class="py-3 px-2 rounded-2xl border border-slate-300 bg-slate-800/80 hover:bg-slate-700 text-xs font-black text-white cursor-pointer">🥈 銀級 Silver<span class="block text-[10px] font-normal text-slate-300">目標戰力 200 · +30🪙 +禮物</span></button>
+          <button type="button" onclick="startDailyGym('gold')" class="py-3 px-2 rounded-2xl border border-yellow-400 bg-yellow-950/50 hover:bg-yellow-900/50 text-xs font-black text-yellow-200 cursor-pointer">🥇 金級 Gold<span class="block text-[10px] font-normal text-slate-300">目標戰力 280 · +40🪙 +禮物</span></button>
+        </div>`;
+      } else if (gymState.phase === 'quiz') {
+        body = `<div class="flex justify-between text-xs font-black text-fuchsia-200"><span>🏟️ 蓄力答題 / Charging Strike: ${gymState.step + 1} / 3</span><span>已答對 Correct: ${gymState.right}</span></div>
+        <div class="rounded-2xl bg-slate-950 border border-slate-700 p-3.5 text-sm font-black text-white math-expr">${renderMathHtml(gymState.q.question)}</div>
+        <div class="grid grid-cols-1 gap-2">${gymState.opts.map(o => `<button type="button" onclick="answerDailyGym(this.dataset.ans)" data-ans="${escapeHtml(o)}" class="min-h-12 py-2 px-3 rounded-xl bg-slate-950 border border-fuchsia-400/70 hover:bg-slate-800 text-left font-bold text-white quiz-answer-copy math-expr cursor-pointer">${renderMathHtml(o)}</button>`).join('')}</div>`;
+      } else {
+        body = `<div class="text-center space-y-3 py-3">
+          <div class="text-5xl">${gymState.won ? '🏆' : '💥'}</div>
+          <h4 class="text-xl font-black ${gymState.won ? 'text-amber-300' : 'text-rose-300'}">${gymState.won ? '道館挑戰成功！ / GYM VICTORY!' : '戰力不足！再強化晶片或答對更多題！ / NOT ENOUGH POWER!'}</h4>
+          <p class="text-sm font-mono text-cyan-200">你的爆發戰力 Your Power: <b>${gymState.power}</b> / 目標 Target: <b>${gymState.reqPow}</b> (答對 ${gymState.right}/3)</p>
+          ${gymState.rewardLine ? `<p class="text-xs font-black text-emerald-300">${escapeHtml(gymState.rewardLine)}</p>` : ''}
+          <button type="button" onclick="openDailyGymModal()" class="w-full py-3 rounded-2xl bg-fuchsia-600 text-white font-black text-sm cursor-pointer">🔄 返回道館選擇 / Back to Gym</button>
+        </div>`;
+      }
+      modal.innerHTML = `<div class="bg-slate-900 border-2 border-fuchsia-400/80 rounded-3xl max-w-xl w-full max-h-[90vh] overflow-y-auto p-5 space-y-3.5 shadow-2xl">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+          <h3 class="text-base font-black text-fuchsia-200">🏟️ 每日屬性道館 / Daily Attribute Gym</h3>
+          <button type="button" onclick="closeArcadeModal()" class="px-3 py-1 rounded-xl bg-slate-800 text-slate-200 font-black cursor-pointer">✕</button>
+        </div>${body}
+      </div>`;
+      modal.classList.remove('hidden');
     }
 
     // ========================================================
@@ -20953,9 +22649,11 @@ function publishEvoEdges() {
           if (cur.dailyTrialSeen[key]) updates[base + 'dailyTrialSeen/' + key] = true;
         });
         if (outcome.correct) {
-          updates[base + 'coins'] = Number(cur.coins) || 0;
+          const bondBonusCoins = (typeof bondInfoOf === 'function' && bondInfoOf(cur).level >= 4) ? 5 : 0;
+          updates[base + 'coins'] = (Number(cur.coins) || 0) + bondBonusCoins;
           updates[base + 'exp'] = Number(cur.exp) || 0;
           updates[base + 'statPool'] = Number(cur.statPool) || 0;
+          updates[base + 'bondXp'] = (Number(cur.bondXp) || 0) + 6;
           const egPatch = typeof buildWeeklyAndMilestonePatch === 'function' ? buildWeeklyAndMilestonePatch(cur, 'quiz', 1) : {};
           if (egPatch.weeklyPass) updates[base + 'weeklyPass'] = egPatch.weeklyPass;
           if (egPatch.milestoneContrib) updates[base + 'milestoneContrib'] = egPatch.milestoneContrib;
