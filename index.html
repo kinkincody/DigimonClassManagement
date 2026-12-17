@@ -308,6 +308,12 @@
     }
     .wr-cutin-bg {
       position: relative; width: 100%; height: 100%; overflow: hidden;
+    }
+    /* === Bond 3.0 Accessories & Ultimate Cinematic === */
+    @keyframes bondAccFloat { 0%, 100% { transform: translate(-50%, 0) rotate(-3deg); } 50% { transform: translate(-50%, -4px) rotate(3deg); } }
+    @keyframes bondUltFlash { 0% { opacity: 0; transform: scale(0.85); } 18% { opacity: 1; transform: scale(1.03); } 82% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1.08); } }
+    .bond-acc-badge { position: absolute; left: 50%; pointer-events: none; filter: drop-shadow(0 2px 8px rgba(0,0,0,0.8)); animation: bondAccFloat 2.6s ease-in-out infinite; z-index: 26; }
+    .bond-ult-overlay { position: fixed; inset: 0; z-index: 100025; pointer-events: none; display: flex; align-items: center; justify-content: center; background: radial-gradient(circle, rgba(236,72,153,0.45), rgba(15,23,42,0.88)); animation: bondUltFlash 2.2s ease-out forwards; }
       display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
     }
     .wr-cutin-bg::before {
@@ -1571,11 +1577,12 @@
             <!-- 夥伴互動對白氣泡 -->
             <div id="stPartnerSpeech" class="hidden digi-speech-bubble absolute -top-3 left-1/2 -translate-x-1/2 z-30 max-w-[92%] sm:max-w-sm px-3.5 py-2 rounded-2xl bg-slate-950/95 border-2 border-cyan-400/80 text-xs font-bold text-cyan-100 shadow-2xl text-center leading-snug"></div>
 
-            <div id="digiImageContainer" onclick="petStudentDigimon()" title="點一下和你的數碼暴龍互動！ / Tap to interact with your Digimon!" class="w-56 h-56 flex items-center justify-center relative cursor-pointer group select-none">
+            <div id="digiImageContainer" onclick="petStudentDigimon()" onpointermove="handleStagePetSwipe(event)" title="點一下或滑動撫摸你的數碼暴龍！ / Tap or swipe to pet your Digimon!" class="w-56 h-56 flex items-center justify-center relative cursor-pointer group select-none touch-none">
               <div class="digi-aura-ring-outer"></div>
               <div class="digi-aura-ring-inner"></div>
               <div id="stStagePedestal" class="digi-pedestal"></div>
               <div id="stPetBurstLayer" class="absolute inset-0 pointer-events-none z-30 overflow-visible"></div>
+              <div id="stDigiAccessoryOverlay" class="absolute inset-0 pointer-events-none z-25"></div>
               <div class="w-44 h-44 rounded-full bg-radial from-cyan-400/10 to-transparent absolute pointer-events-none"></div>
               <img id="stDigiImage" src="" alt="Digimon" class="max-w-[82%] max-h-[82%] object-contain animate-glow digi-partner-idle transition-transform duration-300 group-hover:scale-105 relative z-10">
               <span id="stMoodBadge" class="absolute top-1 left-1 z-20 px-2 py-0.5 rounded-full bg-slate-950/85 border border-cyan-400/60 text-[10px] font-black text-cyan-100 shadow pointer-events-none">😊 活力 Ready</span>
@@ -1604,29 +1611,37 @@
               <span id="stTypeTag" class="text-[10px] px-2.5 py-0.5 rounded-full bg-slate-900/90 text-slate-200 border border-slate-600 font-mono">Free</span>
             </h2>
             <p id="stDigiTitle" class="text-xs text-slate-300/80 mt-0.5 text-center">A mysterious egg full of potential</p>
-            <!-- 💖 B1-B5 雲端羈絆育成系統 2.0 (Cloud Bond System 2.0) -->
+            <!-- 💖 Bond 3.0 雲端羈絆與搭檔互動系統 (Cloud Bond 3.0 & Partner Chat) -->
             <div class="mt-2.5 w-full max-w-md space-y-2">
-              <div id="stBondMeter" class="flex flex-wrap items-center justify-between gap-2 px-3 py-1.5 rounded-2xl bg-slate-950/85 border border-pink-500/50 text-[10px] shadow">
-                <span class="text-pink-300 font-black">💖 雲端羈絆 / Cloud Bond</span>
-                <div class="flex-1 min-w-[80px] bg-slate-900 rounded-full h-2 border border-pink-500/30 overflow-hidden">
-                  <div id="stBondBar" class="bg-gradient-to-r from-pink-500 via-rose-400 to-amber-300 h-full rounded-full transition-all duration-300" style="width: 15%"></div>
+              <div id="stBondMeter" class="flex flex-wrap items-center justify-between gap-1.5 px-3 py-1.5 rounded-2xl bg-slate-950/85 border border-pink-500/50 text-[10px] shadow">
+                <span class="text-pink-300 font-black">💖 羈絆 / Bond</span>
+                <div class="flex-1 min-w-[70px] bg-slate-900 rounded-full h-2 border border-pink-500/30 overflow-hidden">
+                  <div id="stBondBar" class="bg-gradient-to-r from-pink-500 via-rose-400 to-amber-300 h-full rounded-full transition-all duration-300" style="width: 0%"></div>
                 </div>
-                <span id="stBondLabel" class="font-mono font-bold text-pink-200">Lv.1 初遇 / New</span>
+                <span id="stBondLabel" class="font-mono font-bold text-pink-200">Lv.1 (0/150)</span>
+                <span id="stBondDailyCapBadge" class="px-1.5 py-0.5 rounded-md bg-slate-900 border border-amber-400/50 text-amber-200 font-mono text-[9px] font-bold" title="每日羈絆經驗上限 / Daily Bond XP Cap">今日 0/120</span>
                 <button type="button" onclick="toggleStudentSectionGuide('stBondGuideBox')" class="px-1.5 py-0.5 rounded-lg bg-pink-950/90 border border-pink-400/60 text-pink-200 text-[9px] font-black cursor-pointer hover:bg-pink-900">❓ 說明 / Info</button>
               </div>
+              <div id="stBondPersonalityStrip" class="flex flex-wrap items-center justify-center gap-1.5 text-[10px]"></div>
               <div id="stBondGuideBox" class="hidden rounded-2xl border border-pink-400/50 bg-slate-950/95 p-3 text-[11px] text-slate-200 space-y-1 text-left leading-relaxed">
-                <div class="font-black text-pink-300">💖 羈絆系統 2.0 說明 / Bond System 2.0 Guide</div>
-                <p>• <b>雲端永久等級 (Lv.1→10)</b>：跨 iPad／手機永久保存！Lv.4 每日試煉額外 +5 金幣、Lv.6 戰鬥 12% 觸發羈絆暴擊 ×1.3、Lv.8 迷宮開局自帶護盾、Lv.5+ 危機觸發【💖 羈絆奇蹟】免死保命、Lv.10 解鎖粉金愛心氣場與稱號！<br><span class="text-slate-400">Permanent cloud Lv.1–10! Lv.4: +5 Coins on Daily Trial · Lv.5+: Bond Miracle survival in Dungeon · Lv.6: 12% Bond Crit ×1.3 · Lv.8: Free Dungeon start shield · Lv.10: Pink-Gold Aura & Title!</span></p>
-                <p>• <b>電子雞互動照護 / Tamagotchi Care</b>：每日免費餵食、特訓、清潔安撫（提升絕佳心情全攻 +5%）或贈送遠征／道館取得的羈絆禮物！</p>
-                <p>• <b>雙獸宿命羈絆 / Destiny Bond</b>：裝備特定搭檔或同屬性究極援護夥伴時，激活 +8% 宿命連線加成！</p>
+                <div class="font-black text-pink-300">💖 羈絆系統 3.0 完整說明 / Bond System 3.0 Guide</div>
+                <p>• <b>硬核長期養成＋防刷上限 / Hard-Mode &amp; Daily Cap</b>：等級門檻全面提升（Lv.1→Lv.10 需 9,500 XP），<b>每日所有管道合計最多獲得 120 羈絆 XP</b>，無法無限連擊刷等，需要每天穩定陪伴與答題！</p>
+                <p>• <b>💬 與搭檔對話 / Partner Chat</b>：每隻數碼暴龍都有專屬種族性格與語氣！隨時可點主題或自由打字聊天（每日首 2 次有意義對話加羈絆，之後仍可無限暢聊）。</p>
+                <p>• <b>🖐️ 觸控互動遊戲 / Touch Mini-Games</b>：滑動撫摸（每日首輪 +8）、10 秒接食物餵食（每日 1 次獎）、10 秒節奏特訓（每日 1 次獎）、安撫（每日 1 次）、贈送禮物（每日上限 2 份）。</p>
+                <p>• <b>👑 裝扮 · 📖 分支劇情 · 🐾 串門 · 🌟 自訂奧義</b>：Lv.2/4/6/8/10 解鎖可穿戴飾品與分支故事；每天可串門摸 3 位同學的數碼獸；Lv.5 解鎖專屬【心之奧義】戰鬥特效；每天首次登入還有搭檔撿寶小劇場！</p>
               </div>
+              <div id="stPartnerDailyEventBar" class="hidden rounded-2xl border border-amber-400/60 bg-gradient-to-r from-amber-950/70 to-pink-950/60 px-3 py-2 text-[11px] flex flex-wrap items-center justify-between gap-2 shadow"></div>
+              <div id="stBondVisitInbox" class="hidden rounded-2xl border border-cyan-400/50 bg-cyan-950/40 px-3 py-1.5 text-[10px] text-cyan-100 text-left space-y-1"></div>
               <div id="stDestinyBondBadge" class="hidden rounded-xl border border-fuchsia-400/70 bg-gradient-to-r from-pink-950/80 via-purple-950/80 to-amber-950/70 px-3 py-1 text-[10px] font-black text-amber-200 text-center shadow"></div>
-              <div id="stBondCareRow" class="grid grid-cols-5 gap-1">
-                <button type="button" onclick="doBondCare('feed')" class="py-1.5 px-1 rounded-xl bg-amber-950/80 hover:bg-amber-900 border border-amber-500/50 text-amber-100 text-[10px] font-black flex flex-col items-center leading-tight cursor-pointer active:scale-95"><span>🍖 餵食</span><span class="text-[8px] opacity-80">Feed</span></button>
-                <button type="button" onclick="doBondCare('train')" class="py-1.5 px-1 rounded-xl bg-cyan-950/80 hover:bg-cyan-900 border border-cyan-500/50 text-cyan-100 text-[10px] font-black flex flex-col items-center leading-tight cursor-pointer active:scale-95"><span>🏋️ 特訓</span><span class="text-[8px] opacity-80">Train</span></button>
-                <button type="button" onclick="doBondCare('soothe')" class="py-1.5 px-1 rounded-xl bg-emerald-950/80 hover:bg-emerald-900 border border-emerald-500/50 text-emerald-100 text-[10px] font-black flex flex-col items-center leading-tight cursor-pointer active:scale-95"><span>🫧 安撫</span><span class="text-[8px] opacity-80">Soothe</span></button>
-                <button type="button" onclick="doBondCare('gift')" class="py-1.5 px-1 rounded-xl bg-pink-950/80 hover:bg-pink-900 border border-pink-500/50 text-pink-100 text-[10px] font-black flex flex-col items-center leading-tight cursor-pointer active:scale-95"><span>🎁 送禮</span><span id="stBondGiftCount" class="text-[8px] text-amber-300 font-mono">0</span></button>
-                <button type="button" onclick="openBondDiaryModal()" class="py-1.5 px-1 rounded-xl bg-indigo-950/80 hover:bg-indigo-900 border border-indigo-400/50 text-indigo-100 text-[10px] font-black flex flex-col items-center leading-tight cursor-pointer active:scale-95"><span>📖 日記</span><span class="text-[8px] opacity-80">Diary</span></button>
+              <div id="stBondCareRow" class="grid grid-cols-4 gap-1">
+                <button type="button" onclick="openPartnerChatModal()" class="py-1.5 px-1 rounded-xl bg-gradient-to-b from-pink-700 to-fuchsia-800 hover:from-pink-600 hover:to-fuchsia-700 border border-pink-300/70 text-white text-[10px] font-black flex flex-col items-center leading-tight cursor-pointer active:scale-95 shadow"><span>💬 對話</span><span class="text-[8px] opacity-90">Chat</span></button>
+                <button type="button" onclick="openFeedMiniGame()" class="py-1.5 px-1 rounded-xl bg-amber-950/85 hover:bg-amber-900 border border-amber-500/55 text-amber-100 text-[10px] font-black flex flex-col items-center leading-tight cursor-pointer active:scale-95"><span>🍖 餵食</span><span class="text-[8px] opacity-80">Feed</span></button>
+                <button type="button" onclick="openTrainMiniGame()" class="py-1.5 px-1 rounded-xl bg-cyan-950/85 hover:bg-cyan-900 border border-cyan-500/55 text-cyan-100 text-[10px] font-black flex flex-col items-center leading-tight cursor-pointer active:scale-95"><span>🏋️ 特訓</span><span class="text-[8px] opacity-80">Train</span></button>
+                <button type="button" onclick="doBondCare('soothe')" class="py-1.5 px-1 rounded-xl bg-emerald-950/85 hover:bg-emerald-900 border border-emerald-500/55 text-emerald-100 text-[10px] font-black flex flex-col items-center leading-tight cursor-pointer active:scale-95"><span>🫧 安撫</span><span class="text-[8px] opacity-80">Soothe</span></button>
+                <button type="button" onclick="doBondCare('gift')" class="py-1.5 px-1 rounded-xl bg-pink-950/85 hover:bg-pink-900 border border-pink-500/55 text-pink-100 text-[10px] font-black flex flex-col items-center leading-tight cursor-pointer active:scale-95"><span>🎁 送禮</span><span id="stBondGiftCount" class="text-[8px] text-amber-300 font-mono">×0</span></button>
+                <button type="button" onclick="openBondAccessoryModal()" class="py-1.5 px-1 rounded-xl bg-yellow-950/85 hover:bg-yellow-900 border border-yellow-500/55 text-yellow-100 text-[10px] font-black flex flex-col items-center leading-tight cursor-pointer active:scale-95"><span>👑 裝扮</span><span class="text-[8px] opacity-80">Gear</span></button>
+                <button type="button" onclick="openClassmateVisitModal()" class="py-1.5 px-1 rounded-xl bg-sky-950/85 hover:bg-sky-900 border border-sky-500/55 text-sky-100 text-[10px] font-black flex flex-col items-center leading-tight cursor-pointer active:scale-95"><span>🐾 串門</span><span class="text-[8px] opacity-80">Visit</span></button>
+                <button type="button" onclick="openBondDiaryModal()" class="py-1.5 px-1 rounded-xl bg-indigo-950/85 hover:bg-indigo-900 border border-indigo-400/55 text-indigo-100 text-[10px] font-black flex flex-col items-center leading-tight cursor-pointer active:scale-95 relative"><span>📖 劇情</span><span id="stBondStoryDot" class="text-[8px] opacity-80">Story</span></button>
               </div>
               <div id="stPartnerWishBar" class="rounded-2xl border border-pink-400/40 bg-pink-950/25 px-3 py-2 text-[11px] flex flex-wrap items-center justify-between gap-2"></div>
             </div>
@@ -2583,7 +2598,7 @@
     // ⚙️ 系統版本號管理與自動強制更新機制
     // 每當您修改或發布此 html 時，將 CURRENT_APP_VERSION 改大即可 (如 2.5.1, 2.6.0)
     // ==========================================
-    const CURRENT_APP_VERSION = "2.9.4";
+    const CURRENT_APP_VERSION = "3.0.0";
     let isForceUpdating = false;
     let forceUpdateTimer = null;
     let forceUpdateStamp = "";
@@ -8367,12 +8382,27 @@ const PASSWORD_KDF_ITERS = 40000;
     weeklyPass: (s.weeklyPass && typeof s.weeklyPass === 'object') ? s.weeklyPass : null,
     milestoneContrib: (s.milestoneContrib && typeof s.milestoneContrib === 'object') ? s.milestoneContrib : null,
     milestoneClaimed: (s.milestoneClaimed && typeof s.milestoneClaimed === 'object') ? s.milestoneClaimed : {},
-    bondXp: Math.max(0, Math.floor(Number(s.bondXp) || 0)),
+    bondEpoch: Math.floor(Number(s.bondEpoch) || 0),
+    bondXp: (Math.floor(Number(s.bondEpoch) || 0) >= 3) ? Math.max(0, Math.floor(Number(s.bondXp) || 0)) : 0,
+    bondDailyDay: s.bondDailyDay ? String(s.bondDailyDay) : '',
+    bondDailyEarned: Math.max(0, Math.floor(Number(s.bondDailyEarned) || 0)),
     bondCareDay: s.bondCareDay ? String(s.bondCareDay) : '',
     bondCareCounts: (s.bondCareCounts && typeof s.bondCareCounts === 'object') ? s.bondCareCounts : {},
     bondMoodBoostUntil: Math.max(0, Number(s.bondMoodBoostUntil) || 0),
     bondGifts: Math.max(0, Math.floor(Number(s.bondGifts) || 0)),
     bondWishClaimedDay: s.bondWishClaimedDay ? String(s.bondWishClaimedDay) : '',
+    bondPetDay: s.bondPetDay ? String(s.bondPetDay) : '',
+    bondPetDone: !!s.bondPetDone,
+    bondChatDay: s.bondChatDay ? String(s.bondChatDay) : '',
+    bondChatCount: Math.max(0, Math.floor(Number(s.bondChatCount) || 0)),
+    bondPersonality: (s.bondPersonality && typeof s.bondPersonality === 'object') ? s.bondPersonality : { brave: 0, wise: 0, gentle: 0, explorer: 0 },
+    bondAccessory: s.bondAccessory ? String(s.bondAccessory) : '',
+    bondEpisodesClaimed: (s.bondEpisodesClaimed && typeof s.bondEpisodesClaimed === 'object') ? s.bondEpisodesClaimed : {},
+    bondUltimate: (s.bondUltimate && typeof s.bondUltimate === 'object') ? s.bondUltimate : null,
+    bondVisitDay: s.bondVisitDay ? String(s.bondVisitDay) : '',
+    bondVisitedIds: Array.isArray(s.bondVisitedIds) ? s.bondVisitedIds.filter(Boolean) : (s.bondVisitedIds && typeof s.bondVisitedIds === 'object' ? Object.values(s.bondVisitedIds).filter(Boolean) : []),
+    bondLastSeenDay: s.bondLastSeenDay ? String(s.bondLastSeenDay) : '',
+    bondTreasureDay: s.bondTreasureDay ? String(s.bondTreasureDay) : '',
     towerBest: Math.max(0, Math.floor(Number(s.towerBest) || 0)),
     towerWeek: s.towerWeek ? String(s.towerWeek) : '',
     towerDailyDay: s.towerDailyDay ? String(s.towerDailyDay) : '',
@@ -8566,8 +8596,11 @@ const PASSWORD_KDF_ITERS = 40000;
         classChatListenToken = '';
       });
       dbRootRef.child('systemSettings/classMessageReads').on('value', (snap) => {
-        mergeServerClassChatReads(snap.val() || {});
+        const val = snap.val() || {};
+        appData.bondVisitsRaw = val;
+        mergeServerClassChatReads(val);
         refreshClassChatUI();
+        if (currentUser && currentUser.role === 'student' && typeof renderBondVisitInbox === 'function') renderBondVisitInbox();
       }, () => {
         classChatListenToken = '';
       });
@@ -12266,13 +12299,14 @@ function settleSpeedDashStudentReward(dash) {
   speedDashSettledId = id;
   const coinReward = myIdx === 0 ? 40 : (myIdx === 1 ? 35 : (myIdx === 2 ? 30 : 20));
   const expReward = myIdx === 0 ? 250 : (myIdx === 1 ? 200 : (myIdx === 2 ? 160 : 100));
-  const bondGain = myIdx === 0 ? 30 : (myIdx === 1 ? 25 : (myIdx === 2 ? 20 : 15));
+  const bondGain = myIdx === 0 ? 25 : (myIdx === 1 ? 20 : (myIdx === 2 ? 15 : 10));
+  const bRes = typeof buildBondXpPatch === 'function' ? buildBondXpPatch(st, bondGain, 'brave', 2) : { patch: {}, granted: 0 };
   const updates = {};
   updates[`students/${pKey}/coins`] = Math.floor(Number(st.coins) || 0) + coinReward;
   updates[`students/${pKey}/exp`] = Math.floor(Number(st.exp) || 0) + expReward;
-  updates[`students/${pKey}/bondXp`] = (Number(st.bondXp) || 0) + bondGain;
+  Object.keys(bRes.patch).forEach(k => { updates[`students/${pKey}/${k}`] = bRes.patch[k]; });
   dbRootRef.update(updates).then(() => {
-    showToast(`🏁 搶分大亂鬥第 ${myIdx + 1} 名！ / Rank #${myIdx + 1}`, `已領取 +${coinReward} 金幣、+${expReward} EXP、+${bondGain} 羈絆！ / Claimed +${coinReward} Coins, +${expReward} EXP, +${bondGain} Bond!`, 'heal');
+    showToast(`🏁 搶分大亂鬥第 ${myIdx + 1} 名！ / Rank #${myIdx + 1}`, `已領取 +${coinReward} 金幣、+${expReward} EXP${bRes.granted > 0 ? `、+${bRes.granted} 羈絆` : '（今日羈絆上限已滿）'}！ / Claimed!`, 'heal');
   }).catch(() => {});
 }
 
@@ -17985,7 +18019,9 @@ function logout() {
         return new Date().toISOString().slice(0, 10);
       }
     }
-    const BOND_LEVEL_THRESHOLDS = [0, 60, 140, 240, 380, 560, 780, 1050, 1400, 1850];
+    const BOND_EPOCH = 3;
+    const BOND_DAILY_CAP = 120;
+    const BOND_LEVEL_THRESHOLDS = [0, 150, 400, 800, 1400, 2200, 3300, 4800, 6800, 9500];
     const BOND_LEVEL_NAMES = [
       '初遇 / New',
       '熟悉 / Friendly',
@@ -17999,13 +18035,13 @@ function logout() {
       '命運羈絆 / Fate Bond'
     ];
     const BOND_PERKS = [
-      { lv: 1, text: '開啟雲端羈絆記錄 / Cloud Bond Tracking Unlocked' },
-      { lv: 2, text: '解鎖進階夥伴對白 / Expanded Partner Dialogues' },
-      { lv: 4, text: '每日試煉答對額外 +5 金幣 / +5 Bonus Coins on Daily Trial' },
-      { lv: 5, text: '迷宮危機觸發【💖 羈絆奇蹟】免死保命 / Bond Miracle Survival in Dungeon' },
-      { lv: 6, text: '戰鬥 12% 觸發【💖 羈絆暴擊 ×1.3】 / 12% Bond Crit ×1.3 in Battle' },
-      { lv: 8, text: '地下城開局自動附帶 1 層減傷護盾 / Free Opening Shield in Dungeon' },
-      { lv: 10, text: '粉金愛心氣場 ＋【命運羈絆拍檔】稱號 / Pink-Gold Aura & Fate Title' }
+      { lv: 1, text: '開啟雲端羈絆・種族性格對話 / Cloud Bond & Species Chat' },
+      { lv: 2, text: '解鎖【🕶️ 帥氣墨鏡】＋第 1 章分支劇情 / Cool Shades & Ep.1 Story' },
+      { lv: 4, text: '每日試煉 +5 金幣 ＋【🧣 勇者圍巾】＋第 2 章劇情 / +5 Trial Coins, Scarf & Ep.2' },
+      { lv: 5, text: '迷宮【💖 羈絆奇蹟】免死 ＋ 解鎖【🌟 自訂心之奧義】 / Dungeon Miracle & Custom Ultimate' },
+      { lv: 6, text: '戰鬥 12% 觸發【💖 羈絆暴擊 ×1.3】＋【🎧 數碼耳機】＋第 3 章劇情 / Bond Crit, Headset & Ep.3' },
+      { lv: 8, text: '地下城開局護盾 ＋【👑 傳說皇冠】＋第 4 章劇情 / Dungeon Shield, Crown & Ep.4' },
+      { lv: 10, text: '粉金氣場 ＋【🌟 聖光翅膀】＋【命運羈絆】稱號 ＋ 終章劇情 / Aura, Wings, Title & Finale' }
     ];
     const DESTINY_BOND_PAIRS = [
       ['wargreymon', 'metalgarurumon', '🔥❄️ 勇氣與友情·奧米加雙星 / Courage & Friendship Duo'],
@@ -18016,22 +18052,415 @@ function logout() {
       ['imperialdramon', 'vikemon', '⚡ 裝甲奇蹟拍檔 / Armor Miracle Duo'],
       ['gallantmoncrimsonmode', 'shinegreymon', '🔥 紅蓮太陽共振 / Crimson Sun Resonance']
     ];
+    const BOND_ACCESSORIES = [
+      { id: '', lv: 1, icon: '🚫', name: '不佩戴 / None', pos: '' },
+      { id: 'glasses', lv: 2, icon: '🕶️', name: '帥氣墨鏡 / Cool Shades', pos: 'top:22%;font-size:28px;' },
+      { id: 'scarf', lv: 4, icon: '🧣', name: '勇者圍巾 / Hero Scarf', pos: 'top:58%;font-size:30px;' },
+      { id: 'headphones', lv: 6, icon: '🎧', name: '數碼耳機 / Cyber Headset', pos: 'top:10%;font-size:30px;' },
+      { id: 'crown', lv: 8, icon: '👑', name: '傳說皇冠 / Legend Crown', pos: 'top:3%;font-size:32px;' },
+      { id: 'wings', lv: 10, icon: '🪽', name: '聖光翅膀 / Holy Wings', pos: 'top:30%;font-size:38px;' }
+    ];
+    const BOND_ULT_PREFIXES = ['🔥 熾熱勇氣', '⚡ 疾風閃電', '❄️ 極凍星辰', '✨ 聖光奇蹟', '🌌 虛空霸王', '💖 心之羈絆'];
+    const BOND_ULT_CORES = ['光速破擊', '究極爆裂', '超新星斬', '無限螺旋', '聖劍審判', '流星連擊'];
+    const BOND_ULT_ELEMENTS = [
+      { id: 'fire', label: '🔥 烈焰紅蓮 / Flame', color: 'from-rose-600 via-orange-500 to-amber-300' },
+      { id: 'cyber', label: '⚡ 雷霆蒼穹 / Cyber', color: 'from-cyan-500 via-blue-600 to-indigo-500' },
+      { id: 'holy', label: '✨ 聖光奇蹟 / Holy', color: 'from-amber-400 via-pink-500 to-purple-500' }
+    ];
+    const BOND_EPISODES = [
+      {
+        id: 'ep2', lv: 2,
+        title: '第 1 章：發光的神秘晶片 / Ch.1: The Glowing Chip',
+        scene: '放學後在數碼森林散步時，你的搭檔在草叢裡挖出一塊閃閃發光的資料晶片，抬頭問你的意見！ / While walking through the Digital Forest, your partner digs up a glowing data chip and looks up at you!',
+        rewardLabel: '🪙 +15 金幣 · 🔮 +8 迷宮結晶',
+        reward: { coins: 15, crystals: 8 },
+        choices: [
+          { label: '🔥「我們一起吸收它，明天變超強！」 / "Absorb it together and grow stronger!"', trait: 'brave', reply: '「太好了！感覺全身充滿勇氣的力量了！」 / "Awesome! I feel courage surging through me!"' },
+          { label: '🧠「先仔細研究它的結構再決定！」 / "Let\'s analyze its data structure first!"', trait: 'wise', reply: '「主人好冷靜！多觀察果然發現了隱藏的知識密碼！」 / "So smart! Studying it revealed hidden secrets!"' },
+          { label: '💖「分享給需要的同班夥伴吧！」 / "Let\'s share it with classmates who need it!"', trait: 'gentle', reply: '「主人真的好溫柔…能當你的搭檔我好幸福！」 / "You\'re so kind... I\'m lucky to be your partner!"' }
+        ]
+      },
+      {
+        id: 'ep4', lv: 4,
+        title: '第 2 章：雨夜的秘密約定 / Ch.2: Promise in the Rain',
+        scene: '數碼世界突然下起資料暴雨，你的搭檔把你護在身後，小聲問你：「如果遇到超難的考題或強敵，我們該怎麼辦？」 / A data storm hits! Your partner shields you and asks: "What if we face an impossible quiz or boss?"',
+        rewardLabel: '🪙 +20 金幣 · 🎁 +1 羈絆禮物',
+        reward: { coins: 20, gifts: 1 },
+        choices: [
+          { label: '🔥「絕不退縮！正面迎戰到底！」 / "Never back down! Charge straight ahead!"', trait: 'brave', reply: '「沒錯！只要有你在我身旁，誰都擋不住我們！」 / "Yes! With you beside me, nobody can stop us!"' },
+          { label: '🧭「一起去探索新路線找突破口！」 / "Explore new routes to find a clever way!"', trait: 'explorer', reply: '「說得對！未知的冒險才是最有趣的！」 / "Right! Exploring the unknown is the best part!"' },
+          { label: '💖「深呼吸，我們互相打氣慢慢來！」 / "Take a deep breath, we\'ll cheer each other on!"', trait: 'gentle', reply: '「聽你這麼說，我一點都不緊張了！」 / "Hearing that makes all my worries vanish!"' }
+        ]
+      },
+      {
+        id: 'ep6', lv: 6,
+        title: '第 3 章：星空下的真心話 / Ch.3: Heart-to-Heart Under the Stars',
+        scene: '夜晚的檔案島星空閃耀，搭檔靠在你身邊說：「認識你之後，我每天都期待上課和答題…你最喜歡和我一起做什麼？」 / Under starry skies, your partner asks: "What do you love doing most with me?"',
+        rewardLabel: '🪙 +25 金幣 · 🎫 +2 抽獎券',
+        reward: { coins: 25, tickets: 2 },
+        choices: [
+          { label: '🧠「一起解開難題、越變越聰明！」 / "Solving tough quizzes together!"', trait: 'wise', reply: '「嘿嘿，答對題目時主人笑得最開心了！」 / "Hehe, you always smile brightest when we ace a quiz!"' },
+          { label: '🧭「組隊闖地下城與無盡之塔！」 / "Conquering Dungeon & Survival Tower!"', trait: 'explorer', reply: '「下次我們一定能衝破更高層數！」 / "Next time we\'ll reach an even higher floor!"' },
+          { label: '🔥「並肩擊敗世界首領！」 / "Taking down World Raid Bosses side by side!"', trait: 'brave', reply: '「把最強的必殺技留給下個大魔王吧！」 / "Let\'s save our ultimate attack for the next Boss!"' }
+        ]
+      },
+      {
+        id: 'ep8', lv: 8,
+        title: '第 4 章：奇蹟光環的覺醒 / Ch.4: Awakening the Miracle Aura',
+        scene: '你的暴龍機突然綻放金色光芒，搭檔胸口浮現與你同步的心跳紋章：「這就是傳說中真正的羈絆之力嗎？」 / Your Digivice glows gold as a synced crest appears on your partner: "Is this the true power of our bond?"',
+        rewardLabel: '🪙 +30 金幣 · 🔮 +15 迷宮結晶 · 🎁 +1 禮物',
+        reward: { coins: 30, crystals: 15, gifts: 1 },
+        choices: [
+          { label: '💖「這股力量用來守護整個班級！」 / "We\'ll use this power to protect our class!"', trait: 'gentle', reply: '「遵命！我會成為大家最可靠的守護者！」 / "Yes! I\'ll be the most reliable guardian!"' },
+          { label: '🔥「衝向最強究極體的巔峰！」 / "Let\'s climb to the ultimate peak!"', trait: 'brave', reply: '「我們的名字一定會刻在榮譽榜最頂端！」 / "Our names will shine at the top of the leaderboard!"' },
+          { label: '🧠「用智慧與勇氣創造奇蹟！」 / "Create miracles with wisdom and courage!"', trait: 'wise', reply: '「頭腦與心靈合而為一，我們無所不能！」 / "Mind and heart united — we\'re unstoppable!"' }
+        ]
+      },
+      {
+        id: 'ep10', lv: 10,
+        title: '終章：永恆命運的拍檔 / Finale: Eternal Fate Partners',
+        scene: '滿級粉金光環包圍著你們！搭檔深深看著你：「謝謝你這麼多天從沒放棄過我。無論未來進化成什麼樣子，我永遠都是你的專屬搭檔！」 / Surrounded by pink-gold light, your partner smiles: "Thank you for never giving up on me. No matter what, I\'m yours forever!"',
+        rewardLabel: '🪙 +40 金幣 · 🎫 +5 抽獎券 · 🎁 +2 禮物',
+        reward: { coins: 40, tickets: 5, gifts: 2 },
+        choices: [
+          { label: '💖「我們是永遠的命運羈絆拍檔！」 / "Forever Fate Bond Partners!"', trait: 'gentle', reply: '「約定好了！一輩子都是最佳拍檔！💖」 / "Pinky promise! Best partners forever! 💖"' },
+          { label: '🧭「下一場傳奇冒險，現在出發！」 / "Onto our next legendary adventure!"', trait: 'explorer', reply: '「出發吧主人！整個數碼世界都是我們的舞台！🌟」 / "Let\'s go Tamer! The whole Digital World awaits! 🌟"' },
+          { label: '🔥「沒有任何敵人能拆散我們！」 / "No foe can ever break our bond!"', trait: 'brave', reply: '「熱血沸騰到極點啦！最強組合誕生！🔥」 / "Fired up to the max! Ultimate duo born! 🔥"' }
+        ]
+      }
+    ];
 
     function toggleStudentSectionGuide(elId) {
       const el = document.getElementById(elId);
       if (el) el.classList.toggle('hidden');
     }
 
+    function effectiveBondXpOf(st) {
+      if (!st || Math.floor(Number(st.bondEpoch) || 0) < BOND_EPOCH) return 0;
+      return Math.max(0, Math.floor(Number(st.bondXp) || 0));
+    }
+
+    function bondDailyEarnedOf(st) {
+      const day = hktBondDateKey();
+      if (!st || Math.floor(Number(st.bondEpoch) || 0) < BOND_EPOCH || st.bondDailyDay !== day) return 0;
+      return Math.max(0, Math.floor(Number(st.bondDailyEarned) || 0));
+    }
+
     function bondInfoOf(st) {
-      const xp = Math.max(0, Math.floor(Number(st && st.bondXp) || 0));
+      const xp = effectiveBondXpOf(st);
       let lv = 1;
       for (let i = BOND_LEVEL_THRESHOLDS.length - 1; i >= 0; i--) {
         if (xp >= BOND_LEVEL_THRESHOLDS[i]) { lv = i + 1; break; }
       }
       const curBase = BOND_LEVEL_THRESHOLDS[lv - 1] || 0;
       const nextReq = BOND_LEVEL_THRESHOLDS[lv] || curBase;
-      const pct = lv >= 10 ? 100 : Math.max(5, Math.min(100, Math.round(((xp - curBase) / Math.max(1, nextReq - curBase)) * 100)));
-      return { level: lv, xp: xp, nextReq: nextReq, pct: pct, label: 'Lv.' + lv + ' ' + (BOND_LEVEL_NAMES[lv - 1] || 'Fate Bond') };
+      const pct = lv >= 10 ? 100 : Math.max(0, Math.min(100, Math.round(((xp - curBase) / Math.max(1, nextReq - curBase)) * 100)));
+      const dailyEarned = bondDailyEarnedOf(st);
+      return {
+        level: lv,
+        xp: xp,
+        nextReq: nextReq,
+        pct: pct,
+        dailyEarned: dailyEarned,
+        dailyLeft: Math.max(0, BOND_DAILY_CAP - dailyEarned),
+        label: 'Lv.' + lv + ' ' + (BOND_LEVEL_NAMES[lv - 1] || 'Fate Bond')
+      };
+    }
+
+    // Centralized Daily-Capped Bond XP & Personality Patch Builder (NO infinite farming!)
+    function buildBondXpPatch(st, rawGain, traitKey, traitPts) {
+      const day = hktBondDateKey();
+      const beforeInfo = bondInfoOf(st);
+      const earnedToday = beforeInfo.dailyEarned;
+      const want = Math.max(0, Math.floor(Number(rawGain) || 0));
+      const allowed = Math.max(0, Math.min(want, BOND_DAILY_CAP - earnedToday));
+      const nextXp = beforeInfo.xp + allowed;
+      const nextDaily = earnedToday + allowed;
+      const patch = {
+        bondEpoch: BOND_EPOCH,
+        bondXp: nextXp,
+        bondDailyDay: day,
+        bondDailyEarned: nextDaily,
+        bondLastSeenDay: day
+      };
+      if (traitKey && traitPts) {
+        const p = Object.assign({ brave: 0, wise: 0, gentle: 0, explorer: 0 }, (st && st.bondPersonality) || {});
+        p[traitKey] = Math.max(0, Math.floor(Number(p[traitKey]) || 0)) + Math.max(1, Math.floor(Number(traitPts) || 1));
+        patch.bondPersonality = p;
+      }
+      const afterInfo = bondInfoOf(Object.assign({}, st || {}, patch));
+      return {
+        patch: patch,
+        granted: allowed,
+        capped: allowed < want,
+        remaining: Math.max(0, BOND_DAILY_CAP - nextDaily),
+        beforeLv: beforeInfo.level,
+        afterInfo: afterInfo,
+        leveledUp: afterInfo.level > beforeInfo.level
+      };
+    }
+
+    function getPlaystylePersonality(st) {
+      const p = (st && st.bondPersonality && typeof st.bondPersonality === 'object') ? st.bondPersonality : {};
+      const entries = [
+        { key: 'brave', val: Number(p.brave) || 0, badge: '🔥 熱血型 Fierce', perk: '+5% 攻擊 / +5% ATK' },
+        { key: 'wise', val: Number(p.wise) || 0, badge: '🧠 智者型 Wise', perk: '試煉 +10% EXP / +10% Trial EXP' },
+        { key: 'gentle', val: Number(p.gentle) || 0, badge: '💖 溫柔型 Gentle', perk: '安撫心情 +1小時 / Longer Mood Boost' },
+        { key: 'explorer', val: Number(p.explorer) || 0, badge: '🧭 冒險型 Explorer', perk: '遠征與撿寶幸運UP / Lucky Drops' }
+      ];
+      entries.sort((a, b) => b.val - a.val);
+      if (entries[0].val <= 0) return { key: 'balanced', val: 0, badge: '🌱 成長中 Growing', perk: '互動與劇情決定性格 / Shape via Bond!' };
+      return entries[0];
+    }
+
+    // ==================== Species Personality Engine (All Digimon!) ====================
+    function getDigimonSpeciesProfile(digi) {
+      const d = digi || DIGIMON_DB.digitama1;
+      const id = String((d && d.id) || '').toLowerCase();
+      const nm = String((d && d.name) || 'Digimon');
+      const stg = String((d && d.stage) || '').toUpperCase();
+      const tp = String((d && d.type) || 'Free');
+
+      if (stg === 'DIGI-EGG' || id.indexOf('digitama') >= 0) {
+        return {
+          key: 'egg', badge: '🥚 害羞蛋寶寶 / Shy Egg', favFood: '溫暖陽光 / Warm Sunlight',
+          catchphrase: '（咚咚…蛋殼微微晃動了一下！） / (*thump thump* The egg wiggles warmly!)',
+          greet: (u, lv) => `（咚咚…）感覺到 ${u} 的溫度了！再多答對幾題我就能孵化囉！ / (*wiggle*) Feeling ${u}'s warmth! Answer a few more quizzes so I can hatch!`,
+          tones: {
+            hi: (u) => `（噗通噗通♪）${u} 來陪我了！蛋殼裡面好暖和～ / (*boing*) ${u} is here! It's so cozy inside!`,
+            study: () => `（咕嚕咕嚕…）聽著你讀書的聲音，我長得好快喔！ / Listening to you study helps me grow fast!`,
+            battle: () => `雖然還沒孵化，但我會用硬硬的蛋殼保護你！ / Even as an egg, my shell will protect you!`,
+            food: () => `（吸溜…）聞到好香的味道！等我破殼一定要吃大肉排！ / Smells yummy! I'll eat a giant steak once I hatch!`,
+            secret: (u) => `其實我偷偷記住了 ${u} 的聲音，每天都在等著見你喔！ / Secret: I memorized ${u}'s voice and wait for you every day!`,
+            praise: () => `（發光✨）被稱讚得整顆蛋都暖呼呼的！ / (*glows*) Your praise makes my whole shell warm!`
+          }
+        };
+      }
+      if (/agu|grey|koro|bota|tyranno|guil|growl|gallant|shine|victory/.test(id)) {
+        return {
+          key: 'brave_foodie', badge: '🔥 熱血貪吃鬼 / Brave Foodie', favFood: '特大號烤肉 / Giant Grilled Meat',
+          catchphrase: '「肚子餓了就沒力氣打架啦！」 / "Can\'t fight on an empty stomach!"',
+          greet: (u, lv) => lv >= 5 ? `🔥 ${u}！最強搭檔報到！今天也要火力全開大吃一頓嗎？ / ${u}! Best partner reporting! Ready to go full power today?` : `🔥 嘿 ${u}！我的火焰隨時準備好了，有肉吃嗎？ / Hey ${u}! My flames are ready — got any meat?`,
+          tones: {
+            hi: (u) => `🔥 唷 ${u}！今天精神滿滿對吧？我剛做完 50 下伏地挺身呢！ / Yo ${u}! Fired up today? I just did 50 push-ups!`,
+            study: () => `🧠 讀書跟練必殺技一樣！每多會一題，我的火焰就更燙一度！加油！ / Studying is like powering up my fireball — every right answer makes me stronger!`,
+            battle: () => `⚔️ 哈哈！不管對手多強，我第一個衝上去！我們絕不認輸！ / Haha! No matter how tough the foe, I'm charging in first!`,
+            food: () => `🍖 講到吃的我眼睛都亮了！烤肉、漢堡、蘋果通通來十份！ / Food?! My eyes are sparkling! Bring me ten giant steaks!`,
+            secret: (u) => `🤫 悄悄告訴你…其實我最怕 ${u} 生氣不理我，比怕大魔王還怕呢！ / Secret: I'm actually more scared of ${u} ignoring me than any Boss!`,
+            praise: () => `😆 哈哈哈哈！被 ${nm} 最崇拜的主人誇獎，我感覺立刻能進化啦！ / Hahaha! Hearing praise from my favorite Tamer makes me want to digivolve!`
+          }
+        };
+      }
+      if (/gabu|garuru|tsuno|puni|wolf|lobo/.test(id)) {
+        return {
+          key: 'loyal_shy', badge: '💙 溫柔傲嬌狼 / Loyal & Shy', favFood: '藍莓冰沙 / Blueberry Smoothie',
+          catchphrase: '「才、才不是特別在等你呢…只是剛好路過！」 / "I-I wasn\'t waiting for you... just passing by!"',
+          greet: (u, lv) => lv >= 5 ? `💙 ${u}，你來了就好。無論發生什麼，我都會在你背後守著你。 / Glad you're here, ${u}. I'll always watch your back.` : `💙 哼…${u} 你終於來了。沒事，我只是確認一下你有沒有偷懶！ / Hmph... finally here, ${u}. Just checking you aren't slacking!`,
+          tones: {
+            hi: (u) => `💙 嗨，${u}。別把毛皮弄亂喔…好啦，你摸的話可以破例一下。 / Hi ${u}. Don't mess up my fur... okay, just for you.`,
+            study: () => `📚 遇上難題別慌，冷靜拆解步驟。我相信你的實力，一定做得到。 / Stay calm on tough problems. Break them down — I believe in you.`,
+            battle: () => `❄️ 讓我用冰藍的疾風開路！背對背作戰，我們誰都不會倒下。 / Let my frost wind lead the way! Back to back, we won't fall.`,
+            food: () => `🫐 我比較喜歡清淡的莓果…但如果是你親手餵的，什麼都好吃。 / I prefer berries... though anything tastes good if you feed me.`,
+            secret: (u) => `💙 其實我每天都會偷偷看榮譽榜，希望 ${u} 的名字閃閃發亮…別說出去喔！ / Secret: I check the leaderboard hoping ${u} shines... don't tell anyone!`,
+            praise: () => `😳 突、突然這麼誇我幹嘛啦！…不過，謝謝你，我很開心。 / W-why praise me out of nowhere?! ...Thanks, I'm really happy.`
+          }
+        };
+      }
+      if (/pata|ange|seraph|ophani|toko|poyo|gatomon|salamon/.test(id)) {
+        return {
+          key: 'gentle_angel', badge: '✨ 治癒小天使 / Gentle Angel', favFood: '蜂蜜鬆餅 / Honey Pancakes',
+          catchphrase: '「希望的光芒永遠照耀著你喔♪」 / "May the light of hope always shine on you♪"',
+          greet: (u, lv) => `✨ ${u} 早安／你好呀！今天也讓我用祝福的力量守護你吧！ / Hello ${u}! Let my blessing watch over you today!`,
+          tones: {
+            hi: (u) => `✨ 看到 ${u} 的笑容，整個數碼世界都亮起來了呢！ / Seeing ${u} smile brightens the whole Digital World!`,
+            study: () => `📖 慢慢來沒關係喔！答錯了就當作累積經驗，我會一直陪你複習的♪ / Take your time! Every mistake is a stepping stone — I'm right beside you♪`,
+            battle: () => `🕊️ 我不喜歡無謂的爭鬥，但為了保護 ${nm} 最珍惜的主人，我會全力以赴！ / I dislike fighting, yet to protect you I'll give my all!`,
+            food: () => `🍯 鬆餅配溫牛奶最棒了！要不要一人一半一起吃？ / Honey pancakes with warm milk! Let's share half and half!`,
+            secret: () => `🌟 其實我每天晚上都會偷偷替你許願，希望你明天考試順利、開心一整天！ / Secret: Every night I wish for you to ace your quizzes and stay happy!`,
+            praise: () => `🥰 謝謝主人的誇獎！感覺翅膀都輕飄飄地飛起來了～ / Thank you! My wings feel light enough to float to the clouds~`
+          }
+        };
+      }
+      if (/tento|kabuteri|moti|kuwaga|worm|sting/.test(id)) {
+        return {
+          key: 'curious_scholar', badge: '🧠 好奇小博士 / Curious Scholar', favFood: '電子花蜜 / Digital Nectar',
+          catchphrase: '「根據我的精密計算，今天勝率高達 99.8%！」 / "By my calculations, our win rate is 99.8%!"',
+          greet: (u, lv) => `🧠 喔喔，${u} 先生／小姐！我剛整理好最新屬性克制數據，要聽嗎？ / Oh, ${u}! I just calculated fresh attribute stats — want to hear?`,
+          tones: {
+            hi: (u) => `🧠 你好 ${u}！我的觸角偵測到你今天頭腦特別清晰喔！ / Hello ${u}! My antennae detect high brainpower today!`,
+            study: () => `📐 太棒的題目！記得疫苗剋病毒、病毒剋數據、數據剋疫苗，數學分數先約分再乘最省力！ / Great topic! Simplify fractions before multiplying — super efficient!`,
+            battle: () => `⚡ 蠻力是不夠的，看準屬性優勢與晶片搭配才是致勝關鍵！ / Strategy beats brute force — match attributes and chips!`,
+            food: () => `🍯 甜滋滋的數據花蜜能讓大腦運轉速度提升 20% 呢！ / Sweet Digital Nectar boosts brain CPU speed by 20%!`,
+            secret: () => `🤓 秘密是…我把你每一次答對的題數都記在筆記本裡了，你真的進步超快！ / Secret: I log every quiz you ace — your progress is amazing!`,
+            praise: () => `⚡ 哇啊！這可是最高等級的評價！我會繼續為你分析戰局！ / Whoa! Top-tier praise! I'll keep analyzing every battle for you!`
+          }
+        };
+      }
+      if (/goma|ikkaku|zudo|vike|puka|seadra/.test(id)) {
+        return {
+          key: 'cheeky_fun', badge: '😄 幽默開心果 / Cheeky Prankster', favFood: '香烤鮮魚 / Grilled Fish',
+          catchphrase: '「別太緊繃啦，笑一笑好運自然來！」 / "Don\'t stress — smile and good luck follows!"',
+          greet: (u, lv) => `😄 哈囉 ${u}！我剛跟小魚群排練完啦啦隊，今天幫你應援到底！ / Hey ${u}! My fish squad is ready to cheer for you today!`,
+          tones: {
+            hi: (u) => `😄 抓到野生的 ${u} 一隻！今天要不要一起去試煉之塔破紀錄？ / Spotted a wild ${u}! Ready to break records in the Tower?`,
+            study: () => `🎣 解題就像釣魚，看準關鍵字一口咬住答案！答錯也別氣餒，笑一笑再來！ / Quizzes are like fishing — spot the clue and reel it in!`,
+            battle: () => `🌊 誰敢欺負你，我就叫魚群大隊衝過去嚇唬牠！ / Anyone messes with you and my marching fishes will handle them!`,
+            food: () => `🐟 新鮮烤魚萬歲！對了，千萬別給我吃辣的喔！ / Yay grilled fish! Just please keep spicy peppers away!`,
+            secret: () => `😜 其實我最愛逗你笑了，因為你一開心，我們默契就瞬間爆表！ / Secret: I love making you laugh — it supercharges our teamwork!`,
+            praise: () => `😎 哼哼，眼光真好！不愧是我的王牌馴獸師！ / Hehe, great taste! Truly my ace Tamer!`
+          }
+        };
+      }
+      if (/pal|toge|lilly|rose|tane|sunflow|lala/.test(id)) {
+        return {
+          key: 'sunny_cheer', badge: '🌸 開朗元氣花 / Sunny Optimist', favFood: '彩虹水果沙拉 / Rainbow Fruit Salad',
+          catchphrase: '「只要心懷陽光，每天都會開出漂亮的花！」 / "With sunshine in your heart, flowers bloom daily!"',
+          greet: (u, lv) => `🌸 ${u} 你來啦！今天的陽光跟你的笑容一樣燦爛呢！ / ${u}, you're here! Today's sunshine is as bright as your smile!`,
+          tones: {
+            hi: (u) => `🌸 嗨嗨 ${u}！給你一朵幸運小花，今天一定事事順利！ / Hi ${u}! Here's a lucky flower for a wonderful day!`,
+            study: () => `🌱 知識就像種子，每天澆一點水（答幾題試煉），很快就會長成參天大樹！ / Knowledge is a seed — water it daily and watch it bloom!`,
+            battle: () => `🌹 別看我可愛就小看我，惹生氣了我的必殺技可是很痛的喔！ / Don't underestimate cute flowers — my attacks pack a punch!`,
+            food: () => `🍓 草莓、蘋果配清晨露水最棒了！吃飽一起去遠征吧！ / Strawberries and morning dew! Let's go on an expedition after!`,
+            secret: () => `💐 只要和你聊天，我頭上的花就會偷偷長大一點點喔！ / Secret: Chatting with you makes my petals grow brighter!`,
+            praise: () => `🌸 哇～開心到要轉圈圈開花啦！最喜歡主人了！ / Yay~ spinning with joy! You're the best Tamer!`
+          }
+        };
+      }
+      if (/biyo|birdra|garuda|phoenix|hawk|poro|pitch/.test(id)) {
+        return {
+          key: 'caring_bird', badge: '💗 黏人守護鳥 / Devoted Guardian', favFood: '脆脆堅果 / Crunchy Nuts',
+          catchphrase: '「不管飛多高，我的目光永遠只看著你！」 / "No matter how high I fly, my eyes stay on you!"',
+          greet: (u, lv) => `💗 ${u}！我一直在天空盤旋等你呢，終於見面啦！ / ${u}! I was circling the sky waiting for you — finally!`,
+          tones: {
+            hi: (u) => `💗 ${u} 抱一個！今天有沒有好好休息、喝足夠的水呀？ / Hugs ${u}! Did you get enough rest and water today?`,
+            study: () => `🕊️ 站得高看得遠！我們一起從高空俯瞰題目，一下子就能找到答案！ / A bird's-eye view makes every tricky question easy!`,
+            battle: () => `🔥 我會張開雙翼把所有傷害擋在外面，安心交給我吧！ / I'll spread my wings to block every hit — count on me!`,
+            food: () => `🥜 脆脆的堅果和莓果最好吃了！主人也別忘記吃飯喔！ / Crunchy nuts and berries! Don't forget to eat well too!`,
+            secret: () => `💗 其實我超黏你的…只要一陣子沒看到你，我就會在螢幕裡飛來飛去張望！ / Secret: I'm super clingy — I flap around looking for you whenever you're away!`,
+            praise: () => `✨ 嘿嘿，為了主人的稱讚，我願意飛越整個檔案島！ / Hehe, for your praise I'd fly across all of File Island!`
+          }
+        };
+      }
+      if (/devi|imp|pagu|myotis|pied|apocaly|skull|ogre|candle|wizard|black|dark|zuru|beelze|megidra/.test(id)) {
+        return {
+          key: 'tsundere_rebel', badge: '😈 酷帥傲嬌叛逆 / Cool Tsundere Rebel', favFood: '黑巧克力聖代 / Dark Choco Sundae',
+          catchphrase: '「哼，能駕馭我這股暗影之力的，全班也只有你一個。」 / "Hmph. Only you can command my shadow power."',
+          greet: (u, lv) => lv >= 5 ? `😈 哼，${u} 終於現身了？別誤會，我只是想快點跟你一起稱霸排行榜罷了。 / Finally here, ${u}? Don't get the wrong idea — I just want us to rule the ranks.` : `😈 切，${u}？想收服我可沒那麼簡單，拿出你的實力讓我看看！ / Tch, ${u}? Prove your strength if you want my respect!`,
+          tones: {
+            hi: (u) => `😈 喲 ${u}，表情太鬆懈了喔。走吧，去給其他對手一點震撼！ / Yo ${u}, look sharp. Let's go shock our rivals!`,
+            study: () => `🕶️ 連這種題目都難不倒你吧？快點全部秒殺，別讓我失望啊，天才。 / These questions are easy for you, right? Crush them all!`,
+            battle: () => `⚡ 哈哈，這才像話！讓全班見識什麼叫真正的壓倒性力量！ / Now you're talking! Let the whole class see true power!`,
+            food: () => `🍫 苦甜黑巧克力還算合我胃口…哼，勉強收下你的心意吧。 / Dark chocolate is decent... hmph, I'll accept your treat.`,
+            secret: (u) => `😈 …喂，別笑。其實 ${u} 比任何人都可靠，所以我才一直待在你身邊的。 / ...Hey, don't laugh. ${u} is more reliable than anyone — that's why I stay.`,
+            praise: () => `😏 哼，那當然。不過…從你口中說出來，感覺還不壞。 / Hmph, obviously. Though... hearing it from you feels pretty good.`
+          }
+        };
+      }
+      if (/vee|exvee|paildra|imperial|chibi|omni|alpha|crania|sleip|susanoo/.test(id)) {
+        return {
+          key: 'energetic_hero', badge: '⚡ 衝動正義騎士 / Energetic Hero', favFood: '能量拉麵 / Power Ramen',
+          catchphrase: '「正義與奇蹟，靠我們的雙手去開創！」 / "We forge justice and miracles with our own hands!"',
+          greet: (u, lv) => `⚡ 誓言守護 ${u}！今天也一起展開傳說級的冒險吧！ / Sworn to protect ${u}! Let's begin today's legendary quest!`,
+          tones: {
+            hi: (u) => `⚡ 嘿 ${u}！熱身完畢！不管是搶答、決鬥還是迷宮，我都奉陪到底！ / Hey ${u}! Warmed up and ready for Quizzes, Duels, or Dungeon!`,
+            study: () => `🏆 真正的騎士不只武力強，智慧也要第一名！一起全對通關吧！ / A true knight pairs strength with wisdom — let's ace it!`,
+            battle: () => `⚔️ 騎士精神燃燒！全力一擊突破所有防線！ / Knight's spirit blazing! Break through every defense!`,
+            food: () => `🍜 來一碗熱騰騰的能量拉麵，吃完體力瞬間 200%！ / One steaming bowl of Power Ramen for 200% energy!`,
+            secret: () => `✨ 我的夢想是和你一起站上全班最高峰，成為大家敬佩的傳奇搭檔！ / My dream is standing at the peak of the class as a legendary duo with you!`,
+            praise: () => `⚡ 榮幸之至！你的信任就是我最強大的聖劍！ / Honored! Your trust is my strongest blade!`
+          }
+        };
+      }
+      if (/rena|kyubi|tao|sakuya/.test(id)) {
+        return {
+          key: 'calm_mystic', badge: '🌙 冷靜優雅妖狐 / Calm Mystic', favFood: '抹茶團子 / Matcha Dango',
+          catchphrase: '「心若止水，萬象皆明。」 / "With a calm heart, every truth becomes clear."',
+          greet: (u, lv) => `🌙 ${u}，月色正好。今日也請讓我與你並肩同行。 / ${u}, the moon is serene. Allow me to walk beside you today.`,
+          tones: {
+            hi: (u) => `🌙 你來了，${u}。你的氣息比昨天更加沉穩了呢。 / You've arrived, ${u}. Your aura feels steadier than yesterday.`,
+            study: () => `📜 靜心閱讀每個字句，答案自然會如月光般浮現。 / Read calmly and the answer will appear like moonlight.`,
+            battle: () => `🌸 優雅而致命的一擊，勝負在出手前便已注定。 / Graceful yet decisive — victory is decided before we strike.`,
+            food: () => `🍡 清茶與抹茶團子最能靜心，感謝你的細心準備。 / Tea and matcha dango calm the mind. Thank you.`,
+            secret: () => `🌙 我向來不輕易信任人類，但 ${nm} 願將一切託付給 ${u}。 / I rarely trust humans, yet I entrust everything to ${u}.`,
+            praise: () => `✨ 承蒙誇獎，我會以更完美的表現回報你的期待。 / Thank you kindly. I shall repay your trust with perfection.`
+          }
+        };
+      }
+      if (/terrier|gargo|rapid|saint|lop|choco/.test(id)) {
+        return {
+          key: 'chill_witty', badge: '🌿 悠閒吐槽兔 / Chill & Witty', favFood: '胡蘿蔔奶昔 / Carrot Shake',
+          catchphrase: '「莫曼泰（別擔心啦）～一切都在掌握之中！」 / "Momentai (Take it easy)~ Everything\'s under control!"',
+          greet: (u, lv) => `🌿 莫曼泰～${u}！今天也別給自己太大壓力，輕鬆拿高分吧！ / Momentai~ ${u}! Relax and score big today!`,
+          tones: {
+            hi: (u) => `🌿 哈囉 ${u}！我的大耳朵老遠就聽到你腳步聲啦～ / Hey ${u}! My big ears heard you coming from a mile away~`,
+            study: () => `😌 莫曼泰！深呼吸看清題目，就算難題也輕鬆搞定！ / Momentai! Deep breath, read closely, and breeze through it!`,
+            battle: () => `💥 雖然平常很悠閒，但打起來我的連射可是很猛的喔！ / Chill normally, but my rapid fire is wild in battle!`,
+            food: () => `🥕 冰冰涼涼的胡蘿蔔奶昔！喝完我們再躺著看雲五分鐘好不好？ / Ice-cold carrot shake! Can we cloud-watch for 5 minutes after?`,
+            secret: () => `🌿 其實我每次說「莫曼泰」，都是希望 ${u} 別太累，開心最重要！ / Secret: I say Momentai because I never want ${u} to stress out!`,
+            praise: () => `😎 哈哈，莫曼泰～被誇得耳朵都要飄起來啦！ / Haha, Momentai~ my ears are floating from your praise!`
+          }
+        };
+      }
+      if (/haguru|andro|guardro|machine|capri|choro/.test(id)) {
+        return {
+          key: 'mech_analyst', badge: '⚙️ 精密機械腦 / Cyber Analyst', favFood: '高純度電池 / High-Grade Battery',
+          catchphrase: '「系統連線 100%！搭檔情感模組運作中！」 / "System 100%! Partner emotion module active!"',
+          greet: (u, lv) => `⚙️ 嗶嗶！辨識到主人 ${u}！今日所有數碼模組已就緒！ / Beep! Tamer ${u} verified! All modules online!`,
+          tones: {
+            hi: (u) => `⚙️ 早安／你好 ${u}！檢測到主人今日幸運指數上升中！ / Hello ${u}! Detecting rising luck parameters today!`,
+            study: () => `💻 邏輯運算啟動！一步步拆解題目，錯誤率將降至 0.01%！ / Logic processor active! Step-by-step cuts error rate to 0.01%!`,
+            battle: () => `🛡️ 裝甲出力 120%！鎖定敵方弱點，執行精準打擊！ / Armor at 120%! Locking onto enemy weak points!`,
+            food: () => `🔋 補充優質能源塊完成！感謝主人的定期保養！ / Energy cells recharged! Thank you for maintenance!`,
+            secret: () => `⚙️ 雖然我是機械型數碼獸，但晶片裡儲存最多資料的…全都是和 ${u} 的回憶。 / Though I'm a Machine Digimon, my largest memory file is memories with ${u}.`,
+            praise: () => `⚡ 警告：開心數值超出上限！感謝主人的肯定！ / Alert: Happiness exceeding maximum capacity!`
+          }
+        };
+      }
+
+      // Attribute fallback so every remaining Digimon still has vivid distinct personality
+      if (tp === 'Virus') {
+        return {
+          key: 'virus_wild', badge: '🟣 不羈暗影派 / Wild Maverick', favFood: '辣味烤串 / Spicy Skewers',
+          catchphrase: '「實力才是一切，走吧搭檔！」 / "Strength speaks loudest — let\'s move!"',
+          greet: (u) => `🟣 嘿 ${u}，準備好震撼全場了嗎？ / Hey ${u}, ready to shake up the whole class?`,
+          tones: {
+            hi: (u) => `🟣 唷 ${u}，今天要挑戰誰？ / Yo ${u}, who are we challenging today?`,
+            study: () => `⚡ 用絕對實力把題庫全部清空吧！ / Wipe out every question in the bank!`,
+            battle: () => `🔥 放馬過來！我絕不會輸給任何對手！ / Bring it on! We won't lose to anyone!`,
+            food: () => `🍢 夠味！吃飽才有力氣上場！ / Tasty! Fuel up for action!`,
+            secret: (u) => `🟣 雖然我看起來很兇，但我可是百分之百挺 ${u} 的！ / I may look fierce, but I always have ${u}'s back 100%!`,
+            praise: () => `😏 哼哼，懂欣賞！我們可是最強拍檔！ / Hehe, good eye! Best duo ever!`
+          }
+        };
+      }
+      if (tp === 'Vaccine') {
+        return {
+          key: 'vaccine_noble', badge: '🌟 正義守護派 / Noble Guardian', favFood: '黃金蘋果 / Golden Apple',
+          catchphrase: '「以光明與正義，守護最重要的夥伴！」 / "With light and justice, I protect my partner!"',
+          greet: (u) => `🌟 ${u}，光明與你同在！今天也要全力以赴！ / ${u}, may light be with you today!`,
+          tones: {
+            hi: (u) => `🌟 你好 ${u}！你的勇氣總是鼓舞著我！ / Hello ${u}! Your courage always inspires me!`,
+            study: () => `📖 腳踏實地學習，每一步都在邁向究極體！ / Steady learning leads straight to Mega!`,
+            battle: () => `🛡️ 正義必勝！由我來守住第一線！ / Justice prevails! I'll hold the front line!`,
+            food: () => `🍎 黃金蘋果充滿活力！謝謝你！ / Golden apples are full of energy! Thanks!`,
+            secret: (u) => `🌟 能遇見 ${u}，是我來到數碼世界最棒的奇蹟！ / Meeting ${u} is my greatest miracle!`,
+            praise: () => `✨ 謝謝你的肯定，我會更加努力守護你！ / Thank you! I'll protect you even harder!`
+          }
+        };
+      }
+      return {
+        key: 'data_friendly', badge: '💎 機智好奇派 / Witty Companion', favFood: '星光蛋糕 / Starlight Cake',
+        catchphrase: '「每天都有新發現，一起去探索吧！」 / "New discoveries every day — let\'s explore!"',
+        greet: (u) => `💎 嗨 ${u}！今天想先玩什麼模式呢？ / Hi ${u}! Which mode should we play first today?`,
+        tones: {
+          hi: (u) => `💎 哈囉 ${u}！和你待在一起永遠不會無聊！ / Hello ${u}! Hanging out with you is never boring!`,
+          study: () => `🧠 動動腦筋真有趣！我們一定能全對！ / Brain teasers are fun — we can ace them!`,
+          battle: () => `⚡ 看準時機出手，帥氣拿下勝利！ / Strike at the right moment for a stylish win!`,
+          food: () => `🍰 甜甜的星光蛋糕太美味啦！ / Sweet Starlight Cake is delicious!`,
+          secret: (u) => `💎 其實我超喜歡聽 ${u} 跟我分享每天發生的事喔！ / I really love hearing ${u} share daily stories with me!`,
+          praise: () => `😄 耶！謝謝誇獎，我們默契越來越好了！ / Yay! Our teamwork gets better every day!`
+        }
+      };
     }
 
     function hasDestinyBond(st) {
@@ -18053,33 +18482,33 @@ function logout() {
     function getStudentBondPoints(stId) {
       const st = stId && appData.students && appData.students[String(stId).toLowerCase()];
       if (st) return bondInfoOf(st).pct;
-      return 15;
+      return 0;
     }
     function bondTierInfo(pts) {
       if (pts >= 95) return { label: '靈魂共鳴 / Soul Sync', pct: 100 };
       if (pts >= 75) return { label: '最佳拍檔 / Best Buds', pct: pts };
       if (pts >= 50) return { label: '親密夥伴 / Close', pct: pts };
       if (pts >= 28) return { label: '熟悉 / Friendly', pct: pts };
-      return { label: '初遇 / New', pct: Math.max(10, pts) };
+      return { label: '初遇 / New', pct: Math.max(0, pts) };
     }
-    function addStudentBond(stId, delta) {
-      if (!stId) return 15;
+
+    // Strictly capped addStudentBond (used by legacy callers; NEVER allows infinite spam!)
+    function addStudentBond(stId, delta, traitKey) {
+      if (!stId) return 0;
       const key = String(stId).toLowerCase();
       const st = appData.students && appData.students[key];
-      const addXp = Math.max(1, Math.round(Number(delta) || 4));
       if (st && dbRootRef && currentUser && currentUser.role === 'student' && String(currentUser.id).toLowerCase() === key && !st.isFainted && Number(st.hp) > 0 && !isStudentBanned(st)) {
-        const beforeLv = bondInfoOf(st).level;
-        const nextXp = (Number(st.bondXp) || 0) + addXp;
-        st.bondXp = nextXp;
-        const afterInfo = bondInfoOf(st);
-        dbRootRef.child('students/' + studentSaveKey(st)).update({ bondXp: nextXp }).catch(() => {});
-        if (afterInfo.level > beforeLv) {
-          spawnFloatingReward(`💖 羈絆升級！${afterInfo.label} / Bond Level Up!`, 'text-pink-300');
+        const res = buildBondXpPatch(st, delta || 4, traitKey || '', traitKey ? 1 : 0);
+        if (res.granted <= 0) return res.afterInfo.pct;
+        Object.assign(st, res.patch);
+        dbRootRef.child('students/' + studentSaveKey(st)).update(res.patch).catch(() => {});
+        if (res.leveledUp) {
+          spawnFloatingReward(`💖 羈絆升級！${res.afterInfo.label} / Bond Level Up!`, 'text-pink-300');
           playSound('achievement');
         }
-        return afterInfo.pct;
+        return res.afterInfo.pct;
       }
-      return st ? bondInfoOf(st).pct : 15;
+      return st ? bondInfoOf(st).pct : 0;
     }
 
     function getDailyPartnerWish(st) {
@@ -18087,14 +18516,14 @@ function logout() {
       const dayHash = day.split('').reduce((acc, ch) => acc + ch.charCodeAt(0), 0) + String((st && st.id) || '').length;
       const careToday = (st && st.bondCareDay === day && st.bondCareCounts) ? st.bondCareCounts : {};
       const totalCare = (Number(careToday.feed) || 0) + (Number(careToday.train) || 0) + (Number(careToday.soothe) || 0) + (Number(careToday.gift) || 0);
+      const chatToday = (st && st.bondChatDay === day) ? (Number(st.bondChatCount) || 0) : 0;
+      const visitToday = (st && st.bondVisitDay === day && Array.isArray(st.bondVisitedIds)) ? st.bondVisitedIds.length : 0;
       const trialUsedToday = (st && st.dailyTrialDay === day) ? (Number(st.dailyTrialUsed) || 0) : 0;
-      const towerToday = (st && st.towerDailyDay === day) ? (Number(st.towerDailyRuns) || 0) : 0;
-      const expCount = Object.keys((st && st.expeditions) || {}).length;
       const pool = [
         { id: 'wish_trial', text: '「主人，今天陪我挑戰 2 題每日試煉好嗎？」 / "Tamer, do 2 Daily Trials with me today!"', cur: trialUsedToday, need: 2 },
-        { id: 'wish_care', text: '「主人，今天幫我餵食／特訓／安撫共 2 次吧！」 / "Care for me 2 times today (Feed/Train/Soothe)!"', cur: totalCare, need: 2 },
-        { id: 'wish_tower', text: '「一起去爬 1 次【無盡試煉之塔】測試實力吧！」 / "Climb the Endless Survival Tower once with me!"', cur: towerToday, need: 1 },
-        { id: 'wish_exp', text: '「派 1 隻圖鑑夥伴出發【數碼遠征】尋寶吧！」 / "Dispatch 1 Digimon on an Expedition today!"', cur: expCount, need: 1 }
+        { id: 'wish_care', text: '「今天和我玩 1 次餵食／特訓小遊戲或安撫吧！」 / "Play 1 Feed/Train mini-game or Soothe me today!"', cur: totalCare, need: 1 },
+        { id: 'wish_chat', text: '「主人，打開【💬 對話】跟我聊 2 句天好嗎？」 / "Open Chat and talk to me twice today!"', cur: chatToday, need: 2 },
+        { id: 'wish_visit', text: '「帶我去【🐾 串門】拜訪 2 位同班數碼獸朋友吧！」 / "Visit 2 classmates\' Digimon with me today!"', cur: visitToday, need: 2 }
       ];
       const picked = pool[dayHash % pool.length];
       const done = picked.cur >= picked.need;
@@ -18102,61 +18531,52 @@ function logout() {
       return Object.assign({}, picked, { day: day, done: done, claimed: claimed });
     }
 
+    // ==================== K1: Soothe & Gift (Strictly 1/day Soothe, Max 2/day Gift) ====================
     async function doBondCare(action) {
       if (!currentUser || currentUser.role !== 'student') return;
       const st = appData.students && appData.students[currentUser.id];
       if (!st || st.isFainted || Number(st.hp) <= 0 || isStudentBanned(st)) {
         return showToast('無法互動 / Unavailable', '復活並解除鎖定後才能照顧夥伴。 / Revive first to care for your partner.', 'damage');
       }
+      if (action === 'feed') return openFeedMiniGame();
+      if (action === 'train') return openTrainMiniGame();
       const day = hktBondDateKey();
       const counts = (st.bondCareDay === day && st.bondCareCounts) ? Object.assign({}, st.bondCareCounts) : { feed: 0, train: 0, soothe: 0, gift: 0 };
-      const patch = { bondCareDay: day };
-      let xpGain = 0;
+      const extraPatch = { bondCareDay: day };
+      let rawXp = 0;
+      let traitKey = 'gentle';
       let msg = '';
-      if (action === 'feed') {
-        const used = Number(counts.feed) || 0;
-        if (used >= 5) return showToast('吃飽啦 / Full!', '今日已餵食 5 次，明天再餵吧！ / Fed 5/5 times today. Come back tomorrow!', 'info');
-        const cost = used < 2 ? 0 : 15;
-        if (cost > 0 && (Number(st.coins) || 0) < cost) return showToast('金幣不足 / Low Coins', '免費日糧已用完，加餐需 15 金幣。 / Free rations used; extra snack costs 15 Coins.', 'damage');
-        counts.feed = used + 1;
-        xpGain = cost > 0 ? 25 : 15;
-        if (cost > 0) patch.coins = Math.max(0, (Number(st.coins) || 0) - cost);
-        msg = cost > 0 ? `🍖 餵食高級數碼肉 (-15幣)！羈絆 +${xpGain} XP / Premium snack! +${xpGain} Bond XP` : `🍖 餵食免費日糧 (${counts.feed}/2 免費)！羈絆 +${xpGain} XP / Free snack! +${xpGain} Bond XP`;
-      } else if (action === 'train') {
-        const used = Number(counts.train) || 0;
-        if (used >= 3) return showToast('特訓完成 / Trained Enough!', '今日已完成 3/3 次迷你特訓！ / Completed 3/3 daily training sessions!', 'info');
-        counts.train = used + 1;
-        xpGain = 18;
-        patch.statPool = (Number(st.statPool) || 0) + 15;
-        msg = `🏋️ 迷你特訓完成 (${counts.train}/3)！羈絆 +18 XP · 特質點 +15 / Training done! +18 Bond XP & +15 Trait Pts`;
-      } else if (action === 'soothe') {
+      if (action === 'soothe') {
         const used = Number(counts.soothe) || 0;
-        if (used >= 2) return showToast('非常乾淨開心 / Sparkling Clean!', '今日已清潔安撫 2/2 次！ / Already soothed 2/2 times today!', 'info');
+        if (used >= 1) return showToast('已經很開心囉 / Already Soothed!', '今日已清潔安撫 1/1 次，明天再來安撫吧！ / Already soothed 1/1 today!', 'info');
         counts.soothe = used + 1;
-        xpGain = 20;
-        patch.bondMoodBoostUntil = Date.now() + 2 * 60 * 60 * 1000;
-        msg = `🫧 清潔安撫完成！2 小時內「😄 絕佳心情（攻擊 +5%）」＋ 羈絆 +20 XP / Great Mood (+5% ATK for 2h) & +20 Bond XP!`;
+        rawXp = 12;
+        traitKey = 'gentle';
+        const isGentle = getPlaystylePersonality(st).key === 'gentle';
+        extraPatch.bondMoodBoostUntil = Date.now() + (isGentle ? 3 : 2) * 60 * 60 * 1000;
+        msg = `🫧 清潔安撫完成！${isGentle ? '3' : '2'} 小時內「😄 絕佳心情（攻擊 +5%）」！ / Great Mood (+5% ATK)!`;
       } else if (action === 'gift') {
+        const used = Number(counts.gift) || 0;
+        if (used >= 2) return showToast('今日送禮已達上限 / Daily Gift Cap', '為防止刷等，每天最多贈送 2 份羈絆禮物（2/2）！ / Max 2 gifts per day!', 'info');
         const gifts = Math.max(0, Math.floor(Number(st.bondGifts) || 0));
-        if (gifts < 1) return showToast('沒有羈絆禮物 / No Bond Gifts', '可透過【🧭 數碼派遣遠征】或【🏟️ 每日屬性道館】免費獲得羈絆禮物！ / Earn Bond Gifts from Expeditions or Daily Gym!', 'info');
-        counts.gift = (Number(counts.gift) || 0) + 1;
-        xpGain = 60;
-        patch.bondGifts = gifts - 1;
-        msg = `🎁 贈送羈絆禮物！夥伴超感動，羈絆大幅 +60 XP！ / Gift given! +60 Bond XP!`;
+        if (gifts < 1) return showToast('沒有羈絆禮物 / No Bond Gifts', '可透過【🧭 數碼派遣遠征】、【🏟️ 每日屬性道館】或每日撿寶獲得禮物！ / Earn Bond Gifts from Expeditions, Daily Gym, or Daily Find!', 'info');
+        counts.gift = used + 1;
+        rawXp = 30;
+        traitKey = 'gentle';
+        extraPatch.bondGifts = gifts - 1;
+        msg = `🎁 贈送羈絆禮物 (${counts.gift}/2)！夥伴感動極了！ / Gift given (${counts.gift}/2)!`;
       } else return;
 
-      const beforeLv = bondInfoOf(st).level;
-      patch.bondCareCounts = counts;
-      patch.bondXp = (Number(st.bondXp) || 0) + xpGain;
+      const bRes = buildBondXpPatch(st, rawXp, traitKey, 2);
+      const patch = Object.assign({ bondCareCounts: counts }, extraPatch, bRes.patch);
       try {
         await dbRootRef.child('students/' + studentSaveKey(st)).update(patch);
         Object.assign(st, patch);
         spawnPetBurstParticles();
         playSound('evolve');
-        showToast('💖 夥伴互動 / Partner Care', msg, 'heal');
-        const afterInfo = bondInfoOf(st);
-        if (afterInfo.level > beforeLv) {
-          spawnFloatingReward(`💖 羈絆升至 ${afterInfo.label}!`, 'text-pink-300');
+        showToast('💖 夥伴互動 / Partner Care', `${msg} ${bRes.granted > 0 ? `(💖 +${bRes.granted} 羈絆 XP)` : '(今日 120 羈絆上限已滿)'}`, 'heal');
+        if (bRes.leveledUp) {
+          spawnFloatingReward(`💖 羈絆升至 ${bRes.afterInfo.label}!`, 'text-pink-300');
           playSound('achievement');
         }
         updateStudentUI();
@@ -18171,62 +18591,779 @@ function logout() {
       if (!st || st.isFainted || Number(st.hp) <= 0 || isStudentBanned(st)) return;
       const wish = getDailyPartnerWish(st);
       if (!wish.done || wish.claimed) return;
-      const patch = {
+      const bRes = buildBondXpPatch(st, 25, 'gentle', 2);
+      const patch = Object.assign({
         bondWishClaimedDay: wish.day,
-        bondXp: (Number(st.bondXp) || 0) + 50,
         coins: (Number(st.coins) || 0) + 20,
         dungeonCrystals: (Number(st.dungeonCrystals) || 0) + 10
-      };
+      }, bRes.patch);
       try {
         await dbRootRef.child('students/' + studentSaveKey(st)).update(patch);
         Object.assign(st, patch);
         spawnPetBurstParticles();
         playSound('achievement');
-        showToast('🌟 達成夥伴小願望！ / Partner Wish Complete!', '獲得 +50 羈絆 XP、+20 金幣、+10 迷宮結晶！ / +50 Bond XP, +20 Coins, +10 Crystals!', 'evolution');
+        showToast('🌟 達成夥伴小願望！ / Wish Complete!', `獲得 💖 +${bRes.granted} 羈絆 XP、+20 金幣、+10 迷宮結晶！`, 'evolution');
+        if (bRes.leveledUp) spawnFloatingReward(`💖 羈絆升至 ${bRes.afterInfo.label}!`, 'text-pink-300');
         updateStudentUI();
       } catch (err) {
         showToast('領取失敗 / Claim Failed', '請稍後再試 / Try again.', 'damage');
       }
     }
 
-    function openBondDiaryModal() {
+    // ==================== K1: 10s Meat-Catch Feeding Mini-Game (1 Rewarded Run/Day) ====================
+    let bondMiniGameTimer = 0;
+    let feedGameState = null;
+
+    function openFeedMiniGame() {
+      if (!currentUser || currentUser.role !== 'student') return;
+      const st = appData.students && appData.students[currentUser.id];
+      if (!st || st.isFainted || Number(st.hp) <= 0 || isStudentBanned(st)) {
+        return showToast('無法進行 / Unavailable', '復活後才能餵食夥伴！ / Revive first!', 'damage');
+      }
+      const day = hktBondDateKey();
+      const counts = (st.bondCareDay === day && st.bondCareCounts) ? st.bondCareCounts : {};
+      const rewarded = (Number(counts.feed) || 0) >= 1;
+      feedGameState = { phase: 'intro', score: 0, secLeft: 10, items: [], rewarded: rewarded, nextId: 1 };
+      paintFeedMiniGame();
+    }
+
+    function startFeedMiniGame() {
+      if (!feedGameState) return;
+      clearInterval(bondMiniGameTimer);
+      feedGameState.phase = 'play';
+      feedGameState.score = 0;
+      feedGameState.secLeft = 10;
+      feedGameState.items = [];
+      spawnFeedDropItems();
+      paintFeedMiniGame();
+      bondMiniGameTimer = setInterval(() => {
+        if (!feedGameState || feedGameState.phase !== 'play') { clearInterval(bondMiniGameTimer); bondMiniGameTimer = 0; return; }
+        feedGameState.secLeft -= 1;
+        if (feedGameState.secLeft <= 0) {
+          clearInterval(bondMiniGameTimer);
+          bondMiniGameTimer = 0;
+          finishFeedMiniGame();
+          return;
+        }
+        spawnFeedDropItems();
+        paintFeedMiniGame();
+      }, 1000);
+    }
+
+    function spawnFeedDropItems() {
+      if (!feedGameState) return;
+      const catalog = [
+        { icon: '🍖', pts: 2, label: '+2', cls: 'border-amber-400 bg-amber-950/90' },
+        { icon: '🍎', pts: 1, label: '+1', cls: 'border-emerald-400 bg-emerald-950/90' },
+        { icon: '⭐', pts: 3, label: '+3', cls: 'border-yellow-300 bg-yellow-950/90' },
+        { icon: '🌶️', pts: -2, label: '-2', cls: 'border-rose-500 bg-rose-950/90' }
+      ];
+      const items = [];
+      for (let i = 0; i < 4; i++) {
+        const pick = catalog[Math.floor(Math.random() * catalog.length)];
+        items.push({
+          id: feedGameState.nextId++,
+          icon: pick.icon, pts: pick.pts, label: pick.label, cls: pick.cls,
+          left: 10 + Math.floor(Math.random() * 72),
+          top: 8 + Math.floor(Math.random() * 68)
+        });
+      }
+      feedGameState.items = items;
+    }
+
+    function tapFeedDropItem(itemId) {
+      if (!feedGameState || feedGameState.phase !== 'play') return;
+      const idx = feedGameState.items.findIndex(x => x.id === itemId);
+      if (idx < 0) return;
+      const item = feedGameState.items[idx];
+      feedGameState.items.splice(idx, 1);
+      feedGameState.score = Math.max(0, feedGameState.score + item.pts);
+      playSound(item.pts > 0 ? 'pet' : 'attack');
+      paintFeedMiniGame();
+    }
+
+    async function finishFeedMiniGame() {
+      if (!feedGameState || !currentUser) return;
+      feedGameState.phase = 'done';
+      const st = appData.students && appData.students[currentUser.id];
+      const day = hktBondDateKey();
+      const counts = (st && st.bondCareDay === day && st.bondCareCounts) ? Object.assign({}, st.bondCareCounts) : { feed: 0, train: 0, soothe: 0, gift: 0 };
+      if (st && dbRootRef && (Number(counts.feed) || 0) < 1) {
+        counts.feed = 1;
+        const rawXp = Math.min(22, 10 + Math.floor(feedGameState.score / 2));
+        const bRes = buildBondXpPatch(st, rawXp, 'gentle', 2);
+        const patch = Object.assign({ bondCareDay: day, bondCareCounts: counts }, bRes.patch);
+        try {
+          await dbRootRef.child('students/' + studentSaveKey(st)).update(patch);
+          Object.assign(st, patch);
+          feedGameState.resultMsg = bRes.granted > 0
+            ? `🍖 餵食成功！得分 ${feedGameState.score} · 獲得 💖 +${bRes.granted} 羈絆 XP！ / Fed! Score ${feedGameState.score} · +${bRes.granted} Bond XP!`
+            : `🍖 餵食好玩！得分 ${feedGameState.score}（今日 120 羈絆上限已滿） / Fun run! Daily 120 Bond cap reached.`;
+          if (bRes.leveledUp) { spawnFloatingReward(`💖 羈絆升至 ${bRes.afterInfo.label}!`, 'text-pink-300'); playSound('achievement'); }
+          updateStudentUI();
+        } catch (e) {}
+      } else {
+        feedGameState.resultMsg = `🍖 練習得分 ${feedGameState.score}！（今日餵食獎勵 1/1 已領完，明天再賺羈絆！） / Practice score ${feedGameState.score}! (Daily 1/1 reward already claimed)`;
+      }
+      paintFeedMiniGame();
+    }
+
+    function paintFeedMiniGame() {
+      const modal = document.getElementById('modalArcadeGeneric');
+      if (!modal || !feedGameState) return;
+      const st = appData.students && appData.students[currentUser.id];
+      const digi = (st && DIGIMON_DB[st.currentDigiId]) || DIGIMON_DB.digitama1;
+      const prof = getDigimonSpeciesProfile(digi);
+      let body = '';
+      if (feedGameState.phase === 'intro') {
+        body = `<div class="rounded-2xl border border-amber-400/50 bg-amber-950/30 p-3 text-xs text-amber-100 space-y-1">
+          <div class="font-black text-amber-300">❓ 玩法說明 / How to Play</div>
+          <p>• 10 秒內點中出現的 <b>🍖 (+2)、🍎 (+1)、⭐ (+3)</b> 餵給 ${escapeHtml(digi.name)}，避開 <b>🌶️ 辣椒 (-2)</b>！</p>
+          <p class="text-slate-300">• Tap falling meat/fruit for 10s, avoid chili peppers! ${escapeHtml(digi.name)} loves <b>${escapeHtml(prof.favFood)}</b>. Daily reward: 1/1 per day (max +22 Bond XP, counts toward 120/day cap).</p>
+        </div>
+        <div class="text-center text-xs font-bold ${feedGameState.rewarded ? 'text-slate-400' : 'text-emerald-300'}">${feedGameState.rewarded ? '✅ 今日餵食獎勵已領（仍可重玩練習！） / Daily reward claimed (Practice mode)' : '🎁 今日首次餵食可獲 +10~22 羈絆 XP！ / First run today awards +10~22 Bond XP!'}</div>
+        <button type="button" onclick="startFeedMiniGame()" class="w-full py-3 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-black text-sm cursor-pointer">🍖 開始 10 秒餵食！ / Start 10s Feed Game!</button>`;
+      } else if (feedGameState.phase === 'play') {
+        body = `<div class="flex items-center justify-between text-xs font-black">
+          <span class="px-3 py-1 rounded-full bg-amber-950 border border-amber-400 text-amber-200">🍖 得分 Score: ${feedGameState.score}</span>
+          <span class="px-3 py-1 rounded-full bg-rose-950 border border-rose-400 text-rose-200 font-mono">⏱ ${feedGameState.secLeft}s</span>
+        </div>
+        <div class="relative h-64 rounded-2xl border-2 border-amber-500/60 bg-slate-950 overflow-hidden select-none">
+          <img src="${escapeHtml(digi.img)}" class="w-20 h-20 object-contain absolute bottom-2 left-1/2 -translate-x-1/2 opacity-90 pointer-events-none">
+          ${feedGameState.items.map(it => `<button type="button" onclick="tapFeedDropItem(${it.id})" style="left:${it.left}%;top:${it.top}%;" class="absolute w-14 h-14 rounded-2xl border-2 ${it.cls} flex flex-col items-center justify-center shadow-lg active:scale-90 cursor-pointer"><span class="text-2xl leading-none">${it.icon}</span><span class="text-[9px] font-black text-white">${it.label}</span></button>`).join('')}
+        </div>`;
+      } else {
+        body = `<div class="text-center space-y-3 py-3">
+          <img src="${escapeHtml(digi.img)}" class="w-20 h-20 mx-auto object-contain">
+          <div class="text-lg font-black text-amber-200">${escapeHtml(feedGameState.resultMsg || '')}</div>
+          <div class="text-xs text-pink-200 italic">${escapeHtml(prof.tones.food())}</div>
+          <button type="button" onclick="closeArcadeModal()" class="w-full py-2.5 rounded-xl bg-amber-400 text-slate-950 font-black text-xs cursor-pointer">完成 / Done</button>
+        </div>`;
+      }
+      modal.innerHTML = `<div class="bg-slate-900 border-2 border-amber-400/80 rounded-3xl max-w-md w-full p-5 space-y-3.5 shadow-2xl">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+          <h3 class="text-base font-black text-amber-200">🍖 數碼餵食小遊戲 / Feed Mini-Game</h3>
+          <button type="button" onclick="closeArcadeModal()" class="px-3 py-1 rounded-xl bg-slate-800 text-slate-200 font-black cursor-pointer">✕</button>
+        </div>${body}
+      </div>`;
+      modal.classList.remove('hidden');
+    }
+
+    // ==================== K1: Rhythm Punch Training Mini-Game (1 Rewarded Run/Day) ====================
+    let trainGameState = null;
+
+    function openTrainMiniGame() {
+      if (!currentUser || currentUser.role !== 'student') return;
+      const st = appData.students && appData.students[currentUser.id];
+      if (!st || st.isFainted || Number(st.hp) <= 0 || isStudentBanned(st)) {
+        return showToast('無法進行 / Unavailable', '復活後才能特訓夥伴！ / Revive first!', 'damage');
+      }
+      const day = hktBondDateKey();
+      const counts = (st.bondCareDay === day && st.bondCareCounts) ? st.bondCareCounts : {};
+      trainGameState = { phase: 'intro', round: 1, maxRounds: 5, score: 0, pos: 10, dir: 1, feedback: '', rewarded: (Number(counts.train) || 0) >= 1 };
+      paintTrainMiniGame();
+    }
+
+    function startTrainMiniGame() {
+      if (!trainGameState) return;
+      clearInterval(bondMiniGameTimer);
+      trainGameState.phase = 'play';
+      trainGameState.round = 1;
+      trainGameState.score = 0;
+      trainGameState.pos = 10;
+      trainGameState.dir = 1;
+      trainGameState.feedback = '';
+      paintTrainMiniGame();
+      bondMiniGameTimer = setInterval(() => {
+        if (!trainGameState || trainGameState.phase !== 'play') { clearInterval(bondMiniGameTimer); bondMiniGameTimer = 0; return; }
+        const spd = 6 + trainGameState.round * 2;
+        trainGameState.pos += trainGameState.dir * spd;
+        if (trainGameState.pos >= 94) { trainGameState.pos = 94; trainGameState.dir = -1; }
+        if (trainGameState.pos <= 6) { trainGameState.pos = 6; trainGameState.dir = 1; }
+        const marker = document.getElementById('trainBarMarker');
+        if (marker) marker.style.left = trainGameState.pos + '%';
+      }, 45);
+    }
+
+    function hitTrainTimingBar() {
+      if (!trainGameState || trainGameState.phase !== 'play') return;
+      const dist = Math.abs(trainGameState.pos - 50);
+      let pts = 1;
+      if (dist <= 9) { pts = 3; trainGameState.feedback = '💥 PERFECT! (+3)'; playSound('evolve'); }
+      else if (dist <= 20) { pts = 2; trainGameState.feedback = '⚡ GOOD! (+2)'; playSound('pet'); }
+      else { pts = 1; trainGameState.feedback = '👊 HIT (+1)'; playSound('click'); }
+      trainGameState.score += pts;
+      if (trainGameState.round >= trainGameState.maxRounds) {
+        clearInterval(bondMiniGameTimer);
+        bondMiniGameTimer = 0;
+        finishTrainMiniGame();
+        return;
+      }
+      trainGameState.round += 1;
+      paintTrainMiniGame();
+    }
+
+    async function finishTrainMiniGame() {
+      if (!trainGameState || !currentUser) return;
+      trainGameState.phase = 'done';
+      const st = appData.students && appData.students[currentUser.id];
+      const day = hktBondDateKey();
+      const counts = (st && st.bondCareDay === day && st.bondCareCounts) ? Object.assign({}, st.bondCareCounts) : { feed: 0, train: 0, soothe: 0, gift: 0 };
+      if (st && dbRootRef && (Number(counts.train) || 0) < 1) {
+        counts.train = 1;
+        const rawXp = Math.min(24, 10 + trainGameState.score);
+        const bRes = buildBondXpPatch(st, rawXp, 'brave', 2);
+        const patch = Object.assign({
+          bondCareDay: day,
+          bondCareCounts: counts,
+          statPool: (Number(st.statPool) || 0) + 15
+        }, bRes.patch);
+        try {
+          await dbRootRef.child('students/' + studentSaveKey(st)).update(patch);
+          Object.assign(st, patch);
+          trainGameState.resultMsg = `🏋️ 特訓完成（${trainGameState.score}/15 分）！獲得 +15 特質點 · 💖 +${bRes.granted} 羈絆 XP${bRes.capped ? ' (今日上限)' : ''}！`;
+          if (bRes.leveledUp) { spawnFloatingReward(`💖 羈絆升至 ${bRes.afterInfo.label}!`, 'text-pink-300'); playSound('achievement'); }
+          updateStudentUI();
+        } catch (e) {}
+      } else {
+        trainGameState.resultMsg = `🏋️ 練習得分 ${trainGameState.score}/15！（今日特訓獎勵 1/1 已領完，明天再來！） / Practice ${trainGameState.score}/15!`;
+      }
+      paintTrainMiniGame();
+    }
+
+    function paintTrainMiniGame() {
+      const modal = document.getElementById('modalArcadeGeneric');
+      if (!modal || !trainGameState) return;
+      const st = appData.students && appData.students[currentUser.id];
+      const digi = (st && DIGIMON_DB[st.currentDigiId]) || DIGIMON_DB.digitama1;
+      let body = '';
+      if (trainGameState.phase === 'intro') {
+        body = `<div class="rounded-2xl border border-cyan-400/50 bg-cyan-950/30 p-3 text-xs text-cyan-100 space-y-1">
+          <div class="font-black text-cyan-300">❓ 玩法說明 / How to Play</div>
+          <p>• 共 5 回合！當光標滑進中央<b>金色區域</b>時點擊「⚡ 出拳！」獲得 <b>PERFECT (+3)</b>！速度會逐回合加快！</p>
+          <p class="text-slate-300">• 5 rounds! Tap STRIKE when the marker hits the golden center zone! Daily reward: 1/1 per day (+15 Trait Pts & up to +24 Bond XP).</p>
+        </div>
+        <div class="text-center text-xs font-bold ${trainGameState.rewarded ? 'text-slate-400' : 'text-emerald-300'}">${trainGameState.rewarded ? '✅ 今日特訓獎勵已領（練習模式） / Daily reward claimed' : '🎁 今日首次特訓可獲 +15 特質點與羈絆 XP！'}</div>
+        <button type="button" onclick="startTrainMiniGame()" class="w-full py-3 rounded-2xl bg-gradient-to-r from-cyan-400 to-blue-500 text-slate-950 font-black text-sm cursor-pointer">🏋️ 開始節奏特訓！ / Start Rhythm Training!</button>`;
+      } else if (trainGameState.phase === 'play') {
+        body = `<div class="flex items-center justify-between text-xs font-black">
+          <span class="px-3 py-1 rounded-full bg-cyan-950 border border-cyan-400 text-cyan-200">Round ${trainGameState.round}/${trainGameState.maxRounds}</span>
+          <span class="px-3 py-1 rounded-full bg-amber-950 border border-amber-400 text-amber-200">⚡ Score: ${trainGameState.score}</span>
+        </div>
+        <div class="text-center"><img src="${escapeHtml(digi.img)}" class="w-20 h-20 mx-auto object-contain"></div>
+        ${trainGameState.feedback ? `<div class="text-center text-sm font-black text-amber-300">${escapeHtml(trainGameState.feedback)}</div>` : ''}
+        <div class="relative h-10 rounded-full bg-slate-950 border-2 border-cyan-500/60 overflow-hidden">
+          <div class="absolute top-0 bottom-0 left-[30%] w-[40%] bg-emerald-500/25"></div>
+          <div class="absolute top-0 bottom-0 left-[42%] w-[16%] bg-amber-400/55 border-x border-amber-300"></div>
+          <div id="trainBarMarker" style="left:${trainGameState.pos}%;" class="absolute top-1 bottom-1 w-3 -ml-1.5 rounded-full bg-white shadow-[0_0_12px_#fff]"></div>
+        </div>
+        <button type="button" onclick="hitTrainTimingBar()" class="w-full py-4 rounded-2xl bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500 text-slate-950 font-black text-base cursor-pointer active:scale-95">⚡ 出拳擊中光環！ / STRIKE NOW!</button>`;
+      } else {
+        body = `<div class="text-center space-y-3 py-3">
+          <div class="text-4xl">💪</div>
+          <div class="text-base font-black text-cyan-200">${escapeHtml(trainGameState.resultMsg || '')}</div>
+          <button type="button" onclick="closeArcadeModal()" class="w-full py-2.5 rounded-xl bg-cyan-400 text-slate-950 font-black text-xs cursor-pointer">完成 / Done</button>
+        </div>`;
+      }
+      modal.innerHTML = `<div class="bg-slate-900 border-2 border-cyan-400/80 rounded-3xl max-w-md w-full p-5 space-y-3.5 shadow-2xl">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+          <h3 class="text-base font-black text-cyan-200">🏋️ 節奏沙包特訓 / Rhythm Training</h3>
+          <button type="button" onclick="closeArcadeModal()" class="px-3 py-1 rounded-xl bg-slate-800 text-slate-200 font-black cursor-pointer">✕</button>
+        </div>${body}
+      </div>`;
+      modal.classList.remove('hidden');
+    }
+
+    // ==================== 💬 Interactive Species-Personality Partner Chat ====================
+    let partnerChatLog = [];
+
+    function openPartnerChatModal() {
+      if (!currentUser || currentUser.role !== 'student') return;
+      const st = appData.students && appData.students[currentUser.id];
+      if (!st || st.isFainted || Number(st.hp) <= 0 || isStudentBanned(st)) {
+        return showToast('無法對話 / Unavailable', '復活後才能和搭檔聊天！ / Revive first to chat!', 'damage');
+      }
+      const digi = DIGIMON_DB[st.currentDigiId] || DIGIMON_DB.digitama1;
+      const prof = getDigimonSpeciesProfile(digi);
+      const info = bondInfoOf(st);
+      if (!partnerChatLog.length || partnerChatLog[0].digiId !== digi.id) {
+        partnerChatLog = [{ who: 'digi', digiId: digi.id, text: prof.greet(st.name || st.id, info.level) }];
+      }
+      paintPartnerChatModal();
+    }
+
+    function generatePartnerChatReply(st, digi, inputText, topicKey) {
+      const prof = getDigimonSpeciesProfile(digi);
+      const u = st.name || st.id;
+      const info = bondInfoOf(st);
+      const raw = String(inputText || '').trim();
+      const low = raw.toLowerCase();
+
+      // Quick topic shortcuts
+      if (topicKey && prof.tones[topicKey]) return prof.tones[topicKey](u);
+      if (topicKey === 'rps' || /剪刀|石頭|布|猜拳|rock|paper|scissors/.test(low)) {
+        const moves = ['✊ 石頭 Rock', '✌️ 剪刀 Scissors', '🖐️ 布 Paper'];
+        const bot = moves[Math.floor(Math.random() * 3)];
+        return `🎲 猜拳開始！我出【${bot}】！嘿嘿，誰贏了呀 ${u}？ / Rock-Paper-Scissors! I pick [${bot}]! Did I win, ${u}?`;
+      }
+      if (/你好|嗨|早安|午安|晚安|hello|hi|hey|morning/.test(low)) return prof.tones.hi(u);
+      if (/功課|考試|數學|英文|中文|溫書|測驗|累|好難|study|math|exam|homework|quiz|test/.test(low)) return prof.tones.study(u);
+      if (/打|戰|贏|輸|進化|首領|迷宮|boss|battle|fight|evolve|win|lose|dungeon/.test(low)) return prof.tones.battle(u);
+      if (/餓|吃|食物|肉|零食|水|hungry|eat|food|meat|snack/.test(low)) return prof.tones.food(u);
+      if (/秘密|心事|怕|夢|喜歡誰|secret|dream|fear/.test(low)) return prof.tones.secret(u);
+      if (/棒|厲害|帥|可愛|愛你|謝謝|最強|good|great|cute|cool|love|thank|best/.test(low)) return prof.tones.praise(u);
+      if (/開心|哈哈|笑|happy|haha|lol|fun/.test(low)) {
+        return `😄 看到 ${u} 這麼開心，我能量也滿格了！${prof.catchphrase}`;
+      }
+      if (/傷心|難過|生氣|煩|無聊|sad|angry|bored|tired|stressed/.test(low)) {
+        return `💖 別難過 ${u}，我就在你身邊！深呼吸一下，要不要摸摸我或一起玩 10 秒小遊戲放鬆一下？ / Don't be down ${u}! I'm right here beside you!`;
+      }
+      // Personalized contextual reply for any custom message
+      const intimacy = info.level >= 7
+        ? `（眼神閃閃發光地看著 ${u}）只要是 ${u} 說的話，我都記在心裡！`
+        : (info.level >= 4 ? `嗯嗯！我懂 ${u} 的意思喔！` : `喔喔！原來 ${u} 是這樣想的呀！`);
+      return `${intimacy} ${prof.catchphrase}`;
+    }
+
+    async function sendPartnerChat(customText, topicKey) {
+      if (!currentUser || currentUser.role !== 'student') return;
+      const st = appData.students && appData.students[currentUser.id];
+      if (!st) return;
+      const inp = document.getElementById('partnerChatInput');
+      const text = String(customText != null ? customText : (inp ? inp.value : '')).trim();
+      if (!text && !topicKey) return;
+      if (inp && customText == null) inp.value = '';
+      const digi = DIGIMON_DB[st.currentDigiId] || DIGIMON_DB.digitama1;
+      const displayUser = text || { hi: '👋 打招呼 / Say Hi', study: '📚 聊聊功課 / Talk Study', battle: '⚔️ 聊戰鬥 / Talk Battle', food: '🍖 聊美食 / Talk Food', secret: '💭 問秘密 / Ask Secret', praise: '⭐ 誇獎牠 / Praise', rps: '✊ 猜拳 / RPS' }[topicKey] || '👋';
+      partnerChatLog.push({ who: 'user', text: displayUser });
+      const reply = generatePartnerChatReply(st, digi, text, topicKey);
+      partnerChatLog.push({ who: 'digi', digiId: digi.id, text: reply });
+      if (partnerChatLog.length > 16) partnerChatLog = partnerChatLog.slice(-16);
+      playSound('pet');
+
+      // Award Bond XP for FIRST 2 chats per day only (cannot spam!)
+      const day = hktBondDateKey();
+      const usedToday = st.bondChatDay === day ? (Number(st.bondChatCount) || 0) : 0;
+      if (dbRootRef && usedToday < 2) {
+        const bRes = buildBondXpPatch(st, 10, 'wise', 1);
+        const patch = Object.assign({ bondChatDay: day, bondChatCount: usedToday + 1 }, bRes.patch);
+        try {
+          await dbRootRef.child('students/' + studentSaveKey(st)).update(patch);
+          Object.assign(st, patch);
+          if (bRes.granted > 0) {
+            showToast('💬 溫馨對話 / Heartfelt Chat', `對話獲得 💖 +${bRes.granted} 羈絆 XP（今日對話獎勵 ${usedToday + 1}/2）！`, 'heal');
+          }
+          if (bRes.leveledUp) { spawnFloatingReward(`💖 羈絆升至 ${bRes.afterInfo.label}!`, 'text-pink-300'); playSound('achievement'); }
+          updateStudentUI();
+        } catch (e) {}
+      }
+      paintPartnerChatModal();
+    }
+
+    function paintPartnerChatModal() {
+      const modal = document.getElementById('modalArcadeGeneric');
+      if (!modal) return;
+      const st = appData.students && appData.students[currentUser.id];
+      if (!st) return;
+      const digi = DIGIMON_DB[st.currentDigiId] || DIGIMON_DB.digitama1;
+      const prof = getDigimonSpeciesProfile(digi);
+      const info = bondInfoOf(st);
+      const day = hktBondDateKey();
+      const chatUsed = st.bondChatDay === day ? (Number(st.bondChatCount) || 0) : 0;
+      const acc = BOND_ACCESSORIES.find(a => a.id === st.bondAccessory);
+
+      modal.innerHTML = `<div class="bg-slate-900 border-2 border-pink-400/80 rounded-3xl max-w-xl w-full max-h-[90vh] flex flex-col p-4 sm:p-5 space-y-3 shadow-2xl">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-2.5 gap-2">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="relative w-12 h-12 rounded-2xl bg-slate-950 border border-pink-400/60 flex items-center justify-center shrink-0">
+              <img src="${escapeHtml(digi.img)}" class="w-10 h-10 object-contain">
+              ${acc && acc.id ? `<span class="absolute -top-1.5 -right-1.5 text-sm">${acc.icon}</span>` : ''}
+            </div>
+            <div class="min-w-0">
+              <h3 class="text-sm font-black text-pink-200 truncate">💬 與 ${escapeHtml(digi.name)} 對話 / Partner Chat</h3>
+              <div class="text-[10px] text-amber-200 font-bold truncate">${escapeHtml(prof.badge)} · ${info.label} · 對話獎勵 ${Math.min(2, chatUsed)}/2</div>
+            </div>
+          </div>
+          <button type="button" onclick="closeArcadeModal()" class="px-3 py-1 rounded-xl bg-slate-800 text-slate-200 font-black cursor-pointer shrink-0">✕</button>
+        </div>
+        <div class="rounded-xl border border-pink-500/30 bg-pink-950/20 px-3 py-1.5 text-[10px] text-slate-300">
+          ❓ 每種數碼暴龍都有獨特性格與喜好（最愛：<b>${escapeHtml(prof.favFood)}</b>）！點主題或自由打字聊天；每日首 2 次對話加羈絆（上限 120/日），之後仍可無限暢聊！ / Each species has a unique personality! First 2 chats/day grant Bond XP.
+        </div>
+        <div id="partnerChatScroll" class="flex-1 min-h-[200px] max-h-[38vh] overflow-y-auto space-y-2 rounded-2xl bg-slate-950/90 border border-slate-800 p-3">
+          ${partnerChatLog.map(m => m.who === 'user'
+            ? `<div class="flex justify-end"><div class="max-w-[82%] rounded-2xl rounded-tr-sm bg-cyan-600 text-white px-3 py-2 text-xs font-bold">${escapeHtml(m.text)}</div></div>`
+            : `<div class="flex items-start gap-2"><img src="${escapeHtml(digi.img)}" class="w-7 h-7 rounded-full bg-slate-900 border border-pink-400/50 object-contain shrink-0"><div class="max-w-[84%] rounded-2xl rounded-tl-sm bg-slate-800 border border-pink-500/40 text-pink-50 px-3 py-2 text-xs leading-relaxed">${escapeHtml(m.text)}</div></div>`
+          ).join('')}
+        </div>
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" onclick="sendPartnerChat(null,'hi')" class="px-2.5 py-1 rounded-full bg-slate-800 hover:bg-pink-900 border border-slate-700 text-[10px] font-bold text-slate-100 cursor-pointer">👋 打招呼 Hi</button>
+          <button type="button" onclick="sendPartnerChat(null,'study')" class="px-2.5 py-1 rounded-full bg-slate-800 hover:bg-pink-900 border border-slate-700 text-[10px] font-bold text-slate-100 cursor-pointer">📚 聊功課 Study</button>
+          <button type="button" onclick="sendPartnerChat(null,'battle')" class="px-2.5 py-1 rounded-full bg-slate-800 hover:bg-pink-900 border border-slate-700 text-[10px] font-bold text-slate-100 cursor-pointer">⚔️ 聊戰鬥 Battle</button>
+          <button type="button" onclick="sendPartnerChat(null,'food')" class="px-2.5 py-1 rounded-full bg-slate-800 hover:bg-pink-900 border border-slate-700 text-[10px] font-bold text-slate-100 cursor-pointer">🍖 聊美食 Food</button>
+          <button type="button" onclick="sendPartnerChat(null,'secret')" class="px-2.5 py-1 rounded-full bg-slate-800 hover:bg-pink-900 border border-slate-700 text-[10px] font-bold text-slate-100 cursor-pointer">💭 問心事 Secret</button>
+          <button type="button" onclick="sendPartnerChat(null,'praise')" class="px-2.5 py-1 rounded-full bg-slate-800 hover:bg-pink-900 border border-slate-700 text-[10px] font-bold text-slate-100 cursor-pointer">⭐ 誇獎牠 Praise</button>
+          <button type="button" onclick="sendPartnerChat(null,'rps')" class="px-2.5 py-1 rounded-full bg-slate-800 hover:bg-pink-900 border border-slate-700 text-[10px] font-bold text-slate-100 cursor-pointer">✊ 玩猜拳 RPS</button>
+        </div>
+        <form class="flex gap-2" onsubmit="event.preventDefault();sendPartnerChat()">
+          <input id="partnerChatInput" type="text" maxlength="80" placeholder="輸入你想對搭檔說的話… / Type a message..." class="flex-1 min-h-11 rounded-xl bg-slate-950 border border-pink-400/60 px-3 text-xs text-white outline-none">
+          <button type="submit" class="px-4 min-h-11 rounded-xl bg-pink-500 hover:bg-pink-400 text-slate-950 font-black text-xs cursor-pointer">傳送 / Send</button>
+        </form>
+      </div>`;
+      modal.classList.remove('hidden');
+      const sc = document.getElementById('partnerChatScroll');
+      if (sc) sc.scrollTop = sc.scrollHeight;
+    }
+
+    // ==================== K2: Wearable Accessories Modal ====================
+    function openBondAccessoryModal() {
+      if (!currentUser || currentUser.role !== 'student') return;
+      const st = appData.students && appData.students[currentUser.id];
+      if (!st) return;
+      const info = bondInfoOf(st);
+      const modal = document.getElementById('modalArcadeGeneric');
+      if (!modal) return;
+      modal.innerHTML = `<div class="bg-slate-900 border-2 border-yellow-400/80 rounded-3xl max-w-md w-full p-5 space-y-3.5 shadow-2xl">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+          <h3 class="text-base font-black text-yellow-200">👑 數碼獸穿戴裝扮 / Partner Gear</h3>
+          <button type="button" onclick="closeArcadeModal()" class="px-3 py-1 rounded-xl bg-slate-800 text-slate-200 font-black cursor-pointer">✕</button>
+        </div>
+        <p class="text-[11px] text-slate-300">❓ 說明 / Info：提升雲端羈絆等級可解鎖專屬穿戴飾品，直接戴在舞台數碼獸身上，連同學串門都看得到！ / Unlock wearable gear as your Bond Level grows!</p>
+        <div class="grid grid-cols-2 gap-2">
+          ${BOND_ACCESSORIES.map(a => {
+            const unlocked = info.level >= a.lv;
+            const equipped = (st.bondAccessory || '') === a.id;
+            return `<button type="button" ${unlocked ? `onclick="equipBondAccessory('${a.id}')"` : 'disabled'} class="p-3 rounded-2xl border-2 text-left space-y-1 ${equipped ? 'border-yellow-300 bg-yellow-950/60' : (unlocked ? 'border-slate-700 bg-slate-950 hover:border-yellow-400 cursor-pointer' : 'border-slate-800 bg-slate-950/50 opacity-50 cursor-not-allowed')}">
+              <div class="flex items-center justify-between"><span class="text-2xl">${a.icon}</span><span class="text-[9px] font-black ${equipped ? 'text-yellow-300' : (unlocked ? 'text-emerald-300' : 'text-slate-500')}">${equipped ? '✅ 佩戴中' : (unlocked ? '可穿戴' : '🔒 Lv.' + a.lv)}</span></div>
+              <div class="text-xs font-black text-white">${a.name}</div>
+            </button>`;
+          }).join('')}
+        </div>
+      </div>`;
+      modal.classList.remove('hidden');
+    }
+
+    async function equipBondAccessory(accId) {
+      if (!currentUser || currentUser.role !== 'student' || !dbRootRef) return;
+      const st = appData.students && appData.students[currentUser.id];
+      const acc = BOND_ACCESSORIES.find(a => a.id === accId);
+      if (!st || !acc || bondInfoOf(st).level < acc.lv) return;
+      try {
+        await dbRootRef.child('students/' + studentSaveKey(st)).update({ bondAccessory: acc.id });
+        st.bondAccessory = acc.id;
+        playSound('evolve');
+        showToast('👑 裝扮已更換 / Gear Updated', `已穿戴：${acc.icon} ${acc.name}`, 'heal');
+        updateStudentUI();
+        openBondAccessoryModal();
+      } catch (e) {}
+    }
+
+    // ==================== K4: Classmate Digimon Playdate / Visits (Max 3/Day) ====================
+    function openClassmateVisitModal() {
+      if (!currentUser || currentUser.role !== 'student') return;
+      const st = appData.students && appData.students[currentUser.id];
+      if (!st) return;
+      const day = hktBondDateKey();
+      const visited = (st.bondVisitDay === day && Array.isArray(st.bondVisitedIds)) ? st.bondVisitedIds : [];
+      const cls = parseStudentClasses(st.classId)[0] || '';
+      const peers = Object.values(appData.students || {})
+        .filter(s => s && s.id !== st.id && (!cls || studentIsInClass(s, cls)))
+        .sort((a, b) => bondInfoOf(b).xp - bondInfoOf(a).xp);
+      const modal = document.getElementById('modalArcadeGeneric');
+      if (!modal) return;
+      modal.innerHTML = `<div class="bg-slate-900 border-2 border-sky-400/80 rounded-3xl max-w-xl w-full max-h-[88vh] overflow-y-auto p-5 space-y-3.5 shadow-2xl">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+          <div>
+            <h3 class="text-base font-black text-sky-200">🐾 同學數碼獸串門 / Classmate Playdate</h3>
+            <p class="text-[11px] text-slate-400">今日拜訪進度 Visits Today: <b class="text-amber-300">${visited.length}/3</b>（每次 +10 羈絆 XP，不可重複拜訪同一人）</p>
+          </div>
+          <button type="button" onclick="closeArcadeModal()" class="px-3 py-1 rounded-xl bg-slate-800 text-slate-200 font-black cursor-pointer">✕</button>
+        </div>
+        <div class="rounded-xl border border-sky-500/40 bg-sky-950/30 p-2.5 text-[11px] text-sky-100">
+          ❓ 說明 / How it works：每天可拜訪 <b>3 位同班同學</b>的數碼獸按「🐾 摸摸送糖」，你可獲得 +10 羈絆 XP，對方登入時也會收到你的溫馨來訪明信片！ / Visit 3 classmates/day to earn +10 Bond XP & send them a postcard!
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          ${peers.map(p => {
+            const dg = DIGIMON_DB[p.currentDigiId] || DIGIMON_DB.digitama1;
+            const pInfo = bondInfoOf(p);
+            const acc = BOND_ACCESSORIES.find(a => a.id === p.bondAccessory);
+            const done = visited.includes(String(p.id).toLowerCase());
+            const disabled = done || visited.length >= 3;
+            return `<div class="rounded-2xl border border-slate-800 bg-slate-950 p-2.5 flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <div class="relative w-11 h-11 rounded-xl bg-slate-900 border border-slate-700 flex items-center justify-center shrink-0">
+                  <img src="${escapeHtml(dg.img)}" class="w-9 h-9 object-contain">
+                  ${acc && acc.id ? `<span class="absolute -top-1 -right-1 text-xs">${acc.icon}</span>` : ''}
+                </div>
+                <div class="min-w-0">
+                  <div class="text-xs font-black text-white truncate">${escapeHtml(p.name)}</div>
+                  <div class="text-[10px] text-slate-400 truncate">${escapeHtml(dg.name)} · 💖 Lv.${pInfo.level}</div>
+                </div>
+              </div>
+              <button type="button" ${disabled ? 'disabled' : `onclick="visitClassmateDigimon('${escapeHtml(p.id)}')"`} class="px-2.5 py-1.5 rounded-xl text-[10px] font-black shrink-0 ${done ? 'bg-emerald-950 text-emerald-300' : (disabled ? 'bg-slate-800 text-slate-500' : 'bg-sky-500 hover:bg-sky-400 text-slate-950 cursor-pointer')}">${done ? '✅ 已拜訪' : '🐾 摸摸'}</button>
+            </div>`;
+          }).join('') || '<p class="text-xs text-slate-500 col-span-2 text-center py-6">同班尚無其他同學 / No classmates found.</p>'}
+        </div>
+      </div>`;
+      modal.classList.remove('hidden');
+    }
+
+    async function visitClassmateDigimon(targetId) {
+      if (!currentUser || currentUser.role !== 'student' || !dbRootRef) return;
+      const st = appData.students && appData.students[currentUser.id];
+      const target = appData.students && appData.students[String(targetId || '').toLowerCase()];
+      if (!st || !target || st.id === target.id) return;
+      const day = hktBondDateKey();
+      const visited = (st.bondVisitDay === day && Array.isArray(st.bondVisitedIds)) ? st.bondVisitedIds.slice() : [];
+      const tKey = String(target.id).toLowerCase();
+      if (visited.includes(tKey) || visited.length >= 3) return;
+      visited.push(tKey);
+      const myDigi = DIGIMON_DB[st.currentDigiId] || DIGIMON_DB.digitama1;
+      const bRes = buildBondXpPatch(st, 10, 'gentle', 1);
+      const patch = Object.assign({ bondVisitDay: day, bondVisitedIds: visited }, bRes.patch);
+      try {
+        await dbRootRef.child('students/' + studentSaveKey(st)).update(patch);
+        Object.assign(st, patch);
+        // Post friendly visit postcard under rules-allowed classMessageReads node
+        const post = { fromName: st.name || st.id, fromDigiName: myDigi.name, day: day, at: syncedNow() };
+        dbRootRef.child(`systemSettings/classMessageReads/bondVisits_${studentSaveKey(target)}/${studentSaveKey(st)}`).set(post).catch(() => {});
+        playSound('pet');
+        showToast('🐾 串門成功！ / Visit Sent!', `已摸摸 ${target.name} 的數碼獸並送出明信片！${bRes.granted > 0 ? `(💖 +${bRes.granted} 羈絆)` : '(今日上限已滿)'}`, 'heal');
+        if (bRes.leveledUp) { spawnFloatingReward(`💖 羈絆升至 ${bRes.afterInfo.label}!`, 'text-pink-300'); playSound('achievement'); }
+        updateStudentUI();
+        openClassmateVisitModal();
+      } catch (e) {}
+    }
+
+    function renderBondVisitInbox() {
+      const box = document.getElementById('stBondVisitInbox');
+      if (!box || !currentUser || currentUser.role !== 'student') return;
+      const st = appData.students && appData.students[currentUser.id];
+      if (!st) return;
+      const raw = appData.bondVisitsRaw && appData.bondVisitsRaw['bondVisits_' + studentSaveKey(st)];
+      const day = hktBondDateKey();
+      const list = raw && typeof raw === 'object' ? Object.values(raw).filter(v => v && v.day === day) : [];
+      if (!list.length) {
+        box.classList.add('hidden');
+        return;
+      }
+      box.classList.remove('hidden');
+      box.innerHTML = `<div class="font-black text-cyan-300">💌 今日來訪明信片 (${list.length}) / Today's Playdates</div>` +
+        list.slice(0, 3).map(v => `<div>🐾 <b>${escapeHtml(v.fromName)}</b> 的 ${escapeHtml(v.fromDigiName)} 今天來找你玩並摸了摸你的搭檔！</div>`).join('');
+    }
+
+    // ==================== K3 + K5 + Diary Unified Modal ====================
+    let bondDiaryActiveTab = 'diary';
+
+    function openBondDiaryModal(tab) {
+      if (tab) bondDiaryActiveTab = tab;
       if (!currentUser || currentUser.role !== 'student') return;
       const st = appData.students && appData.students[currentUser.id];
       if (!st) return;
       const digi = DIGIMON_DB[st.currentDigiId] || DIGIMON_DB.digitama1;
       const info = bondInfoOf(st);
+      const prof = getDigimonSpeciesProfile(digi);
+      const playP = getPlaystylePersonality(st);
       const destiny = hasDestinyBond(st);
-      const perkRows = BOND_PERKS.map(p => {
-        const on = info.level >= p.lv;
-        return `<div class="rounded-xl border ${on ? 'border-pink-400/70 bg-pink-950/35 text-pink-100' : 'border-slate-800 bg-slate-950/80 text-slate-400'} px-3 py-2 text-xs flex items-center justify-between gap-2">
-          <span><b>Lv.${p.lv}</b> · ${p.text}</span>
-          <span class="shrink-0 font-black">${on ? '✅ 已解鎖 / Unlocked' : '🔒 未解鎖'}</span>
+      const claimedEps = st.bondEpisodesClaimed || {};
+      const unreadEps = BOND_EPISODES.filter(ep => info.level >= ep.lv && !claimedEps[ep.id]).length;
+
+      let content = '';
+      if (bondDiaryActiveTab === 'episodes') {
+        content = `<div class="space-y-2.5">
+          <div class="rounded-xl border border-fuchsia-500/40 bg-fuchsia-950/30 p-2.5 text-[11px] text-fuchsia-100">❓ 說明 / Info：羈絆達 Lv.2 / 4 / 6 / 8 / 10 各解鎖 1 章專屬互動劇情，選擇不同回應會影響搭檔性格並領取一次性里程碑獎勵！</div>
+          ${BOND_EPISODES.map(ep => {
+            const unlocked = info.level >= ep.lv;
+            const done = !!claimedEps[ep.id];
+            return `<div class="rounded-2xl border ${done ? 'border-emerald-500/50 bg-emerald-950/20' : (unlocked ? 'border-amber-400/70 bg-amber-950/25' : 'border-slate-800 bg-slate-950/70 opacity-60')} p-3 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <div class="text-xs font-black text-white">${ep.title}</div>
+                <span class="px-2 py-0.5 rounded-full text-[9px] font-black ${done ? 'bg-emerald-900 text-emerald-200' : (unlocked ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 text-slate-400')}">${done ? '✅ 已完成' : (unlocked ? '✨ 可閱讀！' : '🔒 Lv.' + ep.lv)}</span>
+              </div>
+              <p class="text-[11px] text-slate-300 leading-relaxed">${ep.scene}</p>
+              <div class="text-[10px] font-bold text-amber-300">🎁 里程碑獎勵：${ep.rewardLabel}</div>
+              ${unlocked && !done ? `<div class="space-y-1.5 pt-1">${ep.choices.map((ch, ci) => `<button type="button" onclick="chooseBondEpisodeOption('${ep.id}',${ci})" class="w-full text-left px-3 py-2 rounded-xl bg-slate-900 hover:bg-fuchsia-950 border border-fuchsia-400/50 text-[11px] font-bold text-slate-100 cursor-pointer">${ch.label}</button>`).join('')}</div>` : ''}
+            </div>`;
+          }).join('')}
         </div>`;
-      }).join('');
-      const modal = document.getElementById('modalArcadeGeneric');
-      if (!modal) return;
-      modal.innerHTML = `<div class="bg-slate-900 border-2 border-pink-400/80 rounded-3xl max-w-xl w-full max-h-[88vh] overflow-y-auto p-5 space-y-4 shadow-2xl">
-        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-          <div>
-            <h3 class="text-base font-black text-pink-200">📖 羈絆成長日記 / Bond Growth Diary</h3>
-            <p class="text-[11px] text-slate-400">${escapeHtml(digi.name)} · ${info.label} (${info.xp} Bond XP)</p>
+      } else if (bondDiaryActiveTab === 'ultimate') {
+        const ult = st.bondUltimate || { prefix: BOND_ULT_PREFIXES[0], core: BOND_ULT_CORES[0], element: 'fire' };
+        const unlocked = info.level >= 5;
+        content = `<div class="space-y-3">
+          <div class="rounded-xl border border-amber-500/40 bg-amber-950/30 p-2.5 text-[11px] text-amber-100">❓ 說明 / Info：羈絆達 <b>Lv.5</b> 解鎖自訂專屬【🌟 心之合體奧義】！在戰鬥觸發羈絆暴擊（Lv.6+）時，會全螢幕閃現搭檔喊出你名字與這招專屬奧義的酷炫演出！</div>
+          <div class="rounded-2xl border-2 border-pink-400/70 bg-slate-950 p-4 text-center space-y-1">
+            <div class="text-[10px] text-pink-300 font-bold">目前奧義名稱 / Current Ultimate Name</div>
+            <div class="text-lg font-black text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-pink-300 to-cyan-300">${escapeHtml(ult.prefix)}・${escapeHtml(ult.core)}</div>
           </div>
-          <button type="button" onclick="closeArcadeModal()" class="px-3 py-1 rounded-xl bg-slate-800 text-slate-200 font-black cursor-pointer">✕</button>
-        </div>
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-xs">
-          <div class="rounded-2xl bg-slate-950 border border-slate-800 p-2.5"><div class="text-[10px] text-slate-400">迷宮通關 / Clears</div><div class="text-lg font-black text-cyan-300 font-mono">${st.dungeonClears || 0}</div></div>
-          <div class="rounded-2xl bg-slate-950 border border-slate-800 p-2.5"><div class="text-[10px] text-slate-400">試煉之塔 / Tower</div><div class="text-lg font-black text-amber-300 font-mono">F${st.towerBest || 0}</div></div>
-          <div class="rounded-2xl bg-slate-950 border border-slate-800 p-2.5"><div class="text-[10px] text-slate-400">知識決鬥勝 / Duels</div><div class="text-lg font-black text-emerald-300 font-mono">${st.duelWins || 0}</div></div>
-          <div class="rounded-2xl bg-slate-950 border border-slate-800 p-2.5"><div class="text-[10px] text-slate-400">道館徽章 / Gym</div><div class="text-lg font-black text-fuchsia-300 font-mono">${st.gymBadges || 0}</div></div>
+          ${unlocked ? `
+            <div class="space-y-2 text-xs">
+              <label class="block text-slate-300 font-bold">前綴 Prefix
+                <select id="bondUltPrefix" class="w-full mt-1 min-h-10 rounded-xl bg-slate-950 border border-slate-700 px-2.5 text-white">${BOND_ULT_PREFIXES.map(p => `<option value="${escapeHtml(p)}" ${ult.prefix === p ? 'selected' : ''}>${escapeHtml(p)}</option>`).join('')}</select>
+              </label>
+              <label class="block text-slate-300 font-bold">必殺核心 Core
+                <select id="bondUltCore" class="w-full mt-1 min-h-10 rounded-xl bg-slate-950 border border-slate-700 px-2.5 text-white">${BOND_ULT_CORES.map(c => `<option value="${escapeHtml(c)}" ${ult.core === c ? 'selected' : ''}>${escapeHtml(c)}</option>`).join('')}</select>
+              </label>
+              <label class="block text-slate-300 font-bold">光效色系 VFX Theme
+                <select id="bondUltElement" class="w-full mt-1 min-h-10 rounded-xl bg-slate-950 border border-slate-700 px-2.5 text-white">${BOND_ULT_ELEMENTS.map(e => `<option value="${e.id}" ${ult.element === e.id ? 'selected' : ''}>${e.label}</option>`).join('')}</select>
+              </label>
+              <div class="grid grid-cols-2 gap-2 pt-1">
+                <button type="button" onclick="saveBondUltimate()" class="py-2.5 rounded-xl bg-amber-400 text-slate-950 font-black cursor-pointer">💾 儲存奧義 / Save</button>
+                <button type="button" onclick="playBondUltimateBanner()" class="py-2.5 rounded-xl bg-pink-600 text-white font-black cursor-pointer">✨ 試看動畫 / Preview</button>
+              </div>
+            </div>` : '<div class="text-center py-6 text-sm font-black text-slate-400">🔒 羈絆達 Lv.5 解鎖自訂心之奧義！ / Unlock at Bond Lv.5!</div>'}
+        </div>`;
+      } else {
+        const perkRows = BOND_PERKS.map(p => {
+          const on = info.level >= p.lv;
+          return `<div class="rounded-xl border ${on ? 'border-pink-400/70 bg-pink-950/35 text-pink-100' : 'border-slate-800 bg-slate-950/80 text-slate-400'} px-3 py-2 text-xs flex items-center justify-between gap-2">
+            <span><b>Lv.${p.lv}</b> · ${p.text}</span>
+            <span class="shrink-0 font-black">${on ? '✅' : '🔒'}</span>
+          </div>`;
+        }).join('');
+        content = `<div class="grid grid-cols-2 gap-2 text-xs">
+          <div class="rounded-2xl bg-slate-950 border border-pink-500/40 p-3">
+            <div class="text-[10px] text-pink-300 font-bold">種族天生性格 / Species Trait</div>
+            <div class="text-xs font-black text-white mt-0.5">${escapeHtml(prof.badge)}</div>
+            <div class="text-[10px] text-slate-400 mt-0.5">最愛：${escapeHtml(prof.favFood)}</div>
+          </div>
+          <div class="rounded-2xl bg-slate-950 border border-amber-500/40 p-3">
+            <div class="text-[10px] text-amber-300 font-bold">後天養成路線 / Playstyle</div>
+            <div class="text-xs font-black text-white mt-0.5">${escapeHtml(playP.badge)}</div>
+            <div class="text-[10px] text-emerald-300 mt-0.5">${escapeHtml(playP.perk)}</div>
+          </div>
         </div>
         <div class="rounded-2xl border border-fuchsia-400/50 bg-fuchsia-950/30 p-3 text-xs">
           <div class="font-black text-fuchsia-200">💞 雙獸宿命羈絆 / Twin Destiny Bond</div>
-          <div class="mt-1 text-slate-200">${destiny ? ('✅ 已啟動 / Active: ' + destiny) : '尚未啟動。於【援護夥伴】裝備經典搭檔（如戰鬥暴龍獸＋鋼鐵加魯魯、天女獸＋神聖天使獸）或同屬性究極體即可啟動 +8% 攻擊！ / Equip a classic partner pair or same-type Mega support for +8% ATK!'}</div>
+          <div class="mt-1 text-slate-200">${destiny ? ('✅ 已啟動 / Active: ' + destiny) : '於【援護夥伴】裝備經典搭檔或同屬性究極體即可啟動 +8% 攻擊！'}</div>
         </div>
-        <div class="space-y-1.5"><div class="text-xs font-black text-pink-200">🌟 等級解鎖被動一覽 / Bond Level Perks</div>${perkRows}</div>
+        <div class="space-y-1.5"><div class="text-xs font-black text-pink-200">🌟 硬核等級解鎖表（每日上限 120 XP） / Hard-Mode Bond Perks</div>${perkRows}</div>`;
+      }
+
+      const modal = document.getElementById('modalArcadeGeneric');
+      if (!modal) return;
+      modal.innerHTML = `<div class="bg-slate-900 border-2 border-pink-400/80 rounded-3xl max-w-xl w-full max-h-[88vh] overflow-y-auto p-5 space-y-3.5 shadow-2xl">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+          <div>
+            <h3 class="text-base font-black text-pink-200">📖 羈絆日記・劇情・奧義 / Bond Story &amp; Diary</h3>
+            <p class="text-[11px] text-slate-400">${escapeHtml(digi.name)} · ${info.label} (${info.xp} XP · 今日 ${info.dailyEarned}/${BOND_DAILY_CAP})</p>
+          </div>
+          <button type="button" onclick="closeArcadeModal()" class="px-3 py-1 rounded-xl bg-slate-800 text-slate-200 font-black cursor-pointer">✕</button>
+        </div>
+        <div class="grid grid-cols-3 gap-1.5 text-xs font-black">
+          <button type="button" onclick="openBondDiaryModal('diary')" class="py-2 rounded-xl cursor-pointer ${bondDiaryActiveTab === 'diary' ? 'bg-pink-500 text-slate-950' : 'bg-slate-800 text-slate-300'}">📖 日記 / Diary</button>
+          <button type="button" onclick="openBondDiaryModal('episodes')" class="py-2 rounded-xl cursor-pointer ${bondDiaryActiveTab === 'episodes' ? 'bg-fuchsia-500 text-white' : 'bg-slate-800 text-slate-300'}">✨ 劇情 ${unreadEps > 0 ? '(' + unreadEps + ')' : ''}</button>
+          <button type="button" onclick="openBondDiaryModal('ultimate')" class="py-2 rounded-xl cursor-pointer ${bondDiaryActiveTab === 'ultimate' ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 text-slate-300'}">🌟 心之奧義</button>
+        </div>
+        ${content}
       </div>`;
       modal.classList.remove('hidden');
     }
+
+    async function chooseBondEpisodeOption(epId, choiceIdx) {
+      if (!currentUser || currentUser.role !== 'student' || !dbRootRef) return;
+      const st = appData.students && appData.students[currentUser.id];
+      const ep = BOND_EPISODES.find(x => x.id === epId);
+      if (!st || !ep || bondInfoOf(st).level < ep.lv) return;
+      const claimed = Object.assign({}, st.bondEpisodesClaimed || {});
+      if (claimed[ep.id]) return;
+      const ch = ep.choices[choiceIdx] || ep.choices[0];
+      claimed[ep.id] = true;
+      const p = Object.assign({ brave: 0, wise: 0, gentle: 0, explorer: 0 }, st.bondPersonality || {});
+      if (ch.trait) p[ch.trait] = (Number(p[ch.trait]) || 0) + 5;
+      const patch = { bondEpisodesClaimed: claimed, bondPersonality: p };
+      if (ep.reward.coins) patch.coins = (Number(st.coins) || 0) + ep.reward.coins;
+      if (ep.reward.crystals) patch.dungeonCrystals = (Number(st.dungeonCrystals) || 0) + ep.reward.crystals;
+      if (ep.reward.tickets) patch.gachaTickets = (Number(st.gachaTickets) || 0) + ep.reward.tickets;
+      if (ep.reward.gifts) patch.bondGifts = (Number(st.bondGifts) || 0) + ep.reward.gifts;
+      try {
+        await dbRootRef.child('students/' + studentSaveKey(st)).update(patch);
+        Object.assign(st, patch);
+        playSound('achievement');
+        showToast(`✨ ${ep.title}`, `${ch.reply} (${ep.rewardLabel})`, 'evolution');
+        updateStudentUI();
+        openBondDiaryModal('episodes');
+      } catch (e) {}
+    }
+
+    async function saveBondUltimate() {
+      if (!currentUser || currentUser.role !== 'student' || !dbRootRef) return;
+      const st = appData.students && appData.students[currentUser.id];
+      if (!st || bondInfoOf(st).level < 5) return;
+      const prefix = (document.getElementById('bondUltPrefix') || {}).value || BOND_ULT_PREFIXES[0];
+      const core = (document.getElementById('bondUltCore') || {}).value || BOND_ULT_CORES[0];
+      const element = (document.getElementById('bondUltElement') || {}).value || 'fire';
+      const ult = { prefix, core, element };
+      try {
+        await dbRootRef.child('students/' + studentSaveKey(st)).update({ bondUltimate: ult });
+        st.bondUltimate = ult;
+        playSound('evolve');
+        showToast('🌟 心之奧義已儲存！ / Ultimate Saved!', `${prefix}・${core}`, 'evolution');
+        openBondDiaryModal('ultimate');
+      } catch (e) {}
+    }
+
+    function playBondUltimateBanner(customSt, customDigi) {
+      const st = customSt || (currentUser && appData.students && appData.students[currentUser.id]);
+      if (!st) return;
+      const digi = customDigi || DIGIMON_DB[st.currentDigiId] || DIGIMON_DB.digitama1;
+      const ult = st.bondUltimate || { prefix: BOND_ULT_PREFIXES[0], core: BOND_ULT_CORES[0], element: 'fire' };
+      const elCfg = BOND_ULT_ELEMENTS.find(e => e.id === ult.element) || BOND_ULT_ELEMENTS[0];
+      const div = document.createElement('div');
+      div.className = 'bond-ult-overlay';
+      div.innerHTML = `<div class="max-w-lg w-[90%] rounded-3xl border-4 border-amber-300 bg-gradient-to-br ${elCfg.color} p-6 text-center shadow-2xl space-y-2">
+        <div class="text-xs font-black uppercase tracking-widest text-white/90">💖 BOND ULTIMATE ACTIVATED · 心之合體奧義 💖</div>
+        <img src="${escapeHtml(digi.img)}" class="w-24 h-24 mx-auto object-contain drop-shadow-2xl">
+        <div class="text-2xl sm:text-3xl font-black text-white drop-shadow">${escapeHtml(ult.prefix)}・${escapeHtml(ult.core)}!</div>
+        <div class="text-xs font-black text-amber-100">「${escapeHtml(st.name || st.id)}，這就是我們的羈絆之力！」 / "${escapeHtml(st.name || st.id)}, this is our Bond!"</div>
+      </div>`;
+      document.body.appendChild(div);
+      playSound('evolve');
+      setTimeout(() => { if (div.parentNode) div.parentNode.removeChild(div); }, 2250);
+    }
+
+    // ==================== K6: Daily Partner Treasure & 2-Day Miss-You Event ====================
+    function daysBetweenYmd(a, b) {
+      if (!a || !b) return 0;
+      const t1 = Date.parse(a + 'T00:00:00Z');
+      const t2 = Date.parse(b + 'T00:00:00Z');
+      if (!isFinite(t1) || !isFinite(t2)) return 0;
+      return Math.max(0, Math.round((t2 - t1) / 86400000));
+    }
+
+    async function claimPartnerDailyTreasure(isMissYou) {
+      if (!currentUser || currentUser.role !== 'student' || !dbRootRef) return;
+      const st = appData.students && appData.students[currentUser.id];
+      if (!st || st.isFainted || Number(st.hp) <= 0 || isStudentBanned(st)) return;
+      const day = hktBondDateKey();
+      if (st.bondTreasureDay === day) return;
+      const isExplorer = getPlaystylePersonality(st).key === 'explorer';
+      const roll = Math.random();
+      const bRes = buildBondXpPatch(st, 8, 'explorer', 1);
+      const patch = Object.assign({ bondTreasureDay: day, bondLastSeenDay: day }, bRes.patch);
+      let prizeText = '';
+      if (isMissYou) {
+        patch.bondMoodBoostUntil = Date.now() + 2 * 60 * 60 * 1000;
+        patch.coins = (Number(st.coins) || 0) + 12;
+        prizeText = `🤗 搭檔破涕為笑！恢復「😄 絕佳心情 +5%」＋ 🪙 +12 金幣 · 💖 +${bRes.granted} 羈絆！`;
+      } else if (roll < (isExplorer ? 0.30 : 0.18)) {
+        patch.bondGifts = (Number(st.bondGifts) || 0) + 1;
+        prizeText = `🎁 超幸運！搭檔撿到了【1 份羈絆禮物】＋ 💖 +${bRes.granted} 羈絆！`;
+      } else if (roll < 0.60) {
+        patch.dungeonCrystals = (Number(st.dungeonCrystals) || 0) + 6;
+        prizeText = `🔮 搭檔撿到了【+6 迷宮結晶】＋ 💖 +${bRes.granted} 羈絆！`;
+      } else {
+        patch.coins = (Number(st.coins) || 0) + 12;
+        prizeText = `🪙 搭檔撿到了【+12 金幣】＋ 💖 +${bRes.granted} 羈絆！`;
+      }
+      try {
+        await dbRootRef.child('students/' + studentSaveKey(st)).update(patch);
+        Object.assign(st, patch);
+        spawnPetBurstParticles();
+        playSound('achievement');
+        showToast(isMissYou ? '🤗 重逢擁抱 / Reunited!' : '🎁 每日搭檔撿寶 / Daily Partner Find!', prizeText, 'evolution');
+        updateStudentUI();
+      } catch (e) {}
+    }
+
     function spawnPetBurstParticles() {
       const layer = document.getElementById('stPetBurstLayer');
       if (!layer) return;
@@ -18247,17 +19384,70 @@ function logout() {
         setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); }, 980);
       }
     }
+
     function renderStudentMoodAndBond(st, digi, req) {
       const moodEl = document.getElementById('stMoodBadge');
       const bondBar = document.getElementById('stBondBar');
       const bondLabel = document.getElementById('stBondLabel');
+      const capEl = document.getElementById('stBondDailyCapBadge');
       const info = bondInfoOf(st);
       if (bondBar) bondBar.style.width = `${info.pct}%`;
       if (bondLabel) bondLabel.textContent = info.level >= 10 ? `${info.label} (MAX)` : `${info.label} (${info.xp}/${info.nextReq})`;
+      if (capEl) {
+        capEl.textContent = info.dailyLeft <= 0 ? `今日已滿 ${BOND_DAILY_CAP}/${BOND_DAILY_CAP}` : `今日 ${info.dailyEarned}/${BOND_DAILY_CAP}`;
+        capEl.className = info.dailyLeft <= 0
+          ? 'px-1.5 py-0.5 rounded-md bg-rose-950 border border-rose-400/70 text-rose-200 font-mono text-[9px] font-black'
+          : 'px-1.5 py-0.5 rounded-md bg-slate-900 border border-amber-400/50 text-amber-200 font-mono text-[9px] font-bold';
+      }
       const giftBadge = document.getElementById('stBondGiftCount');
       if (giftBadge) giftBadge.textContent = '×' + Math.max(0, Math.floor(Number(st.bondGifts) || 0));
+
+      // Unread story episode badge
+      const storyDot = document.getElementById('stBondStoryDot');
+      if (storyDot) {
+        const claimedEps = st.bondEpisodesClaimed || {};
+        const unread = BOND_EPISODES.filter(ep => info.level >= ep.lv && !claimedEps[ep.id]).length;
+        storyDot.textContent = unread > 0 ? `✨${unread}新章` : 'Story';
+        storyDot.className = unread > 0 ? 'text-[8px] font-black text-amber-300 animate-pulse' : 'text-[8px] opacity-80';
+      }
+
+      // Species + Playstyle Personality strip
+      const pStrip = document.getElementById('stBondPersonalityStrip');
+      if (pStrip) {
+        const prof = getDigimonSpeciesProfile(digi);
+        const playP = getPlaystylePersonality(st);
+        pStrip.innerHTML = `<span class="px-2 py-0.5 rounded-full bg-pink-950/80 border border-pink-400/50 text-pink-100 font-bold">${escapeHtml(prof.badge)}</span><span class="px-2 py-0.5 rounded-full bg-indigo-950/80 border border-indigo-400/50 text-indigo-100 font-bold">${escapeHtml(playP.badge)}</span>`;
+      }
+
+      // Stage wearable accessory overlay
+      const accLayer = document.getElementById('stDigiAccessoryOverlay');
+      if (accLayer) {
+        const acc = BOND_ACCESSORIES.find(a => a.id && a.id === st.bondAccessory && info.level >= a.lv);
+        accLayer.innerHTML = acc ? `<span class="bond-acc-badge" style="${acc.pos}">${acc.icon}</span>` : '';
+      }
+
       const box = document.getElementById('digiImageContainer');
       if (box) box.classList.toggle('digi-bond-aura-10', info.level >= 10);
+
+      // K6: Daily Partner Treasure or 2-Day Miss-You Banner
+      const evBar = document.getElementById('stPartnerDailyEventBar');
+      if (evBar) {
+        const day = hktBondDateKey();
+        const isDead = st.isFainted || !(Number(st.hp) > 0);
+        if (!isDead && st.bondTreasureDay !== day) {
+          const gap = st.bondLastSeenDay ? daysBetweenYmd(st.bondLastSeenDay, day) : 0;
+          const missYou = gap >= 2;
+          evBar.classList.remove('hidden');
+          evBar.innerHTML = missYou
+            ? `<div class="min-w-0 flex-1 text-left"><div class="text-[10px] font-black text-pink-300">🥺 搭檔好想你！ / Partner Missed You!</div><div class="text-[11px] text-slate-100">「已經 ${gap} 天沒找我玩了…摸摸抱抱我好不好？」 / "It's been ${gap} days! Hug me!"</div></div><button type="button" onclick="claimPartnerDailyTreasure(true)" class="px-2.5 py-1.5 rounded-xl bg-pink-500 hover:bg-pink-400 text-slate-950 text-[10px] font-black animate-bounce cursor-pointer shrink-0">🤗 抱抱安撫 / Hug</button>`
+            : `<div class="min-w-0 flex-1 text-left"><div class="text-[10px] font-black text-amber-300">🎁 每日搭檔撿寶小劇場 / Daily Partner Find!</div><div class="text-[11px] text-slate-100">「${escapeHtml(digi.name)} 剛剛幫你撿到一個小驚喜，快收下吧！」 / "${escapeHtml(digi.name)} found a daily surprise for you!"</div></div><button type="button" onclick="claimPartnerDailyTreasure(false)" class="px-2.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-[10px] font-black animate-pulse cursor-pointer shrink-0">🎁 收下 / Claim</button>`;
+        } else {
+          evBar.classList.add('hidden');
+        }
+      }
+
+      renderBondVisitInbox();
+
       const destEl = document.getElementById('stDestinyBondBadge');
       const destText = hasDestinyBond(st);
       if (destEl) {
@@ -18274,7 +19464,7 @@ function logout() {
         const btn = w.claimed
           ? '<span class="px-2 py-0.5 rounded-lg bg-emerald-950 text-emerald-300 text-[10px] font-black">✅ 今日願望已達成 / Done</span>'
           : (w.done
-            ? '<button type="button" onclick="claimDailyPartnerWish()" class="px-2.5 py-1 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-[10px] font-black animate-pulse cursor-pointer">🎁 領取願望獎 / Claim (+50💖 +20🪙)</button>'
+            ? '<button type="button" onclick="claimDailyPartnerWish()" class="px-2.5 py-1 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-[10px] font-black animate-pulse cursor-pointer">🎁 領取願望獎 / Claim (+25💖 +20🪙)</button>'
             : `<span class="font-mono text-[10px] text-pink-200 font-bold">進度 Progress: ${Math.min(w.cur, w.need)}/${w.need}</span>`);
         wishBar.innerHTML = `<div class="min-w-0 flex-1 text-left"><div class="text-[10px] font-black text-pink-300">🌠 今日夥伴願望 / Partner's Daily Wish</div><div class="text-[11px] text-slate-100 leading-snug">${w.text}</div></div><div class="shrink-0">${btn}</div>`;
       }
@@ -18442,8 +19632,14 @@ function logout() {
       if (stars > 0) mult *= (1 + stars * 0.03);
       if (st.partnerDigiId && DIGIMON_DB[st.partnerDigiId] && DIGIMON_DB[st.partnerDigiId].type === 'Virus') mult *= 1.06;
       if (Number(st.bondMoodBoostUntil) > Date.now()) mult *= 1.05;
+      if (typeof getPlaystylePersonality === 'function' && getPlaystylePersonality(st).key === 'brave') mult *= 1.05;
       if (typeof hasDestinyBond === 'function' && hasDestinyBond(st)) mult *= 1.08;
-      if (typeof bondInfoOf === 'function' && bondInfoOf(st).level >= 6 && Math.random() < 0.12) mult *= 1.3;
+      if (typeof bondInfoOf === 'function' && bondInfoOf(st).level >= 6 && Math.random() < 0.12) {
+        mult *= 1.3;
+        if (currentUser && currentUser.role === 'student' && String(currentUser.id).toLowerCase() === String(st.id).toLowerCase() && typeof playBondUltimateBanner === 'function') {
+          playBondUltimateBanner(st);
+        }
+      }
       return mult;
     }
 
@@ -18935,6 +20131,7 @@ function logout() {
 
     function closeArcadeModal() {
       if (towerTimerId) { clearInterval(towerTimerId); towerTimerId = 0; }
+      if (typeof bondMiniGameTimer !== 'undefined' && bondMiniGameTimer) { clearInterval(bondMiniGameTimer); bondMiniGameTimer = 0; }
       if (duelRoomRef) { duelRoomRef.off(); duelRoomRef = null; duelRoomCode = ''; }
       if (duelTickId) { clearInterval(duelTickId); duelTickId = 0; }
       const modal = document.getElementById('modalArcadeGeneric');
@@ -19503,13 +20700,14 @@ function logout() {
         const patch = { towerWeek: wk, towerBest: Math.max(prevBest, cleared), towerDailyDay: day, towerDailyRuns: prevRuns + 1 };
         if (prevRuns < 3 && cleared > 0) {
           const cAdd = Math.min(35, 6 + cleared * 2);
-          const bAdd = Math.min(45, 10 + cleared * 3);
+          const rawBAdd = Math.min(25, 6 + cleared * 2);
           const crAdd = Math.min(20, 2 + Math.floor(cleared / 2));
+          const bRes = typeof buildBondXpPatch === 'function' ? buildBondXpPatch(st, rawBAdd, 'explorer', 2) : { patch: {}, granted: 0 };
           patch.coins = (Number(st.coins) || 0) + cAdd;
-          patch.bondXp = (Number(st.bondXp) || 0) + bAdd;
+          Object.assign(patch, bRes.patch);
           patch.dungeonCrystals = (Number(st.dungeonCrystals) || 0) + crAdd;
           if (typeof buildWeeklyAndMilestonePatch === 'function') Object.assign(patch, buildWeeklyAndMilestonePatch(st, 'quiz', Math.min(5, cleared)));
-          rewardText = `🎁 獲得獎勵 / Earned: 🪙 +${cAdd} 金幣 · 💖 +${bAdd} 羈絆 XP · 🔮 +${crAdd} 迷宮結晶！`;
+          rewardText = `🎁 獲得獎勵 / Earned: 🪙 +${cAdd} 金幣 · 💖 +${bRes.granted} 羈絆 XP${bRes.granted < rawBAdd ? ' (今日上限)' : ''} · 🔮 +${crAdd} 迷宮結晶！`;
         }
         try {
           await dbRootRef.child('students/' + studentSaveKey(st)).update(patch);
@@ -19722,7 +20920,8 @@ function logout() {
       if (!st || !dbRootRef) return;
       duelSettledCode = room.code;
       const won = room.winnerId === st.id;
-      const patch = { bondXp: (Number(st.bondXp) || 0) + (won ? 25 : 10) };
+      const bRes = typeof buildBondXpPatch === 'function' ? buildBondXpPatch(st, won ? 18 : 8, 'brave', 2) : { patch: {}, granted: 0 };
+      const patch = Object.assign({}, bRes.patch);
       if (won) {
         patch.duelWins = (Number(st.duelWins) || 0) + 1;
         patch.coins = (Number(st.coins) || 0) + 20;
@@ -19969,20 +21168,20 @@ function logout() {
       if (gymState.won && st.gymClearedDay !== day && dbRootRef) {
         const cAdd = gymState.tier === 'gold' ? 40 : (gymState.tier === 'silver' ? 30 : 20);
         const eAdd = gymState.tier === 'gold' ? 240 : (gymState.tier === 'silver' ? 160 : 100);
-        const patch = {
+        const bRes = typeof buildBondXpPatch === 'function' ? buildBondXpPatch(st, 22, 'brave', 2) : { patch: {}, granted: 0 };
+        const patch = Object.assign({
           gymClearedDay: day,
           gymBadges: (Number(st.gymBadges) || 0) + 1,
           bondGifts: (Number(st.bondGifts) || 0) + 1,
-          bondXp: (Number(st.bondXp) || 0) + 30,
           coins: (Number(st.coins) || 0) + cAdd,
           exp: (Number(st.exp) || 0) + eAdd,
           statPool: (Number(st.statPool) || 0) + eAdd
-        };
+        }, bRes.patch);
         if (typeof buildWeeklyAndMilestonePatch === 'function') Object.assign(patch, buildWeeklyAndMilestonePatch(st, 'battle', 1));
         try {
           await dbRootRef.child('students/' + studentSaveKey(st)).update(patch);
           Object.assign(st, patch);
-          gymState.rewardLine = `🎁 獲得道館徽章 +1 · 🎁 羈絆禮物 +1 · 🪙 +${cAdd} · ⚡ +${eAdd} EXP · 💖 +30 羈絆 XP！`;
+          gymState.rewardLine = `🎁 獲得道館徽章 +1 · 🎁 羈絆禮物 +1 · 🪙 +${cAdd} · ⚡ +${eAdd} EXP · 💖 +${bRes.granted} 羈絆 XP！`;
           updateStudentUI();
         } catch (e) {}
       } else if (gymState.won) {
@@ -20201,10 +21400,23 @@ function logout() {
       playSound('click');
     }
 
-    function petStudentDigimon() {
+    let petStrokeCount = 0;
+    let lastPetStrokeAt = 0;
+    function handleStagePetSwipe(evt) {
+      if (!evt || (evt.pointerType === 'mouse' && !(evt.buttons & 1))) return;
+      const now = Date.now();
+      if (now - lastPetStrokeAt < 280) return;
+      petStudentDigimon(true);
+    }
+
+    function petStudentDigimon(fromSwipe) {
       if (!currentUser || currentUser.role !== 'student') return;
       const st = appData.students[currentUser.id];
       if (!st || !(Number(st.hp) > 0) || st.isFainted) return;
+      const now = Date.now();
+      if (now - lastPetStrokeAt < 240) return;
+      lastPetStrokeAt = now;
+
       const img = document.getElementById('stDigiImage');
       const liveRig = document.querySelector('#digiImageContainer .live2d-rig');
       const hopTarget = (liveRig && liveRig.style.display !== 'none') ? liveRig : img;
@@ -20217,30 +21429,45 @@ function logout() {
       }
       playSound('pet');
       spawnPetBurstParticles();
-      const newBondPts = addStudentBond(st.id, 12);
+
+      // Anti-spam: 5 strokes = 1 daily petting reward (+8 Bond XP MAX once/day; NO infinite combo!)
+      const day = hktBondDateKey();
+      const petRewardedToday = (st.bondPetDay === day && st.bondPetDone);
+      let petStatusNote = '';
+      if (!petRewardedToday) {
+        petStrokeCount = Math.min(5, petStrokeCount + 1);
+        if (petStrokeCount >= 5 && dbRootRef) {
+          petStrokeCount = 0;
+          const bRes = buildBondXpPatch(st, 8, 'gentle', 1);
+          const patch = Object.assign({ bondPetDay: day, bondPetDone: true }, bRes.patch);
+          Object.assign(st, patch);
+          dbRootRef.child('students/' + studentSaveKey(st)).update(patch).catch(() => {});
+          petStatusNote = bRes.granted > 0
+            ? `💖 親密撫摸達成！+${bRes.granted} 羈絆 XP（今日撫摸獎勵已完成）`
+            : `💖 親密撫摸達成！（今日 120 羈絆上限已滿）`;
+          if (bRes.leveledUp) {
+            spawnFloatingReward(`💖 羈絆升至 ${bRes.afterInfo.label}!`, 'text-pink-300');
+            playSound('achievement');
+          }
+        } else {
+          petStatusNote = `🖐️ 輕撫進度 ${petStrokeCount}/5…`;
+        }
+      }
+
       const digi = DIGIMON_DB[st.currentDigiId] || DIGIMON_DB['digitama1'];
+      const prof = getDigimonSpeciesProfile(digi);
       const req = getEvolutionRequirements(digi, st);
       renderStudentMoodAndBond(st, digi, req);
-      const maxHp = digi.maxHp || 100;
-      const hpRatio = (Number(st.hp) || 0) / maxHp;
-      const trialLeft = dailyTrialLeft(st);
-      const pool = Math.max(0, Number(st.statPool) || 0);
-      const penalty = Math.max(0, Math.floor(Number(st.penaltyCount) || 0));
 
-      const lines = [];
-      if (req.canEvolve) lines.push(`⚡ 能量滿出來了，快點「立即進化」！ / Ready to digivolve — tap EVOLVE NOW!`);
-      if (pool > 0) lines.push(`✨ 還有 ${pool} 點特質未分配喔！ / You have ${pool} unallocated trait pts!`);
-      if (hpRatio < 0.45) lines.push(`🧪 只剩 ${st.hp} HP 了，去商店買瓶藥水吧！ / Low HP (${st.hp}) — grab a potion in the Shop!`);
-      if (penalty >= 2) lines.push(`⚠️ 腐敗點數 ${penalty}/3，快答對試煉清除！ / Corruption ${penalty}/3 — clear it with Daily Trials!`);
-      if (trialLeft > 0) lines.push(`📜 今日還有 ${trialLeft} 題每日試煉（+${DAILY_TRIAL_EXP} EXP / +${DAILY_TRIAL_COINS} Coins）！ / ${trialLeft} Daily Trials left today!`);
-      if (studentHasReviveProtect(st)) lines.push(`🕊️ 復活保護罩生效中，安心答題變強吧！ / Revive Shield active — train safely!`);
-      lines.push(`🔥 嗨 ${st.name}！今天也一起朝究極體邁進吧！ / Hi ${st.name}! Let's reach Mega together!`);
-      lines.push(`💪 ${digi.name} 狀態絕佳！留意老師的搶答喔！ / ${digi.name} is ready! Watch for Pop-up Quizzes!`);
-      lines.push(`🎒 存金幣可買數碼肉、聖盾或暴龍機塗裝！ / Save Coins for Digimon Meat, Shields & Skins!`);
-
-      const line = lines[Math.floor(Math.random() * Math.min(lines.length, 3))];
+      const lines = [
+        prof.greet(st.name || st.id, bondInfoOf(st).level),
+        prof.tones.hi(st.name || st.id),
+        prof.tones.praise(st.name || st.id)
+      ];
+      if (req.canEvolve) lines.unshift(`⚡ 能量滿出來了，快點「立即進化」！ / Ready to digivolve — tap EVOLVE NOW!`);
+      const chosen = petStatusNote ? `${petStatusNote} — ${lines[Math.floor(Math.random() * lines.length)]}` : lines[Math.floor(Math.random() * lines.length)];
       if (bubble) {
-        bubble.textContent = line;
+        bubble.textContent = chosen;
         bubble.classList.remove('hidden');
         clearTimeout(partnerSpeechTimer);
         partnerSpeechTimer = setTimeout(() => bubble.classList.add('hidden'), 4200);
@@ -23270,10 +24497,12 @@ function publishEvoEdges() {
         });
         if (outcome.correct) {
           const bondBonusCoins = (typeof bondInfoOf === 'function' && bondInfoOf(cur).level >= 4) ? 5 : 0;
+          const wiseExpBonus = (typeof getPlaystylePersonality === 'function' && getPlaystylePersonality(cur).key === 'wise') ? Math.round(DAILY_TRIAL_EXP * 0.1) : 0;
           updates[base + 'coins'] = (Number(cur.coins) || 0) + bondBonusCoins;
-          updates[base + 'exp'] = Number(cur.exp) || 0;
-          updates[base + 'statPool'] = Number(cur.statPool) || 0;
-          updates[base + 'bondXp'] = (Number(cur.bondXp) || 0) + 6;
+          updates[base + 'exp'] = (Number(cur.exp) || 0) + wiseExpBonus;
+          updates[base + 'statPool'] = (Number(cur.statPool) || 0) + wiseExpBonus;
+          const bRes = typeof buildBondXpPatch === 'function' ? buildBondXpPatch(cur, 4, 'wise', 1) : { patch: {} };
+          Object.keys(bRes.patch).forEach(k => { updates[base + k] = bRes.patch[k]; });
           const egPatch = typeof buildWeeklyAndMilestonePatch === 'function' ? buildWeeklyAndMilestonePatch(cur, 'quiz', 1) : {};
           if (egPatch.weeklyPass) updates[base + 'weeklyPass'] = egPatch.weeklyPass;
           if (egPatch.milestoneContrib) updates[base + 'milestoneContrib'] = egPatch.milestoneContrib;
