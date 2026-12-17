@@ -24,12 +24,12 @@
         var gate = raw ? JSON.parse(raw) : null;
         var fresh = gate && gate.role === 'student' && gate.id && gate.issuedAt && (Date.now() - Number(gate.issuedAt)) < 18 * 60 * 60 * 1000;
         if (!fresh) {
-          location.replace('index.html?v=3.0.0&_r=' + Date.now());
+          location.replace('index.html?v=3.3.0&_r=' + Date.now());
           return;
         }
         window.__DUNGEON_GATE = gate;
       } catch (err) {
-        location.replace('index.html?v=3.0.0&_r=' + Date.now());
+        location.replace('index.html?v=3.3.0&_r=' + Date.now());
       }
     })();
   </script>
@@ -388,7 +388,7 @@
     <a id="btnBackClass" href="index.html">返回課堂 / Back</a>
   </header>
   <div id="teacherTestDungeon" class="hidden max-w-5xl mx-auto px-3 pt-3">
-    <p class="rounded-2xl border border-violet-400 bg-violet-950/80 px-3 py-2 text-xs font-bold text-violet-100">教師測試 / Teacher test. 這是測試馴獸師，可以試迷宮。返回課堂後回到教師帳號。 / This is the test tamer. Back to class returns to the teacher account.</p>
+    <p class="rounded-2xl border border-violet-400 bg-violet-950/80 px-3 py-2 text-xs font-bold text-violet-100">臨時測試模式 / Ephemeral test mode：測試結束返回教師帳號後，此測試馴獸師將自動永久刪除，絕不殘留。 / Temporary test tamer — automatically deleted when returning to teacher.</p>
   </div>
   <main id="app" class="max-w-5xl mx-auto px-3 py-4 pb-10"></main>
   <div id="floatLayer" class="pointer-events-none fixed inset-0 z-40"></div>
@@ -3469,7 +3469,7 @@
         render();
         return;
       }
-      location.replace('index.html?v=3.0.0&_r=' + Date.now());
+      location.replace('index.html?v=3.3.0&_r=' + Date.now());
     }
     function rememberDungeonDefeat(killer) {
       try {
@@ -5371,7 +5371,7 @@
         sessionStorage.removeItem('DIGIMON_DUNGEON_ROOM_V1');
         sessionStorage.removeItem('DIGIMON_DUNGEON_JOIN_V1');
       } catch (err) {}
-      location.replace('index.html?v=3.0.0&_r=' + Date.now());
+      location.replace('index.html?v=3.3.0&_r=' + Date.now());
     }
 
     async function onAppClick(event) {
@@ -5688,7 +5688,7 @@
           sessionStorage.removeItem('DIGIMON_DUNGEON_ROOM_V1');
           sessionStorage.removeItem('DIGIMON_DUNGEON_DEFEAT_V1');
         } catch (err) {}
-        location.replace('index.html?v=3.0.0&_r=' + Date.now());
+        location.replace('index.html?v=3.3.0&_r=' + Date.now());
       };
       db.child('systemSettings/forceStudentLogout').on('value', snap => {
         checkDungeonForceLogout(snap.val());
