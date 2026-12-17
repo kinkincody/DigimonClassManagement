@@ -1278,6 +1278,13 @@
         </button>
       </div>
 
+      <div id="studentLoginClosedBanner" class="hidden mb-4 rounded-xl border-2 border-rose-500 bg-rose-950/80 px-3 py-2.5 text-center text-xs font-black text-rose-200">
+        🔒 老師目前已關閉學生登入，請等待老師重新開放！<br><span class="text-[10px] font-bold text-rose-300">Student login is currently closed by the teacher.</span>
+      </div>
+      <div id="studentForceLogoutBanner" class="hidden mb-4 rounded-xl border border-amber-400/70 bg-amber-950/70 px-3 py-2 text-center text-xs font-bold text-amber-200">
+        🚪 老師已將所有在線學生登出，請重新登入。 / The teacher logged out all online students. Please sign in again.
+      </div>
+
       <div class="space-y-4 text-xs">
         <div>
           <label class="block text-slate-400 mb-1 font-bold" id="lblUsername">Student ID / Username</label>
@@ -2576,7 +2583,7 @@
     // ⚙️ 系統版本號管理與自動強制更新機制
     // 每當您修改或發布此 html 時，將 CURRENT_APP_VERSION 改大即可 (如 2.5.1, 2.6.0)
     // ==========================================
-    const CURRENT_APP_VERSION = "2.9.3";
+    const CURRENT_APP_VERSION = "2.9.4";
     let isForceUpdating = false;
     let forceUpdateTimer = null;
     let forceUpdateStamp = "";
@@ -7345,15 +7352,17 @@ const PASSWORD_KDF_ITERS = 40000;
       showToast('攻擊沒有打出 / Attack Not Saved', '這次攻擊沒有寫進資料庫，對方的聖盾和血量都沒有變。請貼上最新的 Firebase rules 後再試一次。 / This attack was not saved, so the shield and HP did not change. Paste the latest Firebase rules, then try again.', 'damage');
     }
 
-    function ensurePlaySession() {
-      if (!currentUser || currentUser.teacherTest) return Promise.resolve(false);
+    async function ensurePlaySession() {
+      if (!currentUser || currentUser.teacherTest) return false;
       if (lastAuthProof && String(lastAuthProof.id) === String(currentUser.id) && lastAuthProof.proof) {
-        return publishAuthSession(lastAuthProof.role || currentUser.role, currentUser.id, lastAuthProof.proof);
+        const ok = await publishAuthSession(lastAuthProof.role || currentUser.role, currentUser.id, lastAuthProof.proof);
+        if (ok) return true;
       }
       if (currentUser.authProof) {
-        return publishAuthSession(currentUser.role, currentUser.id, currentUser.authProof);
+        const ok = await publishAuthSession(currentUser.role, currentUser.id, currentUser.authProof);
+        if (ok) return true;
       }
-      if (!currentUser.authToken) return Promise.resolve(false);
+      if (!currentUser.authToken) return false;
       const role = currentUser.role === 'teacher' ? 'teachers' : (currentUser.role === 'student' ? 'students' : 'superAdmins');
       const record = (appData[role] && appData[role][currentUser.id]) || currentUser.data || {};
       return publishLoginSession(role, currentUser.id, currentUser.authToken, record);
@@ -8913,27 +8922,68 @@ const PASSWORD_KDF_ITERS = 40000;
         });
         let forceLogoutReady = false;
         let seenForceLogoutStamp = null;
-        dbRootRef.child('systemSettings/forceStudentLogout').on('value', (snap) => {
-          const signal = snap.val();
+        let seenForceLogoutNonce = null;
+        function applyForceStudentLogoutSignal(signal, isInitial) {
           const stamp = signal && Number(signal.timestamp);
-          if (!forceLogoutReady) {
+          const nonce = signal && signal.nonce ? String(signal.nonce) : '';
+          if (stamp) {
+            if (!appData.systemSettings) appData.systemSettings = {};
+            appData.systemSettings.forceStudentLogout = signal;
+          }
+          const isOnlineStudent = !!(currentUser && currentUser.role === 'student' && !currentUser.teacherTest);
+          const sessionAt = Number(window.studentLoginSessionTime || 0);
+          const issuedBeforeSignal = !!(stamp && sessionAt > 0 && stamp > sessionAt);
+          if (isInitial) {
             forceLogoutReady = true;
             seenForceLogoutStamp = stamp || null;
-            return;
+            seenForceLogoutNonce = nonce || null;
+            if (!isOnlineStudent || !issuedBeforeSignal) return;
+          } else {
+            const changed = !!(stamp && (stamp !== seenForceLogoutStamp || (nonce && nonce !== seenForceLogoutNonce)));
+            if (!changed && !issuedBeforeSignal) return;
+            seenForceLogoutStamp = stamp || seenForceLogoutStamp;
+            seenForceLogoutNonce = nonce || seenForceLogoutNonce;
+            if (!isOnlineStudent) return;
+            if (!changed && !issuedBeforeSignal) return;
           }
-          if (!stamp || stamp === seenForceLogoutStamp) return;
-          seenForceLogoutStamp = stamp;
-          if (!currentUser || currentUser.role !== 'student' || currentUser.teacherTest) return;
-          alert('老師已將所有在線學生登出。請重新登入。 / The teacher logged every online student out. Please sign in again.');
+          // Run logout FIRST (non-blocking!) so iPadOS PWA alert() can NEVER stall logout
           logout();
+          const notice = document.getElementById('studentForceLogoutBanner');
+          if (notice) notice.classList.remove('hidden');
+        }
+        dbRootRef.child('systemSettings/forceStudentLogout').on('value', (snap) => {
+          applyForceStudentLogoutSignal(snap.val(), !forceLogoutReady);
         });
         dbRootRef.child('systemSettings/studentLoginBanned').on('value', (snap) => {
           if (!appData.systemSettings) appData.systemSettings = {};
           appData.systemSettings.studentLoginBanned = snap.val() ? true : null;
           saveLocalCache();
           updateStudentLoginBanButtonUI();
+          if (typeof updateLoginClosedBannerUI === 'function') updateLoginClosedBannerUI();
           if (!currentUser && snap.val()) refuseStudentLoginResume();
         });
+        // Re-check forceLogout when iPad/phone wakes from sleep or regains focus
+        const recheckForceLogoutOnWake = () => {
+          if (!dbRootRef) return;
+          if (currentUser && currentUser.role === 'student' && !currentUser.teacherTest) {
+            dbRootRef.child('systemSettings/forceStudentLogout').once('value').then(snap => {
+              applyForceStudentLogoutSignal(snap.val(), false);
+            }).catch(() => {});
+          } else if (!currentUser) {
+            dbRootRef.child('systemSettings/studentLoginBanned').once('value').then(snap => {
+              if (!appData.systemSettings) appData.systemSettings = {};
+              appData.systemSettings.studentLoginBanned = snap.val() ? true : null;
+              if (typeof updateLoginClosedBannerUI === 'function') updateLoginClosedBannerUI();
+            }).catch(() => {});
+          }
+        };
+        if (!window.__digiWakeLogoutBound) {
+          window.__digiWakeLogoutBound = true;
+          document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible') recheckForceLogoutOnWake();
+          });
+          window.addEventListener('focus', recheckForceLogoutOnWake);
+        }
         dbRootRef.child('systemSettings/passwordChangeGrant').on('value', (snap) => {
           if (!appData.systemSettings) appData.systemSettings = {};
           appData.systemSettings.passwordChangeGrant = snap.val() || {};
@@ -9292,10 +9342,18 @@ function sanitizeClassKey(cls) {
       if (login) login.classList.remove('hidden');
     }
 
+    function updateLoginClosedBannerUI() {
+      const banner = document.getElementById('studentLoginClosedBanner');
+      if (!banner) return;
+      const show = studentLoginIsClosed() && activeLoginTab === 'student';
+      banner.classList.toggle('hidden', !show);
+    }
+
     function updateStudentLoginBanButtonUI() {
       const btn = document.getElementById('btnToggleStudentLogin');
       const title = document.getElementById('lblStudentLoginBanTitle');
       const lbl = document.getElementById('lblStudentLoginBan');
+      updateLoginClosedBannerUI();
       if (!btn || !title || !lbl) return;
       if (studentLoginIsClosed()) {
         btn.className = "pair-btn bg-amber-600 border border-amber-400 text-slate-950 animate-pulse active:scale-95";
@@ -9308,40 +9366,67 @@ function sanitizeClassKey(cls) {
       }
     }
 
-    function teacherToggleStudentLoginBan() {
-      if (!currentUser || currentUser.role !== 'teacher' || !dbRootRef) return;
+    let loginBanToggleBusy = false;
+    async function teacherToggleStudentLoginBan() {
+      if (loginBanToggleBusy || !currentUser || (currentUser.role !== 'teacher' && currentUser.role !== 'superadmin') || !dbRootRef) return;
+      loginBanToggleBusy = true;
       const next = !studentLoginIsClosed();
-      ensurePlaySession().then(() => dbRootRef.child('systemSettings/studentLoginBanned').set(next ? true : null)).then(() => {
+      const btn = document.getElementById('btnToggleStudentLogin');
+      if (btn) btn.disabled = true;
+      try {
+        const sessionOk = await ensurePlaySession();
+        if (!sessionOk) throw new Error('教師驗證工作階段已過期，請重新登入老師帳號後再試。 / Teacher session expired, please sign in again.');
+        await dbRootRef.child('systemSettings/studentLoginBanned').set(next ? true : null);
+        const verifySnap = await dbRootRef.child('systemSettings/studentLoginBanned').once('value');
+        const saved = !!verifySnap.val();
+        if (saved !== next) throw new Error('資料庫未儲存此變更，請檢查網路後重試。 / Change was not saved.');
         if (!appData.systemSettings) appData.systemSettings = {};
         appData.systemSettings.studentLoginBanned = next ? true : null;
+        saveLocalCache();
         updateStudentLoginBanButtonUI();
         if (next) {
           playSound('attack');
           addBattleLog('🚫 [LOGIN CLOSED] 老師關閉了學生登入。學生不能再登入，直到重新開放。 / Student login is closed.', 'battle', 'ALL');
-          showToast('學生登入已關閉 / Login Closed', '學生不能再登入。再按一次可以重新開放。 / Students cannot log in. Press again to open it.', 'damage');
+          showToast('學生登入已關閉 / Login Closed', '學生現在無法登入（已登入學生可配合按「登出全部學生」踢出）。 / Students cannot log in now.', 'damage');
         } else {
           playSound('heal');
           addBattleLog('✅ [LOGIN OPEN] 老師重新開放了學生登入。 / Student login is open.', 'heal', 'ALL');
-          showToast('學生登入已開放 / Login Open', '學生可以登入了。 / Students can log in again.', 'heal');
+          showToast('學生登入已開放 / Login Open', '學生可以正常登入了。 / Students can log in again.', 'heal');
         }
-      }).catch(err => alert('設定失敗 / Could not change login: ' + (err && err.message ? err.message : err)));
+      } catch (err) {
+        alert('禁止登入設定失敗 / Could not change login: ' + (err && err.message ? err.message : err));
+      } finally {
+        loginBanToggleBusy = false;
+        if (btn) btn.disabled = false;
+      }
     }
 
+    let forceLogoutBusy = false;
     async function teacherForceLogoutStudents() {
-      if (!currentUser || currentUser.role !== 'teacher' || !dbRootRef) return;
-      if (!confirm('確定要登出所有在線學生嗎？已經打開遊戲的學生會回到登入畫面。 / Log out every student who is online? Their game will return to the login screen.')) return;
-      const stamp = syncedNow();
+      if (forceLogoutBusy || !currentUser || (currentUser.role !== 'teacher' && currentUser.role !== 'superadmin') || !dbRootRef) return;
+      if (!confirm('確定要登出所有在線學生嗎？所有學生（含迷宮與休眠喚醒後的裝置）都會立刻回到登入畫面。 / Log out every online student immediately?')) return;
+      forceLogoutBusy = true;
+      const btn = document.getElementById('btnForceStudentLogout');
+      if (btn) btn.disabled = true;
+      const nonce = 'lo_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+      const tsVal = (typeof firebase !== 'undefined' && firebase.database && firebase.database.ServerValue && !window.__DIGI_TEST_DB)
+        ? firebase.database.ServerValue.TIMESTAMP
+        : syncedNow();
       try {
-        await ensurePlaySession();
-        await dbRootRef.child('systemSettings/forceStudentLogout').set({ timestamp: stamp, by: currentUser.id });
+        const sessionOk = await ensurePlaySession();
+        if (!sessionOk) throw new Error('教師驗證工作階段已過期，請重新登入老師帳號後再試。 / Teacher session expired, please sign in again.');
+        await dbRootRef.child('systemSettings/forceStudentLogout').set({ timestamp: tsVal, nonce: nonce, by: currentUser.id });
         const saved = await dbRootRef.child('systemSettings/forceStudentLogout').once('value');
         const live = saved.val();
-        if (!live || Number(live.timestamp) !== Number(stamp)) throw new Error('the logout was not saved');
+        if (!live || live.nonce !== nonce) throw new Error('登出訊號未成功寫入伺服器 / Logout signal was not saved');
         playSound('attack');
         addBattleLog('🚪 [FORCE LOGOUT] 老師登出了所有在線學生。 / The teacher logged out every online student.', 'battle', 'ALL');
-        showToast('已登出在線學生 / Students Logged Out', '所有正在遊戲中的學生會回到登入畫面。 / Online students return to the login screen.', 'damage');
+        showToast('已登出全部學生 / All Students Logged Out', '所有在線及喚醒後的學生都會立刻回到登入畫面！ / All online students are being returned to login!', 'damage');
       } catch (err) {
-        alert('登出失敗 / Logout failed: ' + (err && err.message ? err.message : err));
+        alert('登出全部學生失敗 / Logout failed: ' + (err && err.message ? err.message : err));
+      } finally {
+        forceLogoutBusy = false;
+        if (btn) btn.disabled = false;
       }
     }
 // === FACTION WAR SYSTEM LOGIC ===
@@ -12879,29 +12964,40 @@ function resumeStudentGate() {
   const st = studentByGateId(gate.id);
   if (!st) return;
   studentGateResumeStarted = true;
-  const finishResume = () => {
+  const finishResume = (forceSignal) => {
     if (currentUser && currentUser.role) return;
-    if (studentLoginIsClosed()) {
+    const forceTs = forceSignal && Number(forceSignal.timestamp);
+    const gateIssued = Number(gate.issuedAt || 0);
+    if (studentLoginIsClosed() || (forceTs && (!gateIssued || forceTs > gateIssued))) {
       studentGateResumeStarted = false;
       refuseStudentLoginResume();
+      if (forceTs && (!gateIssued || forceTs > gateIssued)) {
+        const notice = document.getElementById('studentForceLogoutBanner');
+        if (notice) notice.classList.remove('hidden');
+      }
+      if (typeof updateLoginClosedBannerUI === 'function') updateLoginClosedBannerUI();
       return;
     }
     holdDungeonDefeat(st);
     const savedTest = readTeacherTest();
     const teacherTest = !!(savedTest && String(savedTest.sandboxId || '').toLowerCase() === String(st.id).toLowerCase());
     currentUser = { role: 'student', id: st.id, data: st, teacherTest: teacherTest, authToken: teacherTest ? 'test' : undefined, authProof: gate.proof || undefined };
+    window.studentLoginSessionTime = gateIssued || syncedNow();
     if (!teacherTest && gate.proof) publishAuthSession('student', st.id, gate.proof);
     enterDashboard();
   };
   if (!dbRootRef) {
-    finishResume();
+    finishResume(null);
     return;
   }
-  dbRootRef.child('systemSettings/studentLoginBanned').once('value').then(snap => {
+  Promise.all([
+    dbRootRef.child('systemSettings/studentLoginBanned').once('value').catch(() => null),
+    dbRootRef.child('systemSettings/forceStudentLogout').once('value').catch(() => null)
+  ]).then(([banSnap, forceSnap]) => {
     if (!appData.systemSettings) appData.systemSettings = {};
-    appData.systemSettings.studentLoginBanned = snap.val() ? true : null;
-    finishResume();
-  }).catch(() => finishResume());
+    if (banSnap) appData.systemSettings.studentLoginBanned = banSnap.val() ? true : null;
+    finishResume(forceSnap ? forceSnap.val() : null);
+  }).catch(() => finishResume(null));
 }
 
 const TEACHER_TEST_KEY = 'DIGIMON_TEACHER_TEST_V1';
@@ -13176,7 +13272,7 @@ function stampDungeonGate(student) {
       name: student.name || student.id,
       classId: student.classId || '',
       role: 'student',
-      issuedAt: Date.now(),
+      issuedAt: syncedNow(),
       proof: gateProof || undefined
     }));
   } catch (e) {}
@@ -15657,6 +15753,7 @@ function toggleFactionBuffModal() {
         lblUser.textContent = "Super Admin Username";
         inputUser.placeholder = "Admin username";
       }
+      if (typeof updateLoginClosedBannerUI === 'function') updateLoginClosedBannerUI();
     }
 
    let loginInFlight = false;
@@ -15752,26 +15849,38 @@ function toggleFactionBuffModal() {
       alert("教師登入失敗，請確認教師 ID 與密碼。");
 
     } else {
+      // Check studentLoginBanned FIRST (both local state & live server read) BEFORE publishing any student session!
+      if (studentLoginIsClosed()) {
+        if (typeof updateLoginClosedBannerUI === 'function') updateLoginClosedBannerUI();
+        alert('🔒 學生登入目前已關閉。請等老師重新開放。 / Student login is closed. Wait for the teacher to open it again.');
+        return;
+      }
       let st = null;
       if (dbRootRef) {
         try {
+          const banSnap = await dbRootRef.child('systemSettings/studentLoginBanned').once('value');
+          if (banSnap && banSnap.val()) {
+            if (!appData.systemSettings) appData.systemSettings = {};
+            appData.systemSettings.studentLoginBanned = true;
+            if (typeof updateLoginClosedBannerUI === 'function') updateLoginClosedBannerUI();
+            alert('🔒 學生登入目前已關閉。請等老師重新開放。 / Student login is closed. Wait for the teacher to open it again.');
+            return;
+          }
           // 學生端單點查詢
           const snap = await dbRootRef.child(`students/${u}`).once('value');
           const sData = snap.val();
           if (sData && await accountPasswordStillValid('students', u, p, sData)) {
-            const banSnap = await dbRootRef.child('systemSettings/studentLoginBanned').once('value');
-            if (banSnap.val()) {
-              alert('學生登入目前已關閉。請等老師重新開放。 / Student login is closed. Wait for the teacher to open it again.');
-              return;
-            }
             st = normalizeStudent(sData, u);
           }
         } catch(e) {}
       }
 
       if (st) {
+        const notice = document.getElementById('studentForceLogoutBanner');
+        if (notice) notice.classList.add('hidden');
         currentUser = { role: 'student', id: st.id, data: st, authToken: p };
         if (lastAuthProof && String(lastAuthProof.id) === String(st.id)) currentUser.authProof = lastAuthProof.proof;
+        window.studentLoginSessionTime = syncedNow();
         stampDungeonGate(st);
         await enterDashboard();
         return;
@@ -16950,6 +17059,12 @@ function getSuperAdminTemplate() {
     syncLatestAppVersionIfTeacher();
 
   } else {
+    // Ironclad guard: never let non-test student enter dashboard if login is closed
+    if (!currentUser.teacherTest && studentLoginIsClosed()) {
+      logout();
+      if (typeof updateLoginClosedBannerUI === 'function') updateLoginClosedBannerUI();
+      return;
+    }
     // 學生端：銷毀所有管理員與教師的 DOM 內容
     document.getElementById('viewTeacher').innerHTML = '';
     document.getElementById('viewSuperAdmin').innerHTML = '';
@@ -16959,7 +17074,7 @@ function getSuperAdminTemplate() {
     const st = appData.students[currentUser.id] || currentUser.data;
     document.getElementById('headerUserInfo').textContent = `Tamer: ${st.name} (${formatStudentClassesDisplay(st)})`;
     document.getElementById('viewStudent').classList.remove('hidden');
-    window.studentLoginSessionTime = syncedNow();
+    if (!window.studentLoginSessionTime) window.studentLoginSessionTime = syncedNow();
     counterAlertsArmed = false;
     lastKnownAlertCount = 0;
     attackAlertBaselineKeys = {};
@@ -17056,15 +17171,36 @@ function logout() {
   counterAlertsArmed = false;
   lastKnownAlertCount = 0;
   attackAlertBaselineKeys = {};
-  const counterModalOnLogout = document.getElementById('modalCounterAttack');
-  if (counterModalOnLogout) counterModalOnLogout.classList.add('hidden');
-  ['modalItemBag', 'modalPvpTargetPicker', 'modalShop'].forEach(id => {
+  window.studentLoginSessionTime = 0;
+  if (typeof quizStudentCountdownTimer !== 'undefined' && quizStudentCountdownTimer) {
+    clearInterval(quizStudentCountdownTimer);
+    quizStudentCountdownTimer = null;
+  }
+  if (typeof examStudentCountdownTimer !== 'undefined' && examStudentCountdownTimer) {
+    clearInterval(examStudentCountdownTimer);
+    examStudentCountdownTimer = null;
+  }
+  if (typeof closeArcadeModal === 'function') {
+    try { closeArcadeModal(); } catch (e) {}
+  }
+  if (typeof clearDeathReviveLive === 'function') {
+    try { clearDeathReviveLive(); } catch (e) {}
+  }
+  speedDashTeacherScreen = false;
+  [
+    'modalQuizOverlay', 'modalExamStudent', 'modalDailyTrial', 'modalReviveQuiz',
+    'modalArcadeGeneric', 'modalSpeedDash', 'modalWorldRaid', 'modalCounterAttack',
+    'modalPvpTargetPicker', 'modalShop', 'modalItemBag', 'modalGacha', 'modalEvoTree',
+    'modalLeaderboard', 'modalFactionWar', 'modalFactionBuffGuide', 'modalDigiDex',
+    'modalStudentPassword', 'evoCutsceneOverlay'
+  ].forEach(id => {
     const modal = document.getElementById(id);
     if (modal) modal.classList.add('hidden');
   });
   const pendingCounterBtn = document.getElementById('btnPendingCounter');
   if (pendingCounterBtn) pendingCounterBtn.classList.add('hidden');
   document.getElementById('viewLogin').classList.remove('hidden');
+  if (typeof updateLoginClosedBannerUI === 'function') updateLoginClosedBannerUI();
   document.getElementById('loginUsername').value = "";
   document.getElementById('loginPassword').value = "";
   const toastBox = document.getElementById('toastContainer');
