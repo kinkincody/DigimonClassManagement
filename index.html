@@ -45,8 +45,276 @@
     } catch (e) {}
   </script>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Inter:wght@400;600;700;800;900&family=Noto+Sans+TC:wght@400;500;700;900&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Outfit:wght@500;700;800;900&family=Noto+Sans+TC:wght@400;500;700;900&display=swap');
     
+    /* ==================== 🎨 U1-U4, U6-U7: 去 AI 味實體掌機 / 亮彩動漫 / 黑金裝甲視覺系統 ==================== */
+    :root {
+      --ui-accent: #eab308;
+      --ui-accent-soft: rgba(234, 179, 8, 0.16);
+      --ui-surface: #131922;
+      --ui-surface-2: #0d121a;
+      --ui-border: #2a3444;
+      --ui-text: #f3f6fb;
+      --ui-muted: #9aa7ba;
+    }
+    body[data-attr-accent="vaccine"] { --ui-accent: #38bdf8; --ui-accent-soft: rgba(56, 189, 248, 0.16); }
+    body[data-attr-accent="data"] { --ui-accent: #10b981; --ui-accent-soft: rgba(16, 185, 129, 0.16); }
+    body[data-attr-accent="virus"] { --ui-accent: #a855f7; --ui-accent-soft: rgba(168, 85, 247, 0.16); }
+    body[data-attr-accent="free"] { --ui-accent: #eab308; --ui-accent-soft: rgba(234, 179, 8, 0.18); }
+
+    /* Theme 1: ⚡ Royal Armor Dark (霧面曜石黑 + 香檳金裝甲切角，徹底去除廉價藍紫霓虹 AI 感) */
+    body[data-ui-theme="royal"] {
+      background-color: #0b0f16;
+      background-image:
+        radial-gradient(circle at 20% 0%, rgba(234, 179, 8, 0.06), transparent 45%),
+        linear-gradient(rgba(255,255,255,0.022) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.022) 1px, transparent 1px);
+      background-size: 100% 100%, 28px 28px, 28px 28px;
+      color: #f3f6fb;
+    }
+    body[data-ui-theme="royal"] #mainHeader {
+      background: rgba(13, 18, 26, 0.96) !important;
+      border-bottom: 2px solid var(--ui-accent) !important;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.55);
+    }
+    body[data-ui-theme="royal"] .bg-gradient-to-r.from-slate-900,
+    body[data-ui-theme="royal"] .bg-gradient-to-br.from-slate-900 {
+      background-image: linear-gradient(160deg, #151c27 0%, #0f141d 100%) !important;
+    }
+    body[data-ui-theme="royal"] #studentHudBar,
+    body[data-ui-theme="royal"] #stArcadeHubCard,
+    body[data-ui-theme="royal"] #stEndgameHubCard,
+    body[data-ui-theme="royal"] #stRightControlPanel,
+    body[data-ui-theme="royal"] #studentBottomNavDock {
+      border-color: #2c3748 !important;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.05) !important;
+    }
+
+    /* Theme 2: ☀️ Adventure Daylight (數碼冒險亮彩動漫風 — 奶油白卡 + 粗墨線 + 實體卡通陰影！) */
+    body[data-ui-theme="daylight"] {
+      background-color: #dbeafe;
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(255, 255, 255, 0.85), transparent 40%),
+        radial-gradient(circle at 85% 15%, rgba(254, 243, 199, 0.7), transparent 42%),
+        linear-gradient(180deg, #bae6fd 0%, #eff6ff 45%, #fef9c3 100%);
+      background-attachment: fixed;
+      color: #0f172a;
+    }
+    body[data-ui-theme="daylight"] #mainHeader {
+      background: rgba(255, 255, 255, 0.96) !important;
+      border-bottom: 3px solid #0f172a !important;
+      box-shadow: 0 4px 0 #0f172a !important;
+      color: #0f172a !important;
+    }
+    body[data-ui-theme="daylight"] #mainHeader h1 {
+      background: none !important;
+      -webkit-text-fill-color: #0f172a !important;
+      color: #0f172a !important;
+    }
+    body[data-ui-theme="daylight"] #headerUserInfo,
+    body[data-ui-theme="daylight"] #syncText {
+      color: #334155 !important;
+    }
+    body[data-ui-theme="daylight"] #viewStudent > div:not(#studentDigiviceCard):not(#studentBottomNavDock),
+    body[data-ui-theme="daylight"] #studentSubViewClass > div:not(#studentMainInteractContainer),
+    body[data-ui-theme="daylight"] #studentSubViewAdventure > div,
+    body[data-ui-theme="daylight"] #studentSubViewRaise > div,
+    body[data-ui-theme="daylight"] #stRightControlPanel,
+    body[data-ui-theme="daylight"] #viewTeacher .bg-slate-900,
+    body[data-ui-theme="daylight"] #viewTeacher .bg-slate-900\/95,
+    body[data-ui-theme="daylight"] #viewTeacher .bg-slate-950,
+    body[data-ui-theme="daylight"] #viewTeacher .bg-slate-950\/98,
+    body[data-ui-theme="daylight"] #viewTeacher .bg-slate-950\/80,
+    body[data-ui-theme="daylight"] #viewTeacher .bg-slate-950\/70,
+    body[data-ui-theme="daylight"] #viewLogin {
+      background: #ffffff !important;
+      background-image: none !important;
+      border: 2.5px solid #0f172a !important;
+      box-shadow: 4px 4px 0 rgba(15, 23, 42, 0.9) !important;
+      color: #0f172a !important;
+    }
+    body[data-ui-theme="daylight"] #studentHudBar,
+    body[data-ui-theme="daylight"] #studentLiveTicker,
+    body[data-ui-theme="daylight"] #studentWeatherBar,
+    body[data-ui-theme="daylight"] #stCardSlashPanel,
+    body[data-ui-theme="daylight"] #studentSubViewClass .bg-slate-900,
+    body[data-ui-theme="daylight"] #studentSubViewClass .bg-slate-950,
+    body[data-ui-theme="daylight"] #studentSubViewAdventure .bg-slate-900,
+    body[data-ui-theme="daylight"] #studentSubViewAdventure .bg-slate-950,
+    body[data-ui-theme="daylight"] #studentSubViewRaise .bg-slate-900,
+    body[data-ui-theme="daylight"] #studentSubViewRaise .bg-slate-950,
+    body[data-ui-theme="daylight"] #studentSubViewFaction .bg-slate-900,
+    body[data-ui-theme="daylight"] #studentSubViewFaction .bg-slate-950,
+    body[data-ui-theme="daylight"] #studentSubViewChat .bg-slate-900,
+    body[data-ui-theme="daylight"] #studentSubViewChat .bg-slate-950 {
+      background: #fffdf7 !important;
+      background-image: none !important;
+      color: #0f172a !important;
+      border-color: #0f172a !important;
+    }
+    body[data-ui-theme="daylight"] #studentDigiviceCard {
+      background: linear-gradient(180deg, #38bdf8 0%, #7dd3fc 42%, #bbf7d0 74%, #4ade80 100%) !important;
+      border: 3px solid #0f172a !important;
+      box-shadow: 5px 5px 0 #0f172a !important;
+    }
+    body[data-ui-theme="daylight"] #studentDigiviceCard h2,
+    body[data-ui-theme="daylight"] #studentDigiviceCard #stDigiName {
+      color: #0f172a !important;
+      text-shadow: 0 2px 0 rgba(255,255,255,0.85) !important;
+    }
+    body[data-ui-theme="daylight"] #studentDigiviceCard #stDigiTitle {
+      color: #1e293b !important;
+      font-weight: 700;
+    }
+    body[data-ui-theme="daylight"] #studentBottomNavDock {
+      background: rgba(255, 255, 255, 0.98) !important;
+      border-top: 3px solid #0f172a !important;
+      box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.16) !important;
+    }
+    body[data-ui-theme="daylight"] #studentBottomNavDock button {
+      color: #334155 !important;
+    }
+    body[data-ui-theme="daylight"] .text-white:not(.bg-cyan-600):not(.bg-rose-600):not(.bg-indigo-600):not(.bg-violet-600):not(.bg-emerald-600):not(.bg-pink-600),
+    body[data-ui-theme="daylight"] .text-slate-100,
+    body[data-ui-theme="daylight"] .text-slate-200,
+    body[data-ui-theme="daylight"] .text-cyan-100,
+    body[data-ui-theme="daylight"] .text-cyan-200,
+    body[data-ui-theme="daylight"] .text-indigo-200,
+    body[data-ui-theme="daylight"] .text-amber-200,
+    body[data-ui-theme="daylight"] .text-emerald-200,
+    body[data-ui-theme="daylight"] .text-pink-200 {
+      color: #0f172a !important;
+    }
+    body[data-ui-theme="daylight"] .text-slate-300,
+    body[data-ui-theme="daylight"] .text-slate-400,
+    body[data-ui-theme="daylight"] .text-cyan-300,
+    body[data-ui-theme="daylight"] .text-amber-300 {
+      color: #334155 !important;
+    }
+    body[data-ui-theme="daylight"] input,
+    body[data-ui-theme="daylight"] select,
+    body[data-ui-theme="daylight"] textarea {
+      background-color: #f8fafc !important;
+      color: #0f172a !important;
+      border-color: #64748b !important;
+    }
+
+    /* Theme 3: 📟 Classic Digivice LCD (復古神聖計畫掌機藍橘外殼 + LCD 點陣螢幕框) */
+    body[data-ui-theme="digivice"] {
+      background-color: #16233b;
+      background-image:
+        radial-gradient(circle at 80% 0%, rgba(249, 115, 22, 0.14), transparent 45%),
+        repeating-linear-gradient(135deg, rgba(255,255,255,0.018) 0 10px, transparent 10px 20px);
+      color: #f8fafc;
+    }
+    body[data-ui-theme="digivice"] #mainHeader {
+      background: linear-gradient(180deg, #1e3358 0%, #152542 100%) !important;
+      border-bottom: 3px solid #f97316 !important;
+      box-shadow: 0 4px 0 #0c1629;
+    }
+    body[data-ui-theme="digivice"] #studentDigiviceCard {
+      background: linear-gradient(180deg, #1e3a5f 0%, #10203a 100%) !important;
+      border: 4px solid #f97316 !important;
+      box-shadow: 0 8px 0 #0a1426, inset 0 0 0 3px rgba(255,255,255,0.12) !important;
+    }
+    body[data-ui-theme="digivice"] #digiImageContainer {
+      background: radial-gradient(circle at center, rgba(163, 217, 165, 0.22) 0%, rgba(16, 42, 34, 0.85) 100%);
+      border: 3px solid #94a3b8;
+      border-radius: 18px;
+      box-shadow: inset 0 0 22px rgba(0,0,0,0.65);
+    }
+
+    /* U1: 實體裝甲切角 + 立體物理按鍵質感 */
+    .digi-chassis {
+      clip-path: polygon(14px 0, calc(100% - 14px) 0, 100% 14px, 100% calc(100% - 14px), calc(100% - 14px) 100%, 14px 100%, 0 calc(100% - 14px), 0 14px);
+    }
+    button:not(.no-phys):not([disabled]) {
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease, border-color 0.15s ease;
+    }
+    button:not(.no-phys):not([disabled]):active {
+      transform: translateY(2px) scale(0.98);
+      box-shadow: 0 0 0 rgba(0, 0, 0, 0.35);
+    }
+
+    /* U3: 寬螢幕沉浸式數碼世界舞台地平線 */
+    #studentDigiviceCard {
+      min-height: 520px;
+      border-width: 2.5px !important;
+      border-color: var(--ui-accent) !important;
+    }
+    #stStageBackdrop::after {
+      content: '';
+      position: absolute;
+      left: 0; right: 0; bottom: 0; height: 42%;
+      background:
+        linear-gradient(180deg, transparent 0%, rgba(2, 6, 23, 0.55) 100%),
+        repeating-linear-gradient(90deg, rgba(255,255,255,0.06) 0 1px, transparent 1px 36px);
+      pointer-events: none;
+    }
+    body[data-ui-theme="daylight"] #stStageBackdrop::after {
+      background: linear-gradient(180deg, transparent 0%, rgba(22, 163, 74, 0.22) 100%);
+    }
+
+    /* U6: 老師清爽高效率工作台降噪 */
+    body.role-teacher #viewTeacher .animate-pulse { animation: none !important; }
+    body.role-teacher #viewTeacher .shadow-2xl { box-shadow: 0 6px 18px rgba(0,0,0,0.28) !important; }
+
+    /* U7: 實體 TCG 集換式閃卡特效 */
+    .tcg-holo-card {
+      position: relative;
+      overflow: hidden;
+      border-width: 2px;
+      border-radius: 16px;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .tcg-holo-card:hover {
+      transform: translateY(-3px) scale(1.015);
+    }
+    .tcg-holo-card::after {
+      content: '';
+      position: absolute;
+      inset: -40% -80%;
+      background: linear-gradient(115deg, transparent 35%, rgba(255,255,255,0.16) 48%, rgba(250,204,21,0.18) 52%, transparent 65%);
+      transform: translateX(-35%);
+      transition: transform 0.65s ease;
+      pointer-events: none;
+    }
+    .tcg-holo-card:hover::after {
+      transform: translateX(35%);
+    }
+    .tcg-tier-UR { border-color: #f59e0b; background: linear-gradient(160deg, #291d06 0%, #15111e 55%, #2b1433 100%); box-shadow: 0 4px 16px rgba(245,158,11,0.28); }
+    .tcg-tier-SSR { border-color: #a855f7; background: linear-gradient(160deg, #1d1230 0%, #101624 100%); box-shadow: 0 4px 14px rgba(168,85,247,0.22); }
+    .tcg-tier-SR { border-color: #38bdf8; background: linear-gradient(160deg, #0d2136 0%, #111827 100%); }
+    .tcg-tier-R { border-color: #10b981; background: linear-gradient(160deg, #0b241e 0%, #111827 100%); }
+    .tcg-tier-C { border-color: #475569; background: linear-gradient(160deg, #1a2230 0%, #0f1520 100%); }
+
+    /* U5: 電影級動畫進化切入 + G2 Card Slash 刷卡動畫 */
+    @keyframes evoRingSpin {
+      from { transform: rotate(0deg) scale(0.92); }
+      to { transform: rotate(360deg) scale(1.06); }
+    }
+    @keyframes evoFlashPop {
+      0% { opacity: 0; }
+      35% { opacity: 0.95; }
+      100% { opacity: 0; }
+    }
+    @keyframes evoNameplateIn {
+      0% { opacity: 0; transform: translateX(-48px) skewX(-10deg); }
+      100% { opacity: 1; transform: translateX(0) skewX(-6deg); }
+    }
+    @keyframes cardSlashSwipe {
+      0% { transform: translateX(-120%) rotate(-12deg) scale(0.85); opacity: 0; }
+      25% { transform: translateX(0%) rotate(-4deg) scale(1.06); opacity: 1; }
+      78% { transform: translateX(6%) rotate(-2deg) scale(1.02); opacity: 1; }
+      100% { transform: translateX(130%) rotate(8deg) scale(0.9); opacity: 0; }
+    }
+    .evo-ring-spin { animation: evoRingSpin 2.4s linear infinite; }
+    .evo-ring-spin-rev { animation: evoRingSpin 3.2s linear infinite reverse; }
+    .evo-flash-layer { animation: evoFlashPop 0.9s ease-out forwards; }
+    .evo-nameplate { animation: evoNameplateIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .card-slash-banner { animation: cardSlashSwipe 1.55s cubic-bezier(0.2, 0.9, 0.25, 1) forwards; }
+
     .font-pixel { font-family: 'Press Start 2P', monospace; }
     .quiz-answer-copy { white-space: normal; overflow-wrap: anywhere; word-break: break-word; text-align: left; line-height: 1.65; min-width: 0; }
     /* 📐 數學符號與分數排版系統 (Math & Fraction Typesetting across all quiz modes) */
@@ -92,9 +360,9 @@
     .territory-live { animation: territoryGlow 2.4s ease-in-out infinite; }
     html { -webkit-text-size-adjust: 100%; }
     body { 
-      font-family: 'Inter', 'Noto Sans TC', sans-serif; 
-      background-color: #020617; 
-      color: #f8fafc;
+      font-family: 'Outfit', 'Noto Sans TC', sans-serif; 
+      background-color: #0b0f16; 
+      color: #f3f6fb;
       padding-left: env(safe-area-inset-left);
       padding-right: env(safe-area-inset-right);
       padding-bottom: env(safe-area-inset-bottom);
@@ -1115,48 +1383,56 @@
   <div id="toastContainer" class="fixed top-5 left-1/2 -translate-x-1/2 z-[100060] flex flex-col items-center gap-2 pointer-events-none w-11/12 max-w-md"></div>
 
   <!-- Fullscreen Digivolution Cutscene Overlay -->
+  <!-- 🎬 U5 電影級動畫進化切入演出 (Anime Digivolution Cut-In Overlay) -->
   <div id="evoCutsceneOverlay" class="fixed inset-0 z-[120] bg-slate-950 flex flex-col items-center justify-center overflow-hidden hidden pointer-events-none">
-    <div class="absolute inset-0 evo-rotating-bg opacity-30 blur-3xl"></div>
-    <div class="absolute inset-0 bg-radial from-transparent via-slate-950/80 to-slate-950 pointer-events-none"></div>
+    <div class="absolute inset-0 evo-rotating-bg opacity-35 blur-3xl"></div>
+    <div class="absolute inset-0 bg-radial from-transparent via-slate-950/75 to-slate-950 pointer-events-none"></div>
+    <div id="evoFlashLayer" class="hidden absolute inset-0 bg-gradient-to-br from-white via-amber-200 to-cyan-200 z-40 pointer-events-none"></div>
 
-    <div class="relative z-10 flex flex-col items-center text-center px-4 max-w-lg w-full pointer-events-auto">
-      <div id="evoSequenceTitle" class="font-pixel text-amber-300 text-lg md:text-xl tracking-widest drop-shadow-[0_0_15px_rgba(245,158,11,0.8)] animate-pulse">
-        ★ DIGIVOLUTION IN PROGRESS ★
+    <div class="relative z-10 flex flex-col items-center text-center px-4 max-w-xl w-full pointer-events-auto">
+      <div id="evoSequenceTitle" class="font-pixel text-amber-300 text-sm sm:text-lg tracking-widest drop-shadow-[0_0_15px_rgba(245,158,11,0.85)]">
+        DIGIVOLUTION SEQUENCE
       </div>
-      <p id="evoTamerSubtitle" class="text-cyan-300 font-bold text-xs mt-2 font-mono">Tamer: Alex Chan</p>
+      <p id="evoTamerSubtitle" class="text-cyan-200 font-bold text-xs mt-1.5 font-mono tracking-wider">Tamer: Alex Chan</p>
 
-      <div class="relative my-8 w-64 h-64 flex items-center justify-center">
-        <div id="evoAuraRing" class="absolute inset-0 rounded-full border-4 border-cyan-400/60 animate-ping opacity-60"></div>
-        <img id="evoCutscenePrevImg" src="" class="absolute max-w-full max-h-full object-contain filter brightness-150 drop-shadow-[0_0_20px_#38bdf8] transition-all duration-700">
-        <img id="evoCutsceneNextImg" src="" class="absolute max-w-full max-h-full object-contain filter brightness-150 drop-shadow-[0_0_35px_#f59e0b] opacity-0 transition-all duration-700">
+      <div class="relative my-7 w-72 h-72 flex items-center justify-center">
+        <div id="evoAuraRing" class="evo-ring-spin absolute inset-0 rounded-full border-4 border-dashed border-amber-400/75 opacity-80"></div>
+        <div class="evo-ring-spin-rev absolute inset-4 rounded-full border-2 border-cyan-300/70 opacity-75"></div>
+        <img id="evoCutscenePrevImg" src="" class="absolute max-w-[78%] max-h-[78%] object-contain filter brightness-150 drop-shadow-[0_0_24px_#38bdf8] transition-all duration-700">
+        <img id="evoCutsceneNextImg" src="" class="absolute max-w-[84%] max-h-[84%] object-contain filter brightness-150 drop-shadow-[0_0_38px_#f59e0b] opacity-0 transition-all duration-700">
       </div>
 
-      <div class="h-16 flex flex-col items-center justify-center">
-        <h2 id="evoCutsceneName" class="font-black text-2xl md:text-3xl text-white tracking-wider drop-shadow-md">
+      <div id="evoNameplateBanner" class="w-full max-w-md px-5 py-3 bg-gradient-to-r from-amber-500/20 via-slate-900/95 to-cyan-500/20 border-y-2 border-amber-400 shadow-2xl">
+        <div class="flex items-center justify-center gap-2 mb-1">
+          <span id="evoCutsceneAttrBadge" class="px-2 py-0.5 rounded bg-amber-400 text-slate-950 font-pixel text-[9px] font-black">VACCINE</span>
+          <span id="evoCutsceneStage" class="font-pixel text-[10px] text-amber-300 tracking-wider">CHAMPION LEVEL</span>
+        </div>
+        <h2 id="evoCutsceneName" class="font-black text-2xl sm:text-4xl text-white tracking-wider drop-shadow-md">
           AGUMON DIGIVOLVE TO...
         </h2>
-        <span id="evoCutsceneStage" class="font-pixel text-xs text-amber-400 mt-1">CHAMPION LEVEL</span>
+        <p id="evoCutsceneDesc" class="text-xs text-slate-300 font-bold mt-1"></p>
       </div>
 
-      <button id="btnSkipEvo" onclick="closeEvoCutsceneImmediately()" class="mt-8 px-6 py-2 bg-slate-900/80 border border-slate-700 hover:border-amber-400 rounded-full text-xs font-bold text-slate-300 hover:text-white cursor-pointer transition active:scale-95">
-        Skip Animation &rarr;
+      <button id="btnSkipEvo" onclick="closeEvoCutsceneImmediately()" class="mt-7 px-6 py-2 bg-slate-900/90 border border-slate-600 hover:border-amber-400 rounded-full text-xs font-bold text-slate-200 hover:text-white cursor-pointer transition active:scale-95">
+        略過演出 / Skip &rarr;
       </button>
     </div>
   </div>
 
-  <!-- Offscreen Render Canvas for Tamer ID Card -->
+      <!-- 🃏 U7 升級實體 TCG 閃卡造型：馴獸師護照卡片 (Offscreen Render Canvas) -->
   <div id="idCardRenderWrapper" style="position: absolute; left: -9999px; top: -9999px;">
-    <div id="tamerIdCardNode" style="width: 480px; padding: 24px; border-radius: 24px; background: radial-gradient(circle at top, #1e293b 0%, #090d16 100%); border: 3px solid #38bdf8; box-shadow: 0 0 25px rgba(56, 189, 248, 0.4); font-family: 'Inter', sans-serif; color: #f8fafc;">
-      <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid rgba(56,189,248,0.3); padding-bottom: 12px; margin-bottom: 16px;">
+    <div id="tamerIdCardNode" style="width: 480px; padding: 24px; border-radius: 20px; background: linear-gradient(145deg, #1b2333 0%, #0c1018 52%, #241908 100%); border: 4px solid #eab308; box-shadow: 0 0 0 2px #0f172a inset, 0 12px 30px rgba(0, 0, 0, 0.7); font-family: 'Outfit', 'Noto Sans TC', sans-serif; color: #f8fafc; position: relative; overflow: hidden;">
+      <div style="position: absolute; inset: 0; background: linear-gradient(125deg, transparent 22%, rgba(250,204,21,0.11) 46%, rgba(255,255,255,0.09) 50%, transparent 64%); pointer-events: none;"></div>
+      <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid rgba(234,179,8,0.45); padding-bottom: 12px; margin-bottom: 16px; position: relative;">
         <div style="display: flex; align-items: center; gap: 10px;">
-          <div style="width: 36px; height: 36px; background: rgba(56,189,248,0.2); border: 1px solid #38bdf8; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-family: 'Press Start 2P', monospace; font-size: 11px; color: #38bdf8;">D-3</div>
+          <div style="width: 38px; height: 38px; background: linear-gradient(135deg, #eab308, #ca8a04); border: 2px solid #fef08a; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-family: 'Press Start 2P', monospace; font-size: 11px; color: #0f172a; font-weight: 900;">D-3</div>
           <div>
-            <div style="font-size: 13px; font-weight: 900; color: #38bdf8; letter-spacing: 0.5px;">DIGITAL TAMER LICENSE</div>
-            <div style="font-size: 10px; color: #94a3b8;" id="cardSubHeader">Classroom Evolution Portal</div>
+            <div style="font-size: 13px; font-weight: 900; color: #fde047; letter-spacing: 1px;">DIGIMON TCG TAMER CARD</div>
+            <div style="font-size: 10px; color: #cbd5e1;" id="cardSubHeader">Official Digital Tamer Foil License</div>
           </div>
         </div>
         <div style="text-align: right;">
-          <div style="font-size: 9px; font-family: 'Press Start 2P', monospace; color: #f59e0b; padding: 3px 8px; background: rgba(245,158,11,0.15); border: 1px solid #f59e0b; border-radius: 6px;" id="cardStageBadge">ROOKIE</div>
+          <div style="font-size: 9px; font-family: 'Press Start 2P', monospace; color: #0f172a; padding: 4px 9px; background: linear-gradient(90deg, #fde047, #f59e0b); border: 1px solid #fef9c3; border-radius: 6px;" id="cardStageBadge">ROOKIE</div>
         </div>
       </div>
 
@@ -1218,6 +1494,9 @@
     </div>
     
     <div class="flex items-center gap-1.5 w-full sm:w-auto max-w-full min-w-0 overflow-x-auto">
+      <button onclick="cycleUiTheme()" id="btnUiThemeToggle" class="px-2.5 py-1.5 rounded text-xs font-bold bg-slate-800 border border-amber-500/70 text-amber-200 hover:bg-slate-700 cursor-pointer active:scale-95 flex items-center gap-1 shrink-0" title="切換外觀主題（裝甲黑金 / 冒險亮彩 / 經典掌機） / Switch UI Theme">
+        <i class="fa-solid fa-palette"></i><span id="btnUiThemeLabel">裝甲 Armor</span>
+      </button>
       <button onclick="toggleAudio()" id="btnSoundToggle" class="px-2.5 py-1.5 rounded text-xs font-bold bg-slate-800 border border-slate-700 text-slate-300 hover:text-white cursor-pointer active:scale-95" title="音效開關 / Toggle 8-bit Sound FX">
         <i class="fa-solid fa-volume-high"></i>
       </button>
@@ -1469,6 +1748,18 @@
           <span id="stLiveTickerText" class="text-cyan-100 font-bold truncate">🌐 歡迎進入數碼世界！完成每日試煉與搶答一起變強吧！ / Welcome to the Digital World!</span>
         </div>
         <button type="button" onclick="toggleStudentLiveTicker()" id="btnToggleLiveTicker" class="text-[10px] text-slate-400 hover:text-cyan-200 font-bold shrink-0 cursor-pointer px-1.5 py-0.5 rounded bg-slate-950/60 border border-slate-700/70">收合 Hide</button>
+      </div>
+
+      <!-- 🌦️ G1 數碼世界每日動態天氣與特殊事件橫條 (Dynamic World Weather Bar) -->
+      <div id="studentWeatherBar" class="rounded-xl bg-slate-900/95 border border-amber-500/45 px-3.5 py-2 shadow flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex items-center gap-2 min-w-0">
+          <span id="stWeatherIcon" class="text-lg leading-none shrink-0">☀️</span>
+          <div class="min-w-0">
+            <div class="font-black text-amber-200 leading-tight truncate" id="stWeatherName">烈陽晴空 · Solar Flare</div>
+            <div class="text-[10px] text-slate-300 leading-tight" id="stWeatherEffect">疫苗系攻擊 +15% · 餵食效果提升</div>
+          </div>
+        </div>
+        <span id="stWeatherModeTag" class="px-2 py-0.5 rounded-md bg-slate-950 border border-slate-700 text-[10px] font-mono font-bold text-slate-300 shrink-0">DAILY WEATHER</span>
       </div>
 
       <!-- 📢 2. 精簡可收合班級公告橫幅（有公告自動展開，無公告不佔版面） -->
@@ -1733,6 +2024,21 @@
               <button type="button" onclick="downloadStudentCard(currentUser.id)" class="text-[11px] font-bold px-2.5 py-1.5 rounded-xl bg-cyan-950 hover:bg-cyan-900 border border-cyan-500/60 text-cyan-200 shadow flex items-center gap-1 cursor-pointer active:scale-95" title="匯出馴獸師證 / Export Tamer ID Card">
                 <i class="fa-solid fa-id-card"></i> 馴獸師證 / ID Card
               </button>
+            </div>
+
+            <!-- 🃏 G2 Card Slash 戰術刷卡插槽 (Tactical Card Slash Slot) -->
+            <div id="stCardSlashPanel" class="rounded-2xl bg-slate-950/85 border border-sky-500/45 p-2.5 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0 flex-1">
+                <div class="w-9 h-9 rounded-xl bg-sky-950 border border-sky-400/70 flex items-center justify-center text-base shrink-0" id="stEquippedCardIcon">🃏</div>
+                <div class="min-w-0">
+                  <div class="text-[11px] font-black text-sky-200 truncate" id="stEquippedCardTitle">戰術刷卡 / Card Slash：尚未裝填</div>
+                  <div class="text-[10px] text-slate-400 truncate" id="stEquippedCardDesc">戰鬥前刷 1 張戰術藍卡，低階也能神抽逆轉！</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" id="btnDailyCardPack" onclick="claimDailyTacticCard()" class="px-2.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-[10px] font-black cursor-pointer active:scale-95">🎁 領卡包</button>
+                <button type="button" onclick="openCardSlashModal()" class="px-2.5 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-[10px] font-black cursor-pointer active:scale-95">🃏 選卡 Slash</button>
+              </div>
             </div>
 
             <!-- 腐敗/退化警示區 -->
@@ -2059,30 +2365,30 @@
       </div>
       </div>
 
-      <!-- 📱 W7 底部 4 大分頁手遊導覽列 (Fixed Mobile/iPad 4-Tab Bottom Navigation Dock) -->
+      <!-- 📱 W7 + U2 底部 4 大分頁手遊導覽列（簡潔向量圖示 + 清晰雙語字級） -->
       <nav id="studentBottomNavDock" aria-label="Student Navigation" class="fixed bottom-0 left-0 right-0 z-[45] bg-slate-950/95 backdrop-blur-md border-t border-cyan-500/50 shadow-[0_-8px_28px_rgba(0,0,0,0.68)] pb-[max(0.35rem,env(safe-area-inset-bottom))]">
         <div class="max-w-3xl mx-auto grid grid-cols-4 gap-1 px-2 pt-1.5">
           <button id="btnStudentTabClass" type="button" onclick="switchStudentSubTab('partner', true)" class="flex flex-col items-center justify-center py-1.5 px-1 rounded-2xl bg-cyan-600/25 border border-cyan-400/70 text-cyan-200 transition active:scale-95 cursor-pointer relative">
-            <span class="text-lg leading-none">🏠</span>
-            <span class="text-[11px] font-black leading-tight mt-0.5">搭檔</span>
-            <span class="text-[9px] font-bold opacity-80 leading-none">Partner</span>
+            <i class="fa-solid fa-dragon text-base leading-none"></i>
+            <span class="text-[11px] font-black leading-tight mt-1">搭檔</span>
+            <span class="text-[9px] font-bold opacity-70 leading-none">Partner</span>
           </button>
           <button id="btnStudentTabAdventure" type="button" onclick="switchStudentSubTab('adventure', true)" class="flex flex-col items-center justify-center py-1.5 px-1 rounded-2xl text-slate-400 hover:text-white border border-transparent transition active:scale-95 cursor-pointer relative">
-            <span class="text-lg leading-none">⚔️</span>
-            <span class="text-[11px] font-black leading-tight mt-0.5">冒險</span>
-            <span class="text-[9px] font-bold opacity-75 leading-none">Adventure</span>
+            <i class="fa-solid fa-compass text-base leading-none"></i>
+            <span class="text-[11px] font-black leading-tight mt-1">冒險</span>
+            <span class="text-[9px] font-bold opacity-70 leading-none">Adventure</span>
             <span id="studentDockDungeonBadge" class="hidden absolute top-1 right-2 px-1.5 py-0.2 rounded-full bg-violet-600 text-white text-[9px] font-mono font-black shadow">0</span>
           </button>
           <button id="btnStudentTabSocial" type="button" onclick="switchStudentSubTab('social', true)" class="flex flex-col items-center justify-center py-1.5 px-1 rounded-2xl text-slate-400 hover:text-white border border-transparent transition active:scale-95 cursor-pointer relative">
-            <span class="text-lg leading-none">🏰</span>
-            <span class="text-[11px] font-black leading-tight mt-0.5">班級</span>
-            <span class="text-[9px] font-bold opacity-75 leading-none">Class</span>
+            <i class="fa-solid fa-shield-halved text-base leading-none"></i>
+            <span class="text-[11px] font-black leading-tight mt-1">班級</span>
+            <span class="text-[9px] font-bold opacity-70 leading-none">Class</span>
             <span id="studentChatUnreadBadge" class="hidden absolute top-1 right-2 px-1.5 py-0.2 rounded-full bg-rose-600 text-white text-[9px] font-mono font-black shadow animate-pulse">0</span>
           </button>
           <button id="btnStudentTabRaise" type="button" onclick="switchStudentSubTab('raise', true)" class="flex flex-col items-center justify-center py-1.5 px-1 rounded-2xl text-slate-400 hover:text-white border border-transparent transition active:scale-95 cursor-pointer relative">
-            <span class="text-lg leading-none">🎒</span>
-            <span class="text-[11px] font-black leading-tight mt-0.5">養成</span>
-            <span class="text-[9px] font-bold opacity-75 leading-none">Raise</span>
+            <i class="fa-solid fa-suitcase text-base leading-none"></i>
+            <span class="text-[11px] font-black leading-tight mt-1">養成</span>
+            <span class="text-[9px] font-bold opacity-70 leading-none">Raise</span>
           </button>
         </div>
       </nav>
@@ -2743,7 +3049,7 @@
     // ⚙️ 系統版本號管理與自動強制更新機制
     // 每當您修改或發布此 html 時，將 CURRENT_APP_VERSION 改大即可 (如 2.5.1, 2.6.0)
     // ==========================================
-    const CURRENT_APP_VERSION = "3.3.0";
+    const CURRENT_APP_VERSION = "3.4.0";
     let isForceUpdating = false;
     let forceUpdateTimer = null;
     let forceUpdateStamp = "";
@@ -3149,6 +3455,49 @@
         startDigiviceBgm();
       }
     });
+
+    const UI_THEME_STORAGE_KEY = 'DIGIMON_UI_THEME_V1';
+    const UI_THEME_ORDER = ['royal', 'daylight', 'digivice'];
+    const UI_THEME_META = {
+      royal: { label: '裝甲 Armor', toast: '⚡ 皇家騎士黑金裝甲風 / Royal Armor Dark' },
+      daylight: { label: '亮彩 Daylight', toast: '☀️ 數碼冒險亮彩風 / Adventure Daylight' },
+      digivice: { label: '掌機 LCD', toast: '📟 經典神聖計畫掌機風 / Classic Digivice LCD' }
+    };
+
+    function applyUiTheme(themeId, silent) {
+      const clean = UI_THEME_META[themeId] ? themeId : 'royal';
+      document.body.setAttribute('data-ui-theme', clean);
+      try { localStorage.setItem(UI_THEME_STORAGE_KEY, clean); } catch (e) {}
+      const lbl = document.getElementById('btnUiThemeLabel');
+      if (lbl) lbl.textContent = UI_THEME_META[clean].label;
+      if (!silent) {
+        try { playSound('theme'); } catch (e) {}
+        showToast('介面主題已切換 / Theme Changed', UI_THEME_META[clean].toast, 'info');
+      }
+    }
+
+    function cycleUiTheme() {
+      const cur = document.body.getAttribute('data-ui-theme') || 'royal';
+      const idx = UI_THEME_ORDER.indexOf(cur);
+      const next = UI_THEME_ORDER[(idx + 1) % UI_THEME_ORDER.length];
+      applyUiTheme(next, false);
+    }
+
+    function syncRoleAndAttributeTheme(role, digiType) {
+      document.body.classList.toggle('role-teacher', role === 'teacher');
+      const attr = String(digiType || 'free').toLowerCase();
+      const cleanAttr = (attr === 'vaccine' || attr === 'data' || attr === 'virus') ? attr : 'free';
+      document.body.setAttribute('data-attr-accent', cleanAttr);
+    }
+
+    (function initSavedUiTheme() {
+      let saved = 'royal';
+      try {
+        const raw = localStorage.getItem(UI_THEME_STORAGE_KEY);
+        if (raw && UI_THEME_META[raw]) saved = raw;
+      } catch (e) {}
+      applyUiTheme(saved, true);
+    })();
 
     function toggleAudio() {
       isSoundMuted = !isSoundMuted;
@@ -8666,6 +9015,9 @@ const PASSWORD_KDF_ITERS = 40000;
     expeditions: (s.expeditions && typeof s.expeditions === 'object') ? s.expeditions : {},
     gymClearedDay: s.gymClearedDay ? String(s.gymClearedDay) : '',
     gymBadges: Math.max(0, Math.floor(Number(s.gymBadges) || 0)),
+    tacticCards: (s.tacticCards && typeof s.tacticCards === 'object') ? Object.assign({}, s.tacticCards) : {},
+    equippedTacticCard: s.equippedTacticCard ? String(s.equippedTacticCard) : '',
+    tacticCardDailyDay: s.tacticCardDailyDay ? String(s.tacticCardDailyDay) : '',
     isTeacherTest: Boolean(s.isTeacherTest),
     testCreatedAt: Number(s.testCreatedAt) || 0
   };
@@ -9041,6 +9393,13 @@ const PASSWORD_KDF_ITERS = 40000;
             }
             if (currentUser.role === 'student') updateStudentFactionUI();
           }
+        });
+
+        dbRootRef.child('systemSettings/worldWeather').on('value', (snap) => {
+          if (!appData.systemSettings) appData.systemSettings = {};
+          appData.systemSettings.worldWeather = snap.val() || null;
+          if (typeof renderStudentWeatherBar === 'function') renderStudentWeatherBar();
+          if (typeof syncTeacherWeatherSelect === 'function') syncTeacherWeatherSelect();
         });
 
         dbRootRef.child('systemSettings/territoryNodes').on('value', (snap) => {
@@ -17342,6 +17701,19 @@ function getTeacherTemplate() {
               <button id="btnTeacherStudentTest" type="button" onclick="switchTeacherSubTab('test')" class="pair-btn col-span-2 bg-violet-950 border border-violet-400 text-violet-100 active:scale-95">
                 <span><i class="fa-solid fa-user-graduate"></i> 切換學生測試帳號</span><small>Test tab</small>
               </button>
+              <div class="col-span-2 pt-1.5 border-t border-slate-800 space-y-1">
+                <label for="teacherWeatherSelect" class="text-[10px] font-black text-amber-300 flex items-center gap-1">
+                  <i class="fa-solid fa-cloud-sun"></i> 🌦️ G1 數碼世界今日天氣 / World Weather
+                </label>
+                <select id="teacherWeatherSelect" onchange="teacherSetWorldWeather(this.value)" class="w-full min-h-10 bg-slate-900 border border-amber-500/50 rounded-xl px-2.5 text-xs font-bold text-amber-100 outline-none">
+                  <option value="auto">🔄 每日自動輪換 / Auto Daily</option>
+                  <option value="sunny">☀️ 烈陽晴空 (疫苗 +15% / 餵食UP)</option>
+                  <option value="rain">🌧️ 數據暴雨 (資料 +15% / 掉幣UP)</option>
+                  <option value="storm">⚡ 磁暴充能 (病毒 +15% / 試煉EXP UP)</option>
+                  <option value="meteor">🌠 流星奇蹟夜 (羈絆 +25% / 幸運UP)</option>
+                  <option value="aurora">🌌 極光守護 (全班減傷 10% / 補血UP)</option>
+                </select>
+              </div>
             </div>
           </section>
         </div>
@@ -18266,6 +18638,7 @@ function getSuperAdminTemplate() {
     }
 
     const tc = currentUser.data;
+    syncRoleAndAttributeTheme('teacher', (DIGIMON_DB[tc && tc.partnerDigiId] || {}).type || 'free');
     document.getElementById('headerUserInfo').textContent = `Teacher: ${tc.name}`;
     publishEvoEdges();
     document.getElementById('viewStudent').classList.add('hidden');
@@ -18289,6 +18662,7 @@ function getSuperAdminTemplate() {
     ensureQuizAutoClock();
     tickQuizAutoRun();
     syncLatestAppVersionIfTeacher();
+    syncTeacherWeatherSelect();
     purgeAllExistingTestAccounts({ silent: true, fromServer: true });
 
   } else {
@@ -18359,6 +18733,7 @@ function logout() {
       });
     }
   }
+  if (typeof syncRoleAndAttributeTheme === 'function') syncRoleAndAttributeTheme('', 'free');
   clearAuthSession();
   currentUser = null;
   if (quizAutoTimer) {
@@ -18785,6 +19160,8 @@ function logout() {
 
       renderStudentBossBar();
       renderBountyUI();
+      renderStudentWeatherBar();
+      renderStudentCardSlashPanel(st);
       updateStudentFactionUI(); // 👈 加入此行：保證每次刷新學生畫面時必定更新陣營狀態
       const coinCountEl = document.getElementById('stCoinsCount');
       if (coinCountEl) coinCountEl.textContent = st.coins || 0;
@@ -18797,6 +19174,7 @@ function logout() {
         dockDungeonBadge.classList.toggle('hidden', dungeonTickets <= 0);
       }
       const digi = DIGIMON_DB[st.currentDigiId] || DIGIMON_DB['digitama1'];
+      syncRoleAndAttributeTheme('student', digi.type);
       const maxHp = digi.maxHp || 100;
       if (st.hp === undefined) st.hp = maxHp;
       if (!st.inventory) st.inventory = {};
@@ -19356,6 +19734,392 @@ function logout() {
       }
     ];
 
+    // ==================== 🌦️ G1 數碼世界動態天氣 + 🃏 G2 Card Slash 戰術刷卡系統 ====================
+    const WORLD_WEATHER_DB = {
+      sunny: {
+        id: 'sunny', icon: '☀️',
+        name: '烈陽晴空 · Solar Flare',
+        effect: '疫苗系攻擊 +15% · 餵食與照護心情加乘 / Vaccine ATK +15%',
+        boostAttr: 'vaccine', dmgMult: 1.15, defMult: 1.0,
+        chatLine: '今天的烈陽晴空讓疫苗系能量暴漲！出門冒險超有精神！'
+      },
+      rain: {
+        id: 'rain', icon: '🌧️',
+        name: '數據暴雨 · Data Monsoon',
+        effect: '資料系攻擊 +15% · 數碼戰術卡與試煉掉寶加乘 / Data ATK +15%',
+        boostAttr: 'data', dmgMult: 1.15, defMult: 1.0,
+        chatLine: '外頭正下著閃亮亮的數據暴雨，資料系數碼獸超活躍！'
+      },
+      storm: {
+        id: 'storm', icon: '⚡',
+        name: '磁暴充能 · Cyber Storm',
+        effect: '病毒系攻擊 +15% · 每日試煉與戰鬥熱血加乘 / Virus ATK +15%',
+        boostAttr: 'virus', dmgMult: 1.15, defMult: 1.0,
+        chatLine: '天空閃過紫色磁暴！病毒系夥伴戰力正在飆升！'
+      },
+      meteor: {
+        id: 'meteor', icon: '🌠',
+        name: '流星奇蹟夜 · Meteor Shower',
+        effect: '互動羈絆 XP +25% · 抽卡與扭蛋幸運提升 / Bond XP +25%',
+        boostAttr: 'free', dmgMult: 1.10, defMult: 1.0,
+        chatLine: '流星劃過數碼夜空！今天互動加羈絆超快，快許願吧！'
+      },
+      aurora: {
+        id: 'aurora', icon: '🌌',
+        name: '極光守護 · Digital Aurora',
+        effect: '全班防禦減傷 10% · 回復與補血效果更強 / All DEF +10%',
+        boostAttr: '', dmgMult: 1.0, defMult: 0.90,
+        chatLine: '溫柔的數碼極光照耀全班，大家受到的傷害都會減輕喔！'
+      }
+    };
+    const WORLD_WEATHER_KEYS = ['sunny', 'rain', 'storm', 'meteor', 'aurora'];
+
+    function getActiveWorldWeather() {
+      const cfg = appData.systemSettings && appData.systemSettings.worldWeather;
+      if (cfg && cfg.mode === 'manual' && cfg.id && WORLD_WEATHER_DB[cfg.id]) {
+        return Object.assign({ isManual: true }, WORLD_WEATHER_DB[cfg.id]);
+      }
+      const dayStr = typeof hktBondDateKey === 'function' ? hktBondDateKey() : new Date().toISOString().slice(0, 10);
+      let hash = 0;
+      for (let i = 0; i < dayStr.length; i++) hash = ((hash * 31) + dayStr.charCodeAt(i)) >>> 0;
+      const key = WORLD_WEATHER_KEYS[hash % WORLD_WEATHER_KEYS.length];
+      return Object.assign({ isManual: false }, WORLD_WEATHER_DB[key]);
+    }
+
+    function renderStudentWeatherBar() {
+      const iconEl = document.getElementById('stWeatherIcon');
+      const nameEl = document.getElementById('stWeatherName');
+      const effEl = document.getElementById('stWeatherEffect');
+      const tagEl = document.getElementById('stWeatherModeTag');
+      if (!iconEl || !nameEl) return;
+      const w = getActiveWorldWeather();
+      iconEl.textContent = w.icon;
+      nameEl.textContent = w.name;
+      if (effEl) effEl.textContent = w.effect;
+      if (tagEl) tagEl.textContent = w.isManual ? 'TEACHER EVENT' : 'DAILY WEATHER';
+    }
+
+    function syncTeacherWeatherSelect() {
+      const sel = document.getElementById('teacherWeatherSelect');
+      if (!sel) return;
+      const cfg = appData.systemSettings && appData.systemSettings.worldWeather;
+      sel.value = (cfg && cfg.mode === 'manual' && cfg.id && WORLD_WEATHER_DB[cfg.id]) ? cfg.id : 'auto';
+    }
+
+    async function teacherSetWorldWeather(val) {
+      if (!currentUser || currentUser.role !== 'teacher' || !dbRootRef) return;
+      const payload = (val && val !== 'auto' && WORLD_WEATHER_DB[val])
+        ? { mode: 'manual', id: val, updatedAt: syncedNow(), updatedBy: currentUser.id }
+        : { mode: 'auto', id: '', updatedAt: syncedNow(), updatedBy: currentUser.id };
+      try {
+        await ensurePlaySession();
+        await dbRootRef.child('systemSettings/worldWeather').set(payload);
+        if (!appData.systemSettings) appData.systemSettings = {};
+        appData.systemSettings.worldWeather = payload;
+        const w = getActiveWorldWeather();
+        showToast('🌦️ 數碼世界天氣已更新 / Weather Updated', `${w.icon} ${w.name}：${w.effect}`, 'evolution');
+      } catch (e) {
+        showToast('天氣設定失敗', '請確認連線後重試。', 'damage');
+      }
+    }
+
+    const TACTIC_CARDS_DB = [
+      {
+        id: 'card_high_speed', icon: '⚡', color: 'from-sky-600 to-cyan-500', border: 'border-sky-400',
+        name: '高速插件 S', en: 'High-Speed Plug-In',
+        desc: '下次攻擊必暴擊，最終傷害 ×1.45！ / Next strike crits for ×1.45 DMG!'
+      },
+      {
+        id: 'card_underdog_burst', icon: '🔥', color: 'from-rose-600 to-amber-500', border: 'border-amber-400',
+        name: '逆境奇蹟', en: 'Underdog Miracle',
+        desc: '對手進化階段高於自己時傷害 ×1.85（同階 ×1.2）！低階反殺神器！ / ×1.85 DMG vs higher stage!'
+      },
+      {
+        id: 'card_weak_scan', icon: '🔍', color: 'from-indigo-600 to-violet-500', border: 'border-violet-400',
+        name: '弱點掃描', en: 'Weakness Scan',
+        desc: '無視屬性不利並追加 ×1.30 穿透傷害！ / Ignores type disadvantage + ×1.30 DMG!'
+      },
+      {
+        id: 'card_mirror_guard', icon: '💚', color: 'from-emerald-600 to-teal-500', border: 'border-emerald-400',
+        name: '聖光汲取', en: 'Holy Siphon',
+        desc: '發動攻擊同時自我回復 20% 最大 HP！ / Heals 20% Max HP when striking!'
+      },
+      {
+        id: 'card_iron_armor', icon: '🛡️', color: 'from-slate-600 to-sky-700', border: 'border-cyan-300',
+        name: '鋼鐵裝甲', en: 'Iron Armor',
+        desc: '傷害 ×1.15 並於攻擊後補充 1 層能量護盾！ / ×1.15 DMG + grants +1 Shield Charge!'
+      },
+      {
+        id: 'card_data_drain', icon: '🪙', color: 'from-amber-600 to-yellow-500', border: 'border-yellow-300',
+        name: '數據奪取', en: 'Data Drain',
+        desc: '攻擊命中額外獲得 +15 金幣與 +50 EXP！ / Bonus +15 Coins & +50 EXP on hit!'
+      }
+    ];
+
+    function getTacticCardDef(cardId) {
+      return TACTIC_CARDS_DB.find(c => c.id === cardId) || null;
+    }
+
+    function getStudentCardCount(st, cardId) {
+      if (!st || !st.tacticCards || typeof st.tacticCards !== 'object') return 0;
+      return Math.max(0, Math.min(5, Math.floor(Number(st.tacticCards[cardId]) || 0)));
+    }
+
+    function renderStudentCardSlashPanel(st) {
+      const iconEl = document.getElementById('stEquippedCardIcon');
+      const titleEl = document.getElementById('stEquippedCardTitle');
+      const descEl = document.getElementById('stEquippedCardDesc');
+      const dailyBtn = document.getElementById('btnDailyCardPack');
+      if (!iconEl || !titleEl || !st) return;
+      const eqId = st.equippedTacticCard || '';
+      const def = eqId && getStudentCardCount(st, eqId) > 0 ? getTacticCardDef(eqId) : null;
+      if (def) {
+        iconEl.textContent = def.icon;
+        titleEl.textContent = `已裝填刷卡：${def.name} (×${getStudentCardCount(st, def.id)})`;
+        if (descEl) descEl.textContent = def.desc;
+      } else {
+        const totalCards = TACTIC_CARDS_DB.reduce((sum, c) => sum + getStudentCardCount(st, c.id), 0);
+        iconEl.textContent = '🃏';
+        titleEl.textContent = `戰術刷卡 / Card Slash：持有 ${totalCards} 張`;
+        if (descEl) descEl.textContent = totalCards > 0 ? '點擊「選卡 Slash」裝填，下次攻擊自動發動！' : '每天免費領 2 張戰術藍卡，低階也能靠策略反殺！';
+      }
+      if (dailyBtn) {
+        const claimed = st.tacticCardDailyDay === hktBondDateKey();
+        dailyBtn.disabled = claimed;
+        dailyBtn.textContent = claimed ? '✅ 今日已領' : '🎁 領每日卡包';
+        dailyBtn.className = claimed
+          ? 'px-2.5 py-1.5 rounded-xl bg-slate-800 text-slate-400 text-[10px] font-black cursor-not-allowed'
+          : 'px-2.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-[10px] font-black cursor-pointer active:scale-95';
+      }
+    }
+
+    function openCardSlashModal() {
+      if (!currentUser || currentUser.role !== 'student') return;
+      const st = appData.students && appData.students[currentUser.id];
+      const modal = document.getElementById('modalArcadeGeneric');
+      if (!st || !modal) return;
+      const claimed = st.tacticCardDailyDay === hktBondDateKey();
+      const eqId = st.equippedTacticCard || '';
+      const cardsHtml = TACTIC_CARDS_DB.map(c => {
+        const cnt = getStudentCardCount(st, c.id);
+        const isEq = eqId === c.id && cnt > 0;
+        return `<div class="tcg-holo-card p-3 bg-gradient-to-br ${c.color} ${c.border} bg-opacity-20 flex flex-col justify-between gap-2 ${cnt <= 0 ? 'opacity-45' : ''}">
+          <div class="flex items-start justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="text-2xl leading-none">${c.icon}</span>
+              <div>
+                <div class="text-xs font-black text-white">${escapeHtml(c.name)}</div>
+                <div class="text-[9px] font-bold text-white/80">${escapeHtml(c.en)}</div>
+              </div>
+            </div>
+            <span class="px-2 py-0.5 rounded-full bg-slate-950/80 text-amber-300 font-mono text-[10px] font-black">×${cnt}/5</span>
+          </div>
+          <p class="text-[10px] text-white/95 leading-snug bg-slate-950/55 rounded-lg p-1.5">${escapeHtml(c.desc)}</p>
+          <button type="button" ${cnt > 0 ? `onclick="equipTacticCard('${isEq ? '' : c.id}')"` : 'disabled'} class="w-full py-1.5 rounded-xl text-[11px] font-black ${isEq ? 'bg-amber-400 text-slate-950 cursor-pointer' : cnt > 0 ? 'bg-slate-950/90 hover:bg-slate-900 text-white border border-white/30 cursor-pointer active:scale-95' : 'bg-slate-950/60 text-slate-400 cursor-not-allowed'}">${isEq ? '✅ 已裝填（點此卸下） / Armed' : cnt > 0 ? '🃏 裝填此卡 / Arm Card' : '尚未持有 / Empty'}</button>
+        </div>`;
+      }).join('');
+
+      modal.innerHTML = `<div class="bg-slate-900 border-2 border-sky-400/80 rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-5 space-y-3.5 shadow-2xl">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-2.5 gap-2">
+          <div>
+            <h3 class="text-base font-black text-sky-200">🃏 CARD SLASH 戰術刷卡組 / Tactical Cards</h3>
+            <p class="text-[11px] text-slate-400">裝填 1 張戰術藍卡，下次發動 PvP 攻擊時會自動刷卡觸發強大效果（消耗 1 張）！</p>
+          </div>
+          <button type="button" onclick="closeArcadeModal()" class="px-3 py-1 rounded-xl bg-slate-800 text-slate-200 font-black cursor-pointer">✕</button>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-slate-950/90 border border-slate-800 p-3">
+          <div class="text-xs text-slate-300">目前金幣：<b class="text-amber-300 font-mono">${st.coins || 0}</b> · 每種卡最多持 5 張</div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" ${claimed ? 'disabled' : 'onclick="claimDailyTacticCard(true)"'} class="px-3 py-1.5 rounded-xl text-xs font-black ${claimed ? 'bg-slate-800 text-slate-400 cursor-not-allowed' : 'bg-amber-500 hover:bg-amber-400 text-slate-950 cursor-pointer active:scale-95'}">${claimed ? '✅ 今日免費卡包已領' : '🎁 領今日免費 2 張'}</button>
+            <button type="button" onclick="buyTacticCardPack()" class="px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-black cursor-pointer active:scale-95">🛒 抽 1 張卡 (35 金幣)</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">${cardsHtml}</div>
+      </div>`;
+      modal.classList.remove('hidden');
+    }
+
+    async function claimDailyTacticCard(reopenModal) {
+      if (!currentUser || currentUser.role !== 'student' || !dbRootRef) return;
+      const st = appData.students && appData.students[currentUser.id];
+      if (!st || st.isFainted || Number(st.hp) <= 0 || isStudentBanned(st)) return;
+      const day = hktBondDateKey();
+      if (st.tacticCardDailyDay === day) {
+        showToast('今日已領取 / Claimed', '明天再來領取免費戰術卡包吧！', 'info');
+        return;
+      }
+      const nextCards = Object.assign({}, st.tacticCards || {});
+      const digi = DIGIMON_DB[st.currentDigiId] || DIGIMON_DB.digitama1;
+      const isLowStage = ['DIGI-EGG', 'FRESH', 'IN-TRAINING', 'ROOKIE', 'CHAMPION'].includes(String(digi.stage || '').toUpperCase());
+      const picks = [];
+      for (let i = 0; i < 2; i++) {
+        let pool = TACTIC_CARDS_DB;
+        if (i === 0 && isLowStage && Math.random() < 0.55) {
+          pool = TACTIC_CARDS_DB.filter(c => c.id === 'card_underdog_burst' || c.id === 'card_weak_scan');
+        }
+        const chosen = pool[Math.floor(Math.random() * pool.length)];
+        nextCards[chosen.id] = Math.min(5, (Math.floor(Number(nextCards[chosen.id]) || 0)) + 1);
+        picks.push(chosen.icon + ' ' + chosen.name);
+      }
+      const patch = { tacticCards: nextCards, tacticCardDailyDay: day };
+      try {
+        await ensurePlaySession();
+        await dbRootRef.child('students/' + studentSaveKey(st)).update(patch);
+        Object.assign(st, patch);
+        playSound('gacha');
+        showToast('🃏 獲得每日戰術卡包！ / Daily Card Pack!', `抽中：${picks.join(' ＋ ')}`, 'evolution');
+        renderStudentCardSlashPanel(st);
+        if (reopenModal) openCardSlashModal();
+      } catch (e) {}
+    }
+
+    async function buyTacticCardPack() {
+      if (!currentUser || currentUser.role !== 'student' || !dbRootRef) return;
+      const st = appData.students && appData.students[currentUser.id];
+      if (!st || st.isFainted || Number(st.hp) <= 0 || isStudentBanned(st)) return;
+      const coins = Math.floor(Number(st.coins) || 0);
+      if (coins < 35) {
+        showToast('金幣不足 / Need 35 Coins', '抽 1 張戰術卡需要 35 金幣！', 'damage');
+        return;
+      }
+      const available = TACTIC_CARDS_DB.filter(c => getStudentCardCount(st, c.id) < 5);
+      if (!available.length) {
+        showToast('卡組已滿 / Cards Full', '所有戰術卡皆已達上限 5 張！快去戰鬥刷卡吧！', 'info');
+        return;
+      }
+      const chosen = available[Math.floor(Math.random() * available.length)];
+      const nextCards = Object.assign({}, st.tacticCards || {});
+      nextCards[chosen.id] = Math.min(5, getStudentCardCount(st, chosen.id) + 1);
+      const patch = { coins: coins - 35, tacticCards: nextCards };
+      try {
+        await ensurePlaySession();
+        await dbRootRef.child('students/' + studentSaveKey(st)).update(patch);
+        Object.assign(st, patch);
+        playSound('gacha');
+        showToast('🃏 抽卡成功！ / Card Drawn!', `獲得【${chosen.icon} ${chosen.name}】！`, 'evolution');
+        updateStudentUI();
+        openCardSlashModal();
+      } catch (e) {}
+    }
+
+    async function equipTacticCard(cardId) {
+      if (!currentUser || currentUser.role !== 'student' || !dbRootRef) return;
+      const st = appData.students && appData.students[currentUser.id];
+      if (!st) return;
+      const cleanId = (cardId && getStudentCardCount(st, cardId) > 0) ? cardId : '';
+      try {
+        await ensurePlaySession();
+        await dbRootRef.child('students/' + studentSaveKey(st)).update({ equippedTacticCard: cleanId });
+        st.equippedTacticCard = cleanId;
+        playSound('click');
+        renderStudentCardSlashPanel(st);
+        openCardSlashModal();
+      } catch (e) {}
+    }
+
+    function playCardSlashCutIn(cardDef, tamerName) {
+      if (!cardDef) return;
+      const el = document.createElement('div');
+      el.className = 'fixed inset-0 z-[130] pointer-events-none flex items-center justify-center overflow-hidden';
+      el.innerHTML = `<div class="card-slash-banner px-8 py-4 rounded-2xl bg-gradient-to-r ${cardDef.color} border-4 border-white shadow-[0_0_45px_rgba(56,189,248,0.85)] text-center">
+        <div class="font-pixel text-[10px] text-amber-200 tracking-widest">CARD SLASH!! // ${escapeHtml(tamerName || 'TAMER')}</div>
+        <div class="text-2xl sm:text-3xl font-black text-white mt-1 drop-shadow">${cardDef.icon} ${escapeHtml(cardDef.name)}</div>
+        <div class="text-[11px] font-bold text-white/90">${escapeHtml(cardDef.en)}</div>
+      </div>`;
+      document.body.appendChild(el);
+      try { playSound('vfxAttack'); } catch (e) {}
+      setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); }, 1650);
+    }
+
+    function stagePowerRankOf(digi) {
+      const map = { 'DIGI-EGG': 0, FRESH: 1, 'IN-TRAINING': 2, ROOKIE: 3, CHAMPION: 4, ARMOR: 4, ULTIMATE: 5, MEGA: 6, ULTRA: 7 };
+      const k = String((digi && digi.stage) || 'ROOKIE').toUpperCase();
+      return map[k] != null ? map[k] : 3;
+    }
+
+    function evaluateWeatherAndCardSlash(baseDmg, attackerSt, attackerDigi, targetSt, targetDigi, isCounter) {
+      let dmg = Math.max(1, Math.round(Number(baseDmg) || 1));
+      const notes = [];
+      const w = getActiveWorldWeather();
+      const atkType = String((attackerDigi && attackerDigi.type) || '').toLowerCase();
+      if (w.boostAttr && atkType === w.boostAttr && w.dmgMult > 1) {
+        dmg = Math.round(dmg * w.dmgMult);
+        notes.push(`${w.icon}天氣+${Math.round((w.dmgMult - 1) * 100)}%`);
+      }
+      if (w.defMult && w.defMult < 1) {
+        dmg = Math.max(1, Math.round(dmg * w.defMult));
+        notes.push(`${w.icon}極光減傷`);
+      }
+
+      let usedCard = null;
+      let bonusHealPct = 0;
+      let bonusShield = 0;
+      let bonusCoins = 0;
+      let bonusExp = 0;
+      let ignoreDisadv = false;
+      if (!isCounter && attackerSt && attackerSt.equippedTacticCard) {
+        const cid = attackerSt.equippedTacticCard;
+        if (getStudentCardCount(attackerSt, cid) > 0) {
+          usedCard = getTacticCardDef(cid);
+          if (usedCard) {
+            if (cid === 'card_high_speed') {
+              dmg = Math.round(dmg * 1.45);
+              notes.push('🃏高速插件×1.45');
+            } else if (cid === 'card_underdog_burst') {
+              const myR = stagePowerRankOf(attackerDigi);
+              const tgtR = stagePowerRankOf(targetDigi);
+              const mult = tgtR > myR ? 1.85 : 1.2;
+              dmg = Math.round(dmg * mult);
+              notes.push(tgtR > myR ? '🃏逆境奇蹟×1.85!' : '🃏逆境奇蹟×1.2');
+            } else if (cid === 'card_weak_scan') {
+              ignoreDisadv = true;
+              dmg = Math.round(dmg * 1.30);
+              notes.push('🃏弱點掃描×1.3');
+            } else if (cid === 'card_mirror_guard') {
+              bonusHealPct = 0.20;
+              notes.push('🃏聖光汲取回血');
+            } else if (cid === 'card_iron_armor') {
+              dmg = Math.round(dmg * 1.15);
+              bonusShield = 1;
+              notes.push('🃏鋼鐵裝甲+盾');
+            } else if (cid === 'card_data_drain') {
+              bonusCoins = 15;
+              bonusExp = 50;
+              notes.push('🃏數據奪取+15幣');
+            }
+          }
+        }
+      }
+      return { damage: Math.max(1, dmg), notes, usedCard, bonusHealPct, bonusShield, bonusCoins, bonusExp, ignoreDisadv };
+    }
+
+    function consumeUsedTacticCardAsync(st, evalRes) {
+      if (!st || !evalRes || !evalRes.usedCard || !dbRootRef) return;
+      const cid = evalRes.usedCard.id;
+      const curCnt = getStudentCardCount(st, cid);
+      const nextCards = Object.assign({}, st.tacticCards || {});
+      nextCards[cid] = Math.max(0, curCnt - 1);
+      const patch = {
+        tacticCards: nextCards,
+        equippedTacticCard: nextCards[cid] > 0 ? cid : ''
+      };
+      if (evalRes.bonusHealPct > 0) {
+        const myDigi = DIGIMON_DB[st.currentDigiId] || DIGIMON_DB.digitama1;
+        const maxHp = myDigi.maxHp || 200;
+        patch.hp = Math.min(maxHp, Math.round((Number(st.hp) || 0) + maxHp * evalRes.bonusHealPct));
+      }
+      if (evalRes.bonusShield > 0) {
+        patch.shieldCharges = Math.min(10, Math.floor(Number(st.shieldCharges) || 0) + evalRes.bonusShield);
+        patch.hasShield = true;
+      }
+      if (evalRes.bonusCoins > 0) patch.coins = Math.floor(Number(st.coins) || 0) + evalRes.bonusCoins;
+      if (evalRes.bonusExp > 0) patch.exp = Math.floor(Number(st.exp) || 0) + evalRes.bonusExp;
+      Object.assign(st, patch);
+      dbRootRef.child('students/' + studentSaveKey(st)).update(patch).catch(() => {});
+      playCardSlashCutIn(evalRes.usedCard, st.name);
+      renderStudentCardSlashPanel(st);
+    }
+
     function toggleStudentSectionGuide(elId) {
       const el = document.getElementById(elId);
       if (el) el.classList.toggle('hidden');
@@ -19398,7 +20162,9 @@ function logout() {
       const day = hktBondDateKey();
       const beforeInfo = bondInfoOf(st);
       const earnedToday = beforeInfo.dailyEarned;
-      const want = Math.max(0, Math.floor(Number(rawGain) || 0));
+      const wObj = typeof getActiveWorldWeather === 'function' ? getActiveWorldWeather() : null;
+      const weatherBonusMult = (wObj && wObj.id === 'meteor') ? 1.25 : 1.0;
+      const want = Math.max(0, Math.round((Number(rawGain) || 0) * weatherBonusMult));
       const allowed = Math.max(0, Math.min(want, BOND_DAILY_CAP - earnedToday));
       const nextXp = beforeInfo.xp + allowed;
       const nextDaily = earnedToday + allowed;
@@ -20160,7 +20926,17 @@ function logout() {
       { q: '什麼東西你有，別人用得比你還多？ / What belongs to you, yet others use it more than you do?', keys: ['名', 'name'], ans: '你的名字 (Your Name)！' },
       { q: '什麼房間沒有門也沒有窗？ / What room has no doors and no windows?', keys: ['蘑菇', '菇', 'mushroom'], ans: '蘑菇 (Mushroom)！哈哈雙關語！' },
       { q: '什麼東西越拿走越大？ / What gets bigger the more you take away from it?', keys: ['洞', '坑', 'hole'], ans: '洞 (A hole)！挖越多土洞越大！' },
-      { q: '哪個數字倒過來看會變大一半？ / Which number becomes bigger by half when flipped upside down?', keys: ['6', '六'], ans: '數字 6！倒過來變成 9，大了 3（剛好是 6 的一半）！' }
+      { q: '哪個數字倒過來看會變大一半？ / Which number becomes bigger by half when flipped upside down?', keys: ['6', '六'], ans: '數字 6！倒過來變成 9，大了 3（剛好是 6 的一半）！' },
+      { q: '什麼東西有城市卻沒有房子，有河流卻沒有水？ / What has cities with no houses and rivers with no water?', keys: ['地圖', 'map'], ans: '地圖 (Map)！數碼世界地圖也一樣喔！' },
+      { q: '哪個英文字母可以喝？ / Which English letter can you drink?', keys: ['t', 'tea', '茶'], ans: '字母 T (Tea 茶)！' },
+      { q: '加布獸進化成究極體叫什麼名字？ / What is Gabumon\'s Mega form?', keys: ['鋼鐵加魯魯', 'metalgarurumon', '加魯魯'], ans: '鋼鐵加魯魯獸 (MetalGarurumon)！' },
+      { q: '什麼東西永遠不會問問題，卻常常需要別人回答？ / What never asks a question, yet gets answered all the time?', keys: ['電話', '門鈴', 'phone', 'doorbell'], ans: '電話或門鈴 (Phone / Doorbell)！' },
+      { q: '3/4 加上 1/4 等於多少？ / What is 3/4 + 1/4?', keys: ['1', '一', '4/4'], ans: '等於 1！同分母直接分子相加就對啦！' },
+      { q: '什麼東西早上四條腿，中午兩條腿，晚上三條腿？ / Walks on 4 legs in the morning, 2 at noon, 3 at night?', keys: ['人', 'human', 'person'], ans: '人類 (Human)！嬰兒爬行、成人走路、老人拄枴杖！' },
+      { q: '哪種數碼獸屬性專門剋制「疫苗種 Vaccine」？ / Which attribute beats Vaccine?', keys: ['資料', '數據', 'data'], ans: '資料／數據種 (Data)！記得屬性三角循環喔！' },
+      { q: '什麼東西打破了才能用？ / What has to be broken before you can use it?', keys: ['蛋', 'egg', '雞蛋', '數碼蛋'], ans: '蛋 (An egg)！像我們的數碼蛋破殼而出一樣！' },
+      { q: '哪個月份有 28 天？ / Which month has 28 days?', keys: ['每', '全', '都', 'all', 'every', '12'], ans: '每個月都有 28 天 (All 12 months)！哈哈哈中計了吧！' },
+      { q: '什麼東西跑得再快也離不開原地，卻能環遊世界？ / Stays in a corner yet travels around the world?', keys: ['郵票', 'stamp'], ans: '郵票 (A stamp)！搭檔去旅行寄明信片必備！' }
     ];
 
     function openPartnerChatModal() {
@@ -20459,6 +21235,142 @@ function logout() {
         ]), u);
       }
 
+      // 18B. 🔮 今日運勢占卜 / 🌦️ 即時動態天氣 / 🎵 搭檔唱歌 / 🎮 遊戲攻略問答 / 📚 分科功課 / 💬 粵語中英情緒全覆蓋 (Partner Chat 3.0)
+      if (topicKey === 'fortune' || /運勢|占卜|抽籤|幸運|今日運|fortune|lucky|horoscope/.test(low)) {
+        const dayStr = typeof hktBondDateKey === 'function' ? hktBondDateKey() : '2026-01-01';
+        const seedStr = `${st.id || 'u'}_${dayStr}`;
+        let h = 0;
+        for (let i = 0; i < seedStr.length; i++) h = ((h * 33) + seedStr.charCodeAt(i)) >>> 0;
+        const tiers = ['🌟 超級大吉 (SSR Lucky)', '✨ 大吉 (Great Luck)', '🍀 中吉 (Good Luck)', '🌈 奇蹟之吉 (Miracle Luck)', '🔥 熱血吉 (Fired-Up Luck)'];
+        const colors = ['天藍色 Sky Blue', '香檳金 Champagne Gold', '翡翠綠 Emerald', '星光紫 Starlight Violet', '朝陽橘 Sunrise Orange'];
+        const tips = [
+          '今天去領免費 Card Slash 戰術卡，特別容易抽中神卡！',
+          '答題前先深呼吸 3 秒，命中率直接飆升！',
+          '今天撫摸或餵食我，好運會加倍傳給你喔！',
+          '去無盡試煉之塔或地下城探險，可能會遇見超讚寶箱！',
+          '主動幫同學或微笑打招呼，會有意想不到的好心情！'
+        ];
+        return speciesVoiceWrap(prof, `🔮 ${u} 今日數碼占卜結果：【${tiers[h % tiers.length]}】！幸運色：${colors[(h >> 3) % colors.length]}。搭檔小建議：${tips[(h >> 5) % tips.length]} / Daily Fortune: ${tiers[h % tiers.length]}!`, u);
+      }
+
+      if (topicKey === 'weather' || /天氣|落雨|下雨|好熱|好凍|好冷|太陽|颱風|打風|極光|流星|weather|rain|sunny|storm|cold|hot/.test(low)) {
+        const w = typeof getActiveWorldWeather === 'function' ? getActiveWorldWeather() : null;
+        if (w) {
+          return speciesVoiceWrap(prof, `${w.icon} 數碼世界今日天氣是【${w.name}】！${w.chatLine}（效果：${w.effect}）記得現實世界也要留意加減衣服喔！ / Today's Digital Weather: ${w.name}!`, u);
+        }
+      }
+
+      if (topicKey === 'sing' || /唱歌|唱首歌|音樂|bgm|sing|song|music/.test(low)) {
+        return speciesVoiceWrap(prof, pickUniqueChatLine([
+          `🎵「無限大な夢のあとの〜♪」拉拉拉～ 聽到頂部的 8-bit BGM 我就忍不住想跟 ${u} 一起熱血進化！ / ♪ Singing our Digivolution anthem with ${u}!`,
+          `🎶「叮叮咚咚～ 數碼核心亮起來～ ${u} 是全班最棒的馴獸師～♪」哈哈我自創的主題曲好聽嗎？ / ♪ Made up a theme song just for ${u}!`,
+          `🎤「噠啦噠啦～ 吃飽飽、答全對、進化究極體～♪」下次開頂部的「🎵 BGM」我們一起開演唱會吧！ / ♪ Turn on the 8-bit BGM for our concert!`
+        ]), u);
+      }
+
+      if (topicKey === 'guide' || /攻略|點玩|怎麼玩|點樣|點升|刷卡|戰術卡|card slash|迷宮|地下城|dungeon|無盡之塔|tower|道館|gym|扭蛋|gacha|屬性克制|領土|territory|主題|皮膚|how to/.test(low)) {
+        if (/刷卡|戰術卡|card slash|藍卡/.test(low)) {
+          return speciesVoiceWrap(prof, `🃏【Card Slash 攻略】每天點右側「🎁 領卡包」免費拿 2 張戰術卡，按「🃏 選卡 Slash」裝填後下次攻擊自動觸發！低階遇到高階對手刷「🔥 逆境奇蹟」傷害直接 ×1.85！ / Claim 2 free daily Tactic Cards and arm one before attacking!`, u);
+        }
+        if (/進化|evolve|exp|經驗/.test(low)) {
+          return speciesVoiceWrap(prof, `🧬【進化秘訣】每天必做「每日試煉」、參與老師的 Pop-up Quiz 搶答、打無盡之塔與道館最穩賺 EXP！數碼蛋記得先保溫撫摸孵化喔！ / Daily Trials, Pop-up Quizzes, Tower & Gym are the fastest ways to earn EXP and evolve!`, u);
+        }
+        if (/金幣|錢|coin|money/.test(low)) {
+          return speciesVoiceWrap(prof, `🪙【賺金幣攻略】完成每日試煉、課堂搶答、數碼派遣遠征、每週賽季 Pass 與班級領土每日津貼都能領金幣！記得留著買戰術卡、晶片與補血道具！ / Earn coins via Daily Trials, Quizzes, Expeditions, Weekly Pass & Territory!`, u);
+        }
+        if (/羈絆|bond|好感/.test(low)) {
+          return speciesVoiceWrap(prof, `💖【羈絆養成秘訣】每天所有互動合計上限 120 XP（無法靠狂點洗等），靠每天摸頭、餵食、特訓、聊天、送禮與完成支線劇情慢慢累積！流星夜天氣還 +25% 喔！ / Bond caps at 120 XP/day — pet, feed, train, chat & gift daily!`, u);
+        }
+        if (/屬性|克制|vaccine|virus|data|type/.test(low)) {
+          return speciesVoiceWrap(prof, `⚔️【屬性克制口訣】疫苗(Vaccine) 剋 病毒(Virus) ➔ 病毒 剋 資料(Data) ➔ 資料 剋 疫苗！如果不小心屬性被剋，刷一張「🔍 弱點掃描」就能無視不利！ / Vaccine > Virus > Data > Vaccine!`, u);
+        }
+        if (/主題|皮膚|亮彩|掌機|裝甲|theme|skin/.test(low)) {
+          return speciesVoiceWrap(prof, `🎨 點擊畫面最上方的「🎨 裝甲 / 亮彩 / 掌機」按鈕，可以一鍵切換【皇家黑金裝甲】【數碼冒險亮彩】【經典神聖計畫掌機】三款介面喔！ / Tap the Palette button in the top bar to switch UI themes!`, u);
+        }
+        return speciesVoiceWrap(prof, pickUniqueChatLine([
+          `🎮【新手必看】底部 4 大分頁超好用：🏠搭檔(照護與聊天) · ⚔️冒險(迷宮/爬塔/1v1/道館) · 🏰班級(領土/聊天/串門) · 🎒養成(商店/扭蛋/晶片/必殺技)！`,
+          `💡【進階秘訣】記得每天：1️⃣領免費戰術卡包 2️⃣做每日試煉 3️⃣派閒置數碼獸遠征 4️⃣看今日動態天氣選屬性策略！`
+        ]), u);
+      }
+
+      if (topicKey === 'homework' || /數學|分數|乘數|除數|加減|幾何|math|fraction|英文|英語|生字|默書|拼字|english|vocab|spelling|中文|作文|成語|閱讀|chinese|常識|科學|電腦|體育|音樂|science|功課|作業|測驗|考試|溫習|溫書|唔識|好難|homework|exam|test|study/.test(low)) {
+        if (/數學|分數|乘|除|加減|幾何|math|fraction/.test(low)) {
+          return speciesVoiceWrap(prof, pickUniqueChatLine([
+            `📐 數學題不要怕！做分數乘法記得「分子乘分子、分母乘分母，能先約分就先約分」，數字變小就不易算錯啦！${u} 一定行！ / Math tip: cross-cancel fractions before multiplying — you've got this!`,
+            `🔢 遇到難題把數字拆小一步步寫草稿，就像打 Boss 先破盾一樣！寫完一題我幫你鼓掌！ / Break tough math into small steps like breaking a Boss shield!`
+          ]), u);
+        }
+        if (/英文|英語|生字|默書|拼字|english|vocab|spelling/.test(low)) {
+          return speciesVoiceWrap(prof, pickUniqueChatLine([
+            `🔤 背英文生字可以用「分音節唸出來＋造一個搞笑句子」，比死背快三倍！默書一定高分過關！ / Break English words into syllables and make a funny sentence — instant memory boost!`,
+            `📖 英文閱讀遇到生字別慌，先看前後句猜意思，你已經超厲害了，${u}！ / Use context clues in English reading — you're doing great!`
+          ]), u);
+        }
+        if (/中文|作文|成語|閱讀|chinese/.test(low)) {
+          return speciesVoiceWrap(prof, pickUniqueChatLine([
+            `✍️ 寫中文作文可以試試「先寫畫面＋聲音＋心情」，老師一看就會給高分！要不要把我也寫進你的冒險故事裡呀？ / Describe sights, sounds & feelings in Chinese writing — maybe include me too!`,
+            `📜 閱讀理解記得先看題目再去文章找關鍵句，一定能精準鎖定答案！ / Read the questions first to spot key clues in the passage!`
+          ]), u);
+        }
+        return speciesVoiceWrap(prof, pickUniqueChatLine([
+          `📚 功課跟溫習就像升級打怪！設個 15 分鐘專注小目標，完成一小段就回來摸摸我休息 2 分鐘，效率翻倍！ / Treat homework like leveling up: focus 15 mins, then take a 2-min break with me!`,
+          `💪 考試或默書覺得緊張超正常的！你平常那麼努力，深呼吸三口氣，${digi.name} 就在你旁邊陪你應考！ / Nervous before a test? Take 3 deep breaths — ${digi.name} is right beside you!`
+        ]), u);
+      }
+
+      if (/唔開心|不開心|難過|傷心|想喊|想哭|考差|考砸|失敗|好慘|壓力|sad|upset|cry|fail|stress/.test(low)) {
+        return speciesVoiceWrap(prof, pickUniqueChatLine([
+          `🫂 抱抱 ${u}…一次不順利完全不代表你不好！在我心裡，願意繼續努力的你永遠是最棒的拍檔。休息一下再重新出發好嗎？ / Big hug ${u}… one rough moment never defines you. Rest a bit and we'll rise again together!`,
+          `💗 沒關係的！連最強的究極體也是從小小的數碼蛋摔倒無數次才變強的。難過的時候隨時跟我說，我永遠聽你講！ / Even Megas stumbled many times as Rookies. I'm always here to listen!`
+        ]), u);
+      }
+
+      if (/嬲|生氣|激氣|好煩|討厭|俾人蝦|欺負|angry|mad|annoyed|hate/.test(low)) {
+        return speciesVoiceWrap(prof, pickUniqueChatLine([
+          `😤 誰惹我們的 ${u} 生氣了？！深呼吸吐氣——別為了不開心的事氣壞自己，要不跟我玩一局猜拳出出氣？如果真的被欺負記得告訴老師喔！ / Who made ${u} upset?! Deep breath — and always tell your teacher if someone bothers you!`,
+          `🫧 呼～幫你降降火氣！生氣很消耗能量的，把不開心的事吐給我聽，我幫你全部吃掉轉成進化數據！ / Vent to me and let me turn that frustration into Digivolution data!`
+        ]), u);
+      }
+
+      if (/攰|好累|累了|眼瞓|想睡|好睏|唔夠瞓|tired|sleepy|exhausted/.test(low)) {
+        return speciesVoiceWrap(prof, pickUniqueChatLine([
+          `😴 辛苦啦 ${u}！伸個大懶腰、喝口溫水、閉眼休息一會兒吧～今晚記得早點睡，我們一起養足精神！ / You worked hard ${u}! Stretch, drink water, and get good rest tonight!`,
+          `🌙 連數碼獸打完仗都要按「💤 睡覺」補體力呢！千萬別硬撐，照顧好身體才是第一名！ / Even Digimon need sleep to recharge Energy — take care of yourself!`
+        ]), u);
+      }
+
+      if (/無聊|好悶|唔知做咩|悶|bored|boring/.test(low)) {
+        return speciesVoiceWrap(prof, pickUniqueChatLine([
+          `🎲 覺得悶嗎？我們可以：①玩【🧩 猜謎語】（我新增了 20 題！）②玩【✊ 猜拳】③抽【🔮 今日運勢】④去冒險分頁挑戰【⚡ 無盡之塔】或【🏟️ 每日道館】！ / Bored? Try my 20 new Riddles, RPS, Daily Fortune, Survival Tower, or Daily Gym!`,
+          `✨ 不會無聊的！不如去按「🎨 換主題」試試【☀️ 數碼冒險亮彩風】或【📟 經典掌機風】，順便聽聽 8-bit BGM！ / Try switching to Adventure Daylight or Classic Digivice theme in the top bar!`
+        ]), u);
+      }
+
+      if (/多謝|謝謝|唔該|thank|thx/.test(low)) {
+        return speciesVoiceWrap(prof, pickUniqueChatLine([
+          `😊 不客氣啦 ${u}！我們可是最佳拍檔，互相幫忙是應該的！ / You're welcome ${u}! That's what best partners are for!`,
+          `✨ 聽到你說謝謝我超開心的！隨時需要我都叫我一聲！ / Hearing you say thanks makes my day!`
+        ]), u);
+      }
+
+      if (/對不起|對唔住|唔好意思|sorry/.test(low)) {
+        return speciesVoiceWrap(prof, `💛 傻瓜，跟我道什麼歉呀！不管發生什麼事我都不會怪 ${u} 的，我們和好拍拍手！ / No need to say sorry — I could never stay mad at ${u}!`, u);
+      }
+
+      if (/愛你|鐘意你|喜歡你|最愛你|love you|like you|best friend|好朋友/.test(low)) {
+        return speciesVoiceWrap(prof, pickUniqueChatLine([
+          `💖 嗚哇！突然這麼說我會臉紅的啦！我也最最最喜歡 ${u} 了，永遠當你的專屬搭檔！ / Aww you're making me blush! I love being ${u}'s partner forever!`,
+          `🌟 這句話比 100 顆羈絆糖果還甜！約定好了，從今天到究極體、超究極體我們都不分開！ / Sweeter than 100 Bond Candies — partners forever!`
+        ]), u);
+      }
+
+      if (/星期五|放假|週末|放學|小息|午飯|運動會|旅行|老師|friday|weekend|holiday|recess|lunch|teacher/.test(low)) {
+        return speciesVoiceWrap(prof, pickUniqueChatLine([
+          `🎒 校園生活每天都有小驚喜！小息和放學記得放鬆一下，有空再帶我去數碼世界散步或旅行喔！ / Enjoy school life and take breaks at recess — take me on a Digital trip when you're free!`,
+          `🌟 老師其實也在偷偷育成自己的數碼搭檔呢！我們也要好好表現，說不定老師會全班加 EXP 喔！ / Rumor has it your teacher is raising a Digimon partner too — let's do awesome in class!`
+        ]), u);
+      }
+
       // 19. Rich Conversational Fallback (echoes user's phrase & asks engaging follow-up!)
       const snippet = raw.length > 14 ? raw.slice(0, 14) + '…' : raw;
       const fallbacks = [
@@ -20494,7 +21406,12 @@ function logout() {
         rps_paper: '🖐️ 我出布！ / Paper!',
         secret: '🤫 問問秘密心事 / Ask Secret',
         praise: '⭐ 誇獎你超棒！ / You\'re Awesome!',
-        cheer: '💪 幫我打氣！ / Cheer me up!'
+        cheer: '💪 幫我打氣！ / Cheer me up!',
+        fortune: '🔮 算算今日運勢！ / Daily Fortune!',
+        weather: '🌦️ 今日數碼天氣？ / Digital Weather?',
+        sing: '🎵 唱首歌給我聽！ / Sing a Song!',
+        homework: '📚 功課學習打氣 / Study Buddy',
+        guide: '🎮 教我遊戲攻略！ / Game Tips!'
       }[topicKey] || '👋';
       partnerChatLog.push({ who: 'user', text: displayUser });
       const reply = generatePartnerChatReply(st, digi, text, topicKey);
@@ -20548,7 +21465,7 @@ function logout() {
           <button type="button" onclick="closeArcadeModal()" class="px-3 py-1 rounded-xl bg-slate-800 text-slate-200 font-black cursor-pointer shrink-0">✕</button>
         </div>
         <div class="rounded-xl border border-pink-500/30 bg-pink-950/20 px-3 py-1.5 text-[10px] text-slate-300">
-          ❓ 支援 25+ 種日常話題（學校、心情、夢想、天氣、興趣、笑話、猜謎、真實猜拳、中英文自由輸入）且不重複跳針！每日首 2 次加羈絆（上限 120/日），之後可無限暢聊！
+          ❓ 支援 40+ 種話題（功課分科、情緒陪伴、粵語/國語/英文自由輸入、今日運勢、即時天氣、遊戲攻略、20 題謎語、猜拳、唱歌）！每日首 2 次加羈絆，之後無限暢聊！
         </div>
         <div id="partnerChatScroll" class="flex-1 min-h-[190px] max-h-[36vh] overflow-y-auto space-y-2 rounded-2xl bg-slate-950/90 border border-slate-800 p-3">
           ${partnerChatLog.map(m => m.who === 'user'
@@ -20566,6 +21483,10 @@ function logout() {
           <button type="button" onclick="sendPartnerChat(null,'riddle')" class="px-2 py-1 rounded-full bg-slate-800 hover:bg-cyan-900 border border-cyan-500/40 text-[10px] font-bold text-cyan-200 cursor-pointer">🧩 猜謎語</button>
           <button type="button" onclick="sendPartnerChat(null,'secret')" class="px-2 py-1 rounded-full bg-slate-800 hover:bg-fuchsia-900 border border-fuchsia-500/40 text-[10px] font-bold text-fuchsia-200 cursor-pointer">🤫 心事</button>
           <button type="button" onclick="sendPartnerChat(null,'cheer')" class="px-2 py-1 rounded-full bg-slate-800 hover:bg-emerald-900 border border-emerald-500/40 text-[10px] font-bold text-emerald-200 cursor-pointer">💪 打氣</button>
+          <button type="button" onclick="sendPartnerChat(null,'fortune')" class="px-2 py-1 rounded-full bg-slate-800 hover:bg-amber-900 border border-amber-500/40 text-[10px] font-bold text-amber-200 cursor-pointer">🔮 今日運勢</button>
+          <button type="button" onclick="sendPartnerChat(null,'weather')" class="px-2 py-1 rounded-full bg-slate-800 hover:bg-sky-900 border border-sky-500/40 text-[10px] font-bold text-sky-200 cursor-pointer">🌦️ 天氣</button>
+          <button type="button" onclick="sendPartnerChat(null,'sing')" class="px-2 py-1 rounded-full bg-slate-800 hover:bg-purple-900 border border-purple-500/40 text-[10px] font-bold text-purple-200 cursor-pointer">🎵 唱歌</button>
+          <button type="button" onclick="sendPartnerChat(null,'guide')" class="px-2 py-1 rounded-full bg-slate-800 hover:bg-indigo-900 border border-indigo-500/40 text-[10px] font-bold text-indigo-200 cursor-pointer">🎮 問攻略</button>
           <button type="button" onclick="sendPartnerChat(null,'rps_rock')" class="px-2 py-1 rounded-full bg-slate-800 hover:bg-rose-900 border border-rose-500/40 text-[10px] font-bold text-rose-200 cursor-pointer">✊ 石頭</button>
           <button type="button" onclick="sendPartnerChat(null,'rps_scissors')" class="px-2 py-1 rounded-full bg-slate-800 hover:bg-rose-900 border border-rose-500/40 text-[10px] font-bold text-rose-200 cursor-pointer">✌️ 剪刀</button>
           <button type="button" onclick="sendPartnerChat(null,'rps_paper')" class="px-2 py-1 rounded-full bg-slate-800 hover:bg-rose-900 border border-rose-500/40 text-[10px] font-bold text-rose-200 cursor-pointer">🖐️ 布</button>
@@ -24003,51 +24924,71 @@ function logout() {
       const nextImg = document.getElementById('evoCutsceneNextImg');
       const nameEl = document.getElementById('evoCutsceneName');
       const stageEl = document.getElementById('evoCutsceneStage');
+      const attrEl = document.getElementById('evoCutsceneAttrBadge');
+      const descEl = document.getElementById('evoCutsceneDesc');
+      const bannerEl = document.getElementById('evoNameplateBanner');
+      const flashEl = document.getElementById('evoFlashLayer');
       const tamerSub = document.getElementById('evoTamerSubtitle');
 
-      tamerSub.textContent = `Tamer: ${tamerName}`;
-      nameEl.textContent = `${prevDigi.name.toUpperCase()} DIGIVOLVE TO...`;
-      stageEl.textContent = `${prevDigi.stageName.toUpperCase()} ➔ ${nextDigi.stageName.toUpperCase()}`;
-      
+      if (tamerSub) tamerSub.textContent = `TAMER // ${tamerName}`;
+      if (nameEl) nameEl.textContent = `${prevDigi.name.toUpperCase()} 進化中...`;
+      if (stageEl) stageEl.textContent = `${(prevDigi.stageName || prevDigi.stage).toUpperCase()} ➔ ${(nextDigi.stageName || nextDigi.stage).toUpperCase()}`;
+      if (attrEl) attrEl.textContent = String(prevDigi.type || 'FREE').toUpperCase();
+      if (descEl) descEl.textContent = '數碼核心共振啟動 · DIGICORE RESONANCE';
+      if (flashEl) {
+        flashEl.classList.add('hidden');
+        flashEl.classList.remove('evo-flash-layer');
+      }
+      if (bannerEl) bannerEl.classList.remove('evo-nameplate');
+
       setDigiImageTag(prevImg, prevDigi.id, { staticOnly: true });
       setDigiImageTag(nextImg, nextDigi.id, { staticOnly: true });
 
       prevImg.style.opacity = '1';
-      prevImg.style.transform = 'scale(1)';
+      prevImg.style.transform = 'scale(1) rotateY(0deg)';
+      prevImg.style.filter = 'brightness(1.2) drop-shadow(0 0 22px #38bdf8)';
       nextImg.style.opacity = '0';
-      nextImg.style.transform = 'scale(0.5)';
+      nextImg.style.transform = 'scale(0.45) rotateY(-180deg)';
 
       overlay.classList.remove('hidden');
       playSound('evolve');
 
       evoCutsceneTimer = setTimeout(() => {
-        prevImg.style.transform = 'scale(1.2) rotate(5deg)';
-        prevImg.style.filter = 'brightness(3) drop-shadow(0 0 35px #38bdf8)';
-        
-        setTimeout(() => {
+        prevImg.style.transform = 'scale(1.18) rotateY(180deg)';
+        prevImg.style.filter = 'brightness(4.5) contrast(1.5) drop-shadow(0 0 40px #ffffff)';
+
+        evoCutsceneTimer = setTimeout(() => {
+          if (flashEl) {
+            flashEl.classList.remove('hidden');
+            void flashEl.offsetWidth;
+            flashEl.classList.add('evo-flash-layer');
+          }
           prevImg.style.opacity = '0';
           nextImg.style.opacity = '1';
-          nextImg.style.transform = 'scale(1.15) rotate(-3deg)';
-          nextImg.style.filter = 'brightness(2) drop-shadow(0 0 45px #f59e0b)';
-          nameEl.textContent = `✨ ${nextDigi.name.toUpperCase()}! ✨`;
-          stageEl.textContent = `ULTIMATE FORM: ${nextDigi.stageName.toUpperCase()}`;
-
+          nextImg.style.transform = 'scale(1.16) rotateY(0deg)';
+          nextImg.style.filter = 'brightness(1.8) drop-shadow(0 0 45px #f59e0b)';
+          if (nameEl) nameEl.textContent = `${nextDigi.name.toUpperCase()}`;
+          if (stageEl) stageEl.textContent = `DIGIVOLVED // ${(nextDigi.stageName || nextDigi.stage).toUpperCase()}`;
+          if (attrEl) attrEl.textContent = String(nextDigi.type || 'FREE').toUpperCase();
+          if (descEl) descEl.textContent = nextDigi.title || '全新進化形態覺醒！';
+          if (bannerEl) {
+            void bannerEl.offsetWidth;
+            bannerEl.classList.add('evo-nameplate');
+          }
           if (typeof confetti === 'function') {
-            confetti({ particleCount: 160, spread: 100, origin: { y: 0.5 } });
+            confetti({ particleCount: 140, spread: 95, origin: { y: 0.5 } });
           }
 
-          setTimeout(() => {
-            nextImg.style.transform = 'scale(1) rotate(0deg)';
-            nextImg.style.filter = 'drop-shadow(0 0 25px #f59e0b)';
-            
-            setTimeout(() => {
+          evoCutsceneTimer = setTimeout(() => {
+            nextImg.style.transform = 'scale(1)';
+            nextImg.style.filter = 'drop-shadow(0 0 24px #f59e0b)';
+            evoCutsceneTimer = setTimeout(() => {
               overlay.classList.add('hidden');
               finish();
-            }, 1500);
-          }, 800);
-        }, 1200);
-      }, 1000);
-
+            }, 1450);
+          }, 750);
+        }, 950);
+      }, 850);
     }
 
     function closeEvoCutsceneImmediately() {
@@ -24706,10 +25647,13 @@ else if (mode === 'pvp') {
       calculatedDmg = Math.max(1, Math.round(calculatedDmg * territoryDamageMultiplier(st, myClasses[0], 'pvp')));
       const attrHit = attributeStrike(calculatedDmg, myDigi.type, tgtDigi.type);
       const fairStrike = applyPvpFairnessDamage(attrHit.damage, st, target);
-      calculatedDmg = fairStrike.damage;
-      const attrNote = [attrHit.note, fairStrike.note].filter(Boolean).length
-        ? ' · ' + [attrHit.note, fairStrike.note].filter(Boolean).join(' · ')
-        : '';
+      const g12Strike = evaluateWeatherAndCardSlash(fairStrike.damage, st, myDigi, target, tgtDigi, !!isCounterAttack);
+      calculatedDmg = g12Strike.ignoreDisadv && attrHit.damage < calculatedDmg
+        ? Math.max(g12Strike.damage, Math.round(calculatedDmg * 1.30))
+        : g12Strike.damage;
+      const strikeNoteAll = [attrHit.note, fairStrike.note].concat(g12Strike.notes || []).filter(Boolean);
+      const attrNote = strikeNoteAll.length ? ' · ' + strikeNoteAll.join(' · ') : '';
+      if (g12Strike.usedCard) consumeUsedTacticCardAsync(st, g12Strike);
 
       // 扣除攻擊次數（僅主動攻擊扣除，反擊不扣）。先算好，寫入成功才改畫面和紀錄。
       const newQuota = isCounterAttack ? strikeBase.quota : strikeBase.quota - 1;
@@ -25618,6 +26562,10 @@ else if (mode === 'pvp') {
                 <button type="button" onclick="sendTeacherPartnerChat('rps')" class="px-2.5 py-1 rounded-full bg-slate-950 border border-emerald-500/50 text-emerald-200 text-[11px] font-bold cursor-pointer hover:bg-emerald-950">✊ 玩猜拳</button>
                 <button type="button" onclick="sendTeacherPartnerChat('riddle')" class="px-2.5 py-1 rounded-full bg-slate-950 border border-violet-500/50 text-violet-200 text-[11px] font-bold cursor-pointer hover:bg-violet-950">🧩 出謎語</button>
                 <button type="button" onclick="sendTeacherPartnerChat('joke')" class="px-2.5 py-1 rounded-full bg-slate-950 border border-yellow-500/50 text-yellow-200 text-[11px] font-bold cursor-pointer hover:bg-yellow-950">😄 講笑話</button>
+                <button type="button" onclick="sendTeacherPartnerChat('fortune')" class="px-2.5 py-1 rounded-full bg-slate-950 border border-amber-400/50 text-amber-200 text-[11px] font-bold cursor-pointer hover:bg-amber-950">🔮 今日運勢</button>
+                <button type="button" onclick="sendTeacherPartnerChat('weather')" class="px-2.5 py-1 rounded-full bg-slate-950 border border-sky-400/50 text-sky-200 text-[11px] font-bold cursor-pointer hover:bg-sky-950">🌦️ 今日天氣</button>
+                <button type="button" onclick="sendTeacherPartnerChat('sing')" class="px-2.5 py-1 rounded-full bg-slate-950 border border-purple-400/50 text-purple-200 text-[11px] font-bold cursor-pointer hover:bg-purple-950">🎵 唱首歌</button>
+                <button type="button" onclick="sendTeacherPartnerChat('guide')" class="px-2.5 py-1 rounded-full bg-slate-950 border border-indigo-400/50 text-indigo-200 text-[11px] font-bold cursor-pointer hover:bg-indigo-950">🎮 問攻略</button>
               </div>
               <div id="tcPartnerChatScroll" class="bg-slate-950/90 border border-slate-800 rounded-2xl p-3 h-40 overflow-y-auto custom-scrollbar space-y-2">${chatBubbles}</div>
               <div class="flex gap-2">
@@ -25870,6 +26818,7 @@ else if (mode === 'pvp') {
         showToast('⚡ EXP 不足 / More EXP Needed', `進化成 ${target.name} 需要 ${reqExp} EXP（目前 ${curExp} EXP），多餵食、特訓與簽到吧！`, 'info');
         return;
       }
+      const prevDigi = DIGIMON_DB[tc.partnerDigiId] || DIGIMON_DB.wargreymon;
       const nextDex = Object.assign({}, tc.unlockedDex || {}, { [target.id]: true });
       const bRes = buildBondXpPatch(tc, 20, 'brave', 2);
       const patch = Object.assign({
@@ -25877,7 +26826,9 @@ else if (mode === 'pvp') {
         partnerExp: Math.max(0, curExp - reqExp),
         unlockedDex: nextDex
       }, bRes.patch);
-      commitTeacherPartnerPatch(patch, `🧬 數碼進化成功！ / Digivolved!`, `恭喜！搭檔進化成了【${target.name}】並獲得 +${bRes.granted} 羈絆 XP！`, 'evolve');
+      playEvolutionCutscene(tc.name || 'Teacher', prevDigi, target, () => {
+        commitTeacherPartnerPatch(patch, `🧬 數碼進化成功！ / Digivolved!`, `恭喜！搭檔進化成了【${target.name}】並獲得 +${bRes.granted} 羈絆 XP！`, null);
+      });
     }
 
     function teacherSwitchPartnerForm(explicitId) {
@@ -25953,7 +26904,7 @@ else if (mode === 'pvp') {
       if (!tc) return;
       const input = document.getElementById('tcPartnerChatInput');
       const rawText = input ? String(input.value || '').trim() : '';
-      const topicLabels = { greet: '你好呀！', food: '今天想吃什麼？', cheer: '一起加油吧！', rps: '來玩猜拳！', riddle: '出個謎語考考我！', joke: '講個笑話聽聽！' };
+      const topicLabels = { greet: '你好呀！', food: '今天想吃什麼？', cheer: '一起加油吧！', rps: '來玩猜拳！', riddle: '出個謎語考考我！', joke: '講個笑話聽聽！', fortune: '算算今日運勢！', weather: '今天數碼世界天氣如何？', sing: '唱首歌給我聽！', guide: '教我一些攻略！' };
       const userLine = rawText || topicLabels[topicKey] || '嗨！最近好嗎？';
       if (input) input.value = '';
       const digi = DIGIMON_DB[tc.partnerDigiId] || DIGIMON_DB.wargreymon;
@@ -31183,25 +32134,41 @@ function teacherToggleClassSpy(studentId, event) {
       list.forEach(d => {
         const isUnlocked = !!studentUnlocked[d.id];
         const card = document.createElement('div');
-        
+        const stg = String(d.stage || '').toUpperCase();
+        const tier = stg === 'ULTRA' ? 'UR' : (stg === 'MEGA' || stg === 'ULTIMATE') ? 'SSR' : (stg === 'CHAMPION' || stg === 'ARMOR') ? 'SR' : (stg === 'ROOKIE' || stg === 'IN-TRAINING') ? 'R' : 'C';
+        const tierBadgeCol = tier === 'UR' ? 'bg-amber-400 text-slate-950' : tier === 'SSR' ? 'bg-purple-500 text-white' : tier === 'SR' ? 'bg-sky-500 text-slate-950' : tier === 'R' ? 'bg-emerald-500 text-slate-950' : 'bg-slate-600 text-white';
+        const attrCol = String(d.type || '').toLowerCase() === 'vaccine' ? 'text-sky-300' : String(d.type || '').toLowerCase() === 'virus' ? 'text-purple-300' : String(d.type || '').toLowerCase() === 'data' ? 'text-emerald-300' : 'text-amber-300';
+
         if (isUnlocked) {
-          card.className = "perf-card bg-slate-950 border border-cyan-500/40 rounded-xl p-3 flex flex-col items-center text-center shadow";
+          card.className = `perf-card tcg-holo-card tcg-tier-${tier} p-2.5 flex flex-col items-center text-center shadow-lg`;
           card.innerHTML = `
-            <div class="w-16 h-16 bg-slate-900 rounded-lg p-1 border border-slate-800 flex items-center justify-center mb-1">
+            <div class="w-full flex items-center justify-between text-[9px] font-black mb-1">
+              <span class="px-1.5 py-0.2 rounded font-pixel ${tierBadgeCol}">${tier}</span>
+              <span class="${attrCol} uppercase tracking-wider">${escapeHtml(d.type || 'Free')}</span>
+            </div>
+            <div class="w-20 h-20 bg-slate-950/75 rounded-xl p-1.5 border border-white/15 flex items-center justify-center mb-1.5 shadow-inner">
               ${renderDigiSpriteHtml(d.id)}
             </div>
-            <div class="font-bold text-xs text-slate-100">${d.name}</div>
-            <div class="text-[10px] text-cyan-400 font-mono mt-0.5">${d.stageName} · ${d.type || 'Free'}</div>
-            <div class="text-[9px] text-slate-400 mt-1 line-clamp-2">${d.title}</div>
+            <div class="font-black text-xs text-white leading-tight">${escapeHtml(d.name)}</div>
+            <div class="text-[9px] text-slate-300 font-mono mt-0.5">${escapeHtml(d.stageName || d.stage)}</div>
+            <div class="w-full mt-1.5 pt-1 border-t border-white/10 flex items-center justify-between text-[9px] font-mono text-slate-300">
+              <span>HP ${d.maxHp || 100}</span>
+              <span>ATK ${(d.skills && d.skills[0] && d.skills[0].power) || 20}</span>
+            </div>
+            <div class="text-[9px] text-slate-400 mt-1 line-clamp-2 leading-snug">${escapeHtml(d.title || '')}</div>
           `;
         } else {
-          card.className = "perf-card bg-slate-950/60 border border-slate-800 rounded-xl p-3 flex flex-col items-center text-center opacity-40";
+          card.className = "perf-card tcg-holo-card tcg-tier-C p-2.5 flex flex-col items-center text-center opacity-45";
           card.innerHTML = `
-            <div class="w-16 h-16 bg-slate-900 rounded-lg p-1 border border-slate-800 flex items-center justify-center mb-1 text-slate-600 text-2xl">
+            <div class="w-full flex items-center justify-between text-[9px] font-black mb-1">
+              <span class="px-1.5 py-0.2 rounded font-pixel bg-slate-700 text-slate-300">${tier}</span>
+              <span class="text-slate-500">LOCKED</span>
+            </div>
+            <div class="w-20 h-20 bg-slate-900 rounded-xl p-1 border border-slate-800 flex items-center justify-center mb-1.5 text-slate-600 text-2xl">
               <i class="fa-solid fa-question"></i>
             </div>
             <div class="font-bold text-xs text-slate-500">???</div>
-            <div class="text-[10px] text-slate-600 font-mono mt-0.5">${d.stageName}</div>
+            <div class="text-[9px] text-slate-600 font-mono mt-0.5">${escapeHtml(d.stageName || d.stage)}</div>
             <div class="text-[9px] text-slate-600 mt-1">未解鎖 / Undiscovered</div>
           `;
         }
@@ -35013,9 +35980,13 @@ function startStudentExamTimer() {
       dmg = Math.max(1, Math.round(dmg * rebirthMultiplier * territoryDamageMultiplier(me, targetClass, 'pvp')));
       const pvpHit = attributeStrike(dmg, myDigi.type, tgtDigi.type);
       const fairPvp = applyPvpFairnessDamage(pvpHit.damage, me, target);
-      dmg = fairPvp.damage;
-      const noteParts = [pvpHit.note, fairPvp.note].filter(Boolean);
+      const g12Pvp = evaluateWeatherAndCardSlash(fairPvp.damage, me, myDigi, target, tgtDigi, false);
+      dmg = g12Pvp.ignoreDisadv && pvpHit.damage < dmg
+        ? Math.max(g12Pvp.damage, Math.round(dmg * 1.30))
+        : g12Pvp.damage;
+      const noteParts = [pvpHit.note, fairPvp.note].concat(g12Pvp.notes || []).filter(Boolean);
       const pvpNote = noteParts.length ? ` · ${noteParts.join(' · ')}` : '';
+      if (g12Pvp.usedCard) consumeUsedTacticCardAsync(me, g12Pvp);
 
       // 扣除攻擊次數。若攻擊方自身有復活保護，主動發起 PvP 會自動解除保護。
       const newQuota = base.quota - 1;

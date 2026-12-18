@@ -24,12 +24,12 @@
         var gate = raw ? JSON.parse(raw) : null;
         var fresh = gate && gate.role === 'student' && gate.id && gate.issuedAt && (Date.now() - Number(gate.issuedAt)) < 18 * 60 * 60 * 1000;
         if (!fresh) {
-          location.replace('index.html?v=3.3.0&_r=' + Date.now());
+          location.replace('index.html?v=3.4.0&_r=' + Date.now());
           return;
         }
         window.__DUNGEON_GATE = gate;
       } catch (err) {
-        location.replace('index.html?v=3.3.0&_r=' + Date.now());
+        location.replace('index.html?v=3.4.0&_r=' + Date.now());
       }
     })();
   </script>
@@ -3469,7 +3469,7 @@
         render();
         return;
       }
-      location.replace('index.html?v=3.3.0&_r=' + Date.now());
+      location.replace('index.html?v=3.4.0&_r=' + Date.now());
     }
     function rememberDungeonDefeat(killer) {
       try {
@@ -5371,7 +5371,7 @@
         sessionStorage.removeItem('DIGIMON_DUNGEON_ROOM_V1');
         sessionStorage.removeItem('DIGIMON_DUNGEON_JOIN_V1');
       } catch (err) {}
-      location.replace('index.html?v=3.3.0&_r=' + Date.now());
+      location.replace('index.html?v=3.4.0&_r=' + Date.now());
     }
 
     async function onAppClick(event) {
@@ -5688,7 +5688,7 @@
           sessionStorage.removeItem('DIGIMON_DUNGEON_ROOM_V1');
           sessionStorage.removeItem('DIGIMON_DUNGEON_DEFEAT_V1');
         } catch (err) {}
-        location.replace('index.html?v=3.3.0&_r=' + Date.now());
+        location.replace('index.html?v=3.4.0&_r=' + Date.now());
       };
       db.child('systemSettings/forceStudentLogout').on('value', snap => {
         checkDungeonForceLogout(snap.val());
